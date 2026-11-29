@@ -4,7 +4,7 @@ mod diagnostics;
 mod image_store;
 mod review;
 mod theme;
-mod ui;
+pub mod ui;
 use gpui::*;
 fn main() {
     diagnostics::init();

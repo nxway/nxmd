@@ -39,8 +39,10 @@ impl Session {
             .unwrap_or_default()
     }
     pub fn save(&self) -> anyhow::Result<()> {
+        self.save_to(&Self::path())
+    }
+    pub fn save_to(&self, p: &std::path::Path) -> anyhow::Result<()> {
         use std::io::Write;
-        let p = Self::path();
         std::fs::create_dir_all(p.parent().unwrap())?;
         let mut temp = tempfile::NamedTempFile::new_in(p.parent().unwrap())?;
         temp.write_all(&serde_json::to_vec_pretty(self)?)?;

@@ -1,6 +1,11 @@
+mod navigation;
 use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
 use gpui::*;
+pub use navigation::{
+    DocumentRequest, JumpReceipt, JumpStatus, LiveDocument, NavigationError, Opened,
+};
+use navigation::{PendingJump, VaultId};
 use nxmd::{
     config::Session,
     vault::{Document, Entry, Vault},
@@ -76,6 +81,10 @@ pub struct Workspace {
     dialog_busy: bool,
     sidebar: bool,
     vault: Option<Vault>,
+    vault_id: VaultId,
+    navigation: Option<PendingJump>,
+    frame_queued: bool,
+    session_path: PathBuf,
     tabs: Vec<Tab>,
     active: usize,
     expanded: HashSet<PathBuf>,
@@ -88,12 +97,29 @@ pub struct Workspace {
 }
 impl Workspace {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let session = Session::load();
+        let vault = std::env::args_os()
+            .nth(1)
+            .map(PathBuf::from)
+            .or(session.vault.clone())
+            .and_then(|p| Vault::open(p).ok());
+        Self::from_session(window, cx, session, vault, Session::path())
+    }
+
+    fn from_session(
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        session: Session,
+        vault: Option<Vault>,
+        session_path: PathBuf,
+    ) -> Self {
         let weak = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_, cx| {
             weak.update(cx, |this: &mut Self, cx| {
                 for i in 0..this.tabs.len() {
                     if this.tabs[i].dirty.is_some() && !this.save_tab(i, cx) {
                         log::warn!("Window close blocked by unsaved note");
+                        this.navigation.take();
                         this.active = i;
                         cx.notify();
                         return false;
@@ -111,12 +137,6 @@ impl Workspace {
             })
             .unwrap_or(true)
         });
-        let session = Session::load();
-        let vault = std::env::args_os()
-            .nth(1)
-            .map(PathBuf::from)
-            .or(session.vault.clone())
-            .and_then(|p| Vault::open(p).ok());
         let timer = cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor()
@@ -158,6 +178,10 @@ impl Workspace {
             dialog_busy: false,
             sidebar: session.sidebar_visible,
             vault,
+            vault_id: VaultId::new(),
+            navigation: None,
+            frame_queued: false,
+            session_path,
             tabs: vec![],
             active: 0,
             expanded: HashSet::new(),
@@ -170,12 +194,13 @@ impl Workspace {
         };
         app.scan_recovery();
         app.refresh();
-        for path in paths {
-            app.open(path, window, cx);
-        }
-        app.active = active.min(app.tabs.len().saturating_sub(1));
-        if app.tabs.is_empty() {
-            window.focus(&app.focus, cx);
+        for (i, path) in paths.into_iter().enumerate() {
+            let request = app.document(path).restore();
+            if let Ok(open) = app.navigate(request, window, cx)
+                && i <= active
+            {
+                app.active = open.tab;
+            }
         }
         app.focus_active(window, cx);
         if app.vault.is_some() {
@@ -189,7 +214,7 @@ impl Workspace {
         self.session.active = self.active;
         self.session.sidebar_width = self.sidebar_width;
         self.session.sidebar_visible = self.sidebar;
-        if let Err(e) = self.session.save() {
+        if let Err(e) = self.session.save_to(&self.session_path) {
             self.status = format!("Session: {e}");
         }
     }
@@ -244,116 +269,90 @@ impl Workspace {
         self.refresh();
         cx.notify();
     }
-    fn open(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(i) = self.tabs.iter().position(|t| t.path == path) {
-            self.active = i;
-            self.focus_active(window, cx);
-            return;
-        }
-        let Some(v) = &self.vault else {
-            return;
-        };
-        if nxmd::images::supported(&path) {
-            if let Err(e) = v.resolve(&path) {
-                self.status = e.to_string();
-                return;
+    fn bind_note_images(&self, e: &mut EditorState, path: &Path) {
+        let images = self.images.clone();
+        let note = path.to_owned();
+        e.set_block_image_provider(move |src| {
+            match images.borrow_mut().request(ImageKey {
+                note: note.clone(),
+                source: src.into(),
+            }) {
+                ImageState::Ready { image, .. } => Some(image),
+                _ => None,
             }
-            self.tabs.push(Tab {
-                path,
-                content: TabContent::Image,
-                dirty: None,
-                issue: None,
-                generation: 0,
-                checkpoint: 0,
-                next_checkpoint: Instant::now(),
-                slot: None,
-            });
-            self.active = self.tabs.len() - 1;
-            self.focus_active(window, cx);
-            self.persist();
-            cx.notify();
-            return;
-        }
-        match v.load(&path) {
-            Ok(doc) => {
-                let editor = cx.new(|cx| {
-                    let mut e = EditorState::new(window, cx)
-                        .with_source_navigation()
-                        .with_viewport_scroll(self.document_scroll.clone())
-                        .with_text(doc.text.clone());
-                    e.set_markdown_style(crate::theme::markdown_style(), cx);
-                    let images = self.images.clone();
-                    let note = path.clone();
-                    e.set_block_image_provider(move |src| {
-                        match images.borrow_mut().request(ImageKey {
-                            note: note.clone(),
-                            source: src.into(),
-                        }) {
-                            ImageState::Ready { image, .. } => Some(image),
-                            _ => None,
-                        }
-                    });
-                    let images = self.images.clone();
-                    let note = path.clone();
-                    e.set_block_chip_provider(move |src| {
-                        match images.borrow_mut().request(ImageKey {
-                            note: note.clone(),
-                            source: src.into(),
-                        }) {
-                            ImageState::Error(error) => {
-                                Some(format!("Image unavailable: {error}").into())
-                            }
-                            _ => None,
-                        }
-                    });
-                    e
-                });
-                let subscription = cx.subscribe(&editor, |this, ed, event: &EditorEvent, cx| {
-                    if matches!(event, EditorEvent::ClipboardWriteFailed) {
-                        this.status = "Could not copy the selected text to the clipboard.".into();
-                        log::warn!("Clipboard write failed; selection retained");
-                        cx.notify();
-                    } else if matches!(event, EditorEvent::Changed) {
-                        if let Some(tab) = this
-                            .tabs
-                            .iter_mut()
-                            .find(|t| t.editor().is_some_and(|e| *e == ed))
-                        {
-                            tab.generation += 1;
-                            tab.dirty = Some(Instant::now());
-                        }
-                        cx.notify();
-                    }
-                });
-                editor.update(cx, |e, cx| e.focus(window, cx));
-                self.tabs.push(Tab {
-                    path,
-                    content: TabContent::Markdown {
-                        doc,
-                        editor,
-                        subscription: Some(subscription),
-                    },
-                    dirty: None,
-                    issue: None,
-                    generation: 0,
-                    checkpoint: 0,
-                    next_checkpoint: Instant::now(),
-                    slot: None,
-                });
-                self.active = self.tabs.len() - 1;
-                self.focus_active(window, cx);
-                self.persist();
-                cx.notify();
+        });
+        let images = self.images.clone();
+        let note = path.to_owned();
+        e.set_block_chip_provider(move |src| {
+            match images.borrow_mut().request(ImageKey {
+                note: note.clone(),
+                source: src.into(),
+            }) {
+                ImageState::Error(error) => Some(format!("Image unavailable: {error}").into()),
+                _ => None,
             }
-            Err(e) => self.status = e.to_string(),
-        }
+        });
     }
-    fn recovery_root() -> PathBuf {
-        Session::path().with_file_name("recovery-v1")
+    fn load_tab(
+        &self,
+        path: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> anyhow::Result<Tab> {
+        let vault = self.vault.as_ref().context("No open vault")?;
+        let content = if nxmd::images::supported(&path) {
+            TabContent::Image
+        } else {
+            let doc = vault.load(&path)?;
+            let editor = cx.new(|cx| {
+                let mut e = EditorState::new(window, cx)
+                    .with_source_navigation()
+                    .with_viewport_scroll(self.document_scroll.clone())
+                    .with_text(doc.text.clone());
+                e.set_markdown_style(crate::theme::markdown_style(), cx);
+                self.bind_note_images(&mut e, &path);
+                e
+            });
+            let subscription = cx.subscribe(&editor, |this, ed, event: &EditorEvent, cx| {
+                if matches!(event, EditorEvent::ClipboardWriteFailed) {
+                    this.status = "Could not copy the selected text to the clipboard.".into();
+                    log::warn!("Clipboard write failed; selection retained");
+                    cx.notify();
+                } else if matches!(event, EditorEvent::Changed) {
+                    if let Some(tab) = this
+                        .tabs
+                        .iter_mut()
+                        .find(|t| t.editor().is_some_and(|e| *e == ed))
+                    {
+                        tab.generation += 1;
+                        tab.dirty = Some(Instant::now());
+                    }
+                    cx.notify();
+                }
+            });
+            TabContent::Markdown {
+                doc,
+                editor,
+                subscription: Some(subscription),
+            }
+        };
+        Ok(Tab {
+            path,
+            content,
+            dirty: None,
+            issue: None,
+            generation: 0,
+            checkpoint: 0,
+            next_checkpoint: Instant::now(),
+            slot: None,
+        })
+    }
+    fn recovery_root(&self) -> PathBuf {
+        self.session_path.with_file_name("recovery-v1")
     }
     fn scan_recovery(&mut self) {
         self.pending.clear();
-        match nxmd::recovery::discover(&Self::recovery_root()) {
+        match nxmd::recovery::discover(&self.recovery_root()) {
             Ok((items, errors)) => {
                 self.pending = items;
                 if !errors.is_empty() {
@@ -395,7 +394,7 @@ impl Workspace {
             anyhow::bail!("Expected Markdown")
         };
         if t.slot.is_none() {
-            let root = Self::recovery_root();
+            let root = self.session_path.with_file_name("recovery-v1");
             let parent = root
                 .parent()
                 .ok_or_else(|| anyhow::anyhow!("Missing recovery parent"))?;
@@ -781,15 +780,7 @@ impl Workspace {
                             }
                             match Vault::open(p) {
                                 Ok(v) => {
-                                    this.catalog = Some(nxmd::catalog::Catalog::new(v.clone()));
-                                    this.catalog_revision = 0;
-                                    this.image_revision = 0;
-                                    this.images.borrow_mut().invalidate();
-                                    this.vault = Some(v);
-                                    this.tabs.clear();
-                                    window.focus(&this.focus, cx);
-                                    this.active = 0;
-                                    this.expanded.clear();
+                                    this.install_vault(v, window, cx);
                                     this.session.recent.retain(|r| r != p);
                                     this.session.recent.insert(0, p.clone());
                                     this.session.recent.truncate(10);
@@ -824,6 +815,7 @@ impl Workspace {
         }
         self.active = nxmd::tabs::active_after_close(self.active, index, self.tabs.len());
         let closed = self.tabs.remove(index);
+        self.cancel_inactive_jump();
         self.images.borrow_mut().close(&closed.path);
         self.focus_active(window, cx);
         self.menu = None;
@@ -851,14 +843,9 @@ impl Workspace {
                 self.new_folder(window, cx);
             }
         } else {
-            self.open(path.clone(), window, cx);
-            if nxmd::images::supported(&path) {
-                self.persist();
-                cx.notify();
-                return;
-            }
-            self.persist();
-            if self.tabs.get(self.active).is_some_and(|t| t.path == path) {
+            if self.navigate(self.document(path), window, cx).is_ok()
+                && self.tabs[self.active].editor().is_some()
+            {
                 match action {
                     0 => self.move_note(window, cx),
                     1 => self.save_copy(window, cx),
@@ -961,6 +948,7 @@ impl Workspace {
             return;
         }
         let old = tab.map(|t| t.path.clone());
+        let vault_id = self.vault_id;
         let original = if let (NewPath::Move, Some(tab)) = (kind, tab) {
             match vault.open_move_source(&tab.path) {
                 Ok(file) => Some((file, tab.editor().unwrap().clone(), tab.generation)),
@@ -1007,19 +995,26 @@ impl Workspace {
                     let Some(path) = result? else {
                         return Ok(());
                     };
-                    if this.vault.as_ref().map(|v| &v.root) != Some(&vault.root) {
+                    if this.vault_id != vault_id {
                         anyhow::bail!("Vault changed while dialog was open");
                     }
                     let rel = path.strip_prefix(&vault.root)?.to_path_buf();
+                    if !matches!(kind, NewPath::Folder)
+                        && !rel
+                            .extension()
+                            .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+                    {
+                        anyhow::bail!("Choose a Markdown (.md) filename");
+                    }
                     match kind {
                         NewPath::Folder => vault.create(&rel, true)?,
                         NewPath::Note => {
                             vault.create(&rel, false)?;
-                            this.open(rel, window, cx);
+                            this.navigate(this.document(rel), window, cx)?;
                         }
                         NewPath::Copy => {
                             vault.save_copy(&rel, &text)?;
-                            this.open(rel, window, cx);
+                            this.navigate(this.document(rel), window, cx)?;
                         }
                         NewPath::Move => {
                             let (file, original_editor, generation) =
@@ -1040,14 +1035,15 @@ impl Workspace {
                                     && editor.read(cx).text().as_bytes() == doc.baseline(),
                                 "Note changed while choosing the destination. Retry Move."
                             );
+                            anyhow::ensure!(
+                                !this.tabs.iter().any(|t| t.path == rel),
+                                "Destination already has an open tab"
+                            );
                             vault.move_document(doc, file, &rel)?;
-                            this.tabs.remove(i);
-                            this.active = 0;
-                            this.open(rel, window, cx);
+                            this.retarget_moved_note(i, rel, window, cx)?;
                         }
                     }
                     this.refresh();
-                    this.persist();
                     Ok(())
                 })();
                 if let Err(e) = result {
@@ -1093,6 +1089,7 @@ impl Workspace {
                             Ok(_) => {
                                 this.tabs.remove(i);
                                 this.active = this.active.min(this.tabs.len().saturating_sub(1));
+                                this.cancel_inactive_jump();
                                 this.refresh();
                                 this.persist();
                             }
@@ -1192,8 +1189,7 @@ impl Workspace {
                         began.elapsed().as_micros()
                     );
                 } else {
-                    s.open(path.clone(), w, cx);
-                    s.persist();
+                    let _ = s.navigate(s.document(path.clone()), w, cx);
                 }
                 cx.notify();
             }))
@@ -1271,6 +1267,7 @@ impl Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::design::*;
+        self.schedule_jump_frame(window, cx);
         let vault_name = self
             .vault
             .as_ref()
@@ -1317,6 +1314,7 @@ impl Render for Workspace {
             .enumerate()
             .map(|(i, t)| {
                 let selected = i == self.active;
+                let request = self.document(t.path.clone()).focus_existing();
                 let title = t
                     .path
                     .file_name()
@@ -1384,11 +1382,7 @@ impl Render for Workspace {
                         }),
                     )
                     .on_click(cx.listener(move |s, _, w, cx| {
-                        s.active = i;
-                        s.menu = None;
-                        s.focus_active(w, cx);
-                        s.persist();
-                        cx.notify();
+                        let _ = s.navigate(request.clone(), w, cx);
                     }))
                     .into_any_element()
             })

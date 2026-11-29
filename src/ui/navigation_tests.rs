@@ -1,0 +1,402 @@
+use super::*;
+use core::prelude::v1::test;
+use gpui::{AppContext as _, EntityInputHandler as _};
+use std::fs;
+
+struct Fixture {
+    dir: tempfile::TempDir,
+    view: WindowHandle<Workspace>,
+}
+
+impl Fixture {
+    fn new(cx: &mut TestAppContext) -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("vault");
+        fs::create_dir_all(root.join("left")).unwrap();
+        fs::create_dir_all(root.join("right")).unwrap();
+        fs::write(root.join("left/A.md"), "one\r\n**東京**\ne\u{301} 👩‍💻").unwrap();
+        fs::write(root.join("right/A.md"), "second").unwrap();
+        fs::write(root.join("bad.md"), [0xff]).unwrap();
+        fs::write(root.join("other.txt"), "other").unwrap();
+        image::RgbaImage::new(4, 4)
+            .save(root.join("pic.png"))
+            .unwrap();
+        let view = cx.open_window(size(px(780.), px(360.)), |w, cx| {
+            Workspace::from_session(
+                w,
+                cx,
+                Session::default(),
+                Some(Vault::open(root).unwrap()),
+                dir.path().join("config/session.json"),
+            )
+        });
+        Self { dir, view }
+    }
+    fn jump(&self, request: DocumentRequest, cx: &mut TestAppContext) -> JumpReceipt {
+        self.view
+            .update(cx, |s, w, cx| {
+                s.navigate(request, w, cx).unwrap().jump.unwrap()
+            })
+            .unwrap()
+    }
+    fn frames(&self, cx: &mut TestAppContext, result: &JumpReceipt) {
+        for _ in 0..6 {
+            if result.status() != JumpStatus::AwaitingLayout {
+                return;
+            }
+            cx.update_window(self.view.into(), |_, w, cx| {
+                w.refresh();
+                w.draw(cx).clear(cx);
+            })
+            .unwrap();
+        }
+        assert_ne!(
+            result.status(),
+            JumpStatus::AwaitingLayout,
+            "jump never completed after painting"
+        );
+    }
+}
+
+#[gpui::test]
+fn open_identity_errors_and_dirty_history(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let (editor, request) = f
+        .view
+        .update(cx, |s, w, cx| {
+            let first = s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+            assert!(!first.reused);
+            let editor = s.tabs[first.tab].editor().unwrap().clone();
+            editor.update(cx, |e, cx| e.replace_range(0..0, "dirty ", cx));
+            let request = s.live_document(first.tab, cx).unwrap().at(6);
+            assert!(
+                s.navigate(s.document("left/./A.md".into()), w, cx)
+                    .unwrap()
+                    .reused
+            );
+            assert!(
+                !s.navigate(s.document("right/A.md".into()), w, cx)
+                    .unwrap()
+                    .reused
+            );
+            assert_ne!(s.tabs[s.active].editor().unwrap(), &editor);
+            s.navigate(s.document("pic.png".into()), w, cx).unwrap();
+            assert!(s.tabs[s.active].editor().is_none());
+            for (path, kind) in [
+                ("missing.md", 0),
+                ("bad.md", 1),
+                ("other.txt", 2),
+                ("../outside.md", 3),
+            ] {
+                let e = s.navigate(s.document(path.into()), w, cx).unwrap_err();
+                assert!(matches!(
+                    (e, kind),
+                    (NavigationError::Missing, 0)
+                        | (NavigationError::Load(_), 1)
+                        | (NavigationError::Unsupported, 2)
+                        | (NavigationError::InvalidPath(_), 3)
+                ));
+                assert_eq!(s.tabs.len(), 3);
+                assert_eq!(s.active, 2);
+            }
+            (editor, request)
+        })
+        .unwrap();
+    fs::write(f.dir.path().join("vault/left/A.md"), "external").unwrap();
+    let result = f.jump(request, cx);
+    f.frames(cx, &result);
+    assert_eq!(result.status(), JumpStatus::Visible);
+    f.view
+        .update(cx, |s, w, cx| {
+            assert_eq!(s.tabs[s.active].editor(), Some(&editor));
+            assert!(s.tabs[s.active].dirty.is_some());
+            assert_eq!(s.tabs[s.active].generation, 1);
+            assert!(editor.read(cx).text().starts_with("dirty "));
+            assert!(!s.save_tab(s.active, cx));
+            assert_eq!(
+                fs::read(f.dir.path().join("vault/left/A.md")).unwrap(),
+                b"external"
+            );
+            w.dispatch_action(Box::new(zorite_editor::Undo), cx);
+        })
+        .unwrap();
+    f.view
+        .update(cx, |_, _, cx| {
+            assert_eq!(editor.read(cx).text(), "one\r\n**東京**\ne\u{301} 👩‍💻")
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn source_versions_boundaries_and_reopen(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let src = fs::read_to_string(f.dir.path().join("vault/left/A.md")).unwrap();
+    let digest = nxmd::recovery::fingerprint(src.as_bytes());
+    f.view
+        .update(cx, |s, w, cx| {
+            let target = s.document("left/A.md".into());
+            for offset in [
+                4,
+                src.find('東').unwrap() + 1,
+                src.find('\u{301}').unwrap(),
+                src.find('💻').unwrap(),
+                src.len() + 1,
+            ] {
+                assert!(matches!(
+                    s.navigate(target.clone().at_file_offset(digest.clone(), offset), w, cx),
+                    Err(NavigationError::Stale)
+                ));
+                assert!(s.tabs.is_empty());
+            }
+            let at = src.find('東').unwrap();
+            let opened = s
+                .navigate(target.at_file_offset(digest.clone(), at), w, cx)
+                .unwrap();
+            let live = s.live_document(opened.tab, cx).unwrap().at(at);
+            let wrong = s.document("right/A.md".into());
+            s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+            let mut wrong_live = live.clone();
+            wrong_live.path = wrong.path;
+            assert!(matches!(
+                s.navigate(wrong_live, w, cx),
+                Err(NavigationError::Stale)
+            ));
+            let ed = s.tabs[0].editor().unwrap().clone();
+            ed.update(cx, |e, cx| e.replace_range(0..0, "x", cx));
+            assert!(matches!(
+                s.navigate(live, w, cx),
+                Err(NavigationError::Stale)
+            ));
+            let edited = s.live_document(0, cx).unwrap().at(0);
+            let old_file = s.document("left/A.md".into()).at_file_offset(digest, at);
+            assert!(matches!(
+                s.navigate(old_file, w, cx),
+                Err(NavigationError::Stale)
+            ));
+            s.close_index(0, w, cx);
+            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+            assert!(matches!(
+                s.navigate(edited, w, cx),
+                Err(NavigationError::Stale)
+            ));
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn offscreen_table_and_resize_before_publication(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let prefix = "Unicode Ж東京 👩‍💻\r\n".repeat(140);
+    let src = format!(
+        "{prefix}<!-- table:grid cols=160,580,400 -->\n| A | B | C |\n| --- | --- | --- |\n| left | middle | 東京target |\nEnd"
+    );
+    fs::write(f.dir.path().join("vault/long.md"), &src).unwrap();
+    let offset = src.find("target").unwrap();
+    let request = f
+        .view
+        .update(cx, |s, _, _| {
+            s.document("long.md".into())
+                .at_file_offset(nxmd::recovery::fingerprint(src.as_bytes()), offset)
+        })
+        .unwrap();
+    let result = f
+        .view
+        .update(cx, |s, w, cx| {
+            let result = s.navigate(request, w, cx).unwrap().jump.unwrap();
+            assert_eq!(result.status(), JumpStatus::AwaitingLayout);
+            w.resize(size(px(680.), px(320.)));
+            w.bounds_changed(cx);
+            result
+        })
+        .unwrap();
+    f.frames(cx, &result);
+    assert_eq!(result.status(), JumpStatus::Visible);
+    f.view
+        .update(cx, |s, _, cx| {
+            let e = s.tabs[s.active].editor().unwrap().read(cx);
+            let caret = e.bounds_for_offset(offset).unwrap();
+            assert!(s.document_scroll.bounds().contains(&caret.center()));
+            assert!(s.document_scroll.offset().y < px(-1000.));
+            assert_eq!(s.tabs[s.active].generation, 0);
+            assert_eq!(e.text(), src);
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn cancel_pending_on_edit_switch_close_move_or_vault_change(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    for action in ["edit", "switch", "close", "move", "vault"] {
+        let (ticket, original) = f
+            .view
+            .update(cx, |s, w, cx| {
+                let i = s
+                    .navigate(s.document("left/A.md".into()), w, cx)
+                    .unwrap()
+                    .tab;
+                let original = s.live_document(i, cx).unwrap().at(0);
+                let ticket = s.navigate(original.clone(), w, cx).unwrap().jump.unwrap();
+                match action {
+                    "edit" => s.tabs[i]
+                        .editor()
+                        .unwrap()
+                        .update(cx, |e, cx| e.replace_range(0..0, "x", cx)),
+                    "switch" => {
+                        s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+                    }
+                    "close" => s.close_index(i, w, cx),
+                    "move" => {
+                        assert!(s.save_tab(i, cx));
+                        let vault = s.vault.as_ref().unwrap();
+                        let tab = &s.tabs[i];
+                        let TabContent::Markdown { doc, .. } = &tab.content else {
+                            unreachable!()
+                        };
+                        vault
+                            .move_document(
+                                doc,
+                                &vault.open_move_source(&tab.path).unwrap(),
+                                Path::new("new.md"),
+                            )
+                            .unwrap();
+                        s.retarget_moved_note(i, "new.md".into(), w, cx).unwrap();
+                    }
+                    _ => s.install_vault(Vault::open(f.dir.path().join("vault")).unwrap(), w, cx),
+                }
+                (ticket, original)
+            })
+            .unwrap();
+        f.frames(cx, &ticket);
+        assert_eq!(ticket.status(), JumpStatus::Cancelled, "{action}");
+        f.view
+            .update(cx, |s, w, cx| {
+                if action == "move" {
+                    assert!(matches!(
+                        s.navigate(original, w, cx),
+                        Err(NavigationError::Stale)
+                    ));
+                    fs::write(f.dir.path().join("vault/left/A.md"), "replacement").unwrap();
+                } else if action == "vault" {
+                    assert!(matches!(
+                        s.navigate(original, w, cx),
+                        Err(NavigationError::PreviousVault)
+                    ));
+                }
+                assert_eq!(s.document_scroll.offset().y, px(0.));
+            })
+            .unwrap();
+    }
+}
+
+#[gpui::test]
+fn deferred_locations_follow_the_latest_request_and_reject_preedit(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let (first, second, editor, at) = f
+        .view
+        .update(cx, |s, w, cx| {
+            let i = s
+                .navigate(s.document("left/A.md".into()), w, cx)
+                .unwrap()
+                .tab;
+            let live = s.live_document(i, cx).unwrap();
+            let ed = s.tabs[i].editor().unwrap().clone();
+            let original = ed.read(cx).committed_text().to_owned();
+            let at = original.find('東').unwrap();
+            let first = s.navigate(live.at(0), w, cx).unwrap().jump.unwrap();
+            let second = s.navigate(live.at(at), w, cx).unwrap().jump.unwrap();
+            assert_eq!(first.status(), JumpStatus::Cancelled);
+            (first, second, ed, at)
+        })
+        .unwrap();
+    f.frames(cx, &second);
+    assert_eq!(second.status(), JumpStatus::Visible);
+    assert_eq!(first.status(), JumpStatus::Cancelled);
+    f.view
+        .update(cx, |s, w, cx| {
+            let seen = s.live_document(s.active, cx).unwrap();
+            let before = editor.read(cx).committed_text().to_owned();
+            editor.update(cx, |e, cx| {
+                let utf16 = before[..at].encode_utf16().count();
+                assert_eq!(
+                    e.selected_text_range(false, w, cx).unwrap().range,
+                    utf16..utf16
+                );
+                e.replace_and_mark_text_in_range(None, "か", Some(1..1), w, cx);
+            });
+            assert_eq!(editor.read(cx).committed_text(), before);
+            assert_eq!(s.tabs[s.active].generation, 0);
+            assert!(s.live_document(s.active, cx).is_none());
+            assert!(matches!(
+                s.navigate(seen.at(at), w, cx),
+                Err(NavigationError::Stale)
+            ));
+            let disk = s
+                .document("left/A.md".into())
+                .at_file_offset(nxmd::recovery::fingerprint(before.as_bytes()), at);
+            assert!(matches!(
+                s.navigate(disk, w, cx),
+                Err(NavigationError::Stale)
+            ));
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn restore_skips_missing_paths_without_activating_an_unrelated_index(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let root = f.dir.path().join("vault");
+    let config = f.dir.path().join("restored/session.json");
+    let session = Session {
+        vault: Some(root.clone()),
+        tabs: vec!["missing.md".into(), "pic.png".into(), "right/A.md".into()],
+        active: 1,
+        ..Default::default()
+    };
+    let view = cx.open_window(size(px(720.), px(380.)), |w, cx| {
+        Workspace::from_session(
+            w,
+            cx,
+            session,
+            Some(Vault::open(&root).unwrap()),
+            config.clone(),
+        )
+    });
+    view.update(cx, |s, _, _| {
+        assert_eq!(s.tabs.len(), 2);
+        assert_eq!(s.tabs[s.active].path, Path::new("pic.png"));
+        assert!(
+            s.tabs
+                .iter()
+                .all(|t| t.generation == 0 && t.dirty.is_none())
+        );
+    })
+    .unwrap();
+    let stored: Session = serde_json::from_slice(&fs::read(config).unwrap()).unwrap();
+    assert_eq!(stored.tabs[stored.active], Path::new("pic.png"));
+}
+
+#[cfg(unix)]
+#[gpui::test]
+fn internal_alias_reuses_local_tab_and_outside_link_is_rejected(cx: &mut TestAppContext) {
+    use std::os::unix::fs::symlink;
+    let f = Fixture::new(cx);
+    let root = f.dir.path().join("vault");
+    symlink("left/A.md", root.join("alias.md")).unwrap();
+    fs::write(f.dir.path().join("foreign.md"), "foreign").unwrap();
+    symlink("../foreign.md", root.join("outside.md")).unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+            assert!(
+                s.navigate(s.document("alias.md".into()), w, cx)
+                    .unwrap()
+                    .reused
+            );
+            assert!(matches!(
+                s.navigate(s.document("outside.md".into()), w, cx),
+                Err(NavigationError::InvalidPath(_))
+            ));
+            assert_eq!(s.tabs.len(), 1);
+        })
+        .unwrap();
+}
