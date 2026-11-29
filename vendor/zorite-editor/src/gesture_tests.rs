@@ -114,13 +114,16 @@ fn acceptance_block_drop_at_original_row_while_image_reflows(cx: &mut gpui::Test
     }
     let source = "one\ntwo\nthree\nfour\n![photo](x.png)";
     let ready = std::rc::Rc::new(std::cell::Cell::new(false));
-    let view=cx.open_window(size(px(520.),px(380.)),|w,cx|{
-        let ed=cx.new(|cx|{
-            let mut e=EditorState::new(w,cx).with_text(source);
-            e.set_markdown_style(markdown_syntax::tests::test_style(),cx);
-            let img=gpui::Image::from_bytes(gpui::ImageFormat::Svg,br#"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100"/></svg>"#.to_vec()).to_image_data(cx.svg_renderer()).unwrap();
-            let ready=ready.clone(); e.set_block_image_provider(move |_|ready.get().then(||img.clone())); e
-        }); Wrapper{ed}
+    let view = cx.open_window(size(px(520.), px(380.)), |window, cx| {
+        let ed = cx.new(|cx| {
+            let mut editor = EditorState::new(window, cx).with_text(source);
+            editor.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+            let image = test_image(cx);
+            let ready = ready.clone();
+            editor.set_block_image_provider(move |_| ready.get().then(|| image.clone()));
+            editor
+        });
+        Wrapper { ed }
     });
     let ed = view.update(cx, |v, _, _| v.ed.clone()).unwrap();
     let events = std::rc::Rc::new(std::cell::Cell::new(0));
@@ -184,12 +187,21 @@ fn acceptance_block_drop_at_original_row_while_image_reflows(cx: &mut gpui::Test
     assert_eq!(events.get(), 0);
 }
 
+fn test_image(cx: &App) -> Arc<RenderImage> {
+    let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100"/></svg>"#;
+    gpui::Image::from_bytes(gpui::ImageFormat::Svg, svg.to_vec())
+        .to_image_data(cx.svg_renderer())
+        .unwrap()
+}
+
 fn image_fixture(cx: &mut gpui::TestAppContext) -> gpui::WindowHandle<EditorState> {
-    let v=cx.open_window(size(px(560.),px(360.)),|w,cx| {
-        let mut e=EditorState::new(w,cx).with_text("![asset](x.png){width=100}\r\nfollowing");
-        e.set_markdown_style(markdown_syntax::tests::test_style(),cx);
-        let img=gpui::Image::from_bytes(gpui::ImageFormat::Svg,br#"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100"/></svg>"#.to_vec()).to_image_data(cx.svg_renderer()).unwrap();
-        e.set_block_image_provider(move |_| Some(img.clone())); e
+    let v = cx.open_window(size(px(560.), px(360.)), |window, cx| {
+        let mut editor =
+            EditorState::new(window, cx).with_text("![asset](x.png){width=100}\r\nfollowing");
+        editor.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        let image = test_image(cx);
+        editor.set_block_image_provider(move |_| Some(image.clone()));
+        editor
     });
     cx.update_window(v.into(), |_, w, cx| w.draw(cx).clear(cx))
         .unwrap();
@@ -314,4 +326,37 @@ fn thumb_and_selection_use_final_release(cx: &mut gpui::TestAppContext) {
         assert_eq!(e.text(), src);
     })
     .unwrap();
+}
+
+#[gpui::test]
+fn returning_to_grip_preserves_an_image_smaller_than_drag_minimum(cx: &mut gpui::TestAppContext) {
+    let original = "![asset](x.png){width=24}\r\nfollowing";
+    let v = image_fixture(cx);
+    let (events, _subscription) = super::remediation_tests::count_durable_events(v, cx);
+    v.update(cx, |e, _, cx| e.set_text(original, cx)).unwrap();
+    cx.update_window(v.into(), |_, w, cx| {
+        w.refresh();
+        w.draw(cx).clear(cx);
+    })
+    .unwrap();
+    v.update(cx, |e, w, cx| {
+        let rect = e.layout.image_rects[0].1;
+        assert_eq!(rect.size.width, px(24.));
+        let grip = EditorState::image_grip(rect).center();
+        e.on_mouse_down(&press(grip), w, cx);
+        e.on_mouse_move(
+            &MouseMoveEvent {
+                position: grip + point(px(50.), px(0.)),
+                pressed_button: Some(MouseButton::Left),
+                modifiers: Default::default(),
+            },
+            w,
+            cx,
+        );
+        e.on_mouse_up(&release(grip), w, cx);
+        assert_eq!(e.text(), original);
+        assert!(e.undo_stack.is_empty());
+    })
+    .unwrap();
+    assert_eq!(events.get(), 0);
 }

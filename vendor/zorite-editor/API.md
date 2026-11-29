@@ -476,11 +476,19 @@ invalidate geometry and request a redraw without editing the document.
 
 The editor observes window resize, focus, and source and preedit revisions.
 While a compatible frame is pending, native hit tests return `None` and
-pointer handlers decline the interaction and request paint after an edit, resize,
+new pointer hits wait for paint after an edit, resize,
 scroll, or resource change. During a selection-only reveal transition, the pointer
 continues to target the projection visible on screen until paint replaces it. Keyboard edits
 use source boundaries. Table movement can resolve cells from current Markdown.
 Visual bidi and wrap movement resumes with the new publication.
+
+An image grip, column border or table scroll thumb captures its target and
+horizontal constraints on press. Its own preview can invalidate a frame while
+the drag continues. Release uses the final pointer displacement. Source edits,
+external layout invalidation or an incompatible viewport cancel the capture.
+A block drop resolves the release coordinate against displayed geometry. An
+unresolved destination or a drop back onto the same block leaves history and
+document bytes unchanged.
 
 #### `last_edit_was_keystroke`
 

@@ -265,10 +265,7 @@ const IMG_GRIP: f32 = 14.;
 /// Smallest width (px) a drag may shrink an inline image to, so it can't vanish.
 const IMG_MIN_W: f32 = 40.;
 
-/// An in-progress drag of an inline image's corner grip: which logical line's
-/// `![](src)` is being resized, its display width when the drag began, the
-/// pointer x at grab, and the live (preview) width the drag has reached. The
-/// image paints at `width` (aspect-preserved) until release writes `{width=N}`.
+/// The live width used when shaping and painting a captured image.
 #[derive(Clone, Copy)]
 struct ImageResize {
     line: usize,
@@ -3927,6 +3924,9 @@ impl EditorState {
                 (drag.initial + dx * *factor).max(0.),
             ),
         };
+        // A natural or explicit image width may already be below the drag minimum.
+        // Returning to the grab coordinate restores that exact starting size.
+        let value = if x == drag.grab_x { drag.initial } else { value };
         if *slot != value {
             *slot = value;
             self.invalidate_projection();
