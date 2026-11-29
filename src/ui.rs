@@ -1035,6 +1035,16 @@ impl Workspace {
                                     && editor.read(cx).text().as_bytes() == doc.baseline(),
                                 "Note changed while choosing the destination. Retry Move."
                             );
+                            // A new filename cannot be canonicalized yet. Resolve its
+                            // parent before moving so the live tab has the same
+                            // identity that reopening the destination will produce.
+                            let dest = vault.resolve(&rel)?;
+                            let parent = dunce::canonicalize(
+                                dest.parent().context("Missing destination parent")?,
+                            )?;
+                            let rel = parent
+                                .strip_prefix(&vault.root)?
+                                .join(dest.file_name().context("Missing destination filename")?);
                             anyhow::ensure!(
                                 !this.tabs.iter().any(|t| t.path == rel),
                                 "Destination already has an open tab"

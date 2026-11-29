@@ -401,6 +401,48 @@ fn internal_alias_reuses_local_tab_and_outside_link_is_rejected(cx: &mut TestApp
         .unwrap();
 }
 
+#[cfg(any(unix, windows))]
+#[gpui::test]
+fn move_via_parent_alias_retains_one_editor(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let root = f.dir.path().join("vault");
+    #[cfg(unix)]
+    let parent = {
+        std::os::unix::fs::symlink("right", root.join("folder-alias")).unwrap();
+        root.join("folder-alias")
+    };
+    #[cfg(windows)]
+    let parent = root.join("RIGHT");
+    let original = f
+        .view
+        .update(cx, |s, w, cx| {
+            let i = s
+                .navigate(s.document("left/A.md".into()), w, cx)
+                .unwrap()
+                .tab;
+            let editor = s.tabs[i].editor().unwrap().clone();
+            s.move_note(w, cx);
+            editor
+        })
+        .unwrap();
+    cx.simulate_new_path_selection(|_| Some(parent.join("moved.md")));
+    cx.run_until_parked();
+    f.view
+        .update(cx, |s, w, cx| {
+            assert!(root.join("right/moved.md").is_file(), "{}", s.status);
+            let opened = s
+                .navigate(s.document("right/moved.md".into()), w, cx)
+                .unwrap();
+            assert!(
+                opened.reused,
+                "canonical destination opened a second editor"
+            );
+            assert_eq!(s.tabs[opened.tab].editor(), Some(&original));
+            assert_eq!(s.tabs.len(), 1);
+        })
+        .unwrap();
+}
+
 #[gpui::test]
 fn revisit_offscreen_wrapped_paragraph(cx: &mut TestAppContext) {
     let f = Fixture::new(cx);
