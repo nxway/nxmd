@@ -998,7 +998,23 @@ impl Workspace {
                     if this.vault_id != vault_id {
                         anyhow::bail!("Vault changed while dialog was open");
                     }
-                    let rel = path.strip_prefix(&vault.root)?.to_path_buf();
+                    // Windows pickers can spell the vault root with a short
+                    // name or different casing. Keep the unmodified suffix
+                    // so vault.resolve still validates every selected component.
+                    let rel = match path.strip_prefix(&vault.root) {
+                        Ok(rel) => rel,
+                        Err(_) => {
+                            let same_root = path
+                                .ancestors()
+                                .skip(1)
+                                .find(|ancestor| {
+                                    dunce::canonicalize(ancestor).ok().as_ref() == Some(&vault.root)
+                                })
+                                .context("Destination is outside the current vault")?;
+                            path.strip_prefix(same_root)?
+                        }
+                    }
+                    .to_path_buf();
                     if !matches!(kind, NewPath::Folder)
                         && !rel
                             .extension()
@@ -1043,7 +1059,8 @@ impl Workspace {
                                 dest.parent().context("Missing destination parent")?,
                             )?;
                             let rel = parent
-                                .strip_prefix(&vault.root)?
+                                .strip_prefix(&vault.root)
+                                .context("Canonical destination parent is outside the vault")?
                                 .join(dest.file_name().context("Missing destination filename")?);
                             anyhow::ensure!(
                                 !this.tabs.iter().any(|t| t.path == rel),

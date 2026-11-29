@@ -409,7 +409,9 @@ fn move_via_parent_alias_retains_one_editor(cx: &mut TestAppContext) {
     #[cfg(unix)]
     let parent = {
         std::os::unix::fs::symlink("right", root.join("folder-alias")).unwrap();
-        root.join("folder-alias")
+        let picker_root = f.dir.path().join("picker-vault");
+        std::os::unix::fs::symlink(&root, &picker_root).unwrap();
+        picker_root.join("folder-alias")
     };
     #[cfg(windows)]
     let parent = root.join("RIGHT");
