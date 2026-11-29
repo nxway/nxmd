@@ -1,0 +1,317 @@
+use super::*;
+use gpui::AppContext as _;
+
+fn press(p: Point<Pixels>) -> MouseDownEvent {
+    MouseDownEvent {
+        button: MouseButton::Left,
+        position: p,
+        click_count: 1,
+        first_mouse: false,
+        modifiers: Default::default(),
+    }
+}
+fn finish(e: &mut EditorState, p: Point<Pixels>, w: &mut Window, cx: &mut Context<EditorState>) {
+    e.on_mouse_down(&press(p), w, cx);
+    assert!(e.horizontal_drag.is_some(), "missed real resize grip");
+    for dx in [10., 60.] {
+        e.on_mouse_move(
+            &MouseMoveEvent {
+                position: p + point(px(dx), px(0.)),
+                pressed_button: Some(MouseButton::Left),
+                modifiers: Default::default(),
+            },
+            w,
+            cx,
+        );
+    }
+    e.on_mouse_up(
+        &MouseUpEvent {
+            position: p + point(px(60.), px(0.)),
+            button: MouseButton::Left,
+            click_count: 1,
+            modifiers: Default::default(),
+        },
+        w,
+        cx,
+    );
+}
+#[gpui::test]
+fn acceptance_image_final_sample(cx: &mut gpui::TestAppContext) {
+    let v = image_fixture(cx);
+    let (changes, _sub) = super::remediation_tests::count_durable_events(v, cx);
+    v.update(cx, |e, w, cx| {
+        let r = e.layout.image_rects[0].1;
+        assert_eq!(r.size.width, px(100.));
+        finish(e, EditorState::image_grip(r).center(), w, cx);
+        assert_eq!(e.text(), "![asset](x.png){width=160}\r\nfollowing");
+        assert_eq!(e.undo_stack.len(), 1);
+    })
+    .unwrap();
+    verify_history(
+        v,
+        cx,
+        &changes,
+        "![asset](x.png){width=100}\r\nfollowing",
+        "![asset](x.png){width=160}\r\nfollowing",
+    );
+}
+#[gpui::test]
+fn acceptance_column_final_sample(cx: &mut gpui::TestAppContext) {
+    let v = cx.open_window(size(px(560.), px(360.)), |w, cx| {
+        let mut e = EditorState::new(w, cx)
+            .with_text("<!-- table:grid cols=120,100 -->\n| A | B |\n| --- | --- |\n| one | two |");
+        e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        e
+    });
+    cx.update_window(v.into(), |_, w, cx| w.draw(cx).clear(cx))
+        .unwrap();
+    let zone = v
+        .update(cx, |e, _, _| e.layout.table_hover_zones[0].0.center())
+        .unwrap();
+    cx.update_window(v.into(), |_, w, cx| {
+        w.dispatch_event(
+            gpui::PlatformInput::MouseMove(MouseMoveEvent {
+                position: zone,
+                pressed_button: None,
+                modifiers: Default::default(),
+            }),
+            cx,
+        );
+        w.refresh();
+        w.draw(cx).clear(cx);
+    })
+    .unwrap();
+    let (changes, _sub) = super::remediation_tests::count_durable_events(v, cx);
+    v.update(cx, |e, w, cx| {
+        let &(r, _, _, width) = e
+            .layout
+            .table_col_resize_rects
+            .iter()
+            .find(|(_, _, col, _)| *col == 0)
+            .unwrap();
+        assert_eq!(width, 120.);
+        finish(e, r.center(), w, cx);
+        assert_eq!(
+            e.text().lines().next(),
+            Some("<!-- table:grid cols=180,100 -->")
+        );
+        assert_eq!(e.undo_stack.len(), 1);
+    })
+    .unwrap();
+    let original = "<!-- table:grid cols=120,100 -->\n| A | B |\n| --- | --- |\n| one | two |";
+    verify_history(v, cx, &changes, original, &original.replace("120", "180"));
+}
+
+#[gpui::test]
+fn acceptance_block_drop_at_original_row_while_image_reflows(cx: &mut gpui::TestAppContext) {
+    struct Wrapper {
+        ed: Entity<EditorState>,
+    }
+    impl Render for Wrapper {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().px(px(48.)).size_full().child(self.ed.clone())
+        }
+    }
+    let source = "one\ntwo\nthree\nfour\n![photo](x.png)";
+    let ready = std::rc::Rc::new(std::cell::Cell::new(false));
+    let view=cx.open_window(size(px(520.),px(380.)),|w,cx|{
+        let ed=cx.new(|cx|{
+            let mut e=EditorState::new(w,cx).with_text(source);
+            e.set_markdown_style(markdown_syntax::tests::test_style(),cx);
+            let img=gpui::Image::from_bytes(gpui::ImageFormat::Svg,br#"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100"/></svg>"#.to_vec()).to_image_data(cx.svg_renderer()).unwrap();
+            let ready=ready.clone(); e.set_block_image_provider(move |_|ready.get().then(||img.clone())); e
+        }); Wrapper{ed}
+    });
+    let ed = view.update(cx, |v, _, _| v.ed.clone()).unwrap();
+    let events = std::rc::Rc::new(std::cell::Cell::new(0));
+    let observed = events.clone();
+    let _sub = view
+        .update(cx, |_, _, cx| {
+            cx.subscribe(&ed, move |_, _, event: &EditorEvent, _| {
+                if matches!(event, EditorEvent::Changed) {
+                    observed.set(observed.get() + 1);
+                }
+            })
+        })
+        .unwrap();
+    cx.update_window(view.into(), |_, w, cx| {
+        w.draw(cx).clear(cx);
+        let e = ed.read(cx);
+        let b = e.layout.last_bounds.unwrap();
+        let p = point(
+            grip_left(b.left(), e.grip_inset) + px(7.),
+            b.top() + e.line_h(0) / 2.,
+        );
+        let q = point(
+            b.left() + px(28.),
+            b.top() + e.layout.line_tops[2] + e.line_h(2) * 0.9,
+        );
+        let home = point(b.left() + px(28.), b.top() + px(1.));
+        let mv = |pos, button| {
+            gpui::PlatformInput::MouseMove(MouseMoveEvent {
+                position: pos,
+                pressed_button: button,
+                modifiers: Default::default(),
+            })
+        };
+        w.dispatch_event(mv(p, None), cx);
+        w.refresh();
+        w.draw(cx).clear(cx);
+        w.dispatch_event(gpui::PlatformInput::MouseDown(press(p)), cx);
+        assert_eq!(ed.read(cx).line_drag, Some((0, 0, 0)), "grip press");
+        w.dispatch_event(mv(q, Some(MouseButton::Left)), cx);
+        assert_eq!(
+            ed.read(cx).line_drag,
+            Some((0, 0, 3)),
+            "drag to intermediate boundary"
+        );
+        ready.set(true);
+        ed.update(cx, |e, cx| e.refresh_images(cx));
+        w.dispatch_event(mv(home, Some(MouseButton::Left)), cx);
+        w.dispatch_event(
+            gpui::PlatformInput::MouseUp(MouseUpEvent {
+                button: MouseButton::Left,
+                position: home,
+                click_count: 1,
+                modifiers: Default::default(),
+            }),
+            cx,
+        );
+        assert_eq!(ed.read(cx).text(), source, "released back on original row");
+        assert!(ed.read(cx).undo_stack.is_empty());
+    })
+    .unwrap();
+    assert_eq!(events.get(), 0);
+}
+
+fn image_fixture(cx: &mut gpui::TestAppContext) -> gpui::WindowHandle<EditorState> {
+    let v=cx.open_window(size(px(560.),px(360.)),|w,cx| {
+        let mut e=EditorState::new(w,cx).with_text("![asset](x.png){width=100}\r\nfollowing");
+        e.set_markdown_style(markdown_syntax::tests::test_style(),cx);
+        let img=gpui::Image::from_bytes(gpui::ImageFormat::Svg,br#"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100"/></svg>"#.to_vec()).to_image_data(cx.svg_renderer()).unwrap();
+        e.set_block_image_provider(move |_| Some(img.clone())); e
+    });
+    cx.update_window(v.into(), |_, w, cx| w.draw(cx).clear(cx))
+        .unwrap();
+    v
+}
+
+fn verify_history(
+    view: gpui::WindowHandle<EditorState>,
+    cx: &mut gpui::TestAppContext,
+    changes: &std::cell::Cell<usize>,
+    original: &str,
+    edited: &str,
+) {
+    assert_eq!(changes.get(), 1);
+    view.update(cx, |e, w, cx| {
+        assert_eq!(e.text(), edited);
+        e.undo(&Undo, w, cx);
+        assert_eq!(e.text(), original);
+        assert!(e.undo_stack.is_empty());
+    })
+    .unwrap();
+    assert_eq!(changes.get(), 2);
+    view.update(cx, |e, w, cx| {
+        e.redo(&Redo, w, cx);
+        assert_eq!(e.text(), edited);
+    })
+    .unwrap();
+    assert_eq!(changes.get(), 3);
+}
+
+fn release(p: Point<Pixels>) -> MouseUpEvent {
+    MouseUpEvent {
+        position: p,
+        button: MouseButton::Left,
+        click_count: 1,
+        modifiers: Default::default(),
+    }
+}
+
+#[gpui::test]
+fn resize_cancellation_and_release_without_last_move(cx: &mut gpui::TestAppContext) {
+    let view = image_fixture(cx);
+    let (events, _sub) = super::remediation_tests::count_durable_events(view, cx);
+    let original = "![asset](x.png){width=100}\r\nfollowing";
+    for mode in ["unchanged", "presentation", "source", "release"] {
+        cx.update_window(view.into(), |_, w, cx| {
+            w.refresh();
+            w.draw(cx).clear(cx);
+        })
+        .unwrap();
+        view.update(cx, |e, w, cx| {
+            let p = EditorState::image_grip(e.layout.image_rects[0].1).center();
+            e.on_mouse_down(&press(p), w, cx);
+            assert!(e.horizontal_drag.is_some());
+            let travel = |dx| p + point(px(dx), px(0.));
+            e.on_mouse_move(
+                &MouseMoveEvent {
+                    position: travel(10.),
+                    pressed_button: Some(MouseButton::Left),
+                    modifiers: Default::default(),
+                },
+                w,
+                cx,
+            );
+            let mut pos = travel(60.);
+            match mode {
+                "unchanged" => pos = p,
+                "presentation" => e.refresh_layout(cx),
+                "source" => e.set_text("![other](another.png){width=88}", cx),
+                _ => {}
+            }
+            e.on_mouse_up(&release(pos), w, cx);
+            assert_eq!(e.undo_stack.len(), usize::from(mode == "release"));
+            match mode {
+                "source" => {
+                    assert_eq!(e.text(), "![other](another.png){width=88}");
+                    e.set_text(original, cx);
+                }
+                "release" => assert_eq!(e.text(), original.replace("100", "160")),
+                _ => assert_eq!(e.text(), original),
+            }
+        })
+        .unwrap();
+        assert_eq!(events.get(), usize::from(mode == "release"));
+    }
+}
+
+#[gpui::test]
+fn thumb_and_selection_use_final_release(cx: &mut gpui::TestAppContext) {
+    let src = "plain text here\n<!-- table:grid cols=500,400 -->\n| A | B |\n| --- | --- |\n| one | two |";
+    let v = cx.open_window(size(px(390.), px(360.)), |w, cx| {
+        let mut e = EditorState::new(w, cx).with_text(src);
+        e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        e
+    });
+    cx.update_window(v.into(), |_, w, cx| w.draw(cx).clear(cx))
+        .unwrap();
+    v.update(cx, |e, w, cx| {
+        let a = e.bounds_for_offset(0).unwrap().center();
+        let b = e.bounds_for_offset(5).unwrap().center();
+        e.on_mouse_down(&press(a), w, cx);
+        e.on_mouse_up(&release(b), w, cx);
+        assert_eq!(e.selected_range, 0..5);
+        let thumb = e.layout.table_thumbs[0];
+        let p = thumb.rect.center();
+        e.on_mouse_down(&press(p), w, cx);
+        for dx in [5., 12.] {
+            e.on_mouse_move(
+                &MouseMoveEvent {
+                    position: p + point(px(dx), px(0.)),
+                    pressed_button: Some(MouseButton::Left),
+                    modifiers: Default::default(),
+                },
+                w,
+                cx,
+            );
+            assert_eq!(e.table_scroll_x[&thumb.header], dx * thumb.factor);
+        }
+        e.on_mouse_up(&release(p + point(px(20.), px(0.))), w, cx);
+        assert_eq!(e.table_scroll_x[&thumb.header], 20. * thumb.factor);
+        assert!(e.undo_stack.is_empty());
+        assert_eq!(e.text(), src);
+    })
+    .unwrap();
+}

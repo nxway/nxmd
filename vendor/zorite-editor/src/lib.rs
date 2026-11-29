@@ -272,9 +272,31 @@ const IMG_MIN_W: f32 = 40.;
 #[derive(Clone, Copy)]
 struct ImageResize {
     line: usize,
-    start_width: f32,
-    start_x: Pixels,
     width: f32,
+}
+
+/// Captured from a painted grip. Only this gesture's previews may invalidate
+/// the projection while it is active. External invalidations cancel the capture.
+struct HorizontalDrag {
+    stamp: LayoutStamp,
+    grab_x: Pixels,
+    initial: f32,
+    target: DragTarget,
+}
+
+enum DragTarget {
+    Image {
+        preview: ImageResize,
+        max_width: f32,
+    },
+    Column {
+        preview: TableColResize,
+        widths: Vec<f32>,
+    },
+    Thumb {
+        header: usize,
+        factor: f32,
+    },
 }
 
 /// Ordinary edits store a collapsed caret. An IME transaction keeps the
@@ -789,7 +811,7 @@ pub struct EditorState {
     /// The table cell `(row, col)` the pointer was last over, so `on_mouse_move`
     /// repaints the delete handles when it changes.
     table_hover_cell: Option<(usize, usize)>,
-    is_selecting: bool,
+    selection_pointer: Option<Point<Pixels>>,
     undo_stack: Vec<Snapshot>,
     redo_stack: Vec<Snapshot>,
     last_edit: EditKind,
@@ -864,13 +886,7 @@ pub struct EditorState {
     /// Languages the host's highlighter supports, offered in the code block's
     /// language picker. Empty (the default) disables the picker.
     code_langs: Vec<SharedString>,
-    /// The in-progress corner-grip drag, if any (see [`ImageResize`]). While set,
-    /// that image paints at the live width and other mouse handling is suppressed.
-    image_resize: Option<ImageResize>,
-    /// An in-progress table column-border drag (drag-to-resize, issue #16):
-    /// the column resizes live; release persists `cols=` into the table's
-    /// marker line. `None` = no drag.
-    table_col_resize: Option<TableColResize>,
+    horizontal_drag: Option<HorizontalDrag>,
     /// The band index the pointer is on (repaint-on-change for its accent line).
     table_resize_hover: Option<usize>,
     /// See [`ShapeMemo`] — `RefCell` because the measure closure holds only a
@@ -904,8 +920,6 @@ pub struct EditorState {
     /// edits above a table; entries are clamped at use, so a stale one is a
     /// harmless partial offset. (ponytail: no eviction, the map stays tiny)
     table_scroll_x: std::collections::HashMap<usize, f32>,
-    /// A live thumb drag: `(header row, grab x, scroll offset at grab)`.
-    table_thumb_drag: Option<(usize, Pixels, f32)>,
     /// Extra left offset for the drag grip — the host sets its line-number
     /// gutter's width here so the grip sits beside the numbers, not on them.
     grip_inset: Pixels,
@@ -1146,6 +1160,11 @@ impl EditorState {
     }
 
     fn invalidate_presentation(&mut self) {
+        self.horizontal_drag = None;
+        self.invalidate_projection();
+    }
+
+    fn invalidate_projection(&mut self) {
         self.presentation_revision = self.presentation_revision.wrapping_add(1);
         self.shape_memo.get_mut().take();
     }
@@ -1188,7 +1207,7 @@ impl EditorState {
             search: None,
             table_hover_region: None,
             table_hover_cell: None,
-            is_selecting: false,
+            selection_pointer: None,
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
             last_edit: EditKind::Other,
@@ -1217,8 +1236,7 @@ impl EditorState {
             code_lang_menu: None,
             code_lang_scroll: ScrollHandle::new(),
             code_langs: Vec::new(),
-            image_resize: None,
-            table_col_resize: None,
+            horizontal_drag: None,
             table_resize_hover: None,
             shape_memo: std::cell::RefCell::new(None),
             scan_cache: std::cell::RefCell::new(None),
@@ -1232,7 +1250,6 @@ impl EditorState {
             line_drag: None,
             grip_hover_row: None,
             table_scroll_x: std::collections::HashMap::new(),
-            table_thumb_drag: None,
             grip_inset: px(0.),
             content_gen: 0,
             index: Default::default(),
@@ -3458,22 +3475,29 @@ impl EditorState {
             cx.notify();
             return;
         }
-        if self.displayed_layout(window).is_none() {
+        let Some(stamp) = self.displayed_layout(window) else {
             cx.notify();
             return;
-        }
+        };
         // A press on an image's corner grip starts a resize drag — this takes
         // precedence over placing the caret on the image row (which the press
         // would otherwise do). The image keeps its bounds; the drag previews a new
         // width and release writes `{width=N}` (see on_mouse_move / on_mouse_up).
         if let Some((line, width)) = self.grip_at(event.position) {
-            self.image_resize = Some(ImageResize {
-                line,
-                start_width: width,
-                start_x: event.position.x,
-                width,
+            let Some(bounds) = self.layout.last_bounds else {
+                return;
+            };
+            let max_width = f32::from(bounds.size.width - self.line_inset(line)).max(IMG_MIN_W);
+            self.horizontal_drag = Some(HorizontalDrag {
+                stamp,
+                grab_x: event.position.x,
+                initial: width,
+                target: DragTarget::Image {
+                    preview: ImageResize { line, width },
+                    max_width,
+                },
             });
-            self.is_selecting = false;
+            self.selection_pointer = None;
             self.menu = None;
             self.table_menu = None;
             self.image_menu = None;
@@ -3731,15 +3755,20 @@ impl EditorState {
         }
         // A press on a wide table's scroll thumb starts a thumb drag — the
         // table scrolls with the pointer (see `on_mouse_move`).
-        if let Some(&TableThumb { header, .. }) = self
+        if let Some(&TableThumb { header, factor, .. }) = self
             .layout
             .table_thumbs
             .iter()
             .find(|t| t.grab.contains(&event.position))
         {
             let sx = self.table_scroll_x.get(&header).copied().unwrap_or(0.);
-            self.table_thumb_drag = Some((header, event.position.x, sx));
-            self.is_selecting = false;
+            self.horizontal_drag = Some(HorizontalDrag {
+                stamp,
+                grab_x: event.position.x,
+                initial: sx,
+                target: DragTarget::Thumb { header, factor },
+            });
+            self.selection_pointer = None;
             cx.notify();
             return;
         }
@@ -3757,14 +3786,23 @@ impl EditorState {
                 self.autofit_table_col(header_row, col, window, cx);
                 return;
             }
-            self.table_col_resize = Some(TableColResize {
-                header_row,
-                col,
-                start_x: event.position.x,
-                orig: width,
-                width,
+            let Some(widths) = self.painted_column_widths(header_row) else {
+                return;
+            };
+            self.horizontal_drag = Some(HorizontalDrag {
+                stamp,
+                grab_x: event.position.x,
+                initial: width,
+                target: DragTarget::Column {
+                    preview: TableColResize {
+                        header_row,
+                        col,
+                        width,
+                    },
+                    widths,
+                },
             });
-            self.is_selecting = false;
+            self.selection_pointer = None;
             cx.notify();
             return;
         }
@@ -3788,7 +3826,7 @@ impl EditorState {
                 if self.math_block_at(row).is_some() || self.property_block_at(row).is_some() {
                     return;
                 }
-                self.is_selecting = false;
+                self.selection_pointer = None;
                 self.selected_range = self.word_range_at(offset).unwrap_or(offset..offset);
                 self.selection_reversed = false;
                 cx.notify();
@@ -3800,7 +3838,7 @@ impl EditorState {
                 if self.math_block_at(row).is_some() || self.property_block_at(row).is_some() {
                     return;
                 }
-                self.is_selecting = false;
+                self.selection_pointer = None;
                 let start = self.line_starts()[row];
                 self.selected_range = start..self.line_end(row);
                 self.selection_reversed = false;
@@ -3832,7 +3870,7 @@ impl EditorState {
                         return;
                     }
                 }
-                self.is_selecting = true;
+                self.selection_pointer = Some(event.position);
                 if event.modifiers.shift {
                     self.select_to(offset, cx);
                 } else {
@@ -3842,35 +3880,104 @@ impl EditorState {
         }
     }
 
-    fn on_mouse_up(&mut self, _: &MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
-        // End a gutter block drag: splice the block at the drop boundary.
-        if let Some((bs, be, t)) = self.line_drag.take() {
-            self.apply_line_drag(bs, be, t, cx);
-            cx.notify();
-            return;
+    fn image_resize(&self) -> Option<ImageResize> {
+        match &self.horizontal_drag.as_ref()?.target {
+            DragTarget::Image { preview, .. } => Some(*preview),
+            _ => None,
         }
-        // End an image-resize drag by persisting the rounded width as `{width=N}`
-        // in that image's source line (through the normal mutation path, so it
-        // joins the undo history + emits Changed); the next paint shows the saved
-        // size and the live override clears.
-        if let Some(resize) = self.image_resize.take() {
-            self.commit_image_resize(resize, cx);
-            cx.notify();
-            return;
+    }
+
+    fn table_col_resize(&self) -> Option<TableColResize> {
+        match &self.horizontal_drag.as_ref()?.target {
+            DragTarget::Column { preview, .. } => Some(*preview),
+            _ => None,
         }
-        // End a table scroll-thumb drag (the live offsets are already stored).
-        if self.table_thumb_drag.take().is_some() {
+    }
+
+    /// Calculate from the grip and constraints captured on press, including on release.
+    /// No hit test or frame is required between pointer samples.
+    fn track_horizontal_drag(
+        &mut self,
+        x: Pixels,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let Some(drag) = &mut self.horizontal_drag else {
+            return false;
+        };
+        if drag.stamp.viewport != window.viewport_size()
+            || drag.stamp.scale != window.scale_factor()
+            || drag.stamp.scroll_offset != self.viewport_scroll.as_ref().map(ScrollHandle::offset)
+        {
+            self.invalidate_presentation();
             cx.notify();
-            return;
+            return true;
         }
-        // End a column-border drag by persisting every column's width into the
-        // table marker's `cols=` list (one undo step, emits Changed).
-        if let Some(resize) = self.table_col_resize.take() {
-            self.commit_table_col_widths(resize, cx);
+        let dx = f32::from(x - drag.grab_x);
+        let (slot, value) = match &mut drag.target {
+            DragTarget::Image { preview, max_width } => (
+                &mut preview.width,
+                (drag.initial + dx).clamp(IMG_MIN_W, *max_width),
+            ),
+            DragTarget::Column { preview, .. } => {
+                (&mut preview.width, (drag.initial + dx).max(24.))
+            }
+            DragTarget::Thumb { header, factor } => (
+                self.table_scroll_x.entry(*header).or_default(),
+                (drag.initial + dx * *factor).max(0.),
+            ),
+        };
+        if *slot != value {
+            *slot = value;
+            self.invalidate_projection();
             cx.notify();
-            return;
         }
-        self.is_selecting = false;
+        true
+    }
+
+    fn finish_block_drag(
+        &mut self,
+        position: Point<Pixels>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some((first, last, _)) = self.line_drag.take() {
+            if self.displayed_layout(window).is_some() {
+                let target = self.snap_drop_boundary(self.drop_boundary_at(position));
+                self.apply_line_drag(first, last, target, cx);
+            }
+            cx.notify();
+        }
+    }
+
+    fn on_mouse_up(&mut self, event: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.finish_block_drag(event.position, window, cx);
+        if self.track_horizontal_drag(event.position.x, window, cx)
+            && let Some(drag) = self.horizontal_drag.take()
+        {
+            match drag.target {
+                DragTarget::Image { preview, .. }
+                    if preview.width.round() != drag.initial.round() =>
+                {
+                    self.commit_image_resize(preview, cx)
+                }
+                DragTarget::Column { preview, widths }
+                    if preview.width.round() != drag.initial.round() =>
+                {
+                    self.commit_table_col_widths(preview, widths, cx)
+                }
+                _ => {}
+            }
+            // The next layout uses the persisted width (or natural size after a no-op).
+            self.invalidate_projection();
+            cx.notify();
+        }
+        if let Some(last) = self.selection_pointer.take()
+            && last != event.position
+            && self.displayed_layout(window).is_some()
+        {
+            self.select_to(self.source_at_point(event.position, window), cx);
+        }
     }
 
     fn on_mouse_move(
@@ -3879,6 +3986,9 @@ impl EditorState {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.track_horizontal_drag(event.position.x, window, cx) {
+            return;
+        }
         if self.displayed_layout(window).is_none() {
             cx.notify();
             return;
@@ -3896,12 +4006,6 @@ impl EditorState {
             self.hovered_link = over_link.clone();
             cx.emit(EditorEvent::HoverLink(over_link));
         }
-        // While dragging an image's grip, track the pointer: the new width is the
-        // grab width plus the horizontal travel, floored at `IMG_MIN_W` and capped
-        // to the content width left of the image's inset (so a bulleted image's cap
-        // matches `block_img`, no snap-back on release, and it can't run off the
-        // page). The paint reads this live width for the dragged image (aspect
-        // preserved).
         // While dragging a block by its gutter grip, track the drop boundary
         // (snapped out of rendered regions); paint draws the indicator there.
         if let Some((bs, be, t)) = self.line_drag {
@@ -3912,56 +4016,8 @@ impl EditorState {
             }
             return;
         }
-        // While dragging a wide table's scroll thumb, track the pointer: thumb
-        // travel maps to content scroll through the committed factor.
-        if let Some((header, grab_x, start_sx)) = self.table_thumb_drag {
-            let factor = self
-                .layout
-                .table_thumbs
-                .iter()
-                .find(|t| t.header == header)
-                .map_or(0., |t| t.factor);
-            let sx = start_sx + f32::from(event.position.x - grab_x) * factor;
-            // Clamp at use like the wheel path — the paint clamps too, but a
-            // sane stored value keeps other consumers simple.
-            let sx = sx.max(0.);
-            if self.table_scroll_x.get(&header).copied().unwrap_or(0.) != sx {
-                self.invalidate_presentation();
-                self.table_scroll_x.insert(header, sx);
-                cx.notify();
-            }
-            return;
-        }
-        // While dragging a table column's border, track the pointer: the new
-        // width is the grab width plus the travel, floored so the column can't
-        // vanish. Shaping applies it live (see `table_column_widths`).
-        if let Some(resize) = self.table_col_resize {
-            let dx = f32::from(event.position.x - resize.start_x);
-            let width = (resize.orig + dx).max(24.);
-            if let Some(r) = self.table_col_resize.as_mut() {
-                r.width = width;
-            }
-            self.invalidate_presentation();
-            cx.notify();
-            return;
-        }
-        if let Some(resize) = self.image_resize {
-            let avail = self
-                .layout
-                .last_bounds
-                .map_or(f32::MAX, |b| f32::from(b.size.width))
-                - f32::from(self.line_inset(resize.line));
-            let max_w = avail.max(IMG_MIN_W);
-            let dx = f32::from(event.position.x - resize.start_x);
-            let width = (resize.start_width + dx).clamp(IMG_MIN_W, max_w);
-            if let Some(r) = self.image_resize.as_mut() {
-                r.width = width;
-            }
-            self.invalidate_presentation();
-            cx.notify();
-            return;
-        }
-        if self.is_selecting {
+        if self.selection_pointer.is_some() {
+            self.selection_pointer = Some(event.position);
             let offset = self.source_at_point(event.position, window);
             self.select_to(offset, cx);
             return;
@@ -4781,11 +4837,9 @@ impl EditorState {
     }
 
     fn invalidate_content(&mut self) {
-        self.image_resize = None;
-        self.table_col_resize = None;
-        self.table_thumb_drag = None;
+        self.horizontal_drag = None;
         self.line_drag = None;
-        self.is_selecting = false;
+        self.selection_pointer = None;
         self.content_gen += 1;
         self.index.take();
         self.shape_memo.get_mut().take();
@@ -7894,5 +7948,7 @@ mod tests {
 #[cfg(test)]
 mod remediation_tests;
 
+#[cfg(test)]
+mod gesture_tests;
 #[cfg(test)]
 mod layout_tests;

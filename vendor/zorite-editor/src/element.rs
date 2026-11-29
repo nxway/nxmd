@@ -202,8 +202,8 @@ impl Element for EditorElement {
                     }),
                     sf,
                     selection,
-                    editor.image_resize,
-                    editor.table_col_resize,
+                    editor.image_resize(),
+                    editor.table_col_resize(),
                     &scan,
                     &editor.shape_caches,
                     editor.shape_band.get().map(|(a, b)| (px(a), px(b))),
@@ -310,7 +310,7 @@ impl Element for EditorElement {
         let focused = editor.focus_handle.is_focused(window);
         // The active image-resize drag (if any), so a dragged image's grip hitbox
         // tracks its live preview size (copied out — `editor` stays borrowed below).
-        let image_resize = editor.image_resize;
+        let image_resize = editor.image_resize();
         let style = window.text_style();
         let font = style.font();
         let font_size = style.font_size.to_pixels(window.rem_size());
@@ -417,8 +417,8 @@ impl Element for EditorElement {
                 }),
                 sf,
                 selection,
-                editor.image_resize,
-                editor.table_col_resize,
+                editor.image_resize(),
+                editor.table_col_resize(),
                 &editor.scan_data(),
                 &editor.shape_caches,
                 editor.shape_band.get().map(|(a, b)| (px(a), px(b))),
@@ -880,7 +880,7 @@ impl Element for EditorElement {
         let mut row_aff: Option<TableAffordance> = None;
         let mut col_aff: Option<TableAffordance> = None;
         let mut col_resize_grips: Vec<ColResizeGrip> = Vec::new();
-        let dragging_col = editor.table_col_resize;
+        let dragging_col = editor.table_col_resize();
         let mut caret_cell: Option<(Bounds<Pixels>, Hsla)> = None;
         let caret_pos = editor.caret_table_cell_pos();
         let mut tbl_top: Option<Pixels> = None;
@@ -1413,7 +1413,7 @@ impl Element for EditorElement {
             .markdown_style
             .as_ref()
             .map_or(text_color, |s| s.link);
-        let image_resize = self.editor.read(cx).image_resize;
+        let image_resize = self.editor.read(cx).image_resize();
         // Window-space bounds of each painted image + its logical line, collected
         // for the next frame's grip hit-testing (committed below).
         let mut image_rects: Vec<(usize, Bounds<Pixels>)> = Vec::new();
@@ -2061,7 +2061,7 @@ impl Element for EditorElement {
         // Column-resize grips: a resize cursor over each border band; the
         // hovered/dragged border draws in the accent color.
         let mut table_col_resize_rects: Vec<(Bounds<Pixels>, usize, usize, f32)> = Vec::new();
-        let dragging = self.editor.read(cx).table_col_resize;
+        let dragging = self.editor.read(cx).table_col_resize();
         for gr in &prepaint.col_resize_grips {
             window.set_cursor_style(CursorStyle::ResizeLeftRight, &gr.hit);
             table_col_resize_rects.push((gr.band, gr.header_row, gr.col, gr.width));
@@ -2156,7 +2156,7 @@ impl Element for EditorElement {
                         }
                         let (bs, be) = ed.drag_block_rows(row);
                         ed.line_drag = Some((bs, be, bs));
-                        ed.is_selecting = false;
+                        ed.selection_pointer = None;
                         ed.menu = None;
                         cx.notify();
                     });
@@ -2216,10 +2216,7 @@ impl Element for EditorElement {
             window.on_mouse_event(move |e: &MouseUpEvent, phase, _w, cx| {
                 if phase == gpui::DispatchPhase::Bubble && e.button == MouseButton::Left {
                     editor.update(cx, |ed, cx| {
-                        if let Some((bs, be, t)) = ed.line_drag.take() {
-                            ed.apply_line_drag(bs, be, t, cx);
-                            cx.notify();
-                        }
+                        ed.finish_block_drag(e.position, _w, cx);
                     });
                 }
             });

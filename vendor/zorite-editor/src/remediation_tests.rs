@@ -15,7 +15,7 @@ fn with_editor(
     editor.update(cx, f).unwrap();
 }
 
-fn count_durable_events(
+pub(super) fn count_durable_events(
     editor: gpui::WindowHandle<EditorState>,
     cx: &mut gpui::TestAppContext,
 ) -> (std::rc::Rc<std::cell::Cell<usize>>, gpui::Subscription) {

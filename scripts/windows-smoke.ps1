@@ -420,6 +420,7 @@ try {
     . "$PSScriptRoot/windows-images-smoke.ps1"
     . "$PSScriptRoot/windows-editor-smoke.ps1"
     . "$PSScriptRoot/windows-selection-smoke.ps1"
+    . "$PSScriptRoot/windows-gesture-smoke.ps1"
     # Save a screenshot of the actual native UI for visual review.
     $bounds=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $bitmap=[System.Drawing.Bitmap]::new($bounds.Width,$bounds.Height)

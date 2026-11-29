@@ -826,22 +826,30 @@ impl EditorState {
         };
         // Ceil: the marker serializes widths as whole px (`w.round()`), and a
         // fraction-of-a-pixel shortfall wraps the widest cell's last word.
+        let Some(widths) = self.painted_column_widths(header_row) else {
+            return;
+        };
         self.commit_table_col_widths(
             TableColResize {
                 header_row,
                 col,
-                start_x: px(0.),
-                orig: 0.,
                 width: f32::from(w).ceil(),
             },
+            widths,
             cx,
         );
         cx.notify();
     }
 
+    pub(crate) fn painted_column_widths(&self, header: usize) -> Option<Vec<f32>> {
+        let row = self.layout.table_rows.get(header)?.as_ref()?;
+        Some(row.col_widths.iter().map(|w| f32::from(*w)).collect())
+    }
+
     pub(crate) fn commit_table_col_widths(
         &mut self,
         resize: TableColResize,
+        mut widths: Vec<f32>,
         cx: &mut Context<Self>,
     ) {
         let Some(region) = self
@@ -853,19 +861,10 @@ impl EditorState {
         else {
             return;
         };
-        // The header row's committed display widths already carry the live drag.
-        let Some(t) = self
-            .layout
-            .table_rows
-            .get(resize.header_row)
-            .and_then(Option::as_ref)
-        else {
+        let Some(w) = widths.get_mut(resize.col) else {
             return;
         };
-        let mut widths: Vec<f32> = t.col_widths.iter().map(|w| f32::from(*w)).collect();
-        if let Some(w) = widths.get_mut(resize.col) {
-            *w = resize.width.max(24.);
-        }
+        *w = resize.width.max(24.);
         let marker = zorite_markdown::syntax::table_marker_text(region.style, Some(&widths));
         self.rewrite_table_marker(&region, marker, cx);
     }
@@ -1566,8 +1565,6 @@ pub(crate) fn paint_table_pill(
 pub(crate) struct TableColResize {
     pub(crate) header_row: usize,
     pub(crate) col: usize,
-    pub(crate) start_x: Pixels,
-    pub(crate) orig: f32,
     pub(crate) width: f32,
 }
 
