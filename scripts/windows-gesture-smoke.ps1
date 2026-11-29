@@ -10,7 +10,6 @@ Open-EditorFixture 0 '01 Gestures.md'
 Wait-ImageCondition { (Color-Pixels 255 0 255) -gt 200 } 'Gesture fixture image never painted'
 Add-Type -ReferencedAssemblies System.Drawing.Common,System.Drawing.Primitives -TypeDefinition @'
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 public static class GestureGeometry {
     // The magenta rectangle establishes the editor origin and the physical
@@ -24,17 +23,23 @@ public static class GestureGeometry {
             }
         if(right<left)throw new Exception("Missing magenta image");
         double scale=(right-left+1)/100.0;
-        var centers=new List<int>();
-        int first=-1;
-        for(int y=Math.Max(0,oy+65);y<top;y++){
+        // Scan upward from the image, stopping above row one. The window
+        // toolbar and tab labels can also intersect this x range.
+        var centers=new int[4];
+        int count=0,last=-1;
+        for(int y=top-1;y>=Math.Max(0,oy+65) && count<4;y--){
             int ink=0;
             for(int x=left+2;x<left+45;x++){
                 var c=b.GetPixel(x,y); if(c.G>130 && c.R>115)ink++;
             }
-            if(ink>=2 && first<0)first=y;
-            if(ink<2 && first>=0){centers.Add((first+y-1)/2);first=-1;}
+            if(ink>=2 && last<0)last=y;
+            if(ink<2 && last>=0){centers[3-count++]=(last+y+1)/2;last=-1;}
         }
-        if(centers.Count!=4)throw new Exception("Expected four text rows above image, found "+centers.Count);
+        if(count!=4)throw new Exception("Expected four text rows above image, found "+count);
+        for(int i=1;i<4;i++){
+            double height=(centers[i]-centers[i-1])/scale;
+            if(height<18 || height>35)throw new Exception("Unexpected fixture row height "+height);
+        }
         int edge=left+(int)Math.Round(142*scale),run=0;
         for(int y=bottom+2;y<Math.Min(bottom+180,b.Height);y++){
             bool rail=false;
@@ -60,7 +65,7 @@ function Hover-Gesture([int]$X,[int]$Y) {
 function Check-GestureBytes([string]$Expected,[string]$Label) {
     $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Expected)))
     Wait-ImageCondition { (Read-SmokeSnapshot $gestureFile -Hash) -ceq $hash } $Label
-    "$Label SHA256=$hash" | Add-Content (Join-Path $resultDir 'gesture-results.txt')
+    "$Label SHA256=$hash" | Tee-Object -FilePath (Join-Path $resultDir 'gesture-results.txt') -Append
 }
 $origin=[NativeSmoke]::ScreenPoint($mainWindow,0,0)
 $frame=Capture-Images 'gesture-fixture.png'
