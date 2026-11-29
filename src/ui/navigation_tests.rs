@@ -400,3 +400,34 @@ fn internal_alias_reuses_local_tab_and_outside_link_is_rejected(cx: &mut TestApp
         })
         .unwrap();
 }
+
+#[gpui::test]
+fn revisit_offscreen_wrapped_paragraph(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let head = "first\n".repeat(185);
+    let src = format!("{head}{}done\nend", "long Ж🙂 ".repeat(330));
+    fs::write(f.dir.path().join("vault/wrap.md"), &src).unwrap();
+    let target = src.find("done").unwrap();
+    let version = f
+        .view
+        .update(cx, |s, w, cx| {
+            let i = s.navigate(s.document("wrap.md".into()), w, cx).unwrap().tab;
+            s.live_document(i, cx).unwrap()
+        })
+        .unwrap();
+    for at in [target, 0, target, 0, target] {
+        let receipt = f.jump(version.at(at), cx);
+        f.frames(cx, &receipt);
+        assert_eq!(receipt.status(), JumpStatus::Visible, "{at}");
+        f.view
+            .update(cx, |s, _, cx| {
+                let e = s.tabs[s.active].editor().unwrap().read(cx);
+                assert!(
+                    s.document_scroll
+                        .bounds()
+                        .contains(&e.bounds_for_offset(at).unwrap().center())
+                );
+            })
+            .unwrap();
+    }
+}

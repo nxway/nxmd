@@ -56,15 +56,27 @@ impl EditorState {
             return RevealResult::Unavailable;
         }
         let viewport = scroll.bounds();
-        let Some(caret) = self.bounds_for_offset(offset) else {
-            return RevealResult::Unavailable;
-        };
-        let dy = if caret.top() < viewport.top() {
-            viewport.top() - caret.top()
-        } else if caret.bottom() > viewport.bottom() {
-            viewport.bottom() - caret.bottom()
+        let caret = self.bounds_for_offset(offset);
+        let dy = if let Some(caret) = caret {
+            if caret.top() < viewport.top() {
+                viewport.top() - caret.top()
+            } else if caret.bottom() > viewport.bottom() {
+                viewport.bottom() - caret.bottom()
+            } else {
+                px(0.)
+            }
         } else {
-            px(0.)
+            // Outside the shaping band a cached row can have only its height.
+            // Bring the row into the viewport, then require a real caret on
+            // the following publication before acknowledging this location.
+            let Some(top) = self.offset_screen_top(offset) else {
+                return RevealResult::Unavailable;
+            };
+            let bottom = top + self.line_h(row) * self.row_span(row) as f32;
+            if top <= viewport.bottom() && bottom >= viewport.top() {
+                return RevealResult::Unavailable;
+            }
+            viewport.top() - top
         };
         if dy != px(0.) {
             let old = scroll.offset();
@@ -76,6 +88,9 @@ impl EditorState {
             cx.notify();
             return RevealResult::AwaitPaint;
         }
+        let Some(caret) = caret else {
+            return RevealResult::Unavailable;
+        };
         if let Some(result) = self.reveal_table_x(row, caret.left(), cx) {
             return result;
         }
