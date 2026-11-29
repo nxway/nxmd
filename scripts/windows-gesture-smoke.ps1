@@ -72,8 +72,20 @@ $frame=Capture-Images 'gesture-fixture.png'
 try { $g=[GestureGeometry]::Locate($frame,$origin[0],$origin[1]) } finally { $frame.Dispose() }
 function Resize-Gesture([int]$X,[int]$Y,[string]$Before,[string]$After) {
     Hover-Gesture $X $Y
-    # Wait for the actual painted grip to install the horizontal resize cursor.
-    Wait-ImageCondition { [GestureCursor]::IsResize() } "Resize grip unavailable at $X,$Y"
+    # Both the image grip and the hovered column border paint the theme accent.
+    # Observe the app's frame directly. A Windows session may use a custom cursor.
+    Wait-ImageCondition {
+        $frame=Capture-Images ''
+        try {
+            $p=[NativeSmoke]::ScreenPoint($mainWindow,$X,$Y)
+            $hit=0
+            for ($dx=-2;$dx -le 2;$dx++) {
+                $pixel=$frame.GetPixel($p[0]+$dx,$p[1])
+                if ($pixel.G -gt 145 -and $pixel.R -gt 95 -and $pixel.G -gt $pixel.R -and $pixel.G -gt $pixel.B) {$hit++}
+            }
+            $hit -ge 1
+        } finally {$frame.Dispose()}
+    } "Resize grip did not paint at $X,$Y"
     Send-GesturePoint 0x201 $X $Y 1
     Send-GesturePoint 0x200 ($X+5) $Y 1
     Send-GesturePoint 0x200 ($X+10) $Y 1
@@ -82,16 +94,6 @@ function Resize-Gesture([int]$X,[int]$Y,[string]$Before,[string]$After) {
     [System.Windows.Forms.SendKeys]::SendWait('^z')
     Check-GestureBytes $gestureSource "Undo $After"
 }
-Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class GestureCursor {
-    [StructLayout(LayoutKind.Sequential)] struct Info { public int size,flags; public IntPtr cursor; public int x,y; }
-    [DllImport("user32.dll")] static extern bool GetCursorInfo(ref Info i);
-    [DllImport("user32.dll")] static extern IntPtr LoadCursor(IntPtr h,IntPtr resource);
-    public static bool IsResize() { var i=new Info(); i.size=Marshal.SizeOf(i); return GetCursorInfo(ref i) && i.cursor==LoadCursor(IntPtr.Zero,(IntPtr)32644); }
-}
-'@
 Resize-Gesture $g[0] $g[1] 'width=100' 'width=160'
 Resize-Gesture $g[2] $g[3] 'cols=120,100' 'cols=180,100'
 
