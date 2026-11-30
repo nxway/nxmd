@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-11-30 · Revision 4
+Updated: 2026-12-01 · Revision 5
 
 **Your notes. Your files. Your machine.**
 
@@ -38,7 +38,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | ID | Milestone | State | Depends on |
 | --- | --- | --- | --- |
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
-| F2 | Portable by Design | ACTIVE | F1 |
+| F2 | Portable by Design | BLOCKED | F1 |
 | F3 | Responsive tables integration | PLANNED | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
@@ -61,7 +61,7 @@ Exit: acceptance decision with exact SHA, regression evidence, successful main v
 
 ### F2 — Portable by Design
 
-F2 implementation uses `data/profile/` for the atomically importable session and recovery set, `data/logs/` for diagnostics, and one editor lock per installation. The branch is awaiting independent acceptance. [Portable storage, migration and rollback](docs/portable.md)
+F2 implementation uses `data/profile/` for the atomically importable session and recovery set, `data/logs/` for diagnostics, and one editor lock per installation. Independent acceptance returned FAIL on the Windows recovery startup gate. See F2-IA-01 below. [Portable storage, migration and rollback](docs/portable.md)
 
 The F1 baseline resolves the session path from `LOCALAPPDATA` when available. F2 establishes one application-owned writable data root, resolved from the executable directory (not the current working directory), e.g. `nxmd/data/`. Route session/config, logs, recovery and future caches/settings through this root. Keep the image cache in RAM unless a later measured need justifies persistent storage. Do not automatically fall back to AppData, Temp or other profile directories when the root is unwritable. Define a visible, safe failure path before editing; preserve recovery guarantees.
 
@@ -171,6 +171,8 @@ Status vocabulary: PLANNED / ACTIVE / BLOCKED / ACCEPTANCE / MERGED / DONE. A ca
 | --- | --- | --- |
 | P1 | At `a5ce8b4`, the Windows ownership test opened its own portable root as a vault. [Failing Windows run](https://github.com/nxway/nxmd/actions/runs/46498491852) | The vault used a canonical path while the stored data root retained the caller’s spelling. Canonicalize both before the boundary check. Retain the original assertion and add Windows alternate-case and junction coverage. |
 
+**F2-IA-01 · P1 · BLOCKED** — On candidate `03f59ee0a78d3245c212a57b18225b1c4cdf3140`, allow file creation in `data/profile/recovery-v1` and deny child-directory creation before launch. The production executable opened the editor. It accepted an edit from `before` to `beforex`, then failed to checkpoint or save it. Close was vetoed. After forced termination, the original note reopened with zero drafts. Restoring directory creation let the same binary save `beforey`. This violates F2’s pre-edit recovery gate. Require a preflight that exercises the actual per-document recovery slot and checkpoint operations, then repeat the split-permission and writable controls. [Independent native Windows reproduction and receipt](https://github.com/nxway/nxmd/actions/runs/46512469954)
+
 ## Revision log
 
 | Date | Revision | Change |
@@ -179,3 +181,4 @@ Status vocabulary: PLANNED / ACTIVE / BLOCKED / ACCEPTANCE / MERGED / DONE. A ca
 | 2026-11-30 | 2 | Recorded governance adoption on main and the independent Stage 3 PASS at `0b1cdc3`. Stage 3 merge approval and post-merge CI remain open. |
 | 2026-11-30 | 3 | Closed F1 after the authorized Stage 3 merge at `b907631` passed [Windows validation](https://github.com/nxway/nxmd/actions/runs/46484391514) and [native dialog validation](https://github.com/nxway/nxmd/actions/runs/46486860436). F2 remains planned. |
 | 2026-11-30 | 4 | Owner authorized F2 on its dedicated branch from `7d4f6b5bad05eb145c727f89445bbcdee2457a95`. Independent acceptance and merge approval remain required. |
+| 2026-12-01 | 5 | Recorded independent F2 FAIL on the review branch. F2 is blocked by F2-IA-01 pending correction and retest. F1 is closed and F3 remains planned. |
