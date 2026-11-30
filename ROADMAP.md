@@ -165,6 +165,12 @@ For each implementation milestone:
 
 Status vocabulary: PLANNED / ACTIVE / BLOCKED / ACCEPTANCE / MERGED / DONE. A candidate with passing CI is not MERGED; a merged branch with validation still pending is not DONE. Historical accepted stages remain closed unless a confirmed regression reopens them.
 
+### F2 implementation findings
+
+| Severity | Affected commit and reproduction | Impact and correction |
+| --- | --- | --- |
+| P1 | At `a5ce8b4`, the Windows ownership test opened its own portable root as a vault. [Failing Windows run](https://github.com/nxway/nxmd/actions/runs/46498491852) | The vault used a canonical path while the stored data root retained the caller’s spelling. Canonicalize both before the boundary check. Retain the original assertion and add Windows alternate-case and junction coverage. |
+
 ## Revision log
 
 | Date | Revision | Change |

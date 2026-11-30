@@ -61,6 +61,8 @@ pub struct Portable {
 impl Portable {
     pub fn acquire(root: PathBuf) -> Result<Self> {
         directory(&root)?;
+        // Compare vaults and the data directory in the same canonical namespace.
+        let root = dunce::canonicalize(root)?;
         let path = root.join("instance.lock");
         optional_file(&path)?;
         let mut options = File::options();
@@ -276,7 +278,10 @@ mod tests {
         let root = temp.path().join("Portable 東京");
         let a = Portable::acquire(root.clone())?;
         let path = a.prepare()?;
-        assert_eq!(path, root.join("profile/session.json"));
+        assert_eq!(
+            path,
+            dunce::canonicalize(&root)?.join("profile/session.json")
+        );
         assert!(Portable::acquire(root.clone()).is_err());
         assert!(a.open_vault(&root).is_err());
         assert!(a.open_vault(temp.path()).is_err());
@@ -396,6 +401,30 @@ mod tests {
         );
         assert_eq!(fs::read_dir(destination)?.count(), 0);
         assert_eq!(fs::read(source.join("session.json"))?, b"{}");
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn junction_and_alternate_case_cannot_open_data_as_a_vault() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path().join("Data");
+        let p = Portable::acquire(root.clone())?;
+        let session = p.prepare()?;
+        let alias = temp.path().join("alias");
+        let status = Command::new("cmd")
+            .args(["/c", "mklink", "/J"])
+            .arg(&alias)
+            .arg(&root)
+            .status()?;
+        assert!(status.success());
+        assert!(p.open_vault(&alias).is_err());
+        assert!(p.open_vault(&alias.join("profile")).is_err());
+        assert!(p.open_vault(&temp.path().join("DATA")).is_err());
+        assert_eq!(
+            session.parent().unwrap(),
+            dunce::canonicalize(alias.join("profile"))?
+        );
         Ok(())
     }
 
