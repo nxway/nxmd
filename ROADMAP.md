@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 7
+Updated: 2026-12-01 · Revision 8
 
 **Your notes. Your files. Your machine.**
 
@@ -24,6 +24,7 @@ Verified remote state on 2026-11-30:
 | Architecture Stage 2 — Layout contract | Merged | `3f19790e9ef4425ebaa156039fc37daebd5b3229` (accepted implementation baseline) |
 | Roadmap and working rules | MERGED; main Windows validation passed | `1a07d6f65649a53e8525e7d688ec943599ad4757` |
 | Architecture Stage 3 — Navigation contract | MERGED — independent PASS and main Windows validation passed | `architecture/stage-3-navigation-contract` at `0b1cdc31cb8f6e6373e4fba27f07985b6c9b4193` |
+| F2 — Portable by Design | DONE | Accepted candidate `b4ba0b5` and acceptance record `7f4d1ad` integrated on main. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835) |
 | Responsive table fixes | Deferred to F3 | `fix/responsive-markdown-tables` at `d9c90b0d59b368fece1165f8c1615f47d3c22305` |
 | Old release-preparation branch | Historical candidate | `release/prepare-v0.3.0-alpha` at `714230b53fbe84cf37e70dc6e439b7b60cc1f26c` |
 
@@ -38,7 +39,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | ID | Milestone | State | Depends on |
 | --- | --- | --- | --- |
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
-| F2 | Portable by Design | ACCEPTANCE | F1 |
+| F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | PLANNED | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
@@ -61,7 +62,9 @@ Exit: acceptance decision with exact SHA, regression evidence, successful main v
 
 ### F2 — Portable by Design
 
-F2 implementation uses `data/profile/` for the atomically importable session and recovery set, `data/logs/` for diagnostics, and one editor lock per installation. Final independent retest returned PASS on `b4ba0b577860ec3a50e460189bc98c94715ea27c`. F2 awaits owner authorization to merge and subsequent validation on main. See F2-IA-01 below. [Portable storage, migration and rollback](docs/portable.md)
+F2 implementation uses `data/profile/` for the atomically importable session and recovery set, `data/logs/` for diagnostics, and one editor lock per installation. Final independent retest returned PASS on `b4ba0b577860ec3a50e460189bc98c94715ea27c`. F2 is DONE. The owner-authorized fast-forward integrated the acceptance record at `7f4d1ad085b2d62c0897ca9e3c726ef3454c6bc0`. The only change relative to the accepted candidate was this roadmap. Both main workflows passed on the integrated SHA. The release package and native dialog receipt identify the same Windows x64 executable. F3 remains planned and requires separate owner authorization. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835)
+
+See F2-IA-01 below. [Portable storage, migration and rollback](docs/portable.md)
 
 The F1 baseline resolves the session path from `LOCALAPPDATA` when available. F2 establishes one application-owned writable data root, resolved from the executable directory (not the current working directory), e.g. `nxmd/data/`. Route session/config, logs, recovery and future caches/settings through this root. Keep the image cache in RAM unless a later measured need justifies persistent storage. Do not automatically fall back to AppData, Temp or other profile directories when the root is unwritable. Define a visible, safe failure path before editing; preserve recovery guarantees.
 
@@ -190,3 +193,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 5 | Recorded independent F2 FAIL on the review branch. F2 is blocked by F2-IA-01 pending correction and retest. F1 is closed and F3 remains planned. |
 | 2026-12-01 | 6 | Submitted the F2-IA-01 startup correction and retained its original Windows reproduction. Independent retest and merge authorization remain open. |
 | 2026-12-01 | 7 | Recorded final independent F2 PASS on `b4ba0b5` and closed F2-IA-01. Merge authorization and post-merge Windows validation remain pending. F3 remains planned. |
+| 2026-12-01 | 8 | Closed F2 after the authorized fast-forward from `7d4f6b5` to `7f4d1ad`. Verified package provenance, the recovery startup regression and native dialogs on main. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835) |
