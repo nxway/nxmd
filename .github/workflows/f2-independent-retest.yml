@@ -1,0 +1,52 @@
+name: F2 final independent packaged retest
+on:
+  push:
+    branches: [acceptance/f2-retest-probes-b4ba0b5]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retest:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    env:
+      CANDIDATE_SHA: b4ba0b577860ec3a50e460189bc98c94715ea27c
+      EXE_SHA256: e105eedba475f24d79d57476f17d668e715cf038ad1a52bdd038df6ddd3bcd19
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 45f6c392bc497d34c731c4a84bbcb670e2fbbbc2
+          path: original
+      - uses: actions/checkout@v4
+        with:
+          ref: b4ba0b577860ec3a50e460189bc98c94715ea27c
+          path: candidate-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46522285750
+          name: nxmd-windows-x64-b4ba0b577860ec3a50e460189bc98c94715ea27c
+          path: packaged
+      - name: Replay the independent rejection probe on the pinned executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ((Get-FileHash packaged/nxmd.exe).Hash -ine $env:EXE_SHA256 -or
+              (Get-Content packaged/commit.txt -Raw).Trim() -cne $env:CANDIDATE_SHA) {throw 'Wrong executable'}
+          $original=Get-Content original/scripts/acceptance/f2-recovery-acl.ps1 -Raw
+          # Only the two old provenance pins change. Execute all original assertions.
+          $original.Replace('03f59ee0a78d3245c212a57b18225b1c4cdf3140',$env:CANDIDATE_SHA).Replace('84d6058866a7240ba0e0215dbf54414d7c94e84c12808e6391d9b77033dbafed',$env:EXE_SHA256) | Set-Content replay.ps1 -Encoding utf8NoBOM
+          ./replay.ps1 -Package packaged
+          $r=Get-Content f2-acceptance.json -Raw | ConvertFrom-Json
+          if ($r.result -cne 'Refused before editing' -or $r.reopened -cne 'before' -or $r.drafts_after_restart -ne 0 -or $r.writable_control -cne 'beforey') {throw 'Original control result mismatch'}
+      - name: Repeat pending-draft, clean restart and crash controls in a second installation
+        shell: pwsh
+        run: ./candidate-source/scripts/acceptance/f2-recovery-acl.ps1 -Package packaged -ExpectedCommit $env:CANDIDATE_SHA
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f2-independent-retest-receipts
+          path: |
+            f2-acceptance.json
+            smoke-results/portable/f2-acceptance.json
+          if-no-files-found: error
