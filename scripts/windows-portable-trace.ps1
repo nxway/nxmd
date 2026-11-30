@@ -2,6 +2,7 @@
 param([Parameter(Mandatory)][string]$Executable, [string]$ResultDirectory='smoke-results/portable')
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/windows-portable-copy.ps1"
+. "$PSScriptRoot/windows-portable-procmon.ps1"
 Add-Type -AssemblyName System.Windows.Forms
 $result=(New-Item -ItemType Directory -Force $ResultDirectory).FullName
 $scratch=Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
@@ -18,7 +19,9 @@ $name='nxmd-f2-'+[Guid]::NewGuid().ToString('N')
 $etl=Join-Path $scratch 'events.etl'
 $started=$false
 $p=$null
+$monitor=$null
 try {
+    $monitor=Start-PortableMonitor $scratch $result
     # logman accepts one -p option. A provider file enables both kernel providers in one session.
     $providers=Join-Path $scratch 'providers.txt'
     @('Microsoft-Windows-Kernel-File 0xffffffffffffffff 5','Microsoft-Windows-Kernel-Registry 0xffffffffffffffff 5') |
@@ -46,6 +49,11 @@ try {
     & logman stop $name -ets *> (Join-Path $result 'trace-stop.txt')
     if ($LASTEXITCODE) {throw 'ETW session failed to flush'}
     $started=$false
+    if ($monitor) {
+        $tool=$monitor
+        $monitor=$null
+        Save-PortableMonitor $tool $scratch $result $p.Id
+    }
     # Retain this PID only. Registry operations and file mapping/open/write events carry
     # different payloads. Keep the original named fields for independent interpretation.
     $events=@(Get-WinEvent -Path $etl -Oldest -FilterXPath "*[System[Execution[@ProcessID=$($p.Id)]]]" -ErrorAction SilentlyContinue)
@@ -65,6 +73,7 @@ try {
         Set-Content (Join-Path $result 'trace-status.txt')
 } finally {
     if ($p -and !$p.HasExited) {$p.Kill();$p.WaitForExit()}
+    if ($monitor) {Invoke-MonitorCommand $monitor '/Terminate' 30}
     if ($started) {& logman stop $name -ets | Out-Null}
     $env:LOCALAPPDATA=$prior
     Remove-Item -LiteralPath $scratch -Recurse -Force
