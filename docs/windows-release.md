@@ -23,7 +23,7 @@ cargo test --locked --release --bin nxmd
 ./scripts/windows-smoke.ps1 -Executable ./target/release/nxmd.exe
 ```
 
-The smoke test uses a temporary vault and isolated LOCALAPPDATA. It checks native window creation, responsiveness, typing and selection undo/redo, targeted context actions, mouse/middle tab closing, external-conflict close protection, unchanged note bytes and graceful exit. It also exercises native bitmap clipboard import, automatic image discovery, image tabs and restart, corrupt-image errors, standard/Obsidian image painting, source preservation and a large image directory. It does not certify IME, Windows shell drag-and-drop or exhaustive editing correctness. No personal vault is used.
+The smoke test uses a temporary vault and a disposable portable executable directory. It checks native window creation, responsiveness, typing and selection undo/redo, targeted context actions, mouse/middle tab closing, external-conflict close protection, unchanged note bytes and graceful exit. It also exercises native bitmap clipboard import, automatic image discovery, image tabs and restart, corrupt-image errors, standard/Obsidian image painting, source preservation and a large image directory. It does not certify IME, Windows shell drag-and-drop or exhaustive editing correctness. No personal vault is used.
 
 `artifacts/` contains the executable, its SHA-256 digest, commit, compiler/runner details, native import report and Windows Rust dependency tree. Workflow logs contain compilation and test output. Source licenses are retained; the package includes nxmd and direct editor attribution. Full transitive redistribution notices should be audited before public distribution.
 
@@ -34,13 +34,13 @@ prompt APIs. On Windows, GPUI owns the dialog, serializes requests and runs the
 modal loop on its dedicated COM apartment thread. nxmd no longer invokes rfd
 synchronously while a GPUI event handler holds application state.
 
-Diagnostic files are written per process under `%LOCALAPPDATA%\nxmd\logs`.
+Diagnostic files are written per process under `data/logs`.
 They include startup, dialog request/completion and error messages. Rust panics
 include a forced backtrace. A best-effort native unhandled-exception handler
 records the exception code to a pre-opened file without allocating, then leaves
 normal Windows crash handling in place. Forced termination, stack exhaustion or
 severe corruption cannot be guaranteed to produce a log. These files are local;
-they are not uploaded by the application. They are not automatically rotated.
+they are not uploaded by the application. Bounded retention runs at startup.
 
 The Windows smoke test exercises all six dialog entry points, accepts a vault
 and a new note through the real native dialogs, checks cancellation and owner

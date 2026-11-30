@@ -1,9 +1,9 @@
 # Exercise retention with a real live owner, fresh processes and an isolated
 # profile. Synthetic legacy archives use the historical nxmd header and name.
 $logProfile=New-Item -ItemType Directory (Join-Path $root 'log-profile')
-$priorProfile=$env:LOCALAPPDATA
+$exe=Copy-PortableExecutable $sourceExe $logProfile.FullName
 $priorDetail=$env:NXMD_DIAGNOSTICS
-$env:LOCALAPPDATA=$logProfile.FullName
+
 $env:NXMD_DIAGNOSTICS=$null
 $ownerProcess=$null
 try {
@@ -12,7 +12,7 @@ try {
     $deadline=[DateTime]::UtcNow.AddSeconds(25)
     do {Start-Sleep -Milliseconds 100;$ownerProcess.Refresh()} until ($ownerProcess.MainWindowHandle -ne 0 -or $ownerProcess.HasExited -or [DateTime]::UtcNow -gt $deadline)
     if ($ownerProcess.MainWindowHandle -eq 0) {throw 'Log owner did not open its window'}
-    $logDir=Join-Path $logProfile 'nxmd/logs'
+    $logDir=Join-Path $logProfile 'data/logs'
     $ownerLog=@(Get-ChildItem $logDir -Filter "*-$($ownerProcess.Id).log")
     if ($ownerLog.Count -ne 1) {throw 'Missing active instance log'}
     $now=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
@@ -25,7 +25,7 @@ try {
     [IO.File]::WriteAllText($old,$stampHeader,$utf8)
     $unknown=Join-Path $logDir 'nxmd-2-2147483647.log'
     [IO.File]::WriteAllText($unknown,'foreign',$utf8)
-    $recovery=New-Item -ItemType Directory -Force (Join-Path $logProfile 'nxmd/recovery-v1')
+    $recovery=New-Item -ItemType Directory -Force (Join-Path $logProfile 'data/profile/recovery-v1')
     $sentinel=Join-Path $recovery 'retention-sentinel'
     [IO.File]::WriteAllText($sentinel,'retain',$utf8)
     foreach ($n in 1..3) {
@@ -41,6 +41,5 @@ try {
     'PASS: active owner survives concurrent launches, old logs pruned, panic preserved, unrelated log and recovery sentinel intact.' | Tee-Object (Join-Path $resultDir 'retention-result.txt')
 } finally {
     if ($ownerProcess -and !$ownerProcess.HasExited) {$ownerProcess.Kill();$ownerProcess.WaitForExit()}
-    $env:LOCALAPPDATA=$priorProfile
     $env:NXMD_DIAGNOSTICS=$priorDetail
 }

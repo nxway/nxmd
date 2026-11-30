@@ -23,23 +23,12 @@ impl Default for Session {
     }
 }
 impl Session {
-    pub fn path() -> PathBuf {
-        std::env::var_os("LOCALAPPDATA")
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from))
-            .unwrap_or_else(|| {
-                PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".config")
-            })
-            .join("nxmd/session.json")
-    }
-    pub fn load() -> Self {
-        std::fs::read(Self::path())
-            .ok()
-            .and_then(|b| serde_json::from_slice(&b).ok())
-            .unwrap_or_default()
-    }
-    pub fn save(&self) -> anyhow::Result<()> {
-        self.save_to(&Self::path())
+    pub fn load(path: &std::path::Path) -> anyhow::Result<Self> {
+        match std::fs::read(path) {
+            Ok(bytes) => Ok(serde_json::from_slice(&bytes)?),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(e) => Err(e.into()),
+        }
     }
     pub fn save_to(&self, p: &std::path::Path) -> anyhow::Result<()> {
         use std::io::Write;

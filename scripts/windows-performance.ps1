@@ -57,6 +57,7 @@ $block=@'
 
 '@
 $mixed=($block+"`n")*120 + "`nEnd."
+. "$PSScriptRoot/windows-portable-copy.ps1"
 $previous=$env:LOCALAPPDATA
 $results=@()
 try {
@@ -68,9 +69,13 @@ try {
         Write-Host "Benchmark workload=$workload variant=$variant iteration=$iteration"
         [IO.File]::WriteAllText((Join-Path $vault 'Note 1.md'),$source,[Text.UTF8Encoding]::new($false))
         $exe=(Resolve-Path $(if($variant -eq 'baseline'){$Baseline}else{$Candidate})).Path
-        $config=New-Item -ItemType Directory -Force (Join-Path $root "$workload-$variant-$iteration/nxmd")
+        $trial=Join-Path $root "$workload-$variant-$iteration"
+        $exe=Copy-PortableExecutable $exe $trial
+        # The accepted historical baseline reads LOCALAPPDATA; the candidate reads beside its exe.
+        $env:LOCALAPPDATA=(New-Item -ItemType Directory (Join-Path $trial 'isolated-profile')).FullName
+        $profile=if ($variant -eq 'baseline') {Join-Path $env:LOCALAPPDATA 'nxmd'} else {Join-Path $trial 'data/profile'}
+        $config=New-Item -ItemType Directory -Force $profile
         @{vault=$vault.FullName;tabs=@('Note 1.md');active=0} | ConvertTo-Json | Set-Content (Join-Path $config 'session.json') -Encoding utf8NoBOM
-        $env:LOCALAPPDATA=Split-Path $config.FullName
         $watch=[Diagnostics.Stopwatch]::StartNew()
         $p=Start-Process $exe -PassThru
         try {

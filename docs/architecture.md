@@ -28,7 +28,7 @@ No HTTP client is initialized and no remote image loader is installed by nxmd. F
 
 On Windows a changed save uses a flushed same-directory temporary file and ReplaceFileW. It verifies the displaced and installed bytes. An ambiguous result retains the transaction for inspection and blocks another save over it. A note move validates the expected file identity and saved bytes on the rename handle, excludes competing writers and requests a same-volume rename without replacement. The application retains trashed notes under `.nxmd-trash`. Containment checks cannot defend against adversarial concurrent directory replacement.
 
-Dirty tabs checkpoint committed UTF-8 bytes by generation under the local profile. Save and conflict-close flush outstanding generations. A completed save retires its matching checkpoint. Recovery opens a separate review window. A crash can lose edits made since the last completed checkpoint. External changes to open notes are polled. Explorer updates use filesystem notifications and background catalog snapshots. [Windows storage and recovery](reliability.md)
+Dirty tabs checkpoint committed UTF-8 bytes by generation under the executable-relative portable profile. Save and conflict-close flush outstanding generations. A completed save retires its matching checkpoint. Recovery opens a separate review window. A crash can lose edits made since the last completed checkpoint. External changes to open notes are polled. Explorer updates use filesystem notifications and background catalog snapshots. [Windows storage and recovery](reliability.md)
 
 ## Document navigation
 

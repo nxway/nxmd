@@ -14,6 +14,8 @@ cargo build --locked --release
 .\target\release\nxmd.exe C:\Notes
 ```
 
+Extract the executable into a writable folder. nxmd keeps sessions, recovery and logs in `data/` beside it. Close nxmd and move the whole folder to relocate the application. Existing Windows users can explicitly import their legacy profile before first launch. [Portable storage, migration and rollback](docs/portable.md)
+
 The vault argument is optional; the previous session is restored otherwise. Ctrl+O opens a directory, Ctrl+N creates a note, Ctrl+S saves. Ctrl+W closes a tab; Ctrl+Shift+L toggles the sidebar. Standard editing shortcuts are supplied by zorite-editor. Right-click a Markdown file for rename/move, save as copy or recoverable deletion; these actions target the clicked file. Close tabs with their × button, middle-click or Ctrl+W. Drag the explorer divider to resize it; width and visibility are restored with the session. Save-as-copy refuses to overwrite existing files.
 
 ## Implemented integration

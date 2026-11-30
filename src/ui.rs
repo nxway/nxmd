@@ -85,7 +85,7 @@ pub struct Workspace {
     vault_id: VaultId,
     navigation: Option<PendingJump>,
     frame_queued: bool,
-    session_path: PathBuf,
+    portable: Rc<nxmd::portable::Portable>,
     tabs: Vec<Tab>,
     active: usize,
     expanded: HashSet<PathBuf>,
@@ -97,22 +97,12 @@ pub struct Workspace {
     _timer: Task<()>,
 }
 impl Workspace {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let session = Session::load();
-        let vault = std::env::args_os()
-            .nth(1)
-            .map(PathBuf::from)
-            .or(session.vault.clone())
-            .and_then(|p| Vault::open(p).ok());
-        Self::from_session(window, cx, session, vault, Session::path())
-    }
-
-    fn from_session(
+    pub(crate) fn from_session(
         window: &mut Window,
         cx: &mut Context<Self>,
         session: Session,
         vault: Option<Vault>,
-        session_path: PathBuf,
+        portable: Rc<nxmd::portable::Portable>,
     ) -> Self {
         let weak = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_, cx| {
@@ -182,7 +172,7 @@ impl Workspace {
             vault_id: VaultId::new(),
             navigation: None,
             frame_queued: false,
-            session_path,
+            portable,
             tabs: vec![],
             active: 0,
             expanded: HashSet::new(),
@@ -215,7 +205,7 @@ impl Workspace {
         self.session.active = self.active;
         self.session.sidebar_width = self.sidebar_width;
         self.session.sidebar_visible = self.sidebar;
-        if let Err(e) = self.session.save_to(&self.session_path) {
+        if let Err(e) = self.session.save_to(&self.portable.session_path()) {
             self.status = format!("Session: {e}");
         }
     }
@@ -348,7 +338,7 @@ impl Workspace {
         }
     }
     fn recovery_root(&self) -> PathBuf {
-        self.session_path.with_file_name("recovery-v1")
+        self.portable.recovery_root()
     }
     fn scan_recovery(&mut self) {
         self.pending.clear();
@@ -394,7 +384,7 @@ impl Workspace {
             anyhow::bail!("Expected Markdown")
         };
         if t.slot.is_none() {
-            let root = self.session_path.with_file_name("recovery-v1");
+            let root = self.portable.recovery_root();
             let parent = root
                 .parent()
                 .ok_or_else(|| anyhow::anyhow!("Missing recovery parent"))?;
@@ -778,7 +768,7 @@ impl Workspace {
                                     return;
                                 }
                             }
-                            match Vault::open(p) {
+                            match this.portable.open_vault(p) {
                                 Ok(v) => {
                                     this.install_vault(v, window, cx);
                                     this.session.recent.retain(|r| r != p);

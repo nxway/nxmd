@@ -22,6 +22,7 @@ Copy-Item $exe artifacts/nxmd.exe
 Copy-Item LICENSE artifacts/LICENSE.txt
 Copy-Item THIRD_PARTY.md artifacts/THIRD_PARTY.md
 Copy-Item docs/windows-release.md artifacts/README-WINDOWS.md
+Copy-Item docs/portable.md artifacts/PORTABLE.md
 Get-FileHash artifacts/nxmd.exe -Algorithm SHA256 | Format-List | Out-String | Set-Content artifacts/SHA256.txt
 $report = @(
     'x64 PE headers: verified',

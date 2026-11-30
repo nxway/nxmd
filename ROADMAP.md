@@ -61,6 +61,8 @@ Exit: acceptance decision with exact SHA, regression evidence, successful main v
 
 ### F2 — Portable by Design
 
+F2 implementation uses `data/profile/` for the atomically importable session and recovery set, `data/logs/` for diagnostics, and one editor lock per installation. The branch is awaiting independent acceptance. [Portable storage, migration and rollback](docs/portable.md)
+
 The F1 baseline resolves the session path from `LOCALAPPDATA` when available. F2 establishes one application-owned writable data root, resolved from the executable directory (not the current working directory), e.g. `nxmd/data/`. Route session/config, logs, recovery and future caches/settings through this root. Keep the image cache in RAM unless a later measured need justifies persistent storage. Do not automatically fall back to AppData, Temp or other profile directories when the root is unwritable. Define a visible, safe failure path before editing; preserve recovery guarantees.
 
 - Inventory filesystem and registry writes in nxmd and dependencies. No installer, services, auto-start, mandatory account, or app-owned system-profile state in normal use.

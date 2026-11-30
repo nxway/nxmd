@@ -1,7 +1,9 @@
 # Dot-sourced after the original smoke app has exited. Each launch is a real,
 # fresh nxmd process sharing only this test profile and this temporary vault.
-$config = New-Item -ItemType Directory -Force (Join-Path $root 'recovery-profile/nxmd')
-$env:LOCALAPPDATA = Split-Path $config.FullName
+$installation = Join-Path $root 'recovery portable'
+$exe = Copy-PortableExecutable $sourceExe $installation
+$config = New-Item -ItemType Directory -Force (Join-Path $installation 'data/profile')
+$logDir = Join-Path $installation 'data/logs'
 $testVault = New-Item -ItemType Directory -Force (Join-Path $root 'recovery-vault')
 $source = Join-Path $testVault 'Recovery.md'
 $separate = Join-Path $testVault 'Separate.md'

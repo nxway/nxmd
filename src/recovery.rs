@@ -57,6 +57,7 @@ impl Drop for Inner {
 impl Slot {
     pub fn new(root: &Path) -> Result<Self> {
         fs::create_dir_all(root)?;
+        crate::portable::plain(root, true)?;
         let dir = tempfile::Builder::new().prefix("doc-").tempdir_in(root)?;
         let lease = File::create_new(dir.path().join("lease"))?;
         lease.lock()?;
@@ -125,6 +126,26 @@ pub struct Candidate {
     pub slot: Slot,
     pub draft: Draft,
 }
+pub(crate) fn read_draft(reader: impl std::io::Read) -> Result<Draft> {
+    let record: Record<Draft> = serde_json::from_reader(reader).context("Invalid draft JSON")?;
+    let draft = record.draft;
+    if fingerprint(draft.text.as_bytes()) != record.text_sha256 {
+        bail!("Recovery text checksum mismatch");
+    }
+    if draft.version != 1
+        || draft.generation == 0
+        || draft.generation == u64::MAX
+        || !draft.vault.is_absolute()
+        || draft.note.as_os_str().is_empty()
+        || !draft
+            .note
+            .components()
+            .all(|c| matches!(c, std::path::Component::Normal(_)))
+    {
+        bail!("Unsupported recovery record")
+    }
+    Ok(draft)
+}
 pub fn discover(root: &Path) -> Result<(Vec<Candidate>, Vec<String>)> {
     let mut out = vec![];
     let mut errors = vec![];
@@ -150,6 +171,8 @@ pub fn discover(root: &Path) -> Result<(Vec<Candidate>, Vec<String>)> {
             if !entry.file_type()?.is_dir() {
                 return Ok(None);
             }
+            crate::portable::plain(&dir, true)?;
+            crate::portable::plain(&dir.join("lease"), false)?;
             let lease = File::options()
                 .read(true)
                 .write(true)
@@ -167,25 +190,8 @@ pub fn discover(root: &Path) -> Result<(Vec<Candidate>, Vec<String>)> {
                 }
                 return Ok(None);
             }
-            let record: Record<Draft> =
-                serde_json::from_reader(BufReader::new(File::open(&record)?))
-                    .context("Invalid draft JSON")?;
-            let draft = record.draft;
-            if fingerprint(draft.text.as_bytes()) != record.text_sha256 {
-                bail!("Recovery text checksum mismatch");
-            }
-            if draft.version != 1
-                || draft.generation == 0
-                || draft.generation == u64::MAX
-                || !draft.vault.is_absolute()
-                || draft.note.as_os_str().is_empty()
-                || !draft
-                    .note
-                    .components()
-                    .all(|c| matches!(c, std::path::Component::Normal(_)))
-            {
-                bail!("Unsupported recovery record")
-            }
+            crate::portable::plain(&record, false)?;
+            let draft = read_draft(BufReader::new(File::open(&record)?))?;
             let durable = draft.generation;
             Ok(Some(Candidate {
                 draft,

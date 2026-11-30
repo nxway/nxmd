@@ -217,13 +217,8 @@ impl log::Log for Logger {
     }
     fn flush(&self) {}
 }
-pub fn init() {
-    let session = nxmd::config::Session::path();
-    if let Some(profile) = session.parent()
-        && let Ok(l) = Log::open(profile)
-    {
-        let _ = LOG.set(l);
-    }
+pub fn init(profile: &Path) -> io::Result<()> {
+    let _ = LOG.set(Log::open(profile)?);
     let _ = log::set_logger(&LOGGER);
     log::set_max_level(log::LevelFilter::Info);
     std::panic::set_hook(Box::new(|info| {
@@ -250,6 +245,7 @@ pub fn init() {
     unsafe {
         install_native_handler();
     }
+    Ok(())
 }
 #[cfg(windows)]
 static CRASH_HANDLE: std::sync::atomic::AtomicPtr<std::ffi::c_void> =

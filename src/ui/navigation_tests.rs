@@ -8,6 +8,12 @@ struct Fixture {
     view: WindowHandle<Workspace>,
 }
 
+fn test_profile(path: PathBuf) -> Rc<nxmd::portable::Portable> {
+    let owner = nxmd::portable::Portable::acquire(path).unwrap();
+    owner.prepare().unwrap();
+    Rc::new(owner)
+}
+
 impl Fixture {
     fn new(cx: &mut TestAppContext) -> Self {
         let dir = tempfile::tempdir().unwrap();
@@ -27,7 +33,7 @@ impl Fixture {
                 cx,
                 Session::default(),
                 Some(Vault::open(root).unwrap()),
-                dir.path().join("config/session.json"),
+                test_profile(dir.path().join("config")),
             )
         });
         Self { dir, view }
@@ -353,7 +359,8 @@ fn deferred_locations_follow_the_latest_request_and_reject_preedit(cx: &mut Test
 fn restore_skips_missing_paths_without_activating_an_unrelated_index(cx: &mut TestAppContext) {
     let f = Fixture::new(cx);
     let root = f.dir.path().join("vault");
-    let config = f.dir.path().join("restored/session.json");
+    let profile = test_profile(f.dir.path().join("restored"));
+    let config = profile.session_path();
     let session = Session {
         vault: Some(root.clone()),
         tabs: vec!["missing.md".into(), "pic.png".into(), "right/A.md".into()],
@@ -361,13 +368,7 @@ fn restore_skips_missing_paths_without_activating_an_unrelated_index(cx: &mut Te
         ..Default::default()
     };
     let view = cx.open_window(size(px(720.), px(380.)), |w, cx| {
-        Workspace::from_session(
-            w,
-            cx,
-            session,
-            Some(Vault::open(&root).unwrap()),
-            config.clone(),
-        )
+        Workspace::from_session(w, cx, session, Some(Vault::open(&root).unwrap()), profile)
     });
     view.update(cx, |s, _, _| {
         assert_eq!(s.tabs.len(), 2);

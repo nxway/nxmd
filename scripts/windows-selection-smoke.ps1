@@ -169,7 +169,7 @@ try {
     }
     [System.Windows.Forms.SendKeys]::SendWait('^x')
     Wait-ImageCondition {
-        $currentLog=Get-ChildItem (Join-Path $config 'logs') -Filter "*-$($process.Id).log"
+        $currentLog=Get-ChildItem $logDir -Filter "*-$($process.Id).log"
         $null -ne ($currentLog | Select-String -SimpleMatch 'Clipboard write failed; selection retained')
     } 'Locked clipboard Cut was not acknowledged'
 } finally {

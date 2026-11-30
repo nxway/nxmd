@@ -1,5 +1,5 @@
 # Dot-sourced by windows-smoke.ps1; all files live in its temporary test root.
-function Image-Logs { Get-ChildItem (Join-Path $config 'logs') -Filter '*.log' | Get-Content | Out-String }
+function Image-Logs { Get-ChildItem $logDir -Filter '*.log' | Get-Content | Out-String }
 function Color-Pixels([int]$Red,[int]$Green,[int]$Blue) {
     $bmp=Capture-Images ''
     $count=0

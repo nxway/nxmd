@@ -55,6 +55,12 @@ jobs:
           path: artifacts/
           if-no-files-found: error
           retention-days: 30
+      - name: Exercise the portable production executable
+        shell: pwsh
+        run: ./scripts/windows-portability.ps1 -Executable ./artifacts/nxmd.exe
+      - name: Trace portable filesystem and registry activity
+        shell: pwsh
+        run: ./scripts/windows-portable-trace.ps1 -Executable ./artifacts/nxmd.exe
       - name: Native window smoke test
         shell: pwsh
         timeout-minutes: 10

@@ -8,11 +8,15 @@ param(
     [string]$ResultDirectory = "smoke-results"
 )
 $ErrorActionPreference = 'Stop'
-$exe = (Resolve-Path $Executable).Path
+. "$PSScriptRoot/windows-portable-copy.ps1"
+$sourceExe = (Resolve-Path $Executable).Path
 $resultDir = New-Item -ItemType Directory -Force $ResultDirectory
 $root = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
 $vault = New-Item -ItemType Directory -Path (Join-Path $root 'vault') -Force
-$config = New-Item -ItemType Directory -Path (Join-Path $root 'localappdata/nxmd') -Force
+$installation = Join-Path $root 'portable 東京'
+$exe = Copy-PortableExecutable $sourceExe $installation
+$config = New-Item -ItemType Directory -Path (Join-Path $installation 'data/profile') -Force
+$logDir = Join-Path $installation 'data/logs'
 $note = Join-Path $vault 'Smoke.md'
 $text = "# Windows smoke test`r`n`r`n**Native** Markdown with 日本語.`r`n"
 if ($ImeProbe) { $text = 'Original 選択' }
@@ -215,7 +219,7 @@ function Wait-DialogClosed {
             # Closing the native dialog and clearing GPUI's dialog_busy flag
             # run on different queues. Observe the current process's callback
             # before sending a second shortcut to the owner.
-            $logFile=Get-ChildItem (Join-Path $config 'logs') -Filter "*-$($process.Id).log"
+            $logFile=Get-ChildItem $logDir -Filter "*-$($process.Id).log"
             $events=@($logFile | Select-String -Pattern ' INFO nxmd::ui:\d+ dialog .* (requested|completed)$')
             $pending=@($events | Where-Object {$_.Line.EndsWith(' requested')}).Count
             $finished=@($events | Where-Object {$_.Line.EndsWith(' completed')}).Count
@@ -292,7 +296,7 @@ $env:NXMD_DIAGNOSTICS='verbose'
 $originalLocalAppData = $env:LOCALAPPDATA
 $process = $null
 try {
-    $env:LOCALAPPDATA = Split-Path $config.FullName
+    $env:LOCALAPPDATA = (New-Item -ItemType Directory (Join-Path $root 'sandbox-profile')).FullName
     $process = Start-Process -FilePath $exe -ArgumentList "`"$($vault.FullName)`"" -PassThru -RedirectStandardOutput (Join-Path $resultDir 'stdout.txt') -RedirectStandardError (Join-Path $resultDir 'stderr.txt')
     $deadline = [DateTime]::UtcNow.AddSeconds(45)
     do {
@@ -429,7 +433,7 @@ try {
     $bitmap.Save((Join-Path $resultDir.FullName 'ui.png')); $graphics.Dispose(); $bitmap.Dispose()
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Dialog operations changed the existing note' }
     # Confirm completion callbacks ran, not merely that Windows closed the dialogs.
-    $diagnostics=Get-ChildItem (Join-Path $config 'logs') -Filter '*.log' | Get-Content | Out-String
+    $diagnostics=Get-ChildItem $logDir -Filter '*.log' | Get-Content | Out-String
     foreach ($operation in @('open-vault','Note','Folder','Copy','Move','trash')) {
         if (!$diagnostics.Contains("dialog $operation completed")) { throw "Missing dialog completion: $operation" }
     }
@@ -440,9 +444,9 @@ try {
     $probe=Start-Process -FilePath $exe -ArgumentList '--test-panic-log' -PassThru
     if (!$probe.WaitForExit(15000)) { Stop-Process -Id $probe.Id -Force; throw 'Panic logging probe hung' }
     if ($probe.ExitCode -eq 0) { throw 'Panic probe unexpectedly succeeded' }
-    $panicLogs=Get-ChildItem (Join-Path $config 'logs') -Filter '*.log' | Get-Content | Out-String
+    $panicLogs=Get-ChildItem $logDir -Filter '*.log' | Get-Content | Out-String
     if (!$panicLogs.Contains('nxmd diagnostic self-test') -or !$panicLogs.Contains('PANIC:')) { throw 'Persistent panic log was not written' }
-    . "$PSScriptRoot/windows-log-smoke.ps1"
+    & { . "$PSScriptRoot/windows-log-smoke.ps1" }
     . "$PSScriptRoot/windows-recovery-smoke.ps1"
     'PASS: targeted context menus and accepted copy payload, mouse/middle tab close, selection undo/redo, long Markdown edit/undo and failed-save protection; native dialogs opened/cancelled; Open vault, New note and Save as copy accepted; all six dialog callbacks completed; note preserved; clean shutdown; persistent panic log verified.'  | Tee-Object (Join-Path $resultDir 'result.txt')
 } catch {
@@ -465,6 +469,6 @@ try {
     $env:NXMD_DIAGNOSTICS=$previousDiagnostics
     $env:LOCALAPPDATA = $originalLocalAppData
     if ($process -and !$process.HasExited) { Stop-Process -Id $process.Id -Force }
-    if (Test-Path (Join-Path $config 'logs')) { Copy-Item (Join-Path $config 'logs') (Join-Path $resultDir 'logs') -Recurse -Force }
+    if (Test-Path $logDir) { Copy-Item $logDir (Join-Path $resultDir 'logs') -Recurse -Force }
     Remove-Item -Recurse -Force $root
 }

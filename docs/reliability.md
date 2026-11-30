@@ -1,6 +1,6 @@
 # Saving and recovery on Windows
 
-Dirty Markdown tabs checkpoint their UTF-8 source in the local nxmd profile, under `%LOCALAPPDATA%\nxmd\recovery-v1`. The normal writer coalesces edits, allows one background write at a time, and flushes a pending generation before a save or a conflict-close. An edit can still be lost if the process is killed before its checkpoint completes. An unavailable recovery location blocks saving the affected dirty tab and reports the error.
+Dirty Markdown tabs checkpoint their UTF-8 source in the portable profile, under `data/profile/recovery-v1`. The normal writer coalesces edits, allows one background write at a time, and flushes a pending generation before a save or a conflict-close. An edit can still be lost if the process is killed before its checkpoint completes. An unavailable recovery location blocks saving the affected dirty tab and reports the error.
 
 On relaunch, choose **Restore draft** or press **Ctrl+Shift+R**. The separate review window shows the original path and whether its baseline still matches disk. Closing review keeps the record. Editing the recovered text checkpoints a new generation. **Save as copy** requires a new Markdown filename. A completed copy retires the corresponding generation. **Discard draft** requires confirmation. The app retains invalid or unrecognized records for inspection. OS file locks keep live instances from claiming each other's drafts.
 
