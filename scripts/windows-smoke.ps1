@@ -86,24 +86,7 @@ function Assert-Alive {
 # SendWait uses SendInput on modern Windows: it can return before another
 # process handles the queued input. Observe completion instead of assuming that
 # 400 ms is enough on a hosted runner. Never resend typing or save commands.
-# In-flight ReplaceFileW can briefly move the old name to its backup. Readers
-# observing autosave must allow delete sharing and wait for a committed snapshot.
-function Read-SmokeSnapshot([string]$Path, [switch]$Hash) {
-    try {
-        $stream=[IO.File]::Open($Path,'Open','Read',([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
-    } catch [IO.FileNotFoundException] { return $null }
-    catch [IO.IOException] {
-        # ReplaceFileW itself can briefly own an incompatible handle.
-        $code=$_.Exception.GetBaseException().HResult -band 0xffff
-        if ($code -in 32,33) { return $null }
-        throw
-    }
-    try {
-        if ($Hash) { return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) }
-        $reader=[IO.StreamReader]::new($stream, [Text.Encoding]::UTF8, $true)
-        try { return $reader.ReadToEnd() } finally { $reader.Dispose() }
-    } finally { $stream.Dispose() }
-}
+. "$PSScriptRoot/windows-snapshot.ps1"
 function Wait-ImageCondition([scriptblock]$Condition,[string]$Message) {
     $until=[DateTime]::UtcNow.AddSeconds(20)
     do { Assert-Alive; if (& $Condition) { return }; Start-Sleep -Milliseconds 100 } until ([DateTime]::UtcNow -gt $until)

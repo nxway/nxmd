@@ -2,6 +2,7 @@
 param([Parameter(Mandatory)][string]$Executable, [string]$ResultDirectory='smoke-results/portable')
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/windows-portable-copy.ps1"
+. "$PSScriptRoot/windows-snapshot.ps1"
 . "$PSScriptRoot/windows-portable-procmon.ps1"
 Add-Type -AssemblyName System.Windows.Forms
 $result=(New-Item -ItemType Directory -Force $ResultDirectory).FullName
@@ -38,9 +39,10 @@ try {
     [Windows.Forms.SendKeys]::SendWait('^{END}')
     [Windows.Forms.SendKeys]::SendWait('x')
     $until=[DateTime]::UtcNow.AddSeconds(12)
-    do {Start-Sleep -Milliseconds 100} until ([IO.File]::ReadAllText($note) -ceq 'controlledx' -or [DateTime]::UtcNow -gt $until)
-    if ([IO.File]::ReadAllText($note) -cne 'controlledx') {throw 'Traced editing did not autosave the expected bytes'}
+    do {Start-Sleep -Milliseconds 100; $saved=Read-SmokeSnapshot $note} until ($saved -ceq 'controlledx' -or [DateTime]::UtcNow -gt $until)
+    if ($saved -cne 'controlledx') {throw 'Traced editing did not autosave the expected bytes'}
     if (!$p.CloseMainWindow() -or !$p.WaitForExit(15000) -or $p.ExitCode) {throw 'Traced native close failed'}
+    if ([Convert]::ToHexString([IO.File]::ReadAllBytes($note)) -cne [Convert]::ToHexString([Text.Encoding]::UTF8.GetBytes('controlledx'))) {throw 'Final source bytes differ after close'}
     if (Test-Path (Join-Path $env:LOCALAPPDATA 'nxmd')) {throw 'Found unexpected application profile'}
     if (!$started) {
         'ETW unavailable. See trace-start.txt. Native edit, autosave and clean close succeeded.' | Set-Content (Join-Path $result 'trace-status.txt')
