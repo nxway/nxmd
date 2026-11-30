@@ -19,7 +19,11 @@ $etl=Join-Path $scratch 'events.etl'
 $started=$false
 $p=$null
 try {
-    & logman start $name -ets -o $etl -f bincirc -max 256 -bs 256 -nb 32 128 -p Microsoft-Windows-Kernel-File 0xffffffffffffffff 5 -p Microsoft-Windows-Kernel-Registry 0xffffffffffffffff 5 *> (Join-Path $result 'trace-start.txt')
+    # logman accepts one -p option. A provider file enables both kernel providers in one session.
+    $providers=Join-Path $scratch 'providers.txt'
+    @('Microsoft-Windows-Kernel-File 0xffffffffffffffff 5','Microsoft-Windows-Kernel-Registry 0xffffffffffffffff 5') |
+        Set-Content -Encoding ascii $providers
+    & logman start $name -ets -o $etl -f bincirc -max 256 -bs 256 -nb 32 128 -pf $providers *> (Join-Path $result 'trace-start.txt')
     $started=($LASTEXITCODE -eq 0)
     $p=Start-Process $exe -WorkingDirectory $scratch -PassThru
     $until=[DateTime]::UtcNow.AddSeconds(35)
@@ -37,7 +41,7 @@ try {
     if (Test-Path (Join-Path $env:LOCALAPPDATA 'nxmd')) {throw 'Found unexpected application profile'}
     if (!$started) {
         'ETW unavailable. See trace-start.txt. Native edit, autosave and clean close succeeded.' | Set-Content (Join-Path $result 'trace-status.txt')
-        return
+        throw (Get-Content (Join-Path $result 'trace-start.txt') -Raw)
     }
     & logman stop $name -ets *> (Join-Path $result 'trace-stop.txt')
     if ($LASTEXITCODE) {throw 'ETW session failed to flush'}
@@ -45,6 +49,11 @@ try {
     # Retain this PID only. Registry operations and file mapping/open/write events carry
     # different payloads. Keep the original named fields for independent interpretation.
     $events=@(Get-WinEvent -Path $etl -Oldest -FilterXPath "*[System[Execution[@ProcessID=$($p.Id)]]]" -ErrorAction SilentlyContinue)
+    if (!$events.Count) {
+        # Some Windows builds support reading ETLs but not PID predicates on the ETL query.
+        $events=@(Get-WinEvent -Path $etl -Oldest | Where-Object ProcessId -eq $p.Id)
+    }
+    if (!$events.Count) {throw 'No events attributable to the tested process'}
     $rows=foreach ($event in $events) {
         [xml]$xml=$event.ToXml()
         $fields=[ordered]@{}
