@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-11-30 · Revision 2
+Updated: 2026-11-30 · Revision 3
 
 **Your notes. Your files. Your machine.**
 
@@ -23,13 +23,13 @@ Verified remote state on 2026-11-30:
 | Architecture Stage 1 — Committed edits | Merged | `bcd0f69d26e012397eec470b13f3cd96945eda59` |
 | Architecture Stage 2 — Layout contract | Merged | `3f19790e9ef4425ebaa156039fc37daebd5b3229` (accepted implementation baseline) |
 | Roadmap and working rules | MERGED; main Windows validation passed | `1a07d6f65649a53e8525e7d688ec943599ad4757` |
-| Architecture Stage 3 — Navigation contract | ACCEPTANCE — independent PASS; awaiting owner merge authorization | `architecture/stage-3-navigation-contract` at `0b1cdc31cb8f6e6373e4fba27f07985b6c9b4193` |
+| Architecture Stage 3 — Navigation contract | MERGED — independent PASS and main Windows validation passed | `architecture/stage-3-navigation-contract` at `0b1cdc31cb8f6e6373e4fba27f07985b6c9b4193` |
 | Responsive table fixes | Deferred to F3 | `fix/responsive-markdown-tables` at `d9c90b0d59b368fece1165f8c1615f47d3c22305` |
 | Old release-preparation branch | Historical candidate | `release/prepare-v0.3.0-alpha` at `714230b53fbe84cf37e70dc6e439b7b60cc1f26c` |
 
 Evidence: [Stage 1 main CI #76](https://github.com/nxway/nxmd/actions/runs/46003654765), [Stage 2 main CI #83](https://github.com/nxway/nxmd/actions/runs/46207959691), [Stage 3 CI #88](https://github.com/nxway/nxmd/actions/runs/46368280644), [Stage 3 dialogs #21](https://github.com/nxway/nxmd/actions/runs/46370194588). These are verified remote workflow outcomes, not fresh independent test executions. Green CI does not by itself establish acceptance. Reverify branch heads before any action.
 
-The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c24148e37ba68` after reproducing a file result that followed a redirected alias, a repeating scroll request for an oversized caret, and a reachable caret reported unavailable at a fractional viewport edge. The corrected candidate passed final independent acceptance against main at `1a07d6f`. The clean integration preview differed from the candidate only in AGENTS.md, ROADMAP.md and README.md. All 236 workspace tests passed on the preview. Eight additional GPUI probes passed in each of three runs, including all three original blocker scenarios. The oversized caret stopped after one check, and the fractional-edge jump completed after two. F1 remains active pending owner authorization to merge Stage 3 and successful Windows validation on the resulting main. [Governance post-merge Windows validation](https://github.com/nxway/nxmd/actions/runs/46415270933)
+The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c24148e37ba68` after reproducing a file result that followed a redirected alias, a repeating scroll request for an oversized caret, and a reachable caret reported unavailable at a fractional viewport edge. The corrected candidate passed final independent acceptance against main at `1a07d6f`. The clean integration preview differed from the candidate only in AGENTS.md, ROADMAP.md and README.md. All 236 workspace tests passed on the preview. Eight additional GPUI probes passed in each of three runs, including all three original blocker scenarios. The oversized caret stopped after one check, and the fractional-edge jump completed after two. F1 is DONE. The authorized merge at `b907631de28b35d3b908491d148b4ae2df8ca2d4` preserves the accepted Stage 3 commit and roadmap acceptance record `d5cab643b3772ceb8cc6f56268eb114f42901ae7`. Its production files, tests and workflows match the accepted candidate. Both Windows workflows passed on that merge. [Main Windows validation](https://github.com/nxway/nxmd/actions/runs/46484391514) · [Main native dialog validation](https://github.com/nxway/nxmd/actions/runs/46486860436). [Governance post-merge Windows validation](https://github.com/nxway/nxmd/actions/runs/46415270933)
 
 The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
 
@@ -37,7 +37,7 @@ The deferred responsive-table branch contains the historical release-preparation
 
 | ID | Milestone | State | Depends on |
 | --- | --- | --- | --- |
-| F1 | Finish architecture consolidation | ACTIVE | Stage 1 and 2 merged |
+| F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | PLANNED | F1 |
 | F3 | Responsive tables integration | PLANNED | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
@@ -50,7 +50,7 @@ Only one active implementation milestone by default. Later milestones describe i
 
 ### F1 — Finish architecture consolidation
 
-Stage 1 and Stage 2 are closed within their accepted scopes. Do not reopen them for speculative cleanup.
+Architecture Stages 1–3 are closed within their accepted scopes. F2 remains planned pending separate owner authorization.
 
 - Independently accept the current Stage 3 candidate (not an older report or SHA). Inspect source/document/vault identity, stale result rejection, dirty committed text, preedit policy, canonical paths, moves, closed tabs and deferred reveal termination.
 - Verify common open/focus entry points, navigation requests and bounded reveal behavior with production-path regression tests. Stage 3 is infrastructure, not a requirement to ship all Sprint 4 features now.
@@ -169,3 +169,4 @@ Status vocabulary: PLANNED / ACTIVE / BLOCKED / ACCEPTANCE / MERGED / DONE. A ca
 | --- | --- | --- |
 | 2026-11-30 | 1 | Owner approved the milestone order, acceptance gates and change-control rules. Verified remote heads, release and CI evidence. F1 remains active pending final Stage 3 acceptance, authorized merge and main validation. |
 | 2026-11-30 | 2 | Recorded governance adoption on main and the independent Stage 3 PASS at `0b1cdc3`. Stage 3 merge approval and post-merge CI remain open. |
+| 2026-11-30 | 3 | Closed F1 after the authorized Stage 3 merge at `b907631` passed [Windows validation](https://github.com/nxway/nxmd/actions/runs/46484391514) and [native dialog validation](https://github.com/nxway/nxmd/actions/runs/46486860436). F2 remains planned. |
