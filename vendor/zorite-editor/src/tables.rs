@@ -47,6 +47,43 @@ impl EditorState {
         table_left_x(bounds.origin.x, bounds.size.width, total, sx, t.rtl)
     }
 
+    /// Use the same visible band, RTL direction and scroll limits as table painting.
+    pub(super) fn reveal_table_x(
+        &mut self,
+        row: usize,
+        x: Pixels,
+        grid: source_navigation::PaintGrid,
+        progress: &mut RevealProgress,
+        cx: &mut Context<Self>,
+    ) -> Option<RevealResult> {
+        let table = self.layout.table_rows.get(row)?.as_ref()?;
+        let bounds = self.layout.last_bounds?;
+        let (left, right) = table_visible_band(bounds.left(), bounds.size.width, table.rtl);
+        let overflow = x - x.clamp(left, right);
+        if grid.within(overflow) {
+            return None;
+        }
+        let header = table_header_row(table, row);
+        let total = table.col_widths.iter().copied().sum();
+        let avail = right - left;
+        let old = self.table_sx(header, total, avail);
+        let delta = if table.rtl { -overflow } else { overflow };
+        let Some(new) = progress.scroll_to(
+            source_navigation::RevealPhase::Column,
+            avail,
+            (total - avail).max(px(0.)),
+            old,
+            delta,
+            grid,
+        ) else {
+            return Some(RevealResult::Unavailable);
+        };
+        self.table_scroll_x.insert(header, f32::from(new));
+        self.invalidate_presentation();
+        cx.notify();
+        Some(RevealResult::AwaitPaint)
+    }
+
     /// The clamped horizontal scroll of the table headed at `header_row`.
     pub(crate) fn table_sx(&self, header_row: usize, total: Pixels, avail: Pixels) -> Pixels {
         let max = f32::from((total - avail).max(px(0.)));

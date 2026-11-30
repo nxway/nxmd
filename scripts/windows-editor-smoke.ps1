@@ -289,5 +289,11 @@ if ((Test-Path $mixedPath) -or (Get-FileHash $moved).Hash -ne $originalHash -or
     [IO.File]::ReadAllText($winner) -cne $writerText) {
     throw 'Successful move or retry changed the competing bytes'
 }
+# The moved note must retain the live editor that inserted Z before the move.
+[System.Windows.Forms.SendKeys]::SendWait('^z')
+Wait-SavedText $moved $edited 'Undo in the moved live editor saved to its new path'
+[System.Windows.Forms.SendKeys]::SendWait('^+z')
+Wait-SavedText $moved ($edited.Replace('a$x$b','a$Zx$b')) 'Redo in the moved live editor'
+if (Test-Path $mixedPath) { throw 'Undo or Redo recreated the old note path' }
 'PASS: native Move rejected an external replacement during the picker, kept the source tab, then updated the path only after a successful retry.' | Set-Content (Join-Path $resultDir 'move-result.txt')
 'PASS: rapid formatting-boundary navigation, typing/delete/backspace, multi-block selection, undo/redo, tab selection/history, Unicode clipboard/grapheme deletion, table cell navigation/editing at wide and narrow widths, exact BOM/CRLF/YAML save and reopen.' | Tee-Object (Join-Path $resultDir 'editor-result.txt')

@@ -52,6 +52,8 @@ pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
 mod table_layout;
 mod line_edit;
 mod tables;
+mod source_navigation;
+pub use source_navigation::{RevealProgress, RevealResult};
 use tables::*;
 
 mod element;

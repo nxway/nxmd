@@ -2,7 +2,7 @@
 use anyhow::{Context, Result, bail};
 use std::{
     fs,
-    io::Write,
+    io::{Read, Write},
     path::{Component, Path, PathBuf},
 };
 
@@ -22,6 +22,15 @@ pub struct Document {
     digest: std::sync::OnceLock<String>,
 }
 impl Document {
+    pub fn from_bytes(path: PathBuf, baseline: Vec<u8>) -> Result<Self> {
+        let text = String::from_utf8(baseline.clone()).context("Note is not UTF-8")?;
+        Ok(Self {
+            path,
+            text,
+            baseline,
+            digest: Default::default(),
+        })
+    }
     pub fn baseline_digest(&self) -> &str {
         self.digest
             .get_or_init(|| crate::recovery::fingerprint(&self.baseline))
@@ -179,14 +188,26 @@ impl Vault {
         Ok(())
     }
     pub fn load(&self, path: &Path) -> Result<Document> {
-        let baseline = fs::read(self.resolve(path)?)?;
-        let text = String::from_utf8(baseline.clone()).context("Note is not UTF-8")?;
-        Ok(Document {
-            path: path.into(),
-            text,
-            baseline,
-            digest: Default::default(),
-        })
+        Document::from_bytes(path.into(), fs::read(self.resolve(path)?)?)
+    }
+
+    /// Read through the resolved pathname, keeping the read handle live until
+    /// its identity is checked against the contained pathname after the read.
+    pub fn read_source_snapshot(&self, relative: &Path) -> Result<(PathBuf, Vec<u8>)> {
+        let target = dunce::canonicalize(self.resolve(relative)?)?;
+        let path = target.strip_prefix(&self.root)?.to_owned();
+        let mut file = fs::File::open(self.resolve(&path)?)?;
+        anyhow::ensure!(file.metadata()?.is_file(), "Expected a regular note");
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        let checked = dunce::canonicalize(self.resolve(&path)?)?;
+        anyhow::ensure!(
+            checked == target
+                && crate::note_move::identity(&file)?
+                    == crate::note_move::identity(&fs::File::open(checked)?)?,
+            "Snapshot target changed while reading"
+        );
+        Ok((path, bytes))
     }
     pub fn save(&self, doc: &mut Document) -> Result<()> {
         let path = self.resolve(&doc.path)?;

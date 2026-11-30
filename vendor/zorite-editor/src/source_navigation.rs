@@ -1,0 +1,268 @@
+//! Host jumps use committed UTF-8 positions. Screen-space completion is separate.
+use super::*;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RevealResult {
+    Visible,
+    AwaitPaint,
+    Unavailable,
+    Interrupted,
+}
+
+/// Per-jump observations. Keep this with the request until it finishes.
+#[derive(Default)]
+pub struct RevealProgress {
+    waiting_for: Option<LayoutStamp>,
+    last_scroll: Option<ScrollAttempt>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum RevealPhase {
+    CachedRow,
+    Caret,
+    Column,
+}
+
+struct ScrollAttempt {
+    phase: RevealPhase,
+    viewport: Pixels,
+    limit: Pixels,
+    scale: f32,
+    remaining: Pixels,
+}
+
+/// Paint can round an edge by half a device pixel at the current display scale.
+#[derive(Clone, Copy)]
+pub(super) struct PaintGrid(f32);
+
+impl PaintGrid {
+    fn tolerance(self) -> Pixels {
+        px(0.5 / self.0)
+    }
+    pub(super) fn within(self, delta: Pixels) -> bool {
+        delta.abs() <= self.tolerance()
+    }
+    /// Signed scroll needed to fit an interval, in logical pixels.
+    fn vertical_delta(
+        self,
+        top: Pixels,
+        bottom: Pixels,
+        min: Pixels,
+        max: Pixels,
+    ) -> Option<Pixels> {
+        let tol = self.tolerance();
+        if bottom - top > max - min + tol * 2. {
+            return None;
+        }
+        if top < min - tol {
+            Some(min - top)
+        } else if bottom > max + tol {
+            Some(max - bottom)
+        } else {
+            Some(px(0.))
+        }
+    }
+    fn step(self, delta: Pixels) -> Pixels {
+        let device = f32::from(delta) * self.0;
+        px(device.abs().ceil().copysign(device) / self.0)
+    }
+}
+
+impl RevealProgress {
+    /// Called only for a clipped target on a compatible publication. Within
+    /// the same scroll phase a subsequent paint must have reduced the miss.
+    pub(super) fn scroll_to(
+        &mut self,
+        phase: RevealPhase,
+        viewport: Pixels,
+        limit: Pixels,
+        old: Pixels,
+        delta: Pixels,
+        grid: PaintGrid,
+    ) -> Option<Pixels> {
+        let remaining = delta.abs();
+        let next = (old + grid.step(delta)).clamp(px(0.), limit);
+        if grid.within(next - old)
+            || self.last_scroll.as_ref().is_some_and(|prev| {
+                prev.phase == phase
+                    && prev.viewport == viewport
+                    && prev.limit == limit
+                    && prev.scale == grid.0
+                    && prev.remaining - remaining <= grid.tolerance()
+            })
+        {
+            return None;
+        }
+        self.last_scroll = Some(ScrollAttempt {
+            phase,
+            viewport,
+            limit,
+            scale: grid.0,
+            remaining,
+        });
+        Some(next)
+    }
+}
+
+impl EditorState {
+    /// A live position is reusable only in this editor at this revision.
+    /// Preedit has no committed-position token. Even a cancelled preedit
+    /// conservatively invalidates tokens captured before it.
+    pub fn source_revision(&self) -> Option<u64> {
+        self.composition.is_none().then_some(self.content_gen)
+    }
+
+    /// Check a retained position without snapping it into a different grapheme.
+    pub fn accepts_source_offset(&self, offset: usize) -> bool {
+        self.composition.is_none()
+            && self.content.is_char_boundary(offset)
+            && unicode_segmentation::GraphemeCursor::new(offset, self.content.len(), true)
+                .is_boundary(&self.content, 0)
+                == Ok(true)
+    }
+
+    pub fn place_source_caret(&mut self, offset: usize, cx: &mut Context<Self>) -> bool {
+        if !self.accepts_source_offset(offset) {
+            return false;
+        }
+        self.move_to(offset, cx);
+        true
+    }
+
+    /// Reveal the current collapsed caret using the painted projection and the
+    /// tracked parent viewport. Confirm visibility after a scroll is painted.
+    pub fn reveal_source_caret(
+        &mut self,
+        offset: usize,
+        progress: &mut RevealProgress,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> RevealResult {
+        if self.selected_range != (offset..offset) || !self.focus_handle.is_focused(window) {
+            return RevealResult::Interrupted;
+        }
+        if !self.layout_current(window) {
+            let demand = self.layout_stamp(window);
+            if progress.waiting_for.replace(demand) == Some(demand) {
+                return RevealResult::Unavailable;
+            }
+            return RevealResult::AwaitPaint;
+        }
+        progress.waiting_for = None;
+        let grid = PaintGrid(window.scale_factor());
+        let Some(scroll) = self.viewport_scroll.as_ref() else {
+            return RevealResult::Unavailable;
+        };
+        let (row, _) = self.row_col(offset);
+        if self.line_h(row) <= px(0.) {
+            return RevealResult::Unavailable;
+        }
+        let viewport = scroll.bounds();
+        let caret = self.bounds_for_offset(offset);
+        if viewport.size.height <= px(0.) || viewport.size.width <= px(0.) {
+            return RevealResult::Unavailable;
+        }
+        let dy = if let Some(caret) = caret {
+            let Some(delta) = grid.vertical_delta(
+                caret.top(),
+                caret.bottom(),
+                viewport.top(),
+                viewport.bottom(),
+            ) else {
+                // Both edges cannot fit at any scroll offset.
+                return RevealResult::Unavailable;
+            };
+            delta
+        } else {
+            // Outside the shaping band a cached row can have only its height.
+            // Bring the row into the viewport, then require a real caret on
+            // the following publication before acknowledging this location.
+            let Some(top) = self.offset_screen_top(offset) else {
+                return RevealResult::Unavailable;
+            };
+            let bottom = top + self.line_h(row) * self.row_span(row) as f32;
+            if top <= viewport.bottom() + grid.tolerance()
+                && bottom >= viewport.top() - grid.tolerance()
+            {
+                return RevealResult::Unavailable;
+            }
+            viewport.top() - top
+        };
+        if !grid.within(dy) {
+            let old = scroll.offset();
+            let phase = if caret.is_some() {
+                RevealPhase::Caret
+            } else {
+                RevealPhase::CachedRow
+            };
+            let Some(y) = progress.scroll_to(
+                phase,
+                viewport.size.height,
+                scroll.max_offset().y,
+                -old.y,
+                -dy,
+                grid,
+            ) else {
+                return RevealResult::Unavailable;
+            };
+            scroll.set_offset(point(old.x, -y));
+            cx.notify();
+            return RevealResult::AwaitPaint;
+        }
+        let Some(caret) = caret else {
+            return RevealResult::Unavailable;
+        };
+        if let Some(result) = self.reveal_table_x(row, caret.left(), grid, progress, cx) {
+            return result;
+        }
+        if !grid.within(caret.left() - caret.left().clamp(viewport.left(), viewport.right())) {
+            return RevealResult::Unavailable;
+        }
+        RevealResult::Visible
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn reveal_precision_and_progress_follow_device_scale() {
+        for scale in [1., 1.25, 1.5, 2., 3.] {
+            let grid = PaintGrid(scale);
+            let edge = px(300.);
+            assert_eq!(
+                grid.vertical_delta(px(274.), edge + px(0.00009), px(0.), edge),
+                Some(px(0.))
+            );
+            let small = px(0.49 / scale);
+            let clipped = px(1.1 / scale);
+            assert!(grid.within(small));
+            assert!(!grid.within(clipped));
+            assert_eq!(
+                grid.vertical_delta(-small, px(18.), px(0.), edge),
+                Some(px(0.))
+            );
+            assert_eq!(
+                grid.vertical_delta(-clipped, px(18.), px(0.), edge),
+                Some(clipped)
+            );
+            assert_eq!(grid.vertical_delta(px(0.), px(490.), px(0.), edge), None);
+            for phase in [RevealPhase::Caret, RevealPhase::Column] {
+                let mut p = RevealProgress::default();
+                assert!(
+                    p.scroll_to(phase, edge, px(50.), px(50.), clipped, grid)
+                        .is_none()
+                );
+                let moved = p
+                    .scroll_to(phase, edge, px(50.), px(0.), clipped, grid)
+                    .unwrap();
+                assert!(grid.within(moved - px(2. / scale)));
+                // The offset moved but the new publication shows the same miss.
+                assert!(
+                    p.scroll_to(phase, edge, px(50.), moved, clipped, grid)
+                        .is_none()
+                );
+            }
+        }
+    }
+}

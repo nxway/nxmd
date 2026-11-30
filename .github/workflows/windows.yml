@@ -18,6 +18,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Exercise the vendored editor input and projection paths
         run: cargo test --locked -p zorite-editor --lib
+      - name: Exercise workspace navigation in GPUI windows
+        run: cargo test --locked --features navigation-tests --bin nxmd navigation_tests
   build:
     runs-on: windows-latest
     timeout-minutes: 90
@@ -73,9 +75,9 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          # Accepted Stage 1 main, before layout publication consolidation.
-          run-id: 46003654765
-          name: nxmd-windows-x64-bcd0f69d26e012397eec470b13f3cd96945eda59
+          # Accepted Stage 2 main, before host navigation consolidation.
+          run-id: 46207959691
+          name: nxmd-windows-x64-3f19790e9ef4425ebaa156039fc37daebd5b3229
           path: baseline-release
       - name: Compare native process metrics
         if: steps.baseline.outcome == 'success'
