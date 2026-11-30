@@ -58,6 +58,9 @@ jobs:
       - name: Exercise the portable production executable
         shell: pwsh
         run: ./scripts/windows-portability.ps1 -Executable ./artifacts/nxmd.exe
+      - name: Exercise recovery startup under split NTFS permissions
+        shell: pwsh
+        run: ./scripts/acceptance/f2-recovery-acl.ps1 -Package ./artifacts -ExpectedCommit ${{ github.sha }}
       - name: Trace portable filesystem and registry activity
         shell: pwsh
         run: ./scripts/windows-portable-trace.ps1 -Executable ./artifacts/nxmd.exe

@@ -54,13 +54,29 @@ impl Drop for Inner {
         }
     }
 }
+// Recovery discovery and legacy import consider only doc-* directories.
+const PREFLIGHT_PREFIX: &str = ".preflight-";
+
 impl Slot {
     pub fn new(root: &Path) -> Result<Self> {
-        fs::create_dir_all(root)?;
-        crate::portable::plain(root, true)?;
-        let dir = tempfile::Builder::new().prefix("doc-").tempdir_in(root)?;
-        let lease = File::create_new(dir.path().join("lease"))?;
-        lease.lock()?;
+        Self::create(root, "doc-")
+    }
+
+    fn create(root: &Path, prefix: &str) -> Result<Self> {
+        fs::create_dir_all(root)
+            .with_context(|| format!("Create recovery root {}", root.display()))?;
+        crate::portable::plain(root, true)
+            .with_context(|| format!("Inspect recovery root {}", root.display()))?;
+        let dir = tempfile::Builder::new()
+            .prefix(prefix)
+            .tempdir_in(root)
+            .with_context(|| format!("Create recovery slot directory in {}", root.display()))?;
+        let path = dir.path().join("lease");
+        let lease = File::create_new(&path)
+            .with_context(|| format!("Create recovery lease {}", path.display()))?;
+        lease
+            .lock()
+            .with_context(|| format!("Lock recovery lease {}", path.display()))?;
         Ok(Self(Arc::new(Inner {
             dir: dir.keep(),
             lease: Some(lease),
@@ -86,7 +102,8 @@ impl Slot {
         if d.generation <= s.durable.max(s.retired) {
             return Ok(());
         }
-        let mut temp = tempfile::NamedTempFile::new_in(&self.0.dir)?;
+        let mut temp =
+            tempfile::NamedTempFile::new_in(&self.0.dir).context("Create recovery staging file")?;
         {
             let mut w = BufWriter::new(temp.as_file_mut());
             serde_json::to_writer(
@@ -95,11 +112,13 @@ impl Slot {
                     draft: d,
                     text_sha256: fingerprint(d.text.as_bytes()),
                 },
-            )?;
-            w.flush()?;
+            )
+            .context("Serialize and write recovery record")?;
+            w.flush().context("Flush recovery record")?;
         }
-        sync(temp.as_file())?;
-        temp.persist(self.0.dir.join("draft.json"))?;
+        sync(temp.as_file()).context("Sync recovery staging file")?;
+        temp.persist(self.0.dir.join("draft.json"))
+            .context("Publish recovery staging file as draft.json")?;
         s.durable = d.generation;
         Ok(())
     }
@@ -122,6 +141,40 @@ impl Slot {
         Ok(())
     }
 }
+/// Exercise the same per-document I/O before an editable window is opened.
+/// The reserved prefix also keeps a killed process's synthetic checkpoint out of recovery.
+pub(crate) fn preflight(root: &Path) -> Result<()> {
+    let slot = Slot::create(root, PREFLIGHT_PREFIX)?;
+    let dir = slot.0.dir.clone();
+    let mut draft = Draft {
+        version: 1,
+        vault: root.to_owned(),
+        note: "preflight.md".into(),
+        generation: 1,
+        baseline: fingerprint(b""),
+        text: String::new(),
+        updated: SystemTime::now(),
+    };
+    slot.checkpoint(&draft)
+        .with_context(|| format!("Publish recovery checkpoint in {}", dir.display()))?;
+    draft.generation = 2;
+    draft.text.push('2');
+    slot.checkpoint(&draft)
+        .with_context(|| format!("Replace recovery checkpoint in {}", dir.display()))?;
+    slot.retire(draft.generation)
+        .with_context(|| format!("Retire recovery checkpoint in {}", dir.display()))?;
+    // Normal slot teardown is best-effort. At startup, any leftover lease or
+    // directory means we cannot certify cleanup. Never sweep a recovery root.
+    drop(slot);
+    anyhow::ensure!(
+        !dir.try_exists()
+            .with_context(|| format!("Verify recovery slot removal at {}", dir.display()))?,
+        "Could not remove recovery slot and lease at {}",
+        dir.display()
+    );
+    Ok(())
+}
+
 pub struct Candidate {
     pub slot: Slot,
     pub draft: Draft,
@@ -313,5 +366,46 @@ fn failed_checkpoint_preserves_the_last_durable_generation() -> Result<()> {
         discover(profile.path())?.0.pop().unwrap().draft.text,
         "later"
     );
+    Ok(())
+}
+
+#[test]
+fn interrupted_preflight_cannot_present_a_draft_or_displace_user_data() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let root = dir.path();
+    let mut draft = Draft {
+        version: 1,
+        vault: root.into(),
+        note: "Note.md".into(),
+        generation: 1,
+        baseline: fingerprint(b""),
+        text: "user draft\r\n東京".into(),
+        updated: SystemTime::now(),
+    };
+    let user = Slot::new(root)?;
+    user.checkpoint(&draft)?;
+    let record = user.0.dir.join("draft.json");
+    let bytes = fs::read(&record)?;
+    drop(user);
+
+    // Reproduce the on-disk state after process death between replace and retire.
+    let interrupted = Slot::create(root, PREFLIGHT_PREFIX)?;
+    draft.text = "synthetic".into();
+    interrupted.checkpoint(&draft)?;
+    draft.generation += 1;
+    interrupted.checkpoint(&draft)?;
+    let synthetic = interrupted.0.dir.join("draft.json");
+    drop(interrupted);
+    assert_eq!(read_draft(File::open(&synthetic)?)?.generation, 2);
+
+    for _ in 0..3 {
+        preflight(root)?;
+        assert_eq!(fs::read_dir(root)?.count(), 2);
+        let (items, warnings) = discover(root)?;
+        assert!(warnings.is_empty());
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].draft.text, "user draft\r\n東京");
+        assert_eq!(fs::read(&record)?, bytes);
+    }
     Ok(())
 }

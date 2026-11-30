@@ -113,13 +113,21 @@ impl Portable {
         let session = self.session_path();
         optional_file(&session)?;
         let recovery = self.recovery_root();
-        directory(&recovery)?;
-        for dir in [&profile, &recovery] {
-            let mut probe = tempfile::NamedTempFile::new_in(dir)?;
-            probe.write_all(b"nxmd")?;
-            probe.as_file().sync_all()?;
-            probe.close()?;
-        }
+        directory(&recovery)
+            .with_context(|| format!("Prepare recovery directory {}", recovery.display()))?;
+        let mut probe = tempfile::NamedTempFile::new_in(&profile)
+            .with_context(|| format!("Create session test file in {}", profile.display()))?;
+        probe
+            .write_all(b"nxmd")
+            .with_context(|| format!("Write session test file in {}", profile.display()))?;
+        probe
+            .as_file()
+            .sync_all()
+            .with_context(|| format!("Sync session test file in {}", profile.display()))?;
+        probe
+            .close()
+            .with_context(|| format!("Remove session test file in {}", profile.display()))?;
+        recovery::preflight(&recovery)?;
         Ok(session)
     }
 
