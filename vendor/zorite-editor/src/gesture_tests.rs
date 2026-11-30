@@ -446,9 +446,22 @@ fn responsive_column_grip_preserves_selection_and_emits_one_commit(cx: &mut gpui
 
 #[gpui::test]
 fn captured_responsive_widths_match_preview_and_commit(cx: &mut gpui::TestAppContext) {
-    let source = include_str!("../../../tests/fixtures/responsive-exercise-tables.md");
+    check_responsive_drag(cx, "\n");
+}
+
+#[gpui::test]
+fn captured_responsive_widths_keep_crlf(cx: &mut gpui::TestAppContext) {
+    check_responsive_drag(cx, "\r\n");
+}
+
+fn check_responsive_drag(cx: &mut gpui::TestAppContext, ending: &str) {
+    let source = include_str!("../../../tests/fixtures/responsive-exercise-tables.md")
+        .lines()
+        .collect::<Vec<_>>()
+        .join(ending)
+        + ending;
     let view = cx.open_window(size(px(444.), px(900.)), |w, cx| {
-        let mut editor = EditorState::new(w, cx).with_text(source);
+        let mut editor = EditorState::new(w, cx).with_text(source.as_str());
         editor.set_markdown_style(markdown_syntax::tests::test_style(), cx);
         editor
     });
@@ -523,7 +536,7 @@ fn captured_responsive_widths_match_preview_and_commit(cx: &mut gpui::TestAppCon
         .unwrap();
         assert_eq!(
             e.text(),
-            source.replacen("| Exercise", &format!("{marker}\n| Exercise"), 1)
+            source.replacen("| Exercise", &format!("{marker}{ending}| Exercise"), 1)
         );
     })
     .unwrap();

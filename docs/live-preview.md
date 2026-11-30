@@ -72,8 +72,8 @@ input mutations are never retried to disguise dropped events.
 of two synthetic workloads: a short note and a document with 120 formatted
 sections, nested lists and tables, inside a 250-note vault. It records process
 working set, private bytes, window-handle appearance, five-second idle CPU and
-five native input-to-copy acknowledgement round trips. The previous public alpha
-(run 43239301300) is the baseline. Raw samples are in `performance.json` in the
+five native input-to-copy acknowledgement round trips. F3 uses the accepted F2 build
+from run 46531785911 as its baseline. Raw samples are in `performance.json` in the
 validation artifact. These are shared-runner measurements, not cold-cache startup
 or isolated keystroke-to-photon latency; compare distributions and workloads,
 not a single sample.
