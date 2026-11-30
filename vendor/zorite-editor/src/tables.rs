@@ -71,7 +71,7 @@ impl EditorState {
         let Some(new) = progress.scroll_to(
             source_navigation::RevealPhase::Column,
             avail,
-            (total - avail).max(px(0.)),
+            table_overflow(total, avail),
             old,
             delta,
             grid,
@@ -86,7 +86,7 @@ impl EditorState {
 
     /// The clamped horizontal scroll of the table headed at `header_row`.
     pub(crate) fn table_sx(&self, header_row: usize, total: Pixels, avail: Pixels) -> Pixels {
-        let max = f32::from((total - avail).max(px(0.)));
+        let max = f32::from(table_overflow(total, avail));
         px(self
             .table_scroll_x
             .get(&header_row)
@@ -145,14 +145,14 @@ impl EditorState {
         }
         let total: Pixels = t.col_widths.iter().copied().sum();
         let avail = bounds.size.width - px(TABLE_GUTTER * 2.);
-        if total <= avail {
+        let max = f32::from(table_overflow(total, avail));
+        if max == 0. {
             if dbg {
                 eprintln!("wheel: fits total={total:?} avail={avail:?}");
             }
             return;
         }
-        let max = f32::from(total - avail);
-        let cur = self.table_scroll_x.get(&header).copied().unwrap_or(0.);
+        let cur = f32::from(self.table_sx(header, total, avail));
         // An RTL table's scroll offset runs the other way (see `table_left_x`),
         // so the same physical swipe moves its content the same physical way.
         let new = if t.rtl { cur + dx } else { cur - dx }.clamp(0., max);
@@ -259,7 +259,7 @@ impl EditorState {
         // Measure at the last paint's font + size — the style stack is unwound
         // during event dispatch, so `text_style()` here reports the root style.
         let font_size = self.layout.font_size;
-        let pad = px(TABLE_CELL_PAD);
+        let pad = t.pad;
         // Column the click is in, and its left x — through the same mirrored
         // mapping the cells were painted with, or a click lands in a different
         // cell than the one under the pointer (on an RTL table the columns run
@@ -348,9 +348,8 @@ impl EditorState {
         }
         let (x, y, cell, _) = table_caret_pos(table, col, px(0.), self.layout.font_size, window)?;
         let projected = table.projected.get(cell)?;
-        let width = (cell_span_width(&table.col_widths, table.cells.len(), cell)
-            - px(TABLE_CELL_PAD * 2.))
-        .max(px(8.));
+        let width = (cell_span_width(&table.col_widths, table.cells.len(), cell) - table.pad * 2.)
+            .max(px(8.));
         let line = shape_cell(window, projected, self.layout.font_size, Some(width))?;
         let line_h = self.layout.font_size * LINE_HEIGHT_RATIO;
         let target_y = y + line_h * dir as f32;
@@ -361,10 +360,7 @@ impl EditorState {
             let source = cell_offset_for_point(
                 projected,
                 &line,
-                point(
-                    x - cell_x - px(TABLE_CELL_PAD) - align,
-                    target_y + line_h / 2.,
-                ),
+                point(x - cell_x - table.pad - align, target_y + line_h / 2.),
                 self.layout.font_size,
             );
             return Some(self.line_starts()[row] + table.cell_ranges[cell].start + source);
@@ -771,17 +767,6 @@ impl EditorState {
             ),
             (None, None) => return,
         };
-        let cell_pos = self.caret_table_cell_pos();
-        let old_caret = self.selected_range.start;
-        // The marker edit adds/removes one line ABOVE the table (or replaces in
-        // place) — shift the caret's row index to keep it in its cell.
-        let row_shift: isize = match (region.marker_line, new.is_empty()) {
-            (Some(_), true) => -1,
-            (None, false) => 1,
-            _ => 0,
-        };
-        let start = range.start;
-        let end = range.end;
         if self.table_menu.take().is_some() {
             cx.notify(); // Dismiss the menu even for an unchanged marker.
         }
@@ -789,16 +774,7 @@ impl EditorState {
             range,
             &new,
             CommitPolicy::Command,
-            |editor, new_end| match cell_pos {
-                Some((row, cell, in_cell)) => {
-                    let same_row = row.saturating_add_signed(row_shift);
-                    editor.caret_pos_for_cell(same_row, cell, in_cell)
-                }
-                // Outside the table, retain the position relative to the marker edit.
-                None if old_caret >= end => new_end + (old_caret - end),
-                None if old_caret > start => new_end,
-                None => old_caret,
-            },
+            |_, _| EditPlacement::PreserveSelection,
             cx,
         );
     }
@@ -816,11 +792,9 @@ impl EditorState {
         self.rewrite_table_marker(&region, marker, cx);
     }
 
-    /// Persist a finished column-border drag: every column's current display
-    /// width goes into the marker's `cols=` list (style preserved).
     /// Double-click on a column border: auto-fit the column to its widest
-    /// content (Excel's AutoFit). Measures the region with explicit widths
-    /// stripped, then persists the natural width through the same marker path
+    /// content (Excel's AutoFit). Allocates the measured region without a
+    /// viewport or fixed columns, then persists the natural width through the same marker path
     /// as a drag release.
     pub(crate) fn autofit_table_col(
         &mut self,
@@ -829,7 +803,7 @@ impl EditorState {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some(mut region) = self
+        let Some(region) = self
             .scan_data()
             .tables
             .iter()
@@ -838,7 +812,6 @@ impl EditorState {
         else {
             return;
         };
-        region.col_widths_attr = None; // natural, content-measured widths
         // Measure with the PAINT font — the shaping that lays the table out
         // uses it, and the root font event dispatch reports has different
         // metrics (autofit widths were off by the family drift).
@@ -847,18 +820,16 @@ impl EditorState {
             .paint_font
             .clone()
             .unwrap_or_else(|| window.text_style().font());
-        let natural = table_column_widths(
+        let natural = measure_table_columns(
             self,
             &region,
             window,
             &font,
             self.layout.font_size,
             Hsla::default(),
-            None,
-            None,
             self.markdown_style.as_ref(),
         );
-        let Some(&w) = natural.get(col) else {
+        let Some(&w) = natural.allocate(None, |_| None).widths.get(col) else {
             return;
         };
         // Ceil: the marker serializes widths as whole px (`w.round()`), and a
@@ -1083,21 +1054,80 @@ fn cell_run_slice(runs: &[TextRun], range: Range<usize>) -> Vec<TextRun> {
         .collect()
 }
 
-/// Intrinsic preferred width and longest-word width, both measured using the
-/// actual projected style runs. Shrink flexible columns to the viewport only
-/// while words still fit; otherwise retain a horizontally scrollable grid.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn table_column_widths(
+/// Projected text widths, independent of available space and cell padding.
+pub(crate) struct TableMetrics {
+    minimum: Vec<f32>,
+    preferred: Vec<f32>,
+}
+
+pub(super) struct TableColumns {
+    pub(super) widths: std::rc::Rc<[Pixels]>,
+    pub(super) pad: Pixels,
+}
+
+impl TableMetrics {
+    pub(super) fn allocate(
+        &self,
+        available: Option<Pixels>,
+        fixed: impl Fn(usize) -> Option<f32>,
+    ) -> TableColumns {
+        // Keep requested outer widths stable. Only flexible columns contribute
+        // padding that can be reclaimed when the grid is just too wide.
+        let budget = available.map(f32::from);
+        let fair = budget.unwrap_or(f32::INFINITY) / self.minimum.len() as f32;
+        let mut reserved = 0.;
+        let mut flexible = 0;
+        let mut pad_limit = TABLE_CELL_PAD;
+        let mut minimum = self.minimum.clone();
+        let mut preferred = self.preferred.clone();
+        for (col, text_min) in self.minimum.iter().enumerate() {
+            if let Some(requested) = fixed(col) {
+                let width = requested.max(text_min + MIN_TABLE_CELL_PAD * 2.);
+                pad_limit = pad_limit.min((width - text_min) / 2.);
+                minimum[col] = width;
+                preferred[col] = width;
+                reserved += width;
+            } else {
+                reserved += if preferred[col] + MIN_TABLE_CELL_PAD * 2. <= fair {
+                    preferred[col]
+                } else {
+                    *text_min
+                };
+                flexible += 1;
+            }
+        }
+        let pad = budget.filter(|_| flexible > 0).map_or(TABLE_CELL_PAD, |w| {
+            ((w - reserved) / (2. * flexible as f32))
+                .floor()
+                .clamp(MIN_TABLE_CELL_PAD, TABLE_CELL_PAD)
+        });
+        let pad = pad.min(pad_limit);
+        for col in 0..minimum.len() {
+            if fixed(col).is_none() {
+                minimum[col] += pad * 2.;
+                preferred[col] += pad * 2.;
+            }
+        }
+        let widths = crate::table_layout::column_widths(&minimum, &preferred, budget)
+            .into_iter()
+            .map(px)
+            .collect();
+        TableColumns {
+            widths,
+            pad: px(pad),
+        }
+    }
+}
+
+pub(super) fn measure_table_columns(
     editor: &EditorState,
     region: &markdown_syntax::TableRegion,
     window: &mut Window,
     base_font: &Font,
     font_size: Pixels,
     color: Hsla,
-    col_resize: Option<TableColResize>,
-    available: Option<Pixels>,
     style: Option<&SyntaxStyle>,
-) -> Vec<Pixels> {
+) -> TableMetrics {
     let cols = region
         .lines
         .clone()
@@ -1107,9 +1137,8 @@ pub(crate) fn table_column_widths(
         .unwrap_or(0)
         .max(region.aligns.len())
         .max(1);
-    let padding = TABLE_CELL_PAD * 2.;
     let em = f32::from(measure_width(window, "m", base_font, font_size)).ceil();
-    let mut minimum = vec![em + padding; cols];
+    let mut minimum = vec![em; cols];
     let mut preferred = minimum.clone();
     for li in region
         .lines
@@ -1127,7 +1156,7 @@ pub(crate) fn table_column_widths(
                 window
                     .text_system()
                     .shape_line(cell.text.clone(), font_size, &cell.runs, None);
-            preferred[c] = preferred[c].max(f32::from(shaped.width()).ceil() + padding);
+            preferred[c] = preferred[c].max(f32::from(shaped.width()).ceil());
             for (offset, word) in cell
                 .text
                 .split_word_bound_indices()
@@ -1138,28 +1167,16 @@ pub(crate) fn table_column_widths(
                     .text_system()
                     .shape_line(word.to_owned().into(), font_size, &runs, None)
                     .width();
-                minimum[c] = minimum[c].max(f32::from(width).ceil() + padding);
+                minimum[c] = minimum[c].max(f32::from(width).ceil());
             }
         }
     }
-    if let Some(widths) = &region.col_widths_attr {
-        for (c, &width) in widths.iter().enumerate().take(cols) {
-            preferred[c] = width.max(minimum[c]);
-            minimum[c] = preferred[c];
-        }
-    }
-    if let Some(r) = col_resize.filter(|r| r.header_row == region.lines.start && r.col < cols) {
-        preferred[r.col] = r.width.max(minimum[r.col]);
-        minimum[r.col] = preferred[r.col];
-    }
-    crate::table_layout::column_widths(&minimum, &preferred, available.map(f32::from))
-        .into_iter()
-        .map(px)
-        .collect()
+    TableMetrics { minimum, preferred }
 }
 
 /// Horizontal inset (px) of a table cell's text from its column's left edge.
 pub(crate) const TABLE_CELL_PAD: f32 = 10.;
+const MIN_TABLE_CELL_PAD: f32 = 4.;
 /// Left indent for tables, so per-row delete "−" handles sit in a gutter beside the
 /// grid instead of over the first cell (issue #16).
 pub(crate) const TABLE_GUTTER: f32 = 22.;
@@ -1202,6 +1219,16 @@ pub(crate) struct TableThumb {
     /// Content px scrolled per px of thumb travel.
     pub(crate) factor: f32,
     pub(crate) color: Hsla,
+}
+
+/// Ignore subpixel summation noise when adding proportional column widths.
+pub(super) fn table_overflow(total: Pixels, available: Pixels) -> Pixels {
+    let overflow = total - available;
+    if overflow > px(0.001) {
+        overflow
+    } else {
+        px(0.)
+    }
 }
 
 /// The table content's LEFT x, given the note column's `origin`/`width`, the
@@ -1279,17 +1306,16 @@ pub(crate) fn cell_span_width(col_widths: &[Pixels], cells_len: usize, c: usize)
 
 pub(crate) fn table_row_wrap_rows(
     window: &mut Window,
-    cells: &[ProjectedCell],
-    col_widths: &[Pixels],
+    table: &TableRow,
     font_size: Pixels,
 ) -> usize {
-    let pad = px(TABLE_CELL_PAD);
+    let pad = table.pad;
     let mut rows = 1;
-    for (c, cell) in cells.iter().enumerate() {
+    for (c, cell) in table.projected.iter().enumerate() {
         if cell.text.is_empty() {
             continue;
         }
-        let cw = cell_span_width(col_widths, cells.len(), c);
+        let cw = cell_span_width(&table.col_widths, table.projected.len(), c);
         if cw == px(0.) {
             continue;
         }
@@ -1323,7 +1349,7 @@ pub(crate) fn table_caret_pos(
     if t.cell_ranges.is_empty() {
         return None;
     }
-    let pad = px(TABLE_CELL_PAD);
+    let pad = t.pad;
     let cell = table_cell_at(&t.cell_ranges, col);
     let range = t.cell_ranges.get(cell)?;
     let content = t.projected.get(cell)?;
@@ -1473,7 +1499,7 @@ pub(crate) fn paint_table_row(
     if top_divider {
         window.paint_quad(fill(Bounds::new(origin, size(table_w, thick)), t.border));
     }
-    let pad = px(TABLE_CELL_PAD);
+    let pad = t.pad;
     for (c, &cw) in t.col_widths.iter().enumerate() {
         let x = origin.x + col_offset(&t.col_widths, t.cells.len(), c, t.rtl);
         // Inner cell separator at the left of every cell except the first (Grid

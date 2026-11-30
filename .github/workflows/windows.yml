@@ -64,6 +64,12 @@ jobs:
       - name: Trace portable filesystem and registry activity
         shell: pwsh
         run: ./scripts/windows-portable-trace.ps1 -Executable ./artifacts/nxmd.exe
+      - name: Exercise responsive table layouts in native Windows windows
+        shell: pwsh
+        run: |
+          foreach ($fixture in 'exercise','oversized') {
+            ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/table-layout/$fixture"
+          }
       - name: Native window smoke test
         shell: pwsh
         timeout-minutes: 10

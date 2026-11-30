@@ -21,6 +21,11 @@ text shaping, input, clipboard integration and GPU rendering.
   runs and byte maps shared by measurement, paint, hit testing and caret placement.
   Column sizing measures actual styled text and longest words, shares available
   width, and retains horizontal scrolling when minimum content widths cannot fit.
+  At narrow widths, horizontal padding contracts before the table overflows.
+  Short values get their preferred width when the remaining budget allows it.
+  Resizing the window changes only layout. A deliberate divider drag or double-click
+  to fit writes the existing `cols=` marker as one undoable edit. Fixed widths
+  survive reopening and may require scrolling in a smaller window.
   Row height uses the same wrapping as paint. Caret and hit geometry account for
   alignment on each wrapped line. Vertical navigation visits wrapped cell lines
   and clamps cross-cell positions to UTF-8 boundaries.

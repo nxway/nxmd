@@ -38,3 +38,5 @@ Sprint 2 Live Preview:
   avoiding stale-map skips when multiple events arrive before a frame.
 - Windows editor smoke tests exercise actual keyboard/clipboard input, source
   edits, undo/redo, tab selection retention and table edits after window resizing.
+
+F3 caches intrinsic table text widths separately from viewport allocation. Published rows share the allocated widths and padding for paint, caret, selection and hit testing. Captured divider gestures persist explicit widths through the editor’s committed replacement path.

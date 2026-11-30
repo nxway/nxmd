@@ -360,3 +360,171 @@ fn returning_to_grip_preserves_an_image_smaller_than_drag_minimum(cx: &mut gpui:
     .unwrap();
     assert_eq!(events.get(), 0);
 }
+
+#[gpui::test]
+fn responsive_column_grip_preserves_selection_and_emits_one_commit(cx: &mut gpui::TestAppContext) {
+    let source = "| Name | Value |\r\n| --- | --- |\r\n| one | two |\r\n\r\n| Name | Value |\r\n| --- | --- |\r\n| abc | 日本語 |";
+    let view = cx.open_window(size(px(500.), px(400.)), |w, cx| {
+        let mut e = EditorState::new(w, cx).with_text(source);
+        e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        let start = source.find("日本語").unwrap();
+        e.selected_range = start..start + "日本".len();
+        e.selection_reversed = true;
+        e
+    });
+    cx.update_window(view.into(), |_, w, cx| w.draw(cx).clear(cx))
+        .unwrap();
+    let hover = view
+        .update(cx, |e, _, _| e.layout.table_hover_zones[0].0.center())
+        .unwrap();
+    cx.update_window(view.into(), |_, w, cx| {
+        w.dispatch_event(
+            gpui::PlatformInput::MouseMove(MouseMoveEvent {
+                position: hover,
+                pressed_button: None,
+                modifiers: Default::default(),
+            }),
+            cx,
+        );
+        w.refresh();
+        w.draw(cx).clear(cx);
+    })
+    .unwrap();
+    let (changes, _sub) = super::remediation_tests::count_durable_events(view, cx);
+    let point = view
+        .update(cx, |e, w, cx| {
+            let &(band, _, _, _) = e
+                .layout
+                .table_col_resize_rects
+                .iter()
+                .find(|(_, header, col, _)| *header == 0 && *col == 0)
+                .unwrap();
+            let p = band.center();
+            e.on_mouse_down(&press(p), w, cx);
+            assert!(e.horizontal_drag.is_some());
+            e.on_mouse_up(
+                &MouseUpEvent {
+                    position: p,
+                    ..Default::default()
+                },
+                w,
+                cx,
+            );
+            assert!(e.undo_stack.is_empty());
+            assert_eq!(e.text().as_bytes(), source.as_bytes());
+            p
+        })
+        .unwrap();
+    assert_eq!(changes.get(), 0);
+    cx.update_window(view.into(), |_, w, cx| {
+        w.refresh();
+        w.draw(cx).clear(cx);
+    })
+    .unwrap();
+    view.update(cx, |e, w, cx| {
+        let initial = e.painted_column_widths(0).unwrap();
+        finish(e, point, w, cx);
+        let (marker, rest) = e.text().split_once("\r\n").unwrap();
+        assert_eq!(
+            marker,
+            format!(
+                "<!-- table:grid cols={},{} -->",
+                (initial[0] + 60.).round(),
+                initial[1].round()
+            )
+        );
+        assert_eq!(rest.as_bytes(), source.as_bytes());
+        assert!(e.selection_reversed);
+        assert_eq!(&e.text()[e.selected_range.clone()], "日本");
+        assert_eq!(e.undo_stack.len(), 1);
+    })
+    .unwrap();
+    assert_eq!(changes.get(), 1);
+    let saved = view.update(cx, |e, _, _| e.text().to_owned()).unwrap();
+    verify_history(view, cx, &changes, source, &saved);
+}
+
+#[gpui::test]
+fn captured_responsive_widths_match_preview_and_commit(cx: &mut gpui::TestAppContext) {
+    let source = include_str!("../../../tests/fixtures/responsive-exercise-tables.md");
+    let view = cx.open_window(size(px(444.), px(900.)), |w, cx| {
+        let mut editor = EditorState::new(w, cx).with_text(source);
+        editor.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        editor
+    });
+    let draw = |cx: &mut gpui::TestAppContext| {
+        cx.update_window(view.into(), |_, w, cx| {
+            w.refresh();
+            w.draw(cx).clear(cx);
+        })
+        .unwrap()
+    };
+    draw(cx);
+    let zone = view
+        .update(cx, |e, _, _| {
+            e.layout
+                .table_hover_zones
+                .iter()
+                .find(|(_, header)| *header == 2)
+                .unwrap()
+                .0
+                .center()
+        })
+        .unwrap();
+    cx.update_window(view.into(), |_, w, cx| {
+        w.dispatch_event(
+            gpui::PlatformInput::MouseMove(MouseMoveEvent {
+                position: zone,
+                pressed_button: None,
+                modifiers: Default::default(),
+            }),
+            cx,
+        );
+    })
+    .unwrap();
+    draw(cx);
+    let (grab, original) = view
+        .update(cx, |e, w, cx| {
+            let &(band, _, _, _) = e
+                .layout
+                .table_col_resize_rects
+                .iter()
+                .find(|(_, header, col, _)| *header == 2 && *col == 1)
+                .unwrap();
+            let p = band.center();
+            let widths = e.painted_column_widths(2).unwrap();
+            e.on_mouse_down(&press(p), w, cx);
+            assert!(e.horizontal_drag.is_some());
+            e.on_mouse_move(
+                &MouseMoveEvent {
+                    position: p + point(px(35.), px(0.)),
+                    pressed_button: Some(MouseButton::Left),
+                    modifiers: Default::default(),
+                },
+                w,
+                cx,
+            );
+            (p, widths)
+        })
+        .unwrap();
+    draw(cx);
+    view.update(cx, |e, w, cx| {
+        assert_eq!(e.text().as_bytes(), source.as_bytes());
+        let mut expected = original.clone();
+        expected[1] += 35.;
+        assert_eq!(e.painted_column_widths(2).unwrap(), expected);
+        e.on_mouse_up(&release(grab + point(px(60.), px(0.))), w, cx);
+        let mut persisted = original.clone();
+        persisted[1] += 60.;
+        let marker = zorite_markdown::syntax::table_marker_text(
+            zorite_markdown::syntax::TableStyle::Grid,
+            Some(&persisted),
+        )
+        .unwrap();
+        assert_eq!(
+            e.text(),
+            source.replacen("| Exercise", &format!("{marker}\n| Exercise"), 1)
+        );
+    })
+    .unwrap();
+}

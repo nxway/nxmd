@@ -319,6 +319,19 @@ enum CommitPolicy {
     Command,
 }
 
+/// Placement after a committed edit. Table markers move around the active
+/// selection, so both endpoints and their direction must survive the edit.
+enum EditPlacement {
+    Caret(usize),
+    PreserveSelection,
+}
+
+impl From<usize> for EditPlacement {
+    fn from(byte: usize) -> Self {
+        Self::Caret(byte)
+    }
+}
+
 /// The last edit's kind, for coalescing a run of edits into one undo step.
 /// `Insert(end)` is a single-grapheme insert whose caret ends at `end`.
 #[derive(Clone, Copy, PartialEq)]
@@ -1265,6 +1278,7 @@ impl EditorState {
 
     /// Builder: start with the given text (caret at the start).
     pub fn with_text(mut self, text: impl Into<String>) -> Self {
+        self.table_scroll_x.clear();
         self.invalidate_content();
         self.content = normalize_loaded(text.into());
         let caret = caret_off_marker_line(&self.content, 0);
@@ -1345,12 +1359,12 @@ impl EditorState {
 
     /// Complete one source replacement, including its history, final caret and
     /// host notification. Resolve the caret against the *new* source/index.
-    fn commit_replacement(
+    fn commit_replacement<P: Into<EditPlacement>>(
         &mut self,
         range: Range<usize>,
         text: &str,
         policy: CommitPolicy,
-        caret_after: impl FnOnce(&Self, usize) -> usize,
+        placement_after: impl FnOnce(&Self, usize) -> P,
         cx: &mut Context<Self>,
     ) {
         let range = self.committed_range(self.editable_range(range));
@@ -1393,11 +1407,28 @@ impl EditorState {
             }
         }
 
-        let caret = self.caret_boundary(caret_after(self, range.start + text.len()));
-        let selection = caret..caret;
-        let moved = self.selected_range != selection || self.selection_reversed;
+        let new_end = range.start + text.len();
+        let (selection, reversed) = match placement_after(self, new_end).into() {
+            EditPlacement::Caret(byte) => {
+                let caret = self.caret_boundary(byte);
+                (caret..caret, false)
+            }
+            EditPlacement::PreserveSelection => {
+                let remap = |byte: usize| {
+                    self.caret_boundary(if byte >= range.end {
+                        new_end + (byte - range.end)
+                    } else {
+                        byte.min(range.start)
+                    })
+                };
+                let selection = remap(self.selected_range.start)..remap(self.selected_range.end);
+                let reversed = self.selection_reversed && !selection.is_empty();
+                (selection, reversed)
+            }
+        };
+        let moved = self.selected_range != selection || self.selection_reversed != reversed;
         self.selected_range = selection;
-        self.selection_reversed = false;
+        self.selection_reversed = reversed;
         self.marked_range = None;
         self.goal_x = None;
         if changed {
@@ -1414,6 +1445,7 @@ impl EditorState {
     /// Replace the whole document; resets the caret to the start.
     pub fn set_text(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
         self.composition = None;
+        self.table_scroll_x.clear();
         self.invalidate_content();
         self.content = normalize_loaded(text.into());
         // Never park the loaded caret on a collapsed marker line (`<!-- table/
@@ -6953,7 +6985,8 @@ struct TableRow {
     /// offset (in-cell editing).
     cell_ranges: Vec<Range<usize>>,
     aligns: Vec<markdown_syntax::Align>,
-    col_widths: Vec<Pixels>,
+    col_widths: std::rc::Rc<[Pixels]>,
+    pad: Pixels,
     is_header: bool,
     is_separator: bool,
     is_last: bool,
@@ -7440,19 +7473,19 @@ struct CachedLineRuns {
 type RowKeys = (Option<u64>, Vec<Option<u64>>);
 
 /// The measured table column widths cache: one keyed entry for the doc.
-type RegionCols = Option<(u64, std::rc::Rc<Vec<Vec<Pixels>>>)>;
+type RegionCols = Option<(u64, std::rc::Rc<Vec<tables::TableColumns>>)>;
 
 /// The editor-owned caches `shape_document` reads and writes (interior-
 /// mutable — shaping runs under a read borrow of the editor):
 /// - `line_runs`: each markdown line's built display + runs (cross-frame).
-/// - `region_cols`: the measured table column widths for the WHOLE document,
-///   one keyed entry — rebuilt when the tables' source, the wrap width, the
-///   font epoch, or a live column drag changes.
+/// - `table_metrics`: intrinsic text widths for the current source and font.
+/// - `region_cols`: those metrics allocated to the current viewport and grips.
 /// - `cell_rows`: per table row, how many wrap rows its tallest cell needs.
 #[derive(Default)]
 struct ShapeCaches {
     line_runs: std::cell::RefCell<std::collections::HashMap<u64, CachedLineRuns>>,
     region_cols: std::cell::RefCell<RegionCols>,
+    table_metrics: std::cell::RefCell<Option<(u64, Vec<tables::TableMetrics>)>>,
     cell_rows: std::cell::RefCell<std::collections::HashMap<u64, usize>>,
     table_cells: std::cell::RefCell<
         std::collections::HashMap<u64, (String, std::rc::Rc<Vec<ProjectedCell>>)>,
@@ -7473,8 +7506,7 @@ struct ShapeCaches {
 fn line_run_epoch(font: &Font, st: Option<&SyntaxStyle>) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    font.family.hash(&mut h);
-    font.weight.0.to_bits().hash(&mut h);
+    font.hash(&mut h);
     let hash_hsla = |c: Hsla, h: &mut std::collections::hash_map::DefaultHasher| {
         c.h.to_bits().hash(h);
         c.s.to_bits().hash(h);
@@ -7487,7 +7519,7 @@ fn line_run_epoch(font: &Font, st: Option<&SyntaxStyle>) -> u64 {
         ] {
             hash_hsla(c, &mut h);
         }
-        st.mono.family.hash(&mut h);
+        st.mono.hash(&mut h);
         st.block_label_gen.hash(&mut h);
     }
     h.finish()
