@@ -71,9 +71,9 @@ try {
         $exe=(Resolve-Path $(if($variant -eq 'baseline'){$Baseline}else{$Candidate})).Path
         $trial=Join-Path $root "$workload-$variant-$iteration"
         $exe=Copy-PortableExecutable $exe $trial
-        # The accepted historical baseline reads LOCALAPPDATA; the candidate reads beside its exe.
+        # Both packages use executable-relative profiles in isolated trial directories.
         $env:LOCALAPPDATA=(New-Item -ItemType Directory (Join-Path $trial 'isolated-profile')).FullName
-        $profile=if ($variant -eq 'baseline') {Join-Path $env:LOCALAPPDATA 'nxmd'} else {Join-Path $trial 'data/profile'}
+        $profile=Join-Path $trial 'data/profile'
         $config=New-Item -ItemType Directory -Force $profile
         @{vault=$vault.FullName;tabs=@('Note 1.md');active=0} | ConvertTo-Json | Set-Content (Join-Path $config 'session.json') -Encoding utf8NoBOM
         $watch=[Diagnostics.Stopwatch]::StartNew()
