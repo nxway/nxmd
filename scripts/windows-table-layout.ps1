@@ -33,6 +33,23 @@ function Get-ExerciseDivider($Frame) {
     if ($rails.Count -lt 2) { throw 'Missing first exercise cell borders' }
     return $rails[0]
 }
+# Locate the painted overflow thumb and its track on the last row of the
+# 780 px native test window. The bottom border spans the visible grid.
+function Get-TableThumb($Frame) {
+    $border = [Drawing.Color]::FromArgb(87,97,90).ToArgb()
+    $thumb = [Drawing.Color]::FromArgb(118,131,121).ToArgb()
+    for ($y=688; $y -ge 120; $y--) {
+        if ($Frame.GetPixel(350,$y).ToArgb() -ne $border -or $Frame.GetPixel(650,$y).ToArgb() -ne $border) { continue }
+        $ink = @(for ($x=300; $x -lt 755; $x++) {
+            if ($Frame.GetPixel($x,($y-2)).ToArgb() -eq $thumb) { $x }
+        })
+        if ($ink.Count -lt 24) { continue }
+        $edge = 650
+        while ($edge -lt 755 -and $Frame.GetPixel(($edge+1),$y).ToArgb() -eq $border) { $edge++ }
+        return [pscustomobject]@{ Left=$ink[0]; Right=$ink[-1]; TrackRight=$edge; Y=$y-2 }
+    }
+    throw 'The oversized table did not paint its scrollbar above the bottom border'
+}
 Wait-SmokeForeground $mainWindow
 [void][TableViewport]::SetCursorPos(15,15)
 if ($TableFixture -eq 'exercise') {
@@ -110,10 +127,27 @@ if ($TableFixture -eq 'exercise') {
     Save-TableFrame 'wide-left'
     for ($i=0; $i -lt 8; $i++) { Send-TableWheel 0x20e 120 }
     Save-TableFrame 'wide-right'
-    for ($i=0; $i -lt 32; $i++) { Send-TableWheel 0x20e 120 }
+    # Expose the last row, then drag the actual scrollbar to its endpoint.
+    # A burst of wheel messages alone can leave a partly scrolled image.
+    Send-TableWheel 0x20a -12000
+    [void][TableViewport]::SetCursorPos(15,15)
+    Save-TableFrame 'wide-bottom'
+    $frame = Capture-Images ''
+    try { $start = Get-TableThumb $frame } finally { $frame.Dispose() }
+    if ($start.Right -ge $start.TrackRight-2) { throw 'Oversized fixture already at right edge before drag' }
+    $center = [int](($start.Left+$start.Right)/2)
+    [void][TableViewport]::SetCursorPos($center,$start.Y)
+    Start-Sleep -Milliseconds 200
+    [TableViewport]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
+    try { [void][TableViewport]::SetCursorPos($start.TrackRight,$start.Y) }
+    finally { [TableViewport]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
     [void][TableViewport]::SetCursorPos(15,15)
     Save-TableFrame 'wide-far-edge'
-    Send-TableWheel 0x20a -1200
+    $frame = Capture-Images ''
+    try { $end = Get-TableThumb $frame } finally { $frame.Dispose() }
+    if ([Math]::Abs($end.Right-$end.TrackRight) -gt 2) { throw "Thumb ended at $($end.Right), expected track edge $($end.TrackRight)" }
+    "Horizontal thumb reached its track edge: $($start.Right) -> $($end.Right), track $($end.TrackRight)" | Add-Content (Join-Path $resultDir 'input-sync.txt')
+    Send-TableWheel 0x20a 360
     Save-TableFrame 'wide-scrolled'
     if ((Read-SmokeSnapshot $note -Hash) -ne $before) { throw 'Scrolling changed Markdown bytes' }
 }
