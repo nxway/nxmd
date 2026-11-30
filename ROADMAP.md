@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-11-30 · Revision 1 (owner-approved)
+Updated: 2026-11-30 · Revision 2
 
 **Your notes. Your files. Your machine.**
 
@@ -21,14 +21,15 @@ Verified remote state on 2026-11-30:
 | Sprint 2 — Live Preview & Selection | Delivered foundation | `sprint-2-live-preview` |
 | Sprint 3 — Reliability | Delivered foundation; residual risks tracked | `sprint-3-reliability`, `remediation/p0-p1-editor-storage` |
 | Architecture Stage 1 — Committed edits | Merged | `bcd0f69d26e012397eec470b13f3cd96945eda59` |
-| Architecture Stage 2 — Layout contract | Merged | `3f19790e9ef4425ebaa156039fc37daebd5b3229` (current main) |
-| Architecture Stage 3 — Navigation contract | ACCEPTANCE — corrected candidate awaiting independent retest | `architecture/stage-3-navigation-contract` at `0b1cdc31cb8f6e6373e4fba27f07985b6c9b4193` |
+| Architecture Stage 2 — Layout contract | Merged | `3f19790e9ef4425ebaa156039fc37daebd5b3229` (accepted implementation baseline) |
+| Roadmap and working rules | MERGED; main Windows validation passed | `1a07d6f65649a53e8525e7d688ec943599ad4757` |
+| Architecture Stage 3 — Navigation contract | ACCEPTANCE — independent PASS; awaiting owner merge authorization | `architecture/stage-3-navigation-contract` at `0b1cdc31cb8f6e6373e4fba27f07985b6c9b4193` |
 | Responsive table fixes | Deferred to F3 | `fix/responsive-markdown-tables` at `d9c90b0d59b368fece1165f8c1615f47d3c22305` |
 | Old release-preparation branch | Historical candidate | `release/prepare-v0.3.0-alpha` at `714230b53fbe84cf37e70dc6e439b7b60cc1f26c` |
 
 Evidence: [Stage 1 main CI #76](https://github.com/nxway/nxmd/actions/runs/46003654765), [Stage 2 main CI #83](https://github.com/nxway/nxmd/actions/runs/46207959691), [Stage 3 CI #88](https://github.com/nxway/nxmd/actions/runs/46368280644), [Stage 3 dialogs #21](https://github.com/nxway/nxmd/actions/runs/46370194588). These are verified remote workflow outcomes, not fresh independent test executions. Green CI does not by itself establish acceptance. Reverify branch heads before any action.
 
-The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c24148e37ba68` after reproducing a file result that followed a redirected alias, a repeating scroll request for an oversized caret, and a reachable caret reported unavailable at a fractional viewport edge. The corrected candidate passed all three probes. F1 remains active until independent acceptance of the corrected SHA, an authorized merge and successful Windows validation on main.
+The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c24148e37ba68` after reproducing a file result that followed a redirected alias, a repeating scroll request for an oversized caret, and a reachable caret reported unavailable at a fractional viewport edge. The corrected candidate passed final independent acceptance against main at `1a07d6f`. The clean integration preview differed from the candidate only in AGENTS.md, ROADMAP.md and README.md. All 236 workspace tests passed on the preview. Eight additional GPUI probes passed in each of three runs, including all three original blocker scenarios. The oversized caret stopped after one check, and the fractional-edge jump completed after two. F1 remains active pending owner authorization to merge Stage 3 and successful Windows validation on the resulting main. [Governance post-merge Windows validation](https://github.com/nxway/nxmd/actions/runs/46415270933)
 
 The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
 
@@ -167,3 +168,4 @@ Status vocabulary: PLANNED / ACTIVE / BLOCKED / ACCEPTANCE / MERGED / DONE. A ca
 | Date | Revision | Change |
 | --- | --- | --- |
 | 2026-11-30 | 1 | Owner approved the milestone order, acceptance gates and change-control rules. Verified remote heads, release and CI evidence. F1 remains active pending final Stage 3 acceptance, authorized merge and main validation. |
+| 2026-11-30 | 2 | Recorded governance adoption on main and the independent Stage 3 PASS at `0b1cdc3`. Stage 3 merge approval and post-merge CI remain open. |
