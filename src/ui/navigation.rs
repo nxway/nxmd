@@ -7,7 +7,7 @@ use std::{
     io::ErrorKind,
     sync::atomic::{AtomicU64, Ordering},
 };
-use zorite_editor::RevealResult;
+use zorite_editor::{RevealProgress, RevealResult};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct VaultId(u64);
@@ -47,13 +47,46 @@ impl DocumentRequest {
         self.intent = Intent::Restore;
         self
     }
-    /// The worker keeps the request it received along with the bytes it searched.
-    pub fn at_file_offset(mut self, fingerprint: String, offset: usize) -> Self {
-        self.intent = Intent::Jump {
-            revision: Revision::File(fingerprint),
-            offset,
-        };
-        self
+}
+
+/// Immutable vault context that can be moved to a file-search worker.
+pub struct SnapshotReader {
+    vault: Vault,
+    id: VaultId,
+}
+impl SnapshotReader {
+    pub fn read(&self, path: &Path) -> anyhow::Result<FileSnapshot> {
+        let (target, bytes) = self.vault.read_source_snapshot(path)?;
+        let text = String::from_utf8(bytes).context("Note is not UTF-8")?;
+        let fingerprint = nxmd::recovery::fingerprint(text.as_bytes());
+        Ok(FileSnapshot {
+            vault: self.id,
+            target,
+            text,
+            fingerprint,
+        })
+    }
+}
+
+pub struct FileSnapshot {
+    vault: VaultId,
+    target: PathBuf,
+    text: String,
+    fingerprint: String,
+}
+impl FileSnapshot {
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+    pub fn at(&self, offset: usize) -> DocumentRequest {
+        DocumentRequest {
+            vault: self.vault,
+            path: self.target.clone(),
+            intent: Intent::Jump {
+                revision: Revision::File(self.fingerprint.clone()),
+                offset,
+            },
+        }
     }
 }
 
@@ -98,6 +131,7 @@ pub(super) struct PendingJump {
     revision: u64,
     offset: usize,
     result: Rc<Cell<JumpStatus>>,
+    progress: RevealProgress,
 }
 impl Drop for PendingJump {
     fn drop(&mut self) {
@@ -165,6 +199,13 @@ impl Workspace {
         }
     }
 
+    pub fn snapshot_reader(&self) -> Option<SnapshotReader> {
+        Some(SnapshotReader {
+            vault: self.vault.clone()?,
+            id: self.vault_id,
+        })
+    }
+
     /// Capture before dispatching asynchronous work on a live document.
     pub fn live_document(&self, tab: usize, cx: &App) -> Option<LiveDocument> {
         let tab = self.tabs.get(tab)?;
@@ -203,6 +244,13 @@ impl Workspace {
         }
         let vault = self.vault.as_ref().ok_or(Missing)?;
         let mut path = request.path;
+        let file_jump = matches!(
+            request.intent,
+            Intent::Jump {
+                revision: Revision::File(_),
+                ..
+            }
+        );
         let mut existing = self.tabs.iter().position(|t| t.path == path);
         if existing.is_none() {
             if matches!(
@@ -225,10 +273,14 @@ impl Workspace {
                     Load(e.into())
                 }
             })?;
-            path = canonical
+            let resolved_path: PathBuf = canonical
                 .strip_prefix(&vault.root)
                 .map_err(|e| InvalidPath(e.into()))?
                 .into();
+            if file_jump && path != resolved_path {
+                return Err(Stale);
+            }
+            path = resolved_path;
             if !(path
                 .extension()
                 .is_some_and(|e| e.eq_ignore_ascii_case("md"))
@@ -242,7 +294,21 @@ impl Workspace {
             }
         }
         let new_tab = if existing.is_none() {
-            Some(self.load_tab(path, w, cx).map_err(Load)?)
+            let doc = if nxmd::images::supported(&path) {
+                if file_jump {
+                    return Err(Unsupported);
+                }
+                None
+            } else if file_jump {
+                let (target, bytes) = vault.read_source_snapshot(&path).map_err(Load)?;
+                if target != path {
+                    return Err(Stale);
+                }
+                Some(Document::from_bytes(target, bytes).map_err(Load)?)
+            } else {
+                Some(vault.load(&path).map_err(Load)?)
+            };
+            Some(self.make_tab(path, doc, w, cx))
         } else {
             None
         };
@@ -272,6 +338,7 @@ impl Workspace {
                 revision: live,
                 offset: *offset,
                 result: Rc::new(Cell::new(JumpStatus::AwaitingLayout)),
+                progress: RevealProgress::default(),
             })
         } else {
             None
@@ -360,12 +427,18 @@ impl Workspace {
             let _ = workspace.update(cx, |s, cx| {
                 s.frame_queued = false;
                 s.cancel_inactive_jump();
-                let Some(p) = s.navigation.take() else { return };
+                let Some(mut p) = s.navigation.take() else {
+                    return;
+                };
                 let editor = s.tabs[s.active].editor().unwrap();
                 if editor.read(cx).source_revision() != Some(p.revision) {
                     return;
                 }
-                match editor.update(cx, |e, cx| e.reveal_source_caret(p.offset, w, cx)) {
+                #[cfg(all(test, feature = "navigation-tests"))]
+                navigation_tests::acceptance::count_reveal();
+                match editor.update(cx, |e, cx| {
+                    e.reveal_source_caret(p.offset, &mut p.progress, w, cx)
+                }) {
                     RevealResult::Visible => p.result.set(JumpStatus::Visible),
                     RevealResult::Interrupted => p.result.set(JumpStatus::Cancelled),
                     RevealResult::Unavailable => p.result.set(JumpStatus::Unavailable),

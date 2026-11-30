@@ -79,7 +79,7 @@ fn transact(
 
 // Both handles stay live through comparison, preventing reuse of an old file ID.
 #[cfg(windows)]
-fn identity(file: &fs::File) -> Result<(u64, [u8; 16])> {
+pub(crate) fn identity(file: &fs::File) -> Result<(u64, [u8; 16])> {
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::Storage::FileSystem::{
         FILE_ID_INFO, FileIdInfo, GetFileInformationByHandleEx,
@@ -94,13 +94,13 @@ fn identity(file: &fs::File) -> Result<(u64, [u8; 16])> {
         )
     } == 0
     {
-        return Err(std::io::Error::last_os_error()).context("Cannot verify move source identity");
+        return Err(std::io::Error::last_os_error()).context("Cannot verify file identity");
     }
     Ok((id.VolumeSerialNumber, id.FileId.Identifier))
 }
 
 #[cfg(unix)]
-fn identity(file: &fs::File) -> Result<(u64, u64)> {
+pub(crate) fn identity(file: &fs::File) -> Result<(u64, u64)> {
     use std::os::unix::fs::MetadataExt;
     let info = file.metadata()?;
     Ok((info.dev(), info.ino()))

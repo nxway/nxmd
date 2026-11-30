@@ -52,24 +52,32 @@ impl EditorState {
         &mut self,
         row: usize,
         x: Pixels,
+        grid: source_navigation::PaintGrid,
+        progress: &mut RevealProgress,
         cx: &mut Context<Self>,
     ) -> Option<RevealResult> {
         let table = self.layout.table_rows.get(row)?.as_ref()?;
         let bounds = self.layout.last_bounds?;
         let (left, right) = table_visible_band(bounds.left(), bounds.size.width, table.rtl);
         let overflow = x - x.clamp(left, right);
-        if overflow == px(0.) {
+        if grid.within(overflow) {
             return None;
         }
         let header = table_header_row(table, row);
         let total = table.col_widths.iter().copied().sum();
         let avail = right - left;
         let old = self.table_sx(header, total, avail);
-        let new = (old + if table.rtl { -overflow } else { overflow })
-            .clamp(px(0.), (total - avail).max(px(0.)));
-        if old == new {
+        let delta = if table.rtl { -overflow } else { overflow };
+        let Some(new) = progress.scroll_to(
+            source_navigation::RevealPhase::Column,
+            avail,
+            (total - avail).max(px(0.)),
+            old,
+            delta,
+            grid,
+        ) else {
             return Some(RevealResult::Unavailable);
-        }
+        };
         self.table_scroll_x.insert(header, f32::from(new));
         self.invalidate_presentation();
         cx.notify();

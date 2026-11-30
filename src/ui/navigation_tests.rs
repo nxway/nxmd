@@ -131,10 +131,14 @@ fn open_identity_errors_and_dirty_history(cx: &mut TestAppContext) {
 fn source_versions_boundaries_and_reopen(cx: &mut TestAppContext) {
     let f = Fixture::new(cx);
     let src = fs::read_to_string(f.dir.path().join("vault/left/A.md")).unwrap();
-    let digest = nxmd::recovery::fingerprint(src.as_bytes());
+
     f.view
         .update(cx, |s, w, cx| {
-            let target = s.document("left/A.md".into());
+            let target = s
+                .snapshot_reader()
+                .unwrap()
+                .read(Path::new("left/A.md"))
+                .unwrap();
             for offset in [
                 4,
                 src.find('東').unwrap() + 1,
@@ -143,15 +147,13 @@ fn source_versions_boundaries_and_reopen(cx: &mut TestAppContext) {
                 src.len() + 1,
             ] {
                 assert!(matches!(
-                    s.navigate(target.clone().at_file_offset(digest.clone(), offset), w, cx),
+                    s.navigate(target.at(offset), w, cx),
                     Err(NavigationError::Stale)
                 ));
                 assert!(s.tabs.is_empty());
             }
             let at = src.find('東').unwrap();
-            let opened = s
-                .navigate(target.at_file_offset(digest.clone(), at), w, cx)
-                .unwrap();
+            let opened = s.navigate(target.at(at), w, cx).unwrap();
             let live = s.live_document(opened.tab, cx).unwrap().at(at);
             let wrong = s.document("right/A.md".into());
             s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
@@ -168,7 +170,7 @@ fn source_versions_boundaries_and_reopen(cx: &mut TestAppContext) {
                 Err(NavigationError::Stale)
             ));
             let edited = s.live_document(0, cx).unwrap().at(0);
-            let old_file = s.document("left/A.md".into()).at_file_offset(digest, at);
+            let old_file = target.at(at);
             assert!(matches!(
                 s.navigate(old_file, w, cx),
                 Err(NavigationError::Stale)
@@ -195,8 +197,11 @@ fn offscreen_table_and_resize_before_publication(cx: &mut TestAppContext) {
     let request = f
         .view
         .update(cx, |s, _, _| {
-            s.document("long.md".into())
-                .at_file_offset(nxmd::recovery::fingerprint(src.as_bytes()), offset)
+            s.snapshot_reader()
+                .unwrap()
+                .read(Path::new("long.md"))
+                .unwrap()
+                .at(offset)
         })
         .unwrap();
     let result = f
@@ -331,8 +336,11 @@ fn deferred_locations_follow_the_latest_request_and_reject_preedit(cx: &mut Test
                 Err(NavigationError::Stale)
             ));
             let disk = s
-                .document("left/A.md".into())
-                .at_file_offset(nxmd::recovery::fingerprint(before.as_bytes()), at);
+                .snapshot_reader()
+                .unwrap()
+                .read(Path::new("left/A.md"))
+                .unwrap()
+                .at(at);
             assert!(matches!(
                 s.navigate(disk, w, cx),
                 Err(NavigationError::Stale)
@@ -475,3 +483,6 @@ fn revisit_offscreen_wrapped_paragraph(cx: &mut TestAppContext) {
             .unwrap();
     }
 }
+
+#[path = "navigation_acceptance_tests.rs"]
+pub(super) mod acceptance;

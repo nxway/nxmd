@@ -494,7 +494,7 @@ document bytes unchanged.
 
 `source_revision()` yields an editor-local token while the buffer contains committed text. Tokens have no meaning across editor instances. Provisional IME input yields no token. Compare the token again before finishing a deferred jump. Loading and history restoration also invalidate older positions.
 
-`accepts_source_offset` checks exact UTF-8 grapheme boundaries, including CRLF. `place_source_caret` checks the position before collapsing the selection and does not emit a durable `Changed`. After paint, `reveal_source_caret` uses the current selection, focus, published projections and the tracked viewport. Its result distinguishes visible, awaiting paint, interrupted and unavailable. A scroll requires a later paint to confirm visibility. The host owns document identity and cancellation when the active document changes.
+`accepts_source_offset` checks exact UTF-8 grapheme boundaries, including CRLF. `place_source_caret` checks the position before collapsing the selection and does not emit a durable `Changed`. Retain one `RevealProgress::default()` per jump and pass it to each `reveal_source_caret` call. After paint, this operation uses the current selection, focus, published projections and the tracked viewport. Its result distinguishes visible, awaiting paint, interrupted and unavailable. A scroll requires a later compatible paint to confirm visibility within half a device pixel. An oversized caret, clamped scroll with a still-clipped caret or repeated layout without progress returns unavailable. The host owns document identity and cancellation when the active document changes.
 
 #### `last_edit_was_keystroke`
 

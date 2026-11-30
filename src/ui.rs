@@ -3,7 +3,8 @@ use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
 use gpui::*;
 pub use navigation::{
-    DocumentRequest, JumpReceipt, JumpStatus, LiveDocument, NavigationError, Opened,
+    DocumentRequest, FileSnapshot, JumpReceipt, JumpStatus, LiveDocument, NavigationError, Opened,
+    SnapshotReader,
 };
 use navigation::{PendingJump, VaultId};
 use nxmd::{
@@ -293,17 +294,14 @@ impl Workspace {
             }
         });
     }
-    fn load_tab(
+    fn make_tab(
         &self,
         path: PathBuf,
+        document: Option<Document>,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> anyhow::Result<Tab> {
-        let vault = self.vault.as_ref().context("No open vault")?;
-        let content = if nxmd::images::supported(&path) {
-            TabContent::Image
-        } else {
-            let doc = vault.load(&path)?;
+    ) -> Tab {
+        let content = if let Some(doc) = document {
             let editor = cx.new(|cx| {
                 let mut e = EditorState::new(window, cx)
                     .with_source_navigation()
@@ -335,8 +333,10 @@ impl Workspace {
                 editor,
                 subscription: Some(subscription),
             }
+        } else {
+            TabContent::Image
         };
-        Ok(Tab {
+        Tab {
             path,
             content,
             dirty: None,
@@ -345,7 +345,7 @@ impl Workspace {
             checkpoint: 0,
             next_checkpoint: Instant::now(),
             slot: None,
-        })
+        }
     }
     fn recovery_root(&self) -> PathBuf {
         self.session_path.with_file_name("recovery-v1")
