@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 8
+Updated: 2026-12-01 · Revision 9
 
 **Your notes. Your files. Your machine.**
 
@@ -40,7 +40,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | --- | --- | --- | --- |
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
-| F3 | Responsive tables integration | PLANNED | F2 |
+| F3 | Responsive tables integration | ACTIVE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
@@ -62,7 +62,7 @@ Exit: acceptance decision with exact SHA, regression evidence, successful main v
 
 ### F2 — Portable by Design
 
-F2 implementation uses `data/profile/` for the atomically importable session and recovery set, `data/logs/` for diagnostics, and one editor lock per installation. Final independent retest returned PASS on `b4ba0b577860ec3a50e460189bc98c94715ea27c`. F2 is DONE. The owner-authorized fast-forward integrated the acceptance record at `7f4d1ad085b2d62c0897ca9e3c726ef3454c6bc0`. The only change relative to the accepted candidate was this roadmap. Both main workflows passed on the integrated SHA. The release package and native dialog receipt identify the same Windows x64 executable. F3 remains planned and requires separate owner authorization. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835)
+F2 implementation uses `data/profile/` for the atomically importable session and recovery set, `data/logs/` for diagnostics, and one editor lock per installation. Final independent retest returned PASS on `b4ba0b577860ec3a50e460189bc98c94715ea27c`. F2 is DONE. The owner-authorized fast-forward integrated the acceptance record at `7f4d1ad085b2d62c0897ca9e3c726ef3454c6bc0`. The only change relative to the accepted candidate was this roadmap. Both main workflows passed on the integrated SHA. The release package and native dialog receipt identify the same Windows x64 executable. The owner subsequently authorized F3 on its dedicated branch. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835)
 
 See F2-IA-01 below. [Portable storage, migration and rollback](docs/portable.md)
 
@@ -78,6 +78,8 @@ The F1 baseline resolves the session path from `LOCALAPPDATA` when available. F2
 Exit: documented storage contract, isolated portable ZIP, no unexpected application-owned writes in exercised scenarios, exact-byte persistence/recovery regressions pass. Record tracing limits and unresolved exceptions; full trace audit repeats at F4.
 
 ### F3 — Responsive tables integration
+
+Active on `foundation/f3-responsive-tables` from accepted main `e43335ef9890634cadc294b3a9814a16ba3c9b22`. The behavioral reference is `d9c90b0d59b368fece1165f8c1615f47d3c22305`. Independent acceptance and merge authorization are pending.
 
 Use the accepted main as the base. Inspect the existing table branch and port only its intended behavior; do not blindly merge the old release-preparation branch, stale packaging changes or duplicate geometry logic.
 
@@ -194,3 +196,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 6 | Submitted the F2-IA-01 startup correction and retained its original Windows reproduction. Independent retest and merge authorization remain open. |
 | 2026-12-01 | 7 | Recorded final independent F2 PASS on `b4ba0b5` and closed F2-IA-01. Merge authorization and post-merge Windows validation remain pending. F3 remains planned. |
 | 2026-12-01 | 8 | Closed F2 after the authorized fast-forward from `7d4f6b5` to `7f4d1ad`. Verified package provenance, the recovery startup regression and native dialogs on main. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835) |
+| 2026-12-01 | 9 | Owner authorized F3 from the verified F2 closure. Port responsive table sizing within the accepted editor contracts. |
