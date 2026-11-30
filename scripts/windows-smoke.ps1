@@ -468,7 +468,10 @@ try {
 } finally {
     $env:NXMD_DIAGNOSTICS=$previousDiagnostics
     $env:LOCALAPPDATA = $originalLocalAppData
-    if ($process -and !$process.HasExited) { Stop-Process -Id $process.Id -Force }
+    if ($process -and !$process.HasExited) {
+        Stop-Process -Id $process.Id -Force
+        if (!$process.WaitForExit(15000)) { throw 'Disposable editor still owns its executable during cleanup' }
+    }
     if (Test-Path $logDir) { Copy-Item $logDir (Join-Path $resultDir 'logs') -Recurse -Force }
     Remove-Item -Recurse -Force $root
 }
