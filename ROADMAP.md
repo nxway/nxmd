@@ -1,0 +1,169 @@
+# nxmd — Product & Engineering Roadmap
+
+Updated: 2026-11-30 · Revision 1 (owner-approved)
+
+**Your notes. Your files. Your machine.**
+
+## Product direction
+
+Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a source-preserving Live Preview workflow. Windows 10/11 x64 is the primary target. No Electron, embedded browser UI, mandatory account, cloud service or background service. Prefer reliable core workflows over feature breadth. Preserve ordinary Markdown files and user ownership of data. Adopt portable-by-design distribution with no application-owned writes to system profile directories or registry in normal use (OS-managed traces are outside this guarantee).
+
+## Current checkpoint
+
+Repository: https://github.com/nxway/nxmd
+
+Verified remote state on 2026-11-30:
+
+| Item | Status | Reference |
+| --- | --- | --- |
+| Latest published release | Published pre-release | [v0.2.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.2.0-alpha) |
+| Sprint 1 — Images & Explorer | Delivered foundation | `sprint-1-images` |
+| Sprint 2 — Live Preview & Selection | Delivered foundation | `sprint-2-live-preview` |
+| Sprint 3 — Reliability | Delivered foundation; residual risks tracked | `sprint-3-reliability`, `remediation/p0-p1-editor-storage` |
+| Architecture Stage 1 — Committed edits | Merged | `bcd0f69d26e012397eec470b13f3cd96945eda59` |
+| Architecture Stage 2 — Layout contract | Merged | `3f19790e9ef4425ebaa156039fc37daebd5b3229` (current main) |
+| Architecture Stage 3 — Navigation contract | ACCEPTANCE — corrected candidate awaiting independent retest | `architecture/stage-3-navigation-contract` at `0b1cdc31cb8f6e6373e4fba27f07985b6c9b4193` |
+| Responsive table fixes | Deferred to F3 | `fix/responsive-markdown-tables` at `d9c90b0d59b368fece1165f8c1615f47d3c22305` |
+| Old release-preparation branch | Historical candidate | `release/prepare-v0.3.0-alpha` at `714230b53fbe84cf37e70dc6e439b7b60cc1f26c` |
+
+Evidence: [Stage 1 main CI #76](https://github.com/nxway/nxmd/actions/runs/46003654765), [Stage 2 main CI #83](https://github.com/nxway/nxmd/actions/runs/46207959691), [Stage 3 CI #88](https://github.com/nxway/nxmd/actions/runs/46368280644), [Stage 3 dialogs #21](https://github.com/nxway/nxmd/actions/runs/46370194588). These are verified remote workflow outcomes, not fresh independent test executions. Green CI does not by itself establish acceptance. Reverify branch heads before any action.
+
+The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c24148e37ba68` after reproducing a file result that followed a redirected alias, a repeating scroll request for an oversized caret, and a reachable caret reported unavailable at a fractional viewport edge. The corrected candidate passed all three probes. F1 remains active until independent acceptance of the corrected SHA, an authorized merge and successful Windows validation on main.
+
+The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
+
+## Execution order
+
+| ID | Milestone | State | Depends on |
+| --- | --- | --- | --- |
+| F1 | Finish architecture consolidation | ACTIVE | Stage 1 and 2 merged |
+| F2 | Portable by Design | PLANNED | F1 |
+| F3 | Responsive tables integration | PLANNED | F2 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
+| F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
+| S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
+| S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
+| S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
+
+Only one active implementation milestone by default. Later milestones describe intent, not authorization to begin. No calendar commitments until the work is scoped. A merge or release always needs explicit owner authorization. An urgent confirmed blocker can interrupt this order under the change-control rules below.
+
+### F1 — Finish architecture consolidation
+
+Stage 1 and Stage 2 are closed within their accepted scopes. Do not reopen them for speculative cleanup.
+
+- Independently accept the current Stage 3 candidate (not an older report or SHA). Inspect source/document/vault identity, stale result rejection, dirty committed text, preedit policy, canonical paths, moves, closed tabs and deferred reveal termination.
+- Verify common open/focus entry points, navigation requests and bounded reveal behavior with production-path regression tests. Stage 3 is infrastructure, not a requirement to ship all Sprint 4 features now.
+- Resolve demonstrated blocking defects only; document residual nonblocking risks.
+- Merge only the accepted candidate after authorization; verify main and its Windows release workflow. Keep separate branches separate.
+
+Exit: acceptance decision with exact SHA, regression evidence, successful main validation and no unresolved blocker in this scope.
+
+### F2 — Portable by Design
+
+Main currently resolves the session path from `LOCALAPPDATA` when available. F2 establishes one application-owned writable data root, resolved from the executable directory (not the current working directory), e.g. `nxmd/data/`. Route session/config, logs, recovery and future caches/settings through this root. Keep the image cache in RAM unless a later measured need justifies persistent storage. Do not automatically fall back to AppData, Temp or other profile directories when the root is unwritable. Define a visible, safe failure path before editing; preserve recovery guarantees.
+
+- Inventory filesystem and registry writes in nxmd and dependencies. No installer, services, auto-start, mandatory account, or app-owned system-profile state in normal use.
+- Preserve old profile data. Offer an explicit, non-destructive migration for existing sessions/recovery; do not silently delete, overwrite or orphan pending drafts. Document migration and rollback.
+- Define concurrent launches/data-root locking, crash handling, read-only media, relative paths and relocation behavior. Vault paths may require re-selection after moving machines.
+- Keep same-directory transactional writes and displaced-file evidence inside the selected vault when required for safe replacement. Existing `.nxmd-trash` is a vault-local user-data safety exception; moving it across volumes is not authorized by this milestone. No new unrelated vault metadata.
+- Adapt test harnesses that currently isolate state via `LOCALAPPDATA`: use isolated portable executable directories or explicit test-only configuration. Never touch the real user's profile or vault in automated tests.
+- Test clean launch, session persistence, image handling, normal shutdown, crashes/recovery, multi-instance policy, directory relocation, permissions and rollback on Windows. Inspect writes using Process Monitor or equivalent tracing when available. OS-owned Prefetch, shell history, crash reports, driver caches and registry activity must be distinguished from application-owned writes; do not claim a trace-free OS.
+
+Exit: documented storage contract, isolated portable ZIP, no unexpected application-owned writes in exercised scenarios, exact-byte persistence/recovery regressions pass. Record tracing limits and unresolved exceptions; full trace audit repeats at F4.
+
+### F3 — Responsive tables integration
+
+Use the accepted main as the base. Inspect the existing table branch and port only its intended behavior; do not blindly merge the old release-preparation branch, stale packaging changes or duplicate geometry logic.
+
+- Separate intrinsic cell measurement from allocation; fit tables to available width where possible, preserve horizontal scrolling for true overflow.
+- Preserve source-only automatic reflow and explicit persistent `cols=` changes for manual resizing.
+- Test narrow and wide windows, wrapped cells, horizontal scroll, Unicode, keyboard/mouse navigation, rapid drag/release, selection/clipboard, Undo/Redo and save/reopen with current committed-edit and layout contracts.
+- Compare behavior and performance to accepted main. Document any conflict resolution and retained legacy behavior.
+
+Exit: independent scoped acceptance, native Windows validation and authorized merge; no unrelated UI overhaul.
+
+### F4 — Runtime Safety & Resource Lifecycle Audit
+
+Audit the integrated release candidate for correctness of resource ownership and long-running behavior, not merely startup RAM. Begin with a read-only inventory and measurable hypotheses; fix confirmed defects in bounded follow-up work. Record exact SHA, environment, methods, baseline, thresholds and known coverage gaps. Agree budgets before interpreting results; do not select limits to make failures pass.
+
+| Area | Required examination |
+| --- | --- |
+| Memory and history | Repeated open/edit/close; full-string Undo snapshots; dirty tabs; cache retention; large notes; private/committed bytes after warmup and quiescence |
+| Tasks and subscriptions | Timer/task/watcher lifetime; callback/subscription cleanup; vault switches; cancelled jobs; repeated errors; bounded queues, stale completions and duplicate work |
+| CPU and layout | Idle CPU over longer samples; repaint loops; scaling across note sizes; repeated resize/scroll/edit; expensive work on the UI thread |
+| File I/O | External-change polling cost; idle read/write volume; recovery scheduling; temp/backup/trash/log growth; avoid weakening conflict or recovery safety |
+| Native resources | Process handles, threads, files, GDI/USER objects where relevant; GPU memory/resources where measurable; cleanup after window and tab closure |
+| Footprint | Trace file/registry writes during launch, editing, import, shutdown and crash/recovery; distinguish application and OS ownership |
+
+Suggested workloads (initial proposals, adjust to actual hardware and realistic product scope): repeated tab/vault/window cycles, 1/10/50/100 open tabs, 250/1,000/10,000 catalog notes, ordinary and large Markdown fixtures, image load/evict cycles, Undo saturation, simulated external conflicts, multi-hour soak with periodic sampling. Use disposable fixtures. Record time series and post-close plateaus, not just peak values. Allocator caches need not return to zero; demonstrate bounded steady-state growth or a credible retained ownership explanation. Measure native Windows; label hosted runner limitations and separately record real Windows 10/11 results if available. Reproduce anomalies with focused instrumentation; don't claim GPU/OS coverage if tools are unavailable.
+
+Audit outcome: PASS / CONDITIONAL PASS / FAIL. Confirmed data loss, crashes, infinite task/repaint loops, runaway resource growth, serious UI starvation or unexpected persistent system writes block release. Fix measured causes, preserve regression coverage, retest the corrected integrated candidate. Do not start a rewrite for speculative optimization. Known nonblocking technical debt (including full snapshots, polling and remaining legacy editing paths if not proven blocking) stays in backlog with triggers for revisiting.
+
+Exit: evidence-based audit accepted; blockers resolved; documented limits and remaining debt. No endless audit loop: reopen only for demonstrated new risk or changed relevant code.
+
+### F5 — Foundation release (proposed v0.3.0-alpha)
+
+Build from accepted main, not the historical release branch. Verify exact SHA, locked build, Windows release + dialogs, package executable hash, license and transitive redistribution notices, runtime requirements, unsigned status, fresh portable directory and clean-machine smoke where available. Owner manual acceptance uses a disposable copy of a vault. Publish only after explicit approval. Update README, architecture, reliability, release and validation docs to match actual behavior (including recovery, move, portable profile and supported limitations). Record release tag, exact SHA, artifact and evidence.
+
+Exit: published release and recorded limitations, or explicitly authorized alternative release decision. This closes the foundation phase; further broad refactoring is not a default prerequisite for new features.
+
+### S4 — Search & Navigation
+
+Deliver in small independently accepted slices, with shared Stage 3 open/focus/navigation contract rather than a second document model or position mapper:
+
+1. Quick Open (`Ctrl+P`): filter existing catalog snapshot, duplicate basenames show paths, open/focus safely.
+2. In-note Find (`Ctrl+F`): Unicode matching, revision-bound ranges, next/previous, visible active match, preedit and stale-result handling.
+3. Vault-wide content search: bounded/cancellable background scans, committed dirty open tabs override disk, discard previous-vault results, measure before adding an index. No vault-body crawl on UI tick.
+4. Local Markdown links and wikilinks: relative paths, duplicate names, anchors, containment and failed targets; no unrequested network loader.
+5. Back/forward history: successful navigation only, explicit path/anchor policy for edited, moved, closed or missing documents.
+
+Each slice has scoped tests, UI/manual acceptance and merge approval. A later slice is not authorized merely because the previous implementation has compiled. Search-and-replace is not included unless separately scoped.
+
+### S5 — Settings & Customization
+
+Plan schema and defaults for portable settings; editor typography, spacing, theme colors, attachment location, and other actually needed controls. Default dark, minimal interface; preserve layout invalidation and source bytes. Include validation for malformed configs and settings changes. Avoid feature/plugin sprawl. Final sub-scope to be approved after S4.
+
+### S6 — UX & Visual Polish
+
+Refine typography, spacing, file tree, tabs, table affordances, icons and branding (nxmd). Review keyboard workflows, accessibility and existing manual feedback. Keep native responsiveness and avoid unnecessary decoration. Scope/next release version to be agreed after S5; do not treat these as already approved features.
+
+## Backlog and change control
+
+The roadmap is the single planning authority; it is not an exhaustive bug tracker. Use [GitHub issues](https://github.com/nxway/nxmd/issues) or a maintained issue log linked from this file. Initial known candidates below are not independently revalidated findings on today's HEAD:
+
+| Ref | Item | Disposition |
+| --- | --- | --- |
+| B01 | Undo history retains up to 256 full-text snapshots on main without a total byte budget | Investigate F4 |
+| B02 | External-byte verification on the workspace tick at two-second intervals | Measure F4; retain conflict safety |
+| B03 | Remaining legacy edit paths / optional vendor overlays | Fix only demonstrated contract defects; otherwise backlog |
+| B04 | First-frame-only GIF/WebP rendering, image paste selection, external file drop | UX / images backlog; reverify |
+| B05 | Folder rename/move/delete, tab reordering, recent-vault picker | Product backlog; schedule after core workflow |
+| B06 | Prior manual visual feedback (heading spacing, bullets, table controls, paragraph drag, dropdowns) | Reproduce on current build; prioritize later UX unless blocking |
+| B07 | Clean-machine requirements, third-party notices, broader DPI/IME/OS coverage | F5 release gate and documented limits |
+
+For each new issue, record ID, observed behavior, severity, reproduction/evidence, affected SHA, impacted milestone, decision and acceptance test. Do not mark an old finding fixed merely because code changed. Reverify current code before scheduling.
+
+- **P0:** data loss/corruption, serious security or containment failure — stop affected work immediately, notify owner, fix/retest before resuming.
+- **P1:** reproducible crash, broken essential workflow, serious unbounded resource growth or milestone-contract violation — block the affected milestone/release; prioritize minimal fix and regression.
+- **P2:** localized defect, measurable noncritical degradation or maintainability issue — fix in current scope only if it blocks its acceptance; otherwise schedule.
+- **P3:** cosmetic / optional improvement — backlog by default.
+
+If a fix changes milestone scope/order, update this roadmap with the reason and owner decision before proceeding (or document an emergency interruption promptly). No silent scope creep. No unrelated branch merges. Resume the interrupted milestone once its blocker passes acceptance. Avoid indefinite broad audits after the foundation is accepted.
+
+## Definition of done and working agreements
+
+For each implementation milestone:
+
+1. Read ROADMAP.md, AGENTS.md and applicable narrower instructions. Identify the active milestone, verify its prerequisites, acceptance criteria and branch heads, and choose one authorized task with an exact baseline and non-goals.
+2. Reproduce issues on production paths when possible; make the smallest coherent change and keep independent storage and editor contracts intact.
+3. Run relevant locked Rust tests, native Windows workflow(s), and targeted regressions. Use exact commit-linked results; distinguish actual test executions from old evidence and skipped/unavailable checks.
+4. Report diff, SHA, tests/CI/artifacts, residual risk and PASS/CONDITIONAL PASS/FAIL. Independent acceptance is required for foundation milestones; later features get proportionate scoped review. Green CI alone is not acceptance.
+5. Obtain explicit owner authorization for merge and for release publication. Verify resulting main and required post-merge checks. Update status, docs and evidence in the same milestone closure. Do not start the next milestone on your own.
+
+Status vocabulary: PLANNED / ACTIVE / BLOCKED / ACCEPTANCE / MERGED / DONE. A candidate with passing CI is not MERGED; a merged branch with validation still pending is not DONE. Historical accepted stages remain closed unless a confirmed regression reopens them.
+
+## Revision log
+
+| Date | Revision | Change |
+| --- | --- | --- |
+| 2026-11-30 | 1 | Owner approved the milestone order, acceptance gates and change-control rules. Verified remote heads, release and CI evidence. F1 remains active pending final Stage 3 acceptance, authorized merge and main validation. |

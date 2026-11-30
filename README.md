@@ -2,6 +2,8 @@
 
 Native Rust Markdown editor using GPUI and zorite-editor. Local Markdown files are the storage format. No browser UI, account or cloud service.
 
+See the [project roadmap](ROADMAP.md) for the active milestone, acceptance gates and backlog.
+
 ## Windows build
 
 Install Rust stable with the `x86_64-pc-windows-msvc` toolchain, Visual Studio 2022 C++ Build Tools and Windows SDK. From this directory:
