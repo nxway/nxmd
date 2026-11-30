@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-11-30 · Revision 3
+Updated: 2026-11-30 · Revision 4
 
 **Your notes. Your files. Your machine.**
 
@@ -38,7 +38,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | ID | Milestone | State | Depends on |
 | --- | --- | --- | --- |
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
-| F2 | Portable by Design | PLANNED | F1 |
+| F2 | Portable by Design | ACTIVE | F1 |
 | F3 | Responsive tables integration | PLANNED | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
@@ -50,7 +50,7 @@ Only one active implementation milestone by default. Later milestones describe i
 
 ### F1 — Finish architecture consolidation
 
-Architecture Stages 1–3 are closed within their accepted scopes. F2 remains planned pending separate owner authorization.
+Architecture Stages 1–3 are closed within their accepted scopes.
 
 - Independently accept the current Stage 3 candidate (not an older report or SHA). Inspect source/document/vault identity, stale result rejection, dirty committed text, preedit policy, canonical paths, moves, closed tabs and deferred reveal termination.
 - Verify common open/focus entry points, navigation requests and bounded reveal behavior with production-path regression tests. Stage 3 is infrastructure, not a requirement to ship all Sprint 4 features now.
@@ -61,7 +61,7 @@ Exit: acceptance decision with exact SHA, regression evidence, successful main v
 
 ### F2 — Portable by Design
 
-Main currently resolves the session path from `LOCALAPPDATA` when available. F2 establishes one application-owned writable data root, resolved from the executable directory (not the current working directory), e.g. `nxmd/data/`. Route session/config, logs, recovery and future caches/settings through this root. Keep the image cache in RAM unless a later measured need justifies persistent storage. Do not automatically fall back to AppData, Temp or other profile directories when the root is unwritable. Define a visible, safe failure path before editing; preserve recovery guarantees.
+The F1 baseline resolves the session path from `LOCALAPPDATA` when available. F2 establishes one application-owned writable data root, resolved from the executable directory (not the current working directory), e.g. `nxmd/data/`. Route session/config, logs, recovery and future caches/settings through this root. Keep the image cache in RAM unless a later measured need justifies persistent storage. Do not automatically fall back to AppData, Temp or other profile directories when the root is unwritable. Define a visible, safe failure path before editing; preserve recovery guarantees.
 
 - Inventory filesystem and registry writes in nxmd and dependencies. No installer, services, auto-start, mandatory account, or app-owned system-profile state in normal use.
 - Preserve old profile data. Offer an explicit, non-destructive migration for existing sessions/recovery; do not silently delete, overwrite or orphan pending drafts. Document migration and rollback.
@@ -170,3 +170,4 @@ Status vocabulary: PLANNED / ACTIVE / BLOCKED / ACCEPTANCE / MERGED / DONE. A ca
 | 2026-11-30 | 1 | Owner approved the milestone order, acceptance gates and change-control rules. Verified remote heads, release and CI evidence. F1 remains active pending final Stage 3 acceptance, authorized merge and main validation. |
 | 2026-11-30 | 2 | Recorded governance adoption on main and the independent Stage 3 PASS at `0b1cdc3`. Stage 3 merge approval and post-merge CI remain open. |
 | 2026-11-30 | 3 | Closed F1 after the authorized Stage 3 merge at `b907631` passed [Windows validation](https://github.com/nxway/nxmd/actions/runs/46484391514) and [native dialog validation](https://github.com/nxway/nxmd/actions/runs/46486860436). F2 remains planned. |
+| 2026-11-30 | 4 | Owner authorized F2 on its dedicated branch from `7d4f6b5bad05eb145c727f89445bbcdee2457a95`. Independent acceptance and merge approval remain required. |
