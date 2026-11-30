@@ -81,7 +81,7 @@ try {
     if ($class -eq '#32770') {
         $element=[Windows.Automation.AutomationElement]::FromHandle($child.MainWindowHandle)
         $evidence.message=($element.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) | ForEach-Object {$_.Current.Name}) -join ' '
-        if (!$evidence.message.Contains('Create recovery slot directory') -or !$evidence.message.Contains($recovery)) {throw "Unexpected startup diagnostic: $($evidence.message)"}
+        if (!$evidence.message.Replace('/', '\').Contains("Create recovery slot directory in $recovery")) {throw "Unexpected startup diagnostic: $($evidence.message)"}
         $evidence.result='Refused before editing'
         if (!$child.CloseMainWindow() -or !$child.WaitForExit(15000) -or $child.ExitCode -ne 1) {throw 'Failed startup must exit with status 1'}
         Assert-OnlyRetainedDraft
