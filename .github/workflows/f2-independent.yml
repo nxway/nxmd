@@ -1,0 +1,26 @@
+name: F2 independent native acceptance
+on:
+  push:
+    branches: [acceptance/f2-independent-03f59ee]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46508024553
+          name: nxmd-windows-x64-03f59ee0a78d3245c212a57b18225b1c4cdf3140
+          path: candidate
+      - shell: pwsh
+        run: ./scripts/acceptance/f2-recovery-acl.ps1 -Package candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f2-independent-recovery-boundary
+          path: f2-acceptance.json
