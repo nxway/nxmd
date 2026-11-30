@@ -44,8 +44,9 @@ function Get-TableThumb($Frame) {
             if ($Frame.GetPixel($x,($y-2)).ToArgb() -eq $thumb) { $x }
         })
         if ($ink.Count -lt 24) { continue }
-        $edge = 650
-        while ($edge -lt 755 -and $Frame.GetPixel(($edge+1),$y).ToArgb() -eq $border) { $edge++ }
+        # Borders from adjacent cells may have an antialiased join.
+        $edge = 754
+        while ($edge -gt 650 -and $Frame.GetPixel($edge,$y).ToArgb() -ne $border) { $edge-- }
         return [pscustomobject]@{ Left=$ink[0]; Right=$ink[-1]; TrackRight=$edge; Y=$y-2 }
     }
     throw 'The oversized table did not paint its scrollbar above the bottom border'
@@ -145,8 +146,10 @@ if ($TableFixture -eq 'exercise') {
     Save-TableFrame 'wide-far-edge'
     $frame = Capture-Images ''
     try { $end = Get-TableThumb $frame } finally { $frame.Dispose() }
-    if ([Math]::Abs($end.Right-$end.TrackRight) -gt 2) { throw "Thumb ended at $($end.Right), expected track edge $($end.TrackRight)" }
-    "Horizontal thumb reached its track edge: $($start.Right) -> $($end.Right), track $($end.TrackRight)" | Add-Content (Join-Path $resultDir 'input-sync.txt')
+    # The window is stationary. Measure the viewport edge before dragging,
+    # while the border is clipped square; its final outer corner is rounded.
+    if ([Math]::Abs($end.Right-$start.TrackRight) -gt 2) { throw "Thumb ended at $($end.Right), expected track edge $($start.TrackRight)" }
+    "Horizontal thumb reached its track edge: $($start.Right) -> $($end.Right), track $($start.TrackRight)" | Add-Content (Join-Path $resultDir 'input-sync.txt')
     Send-TableWheel 0x20a 360
     Save-TableFrame 'wide-scrolled'
     if ((Read-SmokeSnapshot $note -Hash) -ne $before) { throw 'Scrolling changed Markdown bytes' }
