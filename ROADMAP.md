@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 12
+Updated: 2026-12-01 · Revision 13
 
 **Your notes. Your files. Your machine.**
 
@@ -25,7 +25,7 @@ Verified remote state on 2026-11-30:
 | Roadmap and working rules | MERGED; main Windows validation passed | `1a07d6f65649a53e8525e7d688ec943599ad4757` |
 | Architecture Stage 3 — Navigation contract | MERGED — independent PASS and main Windows validation passed | `architecture/stage-3-navigation-contract` at `0b1cdc31cb8f6e6373e4fba27f07985b6c9b4193` |
 | F2 — Portable by Design | DONE | Accepted candidate `b4ba0b5` and acceptance record `7f4d1ad` integrated on main. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835) |
-| Responsive table fixes | Deferred to F3 | `fix/responsive-markdown-tables` at `d9c90b0d59b368fece1165f8c1615f47d3c22305` |
+| Historical responsive table branch | Reference for the selective F3 port | `fix/responsive-markdown-tables` at `d9c90b0d59b368fece1165f8c1615f47d3c22305` |
 | Old release-preparation branch | Historical candidate | `release/prepare-v0.3.0-alpha` at `714230b53fbe84cf37e70dc6e439b7b60cc1f26c` |
 
 Evidence: [Stage 1 main CI #76](https://github.com/nxway/nxmd/actions/runs/46003654765), [Stage 2 main CI #83](https://github.com/nxway/nxmd/actions/runs/46207959691), [Stage 3 CI #88](https://github.com/nxway/nxmd/actions/runs/46368280644), [Stage 3 dialogs #21](https://github.com/nxway/nxmd/actions/runs/46370194588). These are verified remote workflow outcomes, not fresh independent test executions. Green CI does not by itself establish acceptance. Reverify branch heads before any action.
@@ -40,7 +40,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | --- | --- | --- | --- |
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
-| F3 | Responsive tables integration | ACCEPTANCE | F2 |
+| F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
@@ -90,7 +90,7 @@ The exact Windows package reproduced both failures using disposable vaults. The 
 
 **Correction submitted for independent retest.** The implementation branch now carries acceptance record `9935ceaa062f2f3c223144d66363aa466bf40f12`. Intrinsic measurement accounts for the combined width of a trailing cell’s covered columns. The captured divider applies displacement in its painted writing direction. The locked tests retain the original independent assertions, and the Windows package checks cover the four-column control, its spanning variant and an RTL drag through save, Undo/Redo and reopen. At submission, F3 remained **BLOCKED** pending fresh independent acceptance of both findings.
 
-**Final independent retest · PASS · 2026-12-01.** Accepted candidate `adfb3235ca12e340c92dba5471771e49f051c9d3` on `foundation/f3-responsive-tables`. Both P1 findings are closed. F3 is in **ACCEPTANCE** awaiting explicit merge authorization and post-merge Windows validation. The verified main baseline is `e43335ef9890634cadc294b3a9814a16ba3c9b22`.
+**Final independent retest · PASS · 2026-12-01.** Accepted candidate `adfb3235ca12e340c92dba5471771e49f051c9d3` on `foundation/f3-responsive-tables`. Both P1 findings are closed. At acceptance, integration required explicit merge authorization and validation on main. The verified main baseline is `e43335ef9890634cadc294b3a9814a16ba3c9b22`.
 
 | Finding | Fresh independent evidence |
 | --- | --- |
@@ -98,6 +98,8 @@ The exact Windows package reproduced both failures using disposable vaults. The 
 | F3-IA-02 · CLOSED | The original outward drag reproduced the wrong 120 px width on the rejected build. The packaged candidate saved the exact CRLF and Unicode fixture with `cols=200,140`. A separate inward drag produced `cols=120,140`. Both survived Undo, Redo, save and reopen with the divider at the final pointer coordinate. The LTR control reopened at its 40 px outward displacement. |
 
 All 256 locked Linux tests passed in this retest. All three original GPUI probes passed on both Linux and Windows. The mixed-ending Unicode control preserved exact source bytes, empty Undo history and zero durable events across six viewport widths. Its caret, hit, navigation and clipboard checks passed. The native runner downloaded artifact `15459867788` from the exact candidate release run and verified the commit and executable hash before testing. The artifact digest was `d8a711823854efee9d44609b5d3dafb3a916e1522972063fed5612ee583e314e`, and the x64 executable SHA-256 was `88a6a9f951b26d9f5c7e031825fd00dfb04dc0aef148f0d15645e992139b443e`. Coverage was limited to the supported trailing-cell spans, the exercised fixtures and the hosted Windows display configuration. [Fresh independent Windows probes and package controls](https://github.com/nxway/nxmd/actions/runs/46619097970) · [Native screenshots and receipts](https://github.com/nxway/nxmd/actions/runs/46619097970/artifacts/15471068598) · [Candidate release](https://github.com/nxway/nxmd/actions/runs/46592382166) · [Candidate native dialogs](https://github.com/nxway/nxmd/actions/runs/46594452656)
+
+**Integration verified · F3 DONE · 2026-12-01.** The authorized fast-forward advanced main from `e43335ef9890634cadc294b3a9814a16ba3c9b22` to acceptance record `13906bcc8c4acc752b912b3dd92c73f7b2686137`, the direct child of accepted implementation `adfb3235ca12e340c92dba5471771e49f051c9d3`. Only this roadmap differed from the candidate. The integrated Windows x64 package passed the native span, RTL resize, genuine-overflow and source-preservation checks. Both workflows used the same executable and commit. F4 remains **PLANNED** and requires separate authorization. [Integrated Windows release](https://github.com/nxway/nxmd/actions/runs/46637610262) · [Integrated native dialogs](https://github.com/nxway/nxmd/actions/runs/46640149528)
 
 Use the accepted main as the base. Inspect the existing table branch and port only its intended behavior; do not blindly merge the old release-preparation branch, stale packaging changes or duplicate geometry logic.
 
@@ -218,3 +220,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 10 | Recorded independent F3 FAIL on `daf5b20`. F3-IA-01 and F3-IA-02 block integration pending correction and independent retest. |
 | 2026-12-01 | 11 | Submitted the scoped F3-IA-01 and F3-IA-02 corrections for independent retest. Both findings remain open. |
 | 2026-12-01 | 12 | Independent corrective retest passed on `adfb323`. Closed F3-IA-01 and F3-IA-02. F3 awaits merge authorization and post-merge validation. |
+| 2026-12-01 | 13 | Closed F3 after the authorized fast-forward and successful validation of `13906bc` on main. [Integrated Windows release](https://github.com/nxway/nxmd/actions/runs/46637610262) · [Integrated native dialogs](https://github.com/nxway/nxmd/actions/runs/46640149528) |
