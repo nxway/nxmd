@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 11
+Updated: 2026-12-01 · Revision 12
 
 **Your notes. Your files. Your machine.**
 
@@ -40,7 +40,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | --- | --- | --- | --- |
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
-| F3 | Responsive tables integration | BLOCKED | F2 |
+| F3 | Responsive tables integration | ACCEPTANCE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
@@ -79,7 +79,7 @@ Exit: documented storage contract, isolated portable ZIP, no unexpected applicat
 
 ### F3 — Responsive tables integration
 
-Independent acceptance returned **FAIL** on `daf5b20c02be9413dafb6d0b6d7218f52e100508` on `foundation/f3-responsive-tables`, based on accepted main `e43335ef9890634cadc294b3a9814a16ba3c9b22`. The historical reference is `d9c90b0d59b368fece1165f8c1615f47d3c22305`. F3 is blocked pending correction and independent retest of the two cases below. Both also reproduce on accepted main.
+Independent acceptance returned **FAIL** on `daf5b20c02be9413dafb6d0b6d7218f52e100508` on `foundation/f3-responsive-tables`, based on accepted main `e43335ef9890634cadc294b3a9814a16ba3c9b22`. The historical reference is `d9c90b0d59b368fece1165f8c1615f47d3c22305`. That review blocked F3 on the two cases below. Both also reproduce on accepted main.
 
 | ID | Severity | Reproduction, impact and retest gate |
 | --- | --- | --- |
@@ -88,7 +88,16 @@ Independent acceptance returned **FAIL** on `daf5b20c02be9413dafb6d0b6d7218f52e1
 
 The exact Windows package reproduced both failures using disposable vaults. The independent paired short-note timing difference was −0.76 ms (95% paired bootstrap interval −4.57 to +7.24 ms, 16 process pairs across two Windows runners). The reported 17.4% slowdown did not meet the prespecified reproduction criterion. [Native and GPUI defect probes](https://github.com/nxway/nxmd/actions/runs/46585490195) · [Paired Windows comparison and positive controls](https://github.com/nxway/nxmd/actions/runs/46584950187)
 
-**Correction submitted for independent retest.** The implementation branch now carries acceptance record `9935ceaa062f2f3c223144d66363aa466bf40f12`. Intrinsic measurement accounts for the combined width of a trailing cell’s covered columns. The captured divider applies displacement in its painted writing direction. The locked tests retain the original independent assertions, and the Windows package checks cover the four-column control, its spanning variant and an RTL drag through save, Undo/Redo and reopen. F3 remains **BLOCKED** pending fresh independent acceptance of both findings.
+**Correction submitted for independent retest.** The implementation branch now carries acceptance record `9935ceaa062f2f3c223144d66363aa466bf40f12`. Intrinsic measurement accounts for the combined width of a trailing cell’s covered columns. The captured divider applies displacement in its painted writing direction. The locked tests retain the original independent assertions, and the Windows package checks cover the four-column control, its spanning variant and an RTL drag through save, Undo/Redo and reopen. At submission, F3 remained **BLOCKED** pending fresh independent acceptance of both findings.
+
+**Final independent retest · PASS · 2026-12-01.** Accepted candidate `adfb3235ca12e340c92dba5471771e49f051c9d3` on `foundation/f3-responsive-tables`. Both P1 findings are closed. F3 is in **ACCEPTANCE** awaiting explicit merge authorization and post-merge Windows validation. The verified main baseline is `e43335ef9890634cadc294b3a9814a16ba3c9b22`.
+
+| Finding | Fresh independent evidence |
+| --- | --- |
+| F3-IA-01 · CLOSED | The original GPUI probe reproduced 514 px and a scrollbar on the rejected build. The candidate published 341 px at 343 px available, with 10 px insets and no scrollbar. At a 960 px native window width the span and control fixtures painted the same five grid borders. The true-overflow control reached its scrollbar endpoint. A separate bounded allocation test checked 4,080 cases against explicitly enumerated feasible widths. |
+| F3-IA-02 · CLOSED | The original outward drag reproduced the wrong 120 px width on the rejected build. The packaged candidate saved the exact CRLF and Unicode fixture with `cols=200,140`. A separate inward drag produced `cols=120,140`. Both survived Undo, Redo, save and reopen with the divider at the final pointer coordinate. The LTR control reopened at its 40 px outward displacement. |
+
+All 256 locked Linux tests passed in this retest. All three original GPUI probes passed on both Linux and Windows. The mixed-ending Unicode control preserved exact source bytes, empty Undo history and zero durable events across six viewport widths. Its caret, hit, navigation and clipboard checks passed. The native runner downloaded artifact `15459867788` from the exact candidate release run and verified the commit and executable hash before testing. The artifact digest was `d8a711823854efee9d44609b5d3dafb3a916e1522972063fed5612ee583e314e`, and the x64 executable SHA-256 was `88a6a9f951b26d9f5c7e031825fd00dfb04dc0aef148f0d15645e992139b443e`. Coverage was limited to the supported trailing-cell spans, the exercised fixtures and the hosted Windows display configuration. [Fresh independent Windows probes and package controls](https://github.com/nxway/nxmd/actions/runs/46619097970) · [Native screenshots and receipts](https://github.com/nxway/nxmd/actions/runs/46619097970/artifacts/15471068598) · [Candidate release](https://github.com/nxway/nxmd/actions/runs/46592382166) · [Candidate native dialogs](https://github.com/nxway/nxmd/actions/runs/46594452656)
 
 Use the accepted main as the base. Inspect the existing table branch and port only its intended behavior; do not blindly merge the old release-preparation branch, stale packaging changes or duplicate geometry logic.
 
@@ -208,3 +217,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 9 | Owner authorized F3 from the verified F2 closure. Port responsive table sizing within the accepted editor contracts. |
 | 2026-12-01 | 10 | Recorded independent F3 FAIL on `daf5b20`. F3-IA-01 and F3-IA-02 block integration pending correction and independent retest. |
 | 2026-12-01 | 11 | Submitted the scoped F3-IA-01 and F3-IA-02 corrections for independent retest. Both findings remain open. |
+| 2026-12-01 | 12 | Independent corrective retest passed on `adfb323`. Closed F3-IA-01 and F3-IA-02. F3 awaits merge authorization and post-merge validation. |
