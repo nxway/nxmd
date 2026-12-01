@@ -52,7 +52,7 @@ def analyze(path):
         for name in z.namelist():
             if "/" in name or not name.endswith(".csv"):continue
             reader=csv.DictReader(io.StringIO(z.read(name).decode("utf-8-sig")))
-            if "elapsed_ms" not in (reader.fieldnames or []):continue
+            if "cpu_ms" not in (reader.fieldnames or []):continue
             rows=[{k:v if k in ("utc","start_utc") else int(v) for k,v in r.items()} for r in reader]
             if len(rows)<2:continue
             series=reduce_rows(rows)
