@@ -1,0 +1,121 @@
+name: F4 Windows short suite W2 through W5
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-sequence.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  earlier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Require completed W0 and W1 on all three runners
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            read -r state result < <(gh api repos/nxway/nxmd/actions/runs/46655861699 --jq '[.status,(.conclusion // "pending")]|@tsv')
+            if [[ "$state" == completed ]]; then
+              [[ "$result" == success ]] || { echo "Earlier correctness gate: $result"; exit 1; }
+              break
+            fi
+            sleep 45
+          done
+  W2:
+    needs: earlier
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - shell: pwsh
+        run: ./scripts/audit/f4-lifecycle.ps1 -Replicate ${{ matrix.rep }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W2-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
+  W3:
+    needs: W2
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 285
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - shell: pwsh
+        run: ./scripts/audit/f4-history.ps1 -Replicate ${{ matrix.rep }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W3-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
+  W4:
+    needs: W3
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - shell: pwsh
+        run: ./scripts/audit/f4-layout.ps1 -Replicate ${{ matrix.rep }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W4-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
+  W5:
+    needs: W4
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 95
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - shell: pwsh
+        run: ./scripts/audit/f4-storage.ps1 -Replicate ${{ matrix.rep }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W5-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90

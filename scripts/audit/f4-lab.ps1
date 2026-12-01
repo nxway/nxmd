@@ -99,3 +99,8 @@ function Capture-Lab {
  if(Test-Path (Join-Path $appDir 'data')){Copy-Item (Join-Path $appDir 'data') (Join-Path $results 'final-data') -Recurse -Force}
 }
 Event 'environment' @{commit=$wanted;hash=$binHash;run=$env:GITHUB_RUN_ID;machine=$env:COMPUTERNAME;runner=$env:ImageVersion;screen=[Windows.Forms.Screen]::PrimaryScreen.Bounds.ToString();os=(Get-CimInstance Win32_OperatingSystem|Select-Object Caption,Version,TotalVisibleMemorySize);cpu=(Get-CimInstance Win32_Processor|Select-Object Name,NumberOfLogicalProcessors);gpu=(Get-CimInstance Win32_VideoController|Select-Object Name,DriverVersion,CurrentRefreshRate);locale=(Get-Culture).Name}
+$who=[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+$font=New-Object Drawing.Text.InstalledFontCollection
+try{
+ Event 'tools-and-host' @{elevated=$who.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator);pwsh=$PSVersionTable.PSVersion.ToString();python=(python --version);fs=(Get-Volume -DriveLetter ((Split-Path -Qualifier $results)[0])|Select-Object FileSystem,DriveType,AllocationUnitSize);disks=@(Get-PhysicalDisk|Select-Object FriendlyName,MediaType,BusType);power=(powercfg /GETACTIVESCHEME);fonts=@($font.Families.Name);locales=@(Get-WinUserLanguageList|Select-Object LanguageTag,InputMethodTips);graphics=(Get-CimInstance Win32_VideoController|Select-Object Name,CurrentRefreshRate,CurrentHorizontalResolution,CurrentVerticalResolution);desktop=([Windows.Forms.SystemInformation]::TerminalServerSession)}
+}finally{$font.Dispose()}

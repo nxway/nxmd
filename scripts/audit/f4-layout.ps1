@@ -21,6 +21,32 @@ function Frame([string]$tag){
  $g=[Drawing.Graphics]::FromImage($bmp)
  try{$g.CopyFromScreen($rect.Location,[Drawing.Point]::Empty,$rect.Size);$bmp.Save((Join-Path $results "$tag.png"))}finally{$g.Dispose();$bmp.Dispose()}
 }
+function Present-Control([int]$tables){
+ $pm=Join-Path $root 'PresentMon-2.3.1-x64.exe'
+ if(!(Test-Path $pm)){
+   Invoke-WebRequest 'https://github.com/GameTechDev/PresentMon/releases/download/v2.3.1/PresentMon-2.3.1-x64.exe' -OutFile $pm -TimeoutSec 30
+   if((Get-FileHash $pm).Hash -ne '364e5d98d4d134bd54dd25c22ed2ca2f4883f8bc3ed6502bee0c151e3436d30c'){throw 'PresentMon provenance mismatch'}
+ }
+ foreach($mode in $(if($Replicate%2){@('bare','etw')}else{@('etw','bare')})){
+   $capture=$null
+   if($mode -eq 'etw'){
+    $capture=Start-Process $pm -ArgumentList @('--process_id',$app.Id,'--output_file',(Join-Path $results "presents-$tables.csv"),'--no_console_stats','--timed','16','--terminate_after_timed') -PassThru -WindowStyle Hidden -RedirectStandardError (Join-Path $results "presents-$tables.stderr")
+   }
+   Start-Sleep -Seconds 2
+   $clock=[Diagnostics.Stopwatch]::StartNew();$app.Refresh();$cpu=$app.TotalProcessorTime.TotalMilliseconds
+   foreach($i in 0..119){
+    $w=if($i%2){720}else{900}
+    [void][F4Window]::MoveWindow($app.MainWindowHandle,0,0,$w,730,$true)
+    $remain=(100*($i+1))-$clock.ElapsedMilliseconds
+    if($remain -gt 0){Start-Sleep -Milliseconds $remain}
+   }
+   $app.Refresh();Event 'present-control' @{tables=$tables;mode=$mode;cpu_ms=$app.TotalProcessorTime.TotalMilliseconds-$cpu;elapsed=$clock.Elapsed.TotalMilliseconds;resizes=120}
+   if($capture){
+    if(!$capture.WaitForExit(30000)){$capture.Kill();throw 'PresentMon failed to drain'}
+    Event 'present-receipt' @{status=$capture.ExitCode;rows=@(Import-Csv (Join-Path $results "presents-$tables.csv") -ErrorAction SilentlyContinue).Count}
+   }
+ }
+}
 try{
  Open-App $v @('00.md')
  $sam=Sample 'W4-images' 1800
@@ -35,6 +61,10 @@ try{
   }
  }
  Frame 'missing-control'
+ Switch-Vault $media
+ Switch-Vault $v
+ Start-Sleep -Seconds 1
+ Click-Row 0 '00.md';Start-Sleep -Seconds 2;GPU 'one-after-close'
  Close-App
  [void]$sam.WaitForExit(6000)
  foreach($n in 0,8,32){
@@ -57,6 +87,7 @@ try{
     $app.Refresh();Event 'layout-cycle' @{tables=$n;cycle=$cycle;actions=300;cpu_ms=$app.TotalProcessorTime.TotalMilliseconds-$cpu;elapsed_ms=$clock.Elapsed.TotalMilliseconds}
     Copy-All $text
   }
+  if(!$Qualification){Present-Control $n}
   $lat=@(1..$(if($Qualification){2}else{100})|ForEach-Object {Probe})
   Event 'layout-latencies' @{tables=$n;ms=$lat}
   Copy-All $text;Save-Exact $path $text;Close-App
