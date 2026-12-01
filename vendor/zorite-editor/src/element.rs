@@ -3003,7 +3003,14 @@ fn shape_document(
     let mut list_bodies: Vec<(usize, usize, usize, Pixels)> = Vec::new();
     let mut alert_run: Option<Hsla> = None;
     let mut y_acc = px(0.);
+    let mut table_index = 0;
     for (idx, &line_start) in starts.iter().enumerate() {
+        // Both the source rows and the nonoverlapping table regions are ordered.
+        // The next region also owns its optional marker just above the header.
+        while regions.get(table_index).is_some_and(|r| r.lines.end <= idx) {
+            table_index += 1;
+        }
+        let region = regions.get(table_index);
         let line = editor.line_str(idx);
         let line_end = line_start + line.len();
         // Estimate for the windowed shaping decision. Final positions also include
@@ -3132,7 +3139,7 @@ fn shape_document(
         // A `<!-- table:STYLE -->` or `<!-- math:ALIGN -->` marker line collapses (hidden)
         // too, unless the caret lands on it — so the marker stays out of the way but editable.
         let collapse_marker = caret_row != Some(idx)
-            && (regions.iter().any(|r| r.marker_line == Some(idx))
+            && (region.is_some_and(|r| r.marker_line == Some(idx))
                 || math_marker_lines.contains(&idx));
 
         // Leaving a code block: size the box to its widest line (+ the inset on
@@ -3249,12 +3256,9 @@ fn shape_document(
         // header/body row edits in place (caret rendered inside the cell). Only the
         // caret on the `|---|` separator drops the whole table to raw source (to
         // edit alignment), avoiding a broken outer box around a half-raw table.
-        let table = regions
-            .iter()
-            .position(|r| r.lines.contains(&idx))
-            .filter(|&ri| !is_code && caret_row != Some(regions[ri].lines.start + 1))
-            .map(|ri| {
-                let r = &regions[ri];
+        let table = region
+            .filter(|r| r.lines.contains(&idx) && !is_code && caret_row != Some(r.lines.start + 1))
+            .map(|r| {
                 let ranges = markdown_syntax::table_cell_ranges(line);
                 let is_header = idx == r.lines.start;
                 let projection_key = {
@@ -3325,8 +3329,8 @@ fn shape_document(
                         .collect(),
                     cell_ranges: ranges,
                     aligns: r.aligns.clone(),
-                    col_widths: region_cols[ri].widths.clone(),
-                    pad: region_cols[ri].pad,
+                    col_widths: region_cols[table_index].widths.clone(),
+                    pad: region_cols[table_index].pad,
                     is_header: idx == r.lines.start,
                     is_separator: idx == r.lines.start + 1,
                     is_last: idx + 1 == r.lines.end,

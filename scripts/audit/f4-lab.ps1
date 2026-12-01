@@ -7,7 +7,15 @@ Copy-Item package/* $appDir -Recurse
 $exe=Join-Path $appDir 'nxmd.exe'
 $wanted='08a4182de24df0bf46e21bf09e2decec8b00b8a2'
 $binHash=(Get-FileHash $exe).Hash
-if ((Get-Content (Join-Path $appDir 'commit.txt')) -ne $wanted -or $binHash -ne '52577375405c3f6eeaf9e551df0f1b1a4d194b70e0af8f1823323537bb6b51cd'){throw 'Package provenance mismatch'}
+$expectedHash='52577375405c3f6eeaf9e551df0f1b1a4d194b70e0af8f1823323537bb6b51cd'
+if($env:F4_CHECK_CHECKOUT_PACKAGE -eq '1'){
+ $wanted=(git rev-parse HEAD).Trim()
+ if($wanted -cne $env:GITHUB_SHA){throw 'Checkout does not match workflow SHA'}
+ $receipt=Get-Content (Join-Path $appDir 'SHA256.txt') -Raw
+ if($receipt -notmatch '(?im)^Hash\s*:\s*([0-9a-f]{64})\s*$'){throw 'Missing release executable hash'}
+ $expectedHash=$Matches[1]
+}
+if ((Get-Content (Join-Path $appDir 'commit.txt')) -ne $wanted -or $binHash -ne $expectedHash){throw 'Package provenance mismatch'}
 $env:LOCALAPPDATA=(New-Item -Type Directory (Join-Path $root 'isolated-local')).FullName
 $profile=Join-Path $appDir 'data/profile'
 New-Item -Type Directory -Force $profile | Out-Null

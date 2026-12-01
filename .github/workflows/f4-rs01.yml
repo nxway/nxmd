@@ -1,0 +1,63 @@
+name: F4-RS-01 packaged input
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths:
+      - '.github/workflows/f4-rs01.yml'
+      - 'scripts/audit/f4-large.ps1'
+      - 'vendor/zorite-editor/src/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+    steps:
+      - id: select
+        name: Locate the exact Windows release artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/windows.yml/runs?head_sha=$GITHUB_SHA&event=push" --jq '.workflow_runs[0].id // empty')
+            if [[ -n "$run" ]]; then
+              n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --jq "[.artifacts[]|select(.name==\"nxmd-windows-x64-$GITHUB_SHA\")]|length")
+              if [[ "$n" == 1 ]]; then echo "run=$run" >> "$GITHUB_OUTPUT"; break; fi
+              state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.status')
+              if [[ "$state" == completed ]]; then echo "Release ended without package"; exit 1; fi
+            fi
+            sleep 30
+          done
+  reproduce:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        path: [cold, settled]
+    env:
+      F4_CHECK_CHECKOUT_PACKAGE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.package.outputs.run }}
+          name: nxmd-windows-x64-${{ github.sha }}
+          path: package
+      - shell: pwsh
+        run: |
+          if ('${{ matrix.path }}' -eq 'cold') {
+            ./scripts/audit/f4-large.ps1 -Replicate 1 -Size 4096 -Style formatted
+          } else {
+            ./scripts/audit/f4-response-check.ps1 -Replicate 2 -KiB 4096
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: RS01-${{ matrix.path }}-${{ github.run_attempt }}
+          path: evidence
