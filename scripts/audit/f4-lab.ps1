@@ -1,0 +1,101 @@
+# Common controls for the Windows audit. Each job owns a fresh interactive runner.
+$ErrorActionPreference='Stop'
+$root=Join-Path $env:RUNNER_TEMP ("f4-"+[Guid]::NewGuid().ToString('N'))
+$results=(New-Item -ItemType Directory -Force (Join-Path (Get-Location) 'evidence')).FullName
+$appDir=(New-Item -ItemType Directory (Join-Path $root 'install') -Force).FullName
+Copy-Item package/* $appDir -Recurse
+$exe=Join-Path $appDir 'nxmd.exe'
+$wanted='08a4182de24df0bf46e21bf09e2decec8b00b8a2'
+$binHash=(Get-FileHash $exe).Hash
+if ((Get-Content (Join-Path $appDir 'commit.txt')) -ne $wanted -or $binHash -ne '52577375405c3f6eeaf9e551df0f1b1a4d194b70e0af8f1823323537bb6b51cd'){throw 'Package provenance mismatch'}
+$env:LOCALAPPDATA=(New-Item -Type Directory (Join-Path $root 'isolated-local')).FullName
+$profile=Join-Path $appDir 'data/profile'
+New-Item -Type Directory -Force $profile | Out-Null
+$session=Join-Path $profile 'session.json'
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class F4Window {
+ [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int height,bool paint);
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint msg,IntPtr w,IntPtr l);
+ [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+ public delegate bool EnumProc(IntPtr h,IntPtr arg);
+ [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb,IntPtr a);
+ public static int Visible(int pid){int count=0;EnumWindows((h,a)=>{uint id;GetWindowThreadProcessId(h,out id);if(id==pid && IsWindowVisible(h))count++;return true;},IntPtr.Zero);return count;}
+}
+'@
+function Event([string]$kind,$data){
+ [ordered]@{utc=[DateTime]::UtcNow.ToString('o');tick=[Environment]::TickCount64;kind=$kind;data=$data} | ConvertTo-Json -Depth 8 -Compress | Add-Content (Join-Path $results 'events.jsonl')
+}
+function Guard {
+ $mem=Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+ $free=(Get-PSDrive -Name (Split-Path -Qualifier $results).TrimEnd(':')).Free
+ if ($mem.AvailableMBytes -lt 1024 -or $mem.PercentCommittedBytesInUse -gt 85 -or $free -lt 2GB){Event 'safety-abort' @($mem.AvailableMBytes,$mem.PercentCommittedBytesInUse,$free);throw 'Resource safety abort'}
+ Event 'system' @($mem.AvailableMBytes,$mem.CommittedBytes,$mem.CommitLimit,$free)
+}
+function Wait-Until([scriptblock]$condition,[string]$why) {
+ $clock=[Diagnostics.Stopwatch]::StartNew()
+ do {
+  if (& $condition){return}
+  if ($script:app -and $script:app.HasExited){throw "nxmd exited during $why code=$($script:app.ExitCode)"}
+  Start-Sleep -Milliseconds 35
+ } while ($clock.Elapsed.TotalSeconds -lt 15)
+ Event 'timeout' $why
+ $screen=[Windows.Forms.Screen]::PrimaryScreen.Bounds
+ $bmp=[Drawing.Bitmap]::new($screen.Width,$screen.Height)
+ $g=[Drawing.Graphics]::FromImage($bmp)
+ try {$g.CopyFromScreen($screen.Location,[Drawing.Point]::Empty,$screen.Size);$bmp.Save((Join-Path $results 'timeout.png'))} finally{$g.Dispose();$bmp.Dispose()}
+ throw "15 s watchdog: $why"
+}
+function Key([string]$keys){[Windows.Forms.SendKeys]::SendWait($keys)}
+function Open-App([string]$vault,[string[]]$tabs,[int]$active=0) {
+ Guard
+ @{vault=$vault;tabs=@($tabs|Where-Object {$_});active=$active} | ConvertTo-Json | Set-Content $session -Encoding utf8NoBOM
+ $clock=[Diagnostics.Stopwatch]::StartNew()
+ $script:app=Start-Process $exe -WorkingDirectory $root -PassThru
+ Wait-Until {$app.Refresh(); $app.MainWindowHandle -ne 0} 'main window'
+ [void][F4Window]::SetForegroundWindow($app.MainWindowHandle)
+ Wait-Until {[F4Window]::GetForegroundWindow() -eq $app.MainWindowHandle} 'foreground'
+ Event 'start' @{id=$app.Id;start=$app.StartTime.ToUniversalTime().ToString('o');ms=$clock.Elapsed.TotalMilliseconds;vault=$vault;tabs=$tabs;active=$active}
+}
+function Close-App {
+ if (!$app.CloseMainWindow() -or !$app.WaitForExit(15000)){throw 'Clean close failed'}
+ if ($app.ExitCode -ne 0){throw "nxmd exit code $($app.ExitCode)"}
+ Event 'exit' $app.Id
+ $app.Dispose(); $script:app=$null
+}
+function Copy-All([string]$expected){
+ [Windows.Forms.Clipboard]::SetText([Guid]::NewGuid().ToString())
+ Key '^a';Key '^c'
+ Wait-Until {([Windows.Forms.Clipboard]::GetText()) -ceq $expected} 'exact clipboard source'
+ Key '^{END}'
+}
+function Probe {
+ $clock=[Diagnostics.Stopwatch]::StartNew()
+ [Windows.Forms.Clipboard]::SetText([Guid]::NewGuid().ToString())
+ Key '^{END}';Key 'q';Key '+{LEFT}';Key '^c'
+ Wait-Until {([Windows.Forms.Clipboard]::GetText()) -ceq 'q'} 'edit/select/copy'
+ $ms=$clock.Elapsed.TotalMilliseconds
+ Key '^z'
+ return $ms
+}
+function Sample([string]$name,[int]$seconds,[int]$interval=1) {
+ Start-Process pwsh -ArgumentList @('-NoProfile','-NonInteractive','-File',('"{0}"' -f "$PSScriptRoot/f4-sample.ps1"),'-TargetPid',$app.Id,'-Executable',('"{0}"' -f $exe),'-Csv',('"{0}"' -f (Join-Path $results "$name.csv")),'-Seconds',$seconds,'-IntervalSeconds',$interval) -PassThru -WindowStyle Hidden
+}
+function Fixture([int]$n) {
+ $v=Join-Path $root "fixture-$n"
+ if (!(Test-Path $v)){
+  python "$PSScriptRoot/f4-fixtures.py" $v --count $n
+  if ($LASTEXITCODE){throw 'Fixture creation failed'}
+  Copy-Item (Join-Path $v 'manifest.json') (Join-Path $results "manifest-$n.json")
+ }
+ return $v
+}
+function Capture-Lab {
+ if(Test-Path (Join-Path $appDir 'data')){Copy-Item (Join-Path $appDir 'data') (Join-Path $results 'final-data') -Recurse -Force}
+}
+Event 'environment' @{commit=$wanted;hash=$binHash;run=$env:GITHUB_RUN_ID;machine=$env:COMPUTERNAME;runner=$env:ImageVersion;screen=[Windows.Forms.Screen]::PrimaryScreen.Bounds.ToString();os=(Get-CimInstance Win32_OperatingSystem|Select-Object Caption,Version,TotalVisibleMemorySize);cpu=(Get-CimInstance Win32_Processor|Select-Object Name,NumberOfLogicalProcessors);gpu=(Get-CimInstance Win32_VideoController|Select-Object Name,DriverVersion,CurrentRefreshRate);locale=(Get-Culture).Name}
