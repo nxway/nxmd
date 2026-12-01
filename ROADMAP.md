@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 9
+Updated: 2026-12-01 · Revision 10
 
 **Your notes. Your files. Your machine.**
 
@@ -40,7 +40,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | --- | --- | --- | --- |
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
-| F3 | Responsive tables integration | ACTIVE | F2 |
+| F3 | Responsive tables integration | BLOCKED | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
@@ -79,7 +79,14 @@ Exit: documented storage contract, isolated portable ZIP, no unexpected applicat
 
 ### F3 — Responsive tables integration
 
-Active on `foundation/f3-responsive-tables` from accepted main `e43335ef9890634cadc294b3a9814a16ba3c9b22`. The behavioral reference is `d9c90b0d59b368fece1165f8c1615f47d3c22305`. Independent acceptance and merge authorization are pending.
+Independent acceptance returned **FAIL** on `daf5b20c02be9413dafb6d0b6d7218f52e100508` on `foundation/f3-responsive-tables`, based on accepted main `e43335ef9890634cadc294b3a9814a16ba3c9b22`. The historical reference is `d9c90b0d59b368fece1165f8c1615f47d3c22305`. F3 is blocked pending correction and independent retest of the two cases below. Both also reproduce on accepted main.
+
+| ID | Severity | Reproduction, impact and retest gate |
+| --- | --- | --- |
+| F3-IA-01 | P1 | In a four-column grid, put the same 24-letter word in column three of a full row and in the trailing cell of a two-cell row. The latter spans columns two through four. With 343 px available, all cell text and padding fit in a verified 341 px allocation. F3 publishes 514 px and forces horizontal scrolling. Honor the full span during intrinsic sizing. Verify the grid fits, genuine overflow still scrolls, and hit testing and source bytes survive resize. |
+| F3-IA-02 | P1 | In a Hebrew-first table with `cols=160,140`, drag the first column’s left edge 40 px left. The packaged executable saves `cols=120,140`; the intended width is 200 px. Use the captured column direction when applying pointer displacement. Retest both drag directions, the final release position, saved bytes, Undo/Redo and the existing LTR control. |
+
+The exact Windows package reproduced both failures using disposable vaults. The independent paired short-note timing difference was −0.76 ms (95% paired bootstrap interval −4.57 to +7.24 ms, 16 process pairs across two Windows runners). The reported 17.4% slowdown did not meet the prespecified reproduction criterion. [Native and GPUI defect probes](https://github.com/nxway/nxmd/actions/runs/46585490195) · [Paired Windows comparison and positive controls](https://github.com/nxway/nxmd/actions/runs/46584950187)
 
 Use the accepted main as the base. Inspect the existing table branch and port only its intended behavior; do not blindly merge the old release-preparation branch, stale packaging changes or duplicate geometry logic.
 
@@ -197,3 +204,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 7 | Recorded final independent F2 PASS on `b4ba0b5` and closed F2-IA-01. Merge authorization and post-merge Windows validation remain pending. F3 remains planned. |
 | 2026-12-01 | 8 | Closed F2 after the authorized fast-forward from `7d4f6b5` to `7f4d1ad`. Verified package provenance, the recovery startup regression and native dialogs on main. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835) |
 | 2026-12-01 | 9 | Owner authorized F3 from the verified F2 closure. Port responsive table sizing within the accepted editor contracts. |
+| 2026-12-01 | 10 | Recorded independent F3 FAIL on `daf5b20`. F3-IA-01 and F3-IA-02 block integration pending correction and independent retest. |
