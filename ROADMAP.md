@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 14
+Updated: 2026-12-01 · Revision 15
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | ACTIVE · preparation | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | ACTIVE · audit execution | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -112,7 +112,7 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
 
-**ACTIVE · preparation only.** The owner authorized the read-only inventory, disposable measurement harness preparation and proposed budgets on `foundation/f4-runtime-audit`, from validated main `08a4182de24df0bf46e21bf09e2decec8b00b8a2`. F1–F3 are DONE. B01 and B02 remain hypotheses for measurement. Execution, interpretation of audit outcomes and any production corrections require a subsequent owner decision. F5 remains PLANNED. [F4 audit plan and approval gate](docs/f4-runtime-audit.md)
+**ACTIVE · Windows pilot and audit execution authorized.** The owner approved W0–W6 and the budgets in plan `7294c4b9a26c724764819fb044babde851d9dc84` before measurements, against accepted main `08a4182de24df0bf46e21bf09e2decec8b00b8a2`. Record time-weighted mean, median and peak CPU; pair B01 plain and Markdown at equal byte counts; add a bounded B02 multi-large-note cell; match retained state at lifecycle/soak checkpoints; qualify clocks, counters and observer overhead. Execute three short-suite replicates and two uninterrupted four-hour soaks subject to the approved stop rules. Production corrections, independent acceptance, merge and F5 require separate decisions. [Frozen audit plan](https://github.com/nxway/nxmd/blob/7294c4b9a26c724764819fb044babde851d9dc84/docs/f4-runtime-audit.md)
 
 Audit the integrated release candidate for correctness of resource ownership and long-running behavior, not merely startup RAM. Begin with a read-only inventory and measurable hypotheses; fix confirmed defects in bounded follow-up work. Record exact SHA, environment, methods, baseline, thresholds and known coverage gaps. Agree budgets before interpreting results; do not select limits to make failures pass.
 
@@ -224,3 +224,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 12 | Independent corrective retest passed on `adfb323`. Closed F3-IA-01 and F3-IA-02. F3 awaits merge authorization and post-merge validation. |
 | 2026-12-01 | 13 | Closed F3 after the authorized fast-forward and successful validation of `13906bc` on main. [Integrated Windows release](https://github.com/nxway/nxmd/actions/runs/46637610262) · [Integrated native dialogs](https://github.com/nxway/nxmd/actions/runs/46640149528) |
 | 2026-12-01 | 14 | Activated F4 preparation on the verified F3 closure baseline. Submitted the inventory, workload and budget proposals for owner approval before measurement. |
+| 2026-12-01 | 15 | Recorded owner authorization and the five supplementary measurement requirements before starting the Windows pilot. |
