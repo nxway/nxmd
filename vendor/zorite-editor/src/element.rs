@@ -979,7 +979,9 @@ impl Element for EditorElement {
                     for (col, &cw) in t.col_widths.iter().enumerate() {
                         // The grip sits on the edge where this column ENDS: its
                         // left on an RTL table, its right otherwise.
-                        let cx = left + col_offset(&t.col_widths, t.cells.len(), col, t.rtl);
+                        // This grip resizes one grid column for every row. The
+                        // last body cell may span several of those columns.
+                        let cx = left + col_offset(&t.col_widths, t.col_widths.len(), col, t.rtl);
                         let xacc = if t.rtl { cx } else { cx + cw };
                         let band =
                             Bounds::new(point(xacc - px(3.), top), size(px(6.), bottom - top));

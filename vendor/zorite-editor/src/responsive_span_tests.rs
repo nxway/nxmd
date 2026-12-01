@@ -334,3 +334,72 @@ fn rtl_preview_inward_outward_and_floor(cx: &mut gpui::TestAppContext) {
         .unwrap();
     }
 }
+
+#[gpui::test]
+fn rtl_grid_grip_uses_header_divider_when_last_row_spans(cx: &mut gpui::TestAppContext) {
+    let source = "<!-- table:grid cols=80,90,100,110 -->\n| א | ב | ג | ד |\n|---|---|---|---|\n| x | תוכן רחב |";
+    let view = editor(source, 620., cx);
+    draw(view, cx);
+    let point_on_divider = view
+        .update(cx, |e, _, _| {
+            let header = e.layout.table_rows[1].as_ref().unwrap();
+            assert!(header.rtl);
+            let b = e.layout.last_bounds.unwrap();
+            // Physical left edge of the second header column, measured from the
+            // right of the painted grid. The last body row spans columns 2–4.
+            point(
+                e.table_left(header, 1, &b) + px(100. + 110.),
+                b.top() + e.layout.line_tops[1] + e.line_h(1) / 2.,
+            )
+        })
+        .unwrap();
+    cx.update_window(view.into(), |_, w, cx| {
+        w.dispatch_event(
+            gpui::PlatformInput::MouseMove(MouseMoveEvent {
+                position: point_on_divider,
+                pressed_button: None,
+                modifiers: Default::default(),
+            }),
+            cx,
+        );
+        w.refresh();
+        w.draw(cx).clear(cx);
+    })
+    .unwrap();
+    view.update(cx, |e, w, cx| {
+        let band = e
+            .layout
+            .table_col_resize_rects
+            .iter()
+            .find(|(_, row, col, _)| *row == 1 && *col == 1)
+            .unwrap()
+            .0;
+        assert!(
+            band.contains(&point_on_divider),
+            "second header divider {point_on_divider:?} missed published grip {band:?}"
+        );
+        e.on_mouse_down(
+            &MouseDownEvent {
+                button: MouseButton::Left,
+                position: point_on_divider,
+                click_count: 1,
+                first_mouse: false,
+                modifiers: Default::default(),
+            },
+            w,
+            cx,
+        );
+        e.on_mouse_up(
+            &MouseUpEvent {
+                button: MouseButton::Left,
+                position: point_on_divider - point(px(15.), px(0.)),
+                click_count: 1,
+                modifiers: Default::default(),
+            },
+            w,
+            cx,
+        );
+        assert_eq!(e.text(), source.replace("80,90,100,110", "80,105,100,110"));
+    })
+    .unwrap();
+}

@@ -1594,12 +1594,13 @@ pub(crate) fn paint_table_row(
         window.paint_quad(fill(Bounds::new(origin, size(table_w, thick)), t.border));
     }
     let pad = t.pad;
-    for (c, &cw) in t.col_widths.iter().enumerate() {
+    for c in 0..t.cells.len() {
+        let cw = cell_span_width(&t.col_widths, t.cells.len(), c);
         let x = origin.x + col_offset(&t.col_widths, t.cells.len(), c, t.rtl);
         // Inner cell separator at the left of every cell except the first (Grid
         // only; the other styles drop vertical lines). A short row draws no
         // dividers past its last cell — that cell spans the remaining columns.
-        if vlines && c > 0 && c < t.cells.len() {
+        if vlines && c > 0 {
             // The divider goes on the column's LEADING edge — its right on an
             // RTL table, where reading starts.
             let dx = if t.rtl { x + cw - thick } else { x };
@@ -1613,7 +1614,6 @@ pub(crate) fn paint_table_row(
             // (the row height already reserves the wrap rows). Top-anchored at
             // the single-line pad, not centered — wraps grow downward. A short
             // row's last cell spans the remaining columns.
-            let cw = cell_span_width(&t.col_widths, t.cells.len(), c);
             let avail = (cw - pad * 2.).max(px(8.));
             if let Some(shaped) = shape_cell(window, cell, font_size, Some(avail)) {
                 let align = cell_alignment(t, c);
