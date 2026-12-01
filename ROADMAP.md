@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 13
+Updated: 2026-12-01 · Revision 14
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | PLANNED | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | ACTIVE · preparation | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -99,7 +99,7 @@ The exact Windows package reproduced both failures using disposable vaults. The 
 
 All 256 locked Linux tests passed in this retest. All three original GPUI probes passed on both Linux and Windows. The mixed-ending Unicode control preserved exact source bytes, empty Undo history and zero durable events across six viewport widths. Its caret, hit, navigation and clipboard checks passed. The native runner downloaded artifact `15459867788` from the exact candidate release run and verified the commit and executable hash before testing. The artifact digest was `d8a711823854efee9d44609b5d3dafb3a916e1522972063fed5612ee583e314e`, and the x64 executable SHA-256 was `88a6a9f951b26d9f5c7e031825fd00dfb04dc0aef148f0d15645e992139b443e`. Coverage was limited to the supported trailing-cell spans, the exercised fixtures and the hosted Windows display configuration. [Fresh independent Windows probes and package controls](https://github.com/nxway/nxmd/actions/runs/46619097970) · [Native screenshots and receipts](https://github.com/nxway/nxmd/actions/runs/46619097970/artifacts/15471068598) · [Candidate release](https://github.com/nxway/nxmd/actions/runs/46592382166) · [Candidate native dialogs](https://github.com/nxway/nxmd/actions/runs/46594452656)
 
-**Integration verified · F3 DONE · 2026-12-01.** The authorized fast-forward advanced main from `e43335ef9890634cadc294b3a9814a16ba3c9b22` to acceptance record `13906bcc8c4acc752b912b3dd92c73f7b2686137`, the direct child of accepted implementation `adfb3235ca12e340c92dba5471771e49f051c9d3`. Only this roadmap differed from the candidate. The integrated Windows x64 package passed the native span, RTL resize, genuine-overflow and source-preservation checks. Both workflows used the same executable and commit. F4 remains **PLANNED** and requires separate authorization. [Integrated Windows release](https://github.com/nxway/nxmd/actions/runs/46637610262) · [Integrated native dialogs](https://github.com/nxway/nxmd/actions/runs/46640149528)
+**Integration verified · F3 DONE · 2026-12-01.** The authorized fast-forward advanced main from `e43335ef9890634cadc294b3a9814a16ba3c9b22` to acceptance record `13906bcc8c4acc752b912b3dd92c73f7b2686137`, the direct child of accepted implementation `adfb3235ca12e340c92dba5471771e49f051c9d3`. Only this roadmap differed from the candidate. The integrated Windows x64 package passed the native span, RTL resize, genuine-overflow and source-preservation checks. Both workflows used the same executable and commit. At F3 closure, F4 was still planned. [Integrated Windows release](https://github.com/nxway/nxmd/actions/runs/46637610262) · [Integrated native dialogs](https://github.com/nxway/nxmd/actions/runs/46640149528)
 
 Use the accepted main as the base. Inspect the existing table branch and port only its intended behavior; do not blindly merge the old release-preparation branch, stale packaging changes or duplicate geometry logic.
 
@@ -111,6 +111,8 @@ Use the accepted main as the base. Inspect the existing table branch and port on
 Exit: independent scoped acceptance, native Windows validation and authorized merge; no unrelated UI overhaul.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**ACTIVE · preparation only.** The owner authorized the read-only inventory, disposable measurement harness preparation and proposed budgets on `foundation/f4-runtime-audit`, from validated main `08a4182de24df0bf46e21bf09e2decec8b00b8a2`. F1–F3 are DONE. B01 and B02 remain hypotheses for measurement. Execution, interpretation of audit outcomes and any production corrections require a subsequent owner decision. F5 remains PLANNED. [F4 audit plan and approval gate](docs/f4-runtime-audit.md)
 
 Audit the integrated release candidate for correctness of resource ownership and long-running behavior, not merely startup RAM. Begin with a read-only inventory and measurable hypotheses; fix confirmed defects in bounded follow-up work. Record exact SHA, environment, methods, baseline, thresholds and known coverage gaps. Agree budgets before interpreting results; do not select limits to make failures pass.
 
@@ -221,3 +223,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 11 | Submitted the scoped F3-IA-01 and F3-IA-02 corrections for independent retest. Both findings remain open. |
 | 2026-12-01 | 12 | Independent corrective retest passed on `adfb323`. Closed F3-IA-01 and F3-IA-02. F3 awaits merge authorization and post-merge validation. |
 | 2026-12-01 | 13 | Closed F3 after the authorized fast-forward and successful validation of `13906bc` on main. [Integrated Windows release](https://github.com/nxway/nxmd/actions/runs/46637610262) · [Integrated native dialogs](https://github.com/nxway/nxmd/actions/runs/46640149528) |
+| 2026-12-01 | 14 | Activated F4 preparation on the verified F3 closure baseline. Submitted the inventory, workload and budget proposals for owner approval before measurement. |
