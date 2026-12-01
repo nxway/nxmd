@@ -1,0 +1,33 @@
+name: F4 independent large-input and main-window heartbeat confirmation
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-response-check.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2]
+        kib: [1024, 4096]
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - shell: pwsh
+        run: ./scripts/audit/f4-response-check.ps1 -Replicate ${{ matrix.rep }} -KiB ${{ matrix.kib }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: response-${{ matrix.kib }}-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
