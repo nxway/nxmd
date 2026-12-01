@@ -1,8 +1,15 @@
-param([int]$Replicate,[int]$Size,[ValidateSet('plain','formatted')][string]$Style)
+param([int]$Replicate,[int]$Size,[ValidateSet('plain','formatted','thirty-two-tables')][string]$Style)
 . "$PSScriptRoot/f4-lab.ps1"
 . "$PSScriptRoot/f4-interaction.ps1"
 $v=(New-Item -ItemType Directory (Join-Path $root 'large-readiness')).FullName
 $text=[IO.File]::ReadAllText((Join-Path (Fixture 250) "media/size-$Size.md"))
+if($Style -eq 'thirty-two-tables'){
+ $start=0
+ for($i=0;$i -lt 32;$i++){$start=$text.IndexOf("| Code |",$start)+8}
+ $next=$text.IndexOf("| Code |",$start)
+ if($next -le 0){throw 'Expected more than 32 table blocks'}
+ $text=$text.Substring(0,$next)+$text.Substring($next).Replace('|','x')
+}
 if($Style -eq 'plain'){$text=[regex]::Replace($text,'[#*|]','x')}
 $path=Join-Path $v '01.md'
 [IO.File]::WriteAllText($path,$text)
@@ -16,7 +23,6 @@ try{
  Click-Row 1 '01.md'
  Copy-All $text
  Event 'large-ready' @{ms=$clock.Elapsed.TotalMilliseconds}
- $left=[Diagnostics.Stopwatch]::StartNew()
  foreach($i in 1..5){$ms=Probe;Event 'large-input' @{ms=$ms;i=$i};Guard}
  Copy-All $text;Save-Exact $path $text
  Close-Tab;Close-App

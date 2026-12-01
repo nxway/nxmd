@@ -1,0 +1,35 @@
+name: F4 control for table density at equal source size
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-density-check.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3, 4]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - shell: pwsh
+        run: |
+          $i=${{ matrix.rep }}
+          $size=if($i -le 2){1024}else{4096}
+          ./scripts/audit/f4-large.ps1 -Replicate $i -Size $size -Style thirty-two-tables
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f4-density-check.yml-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
