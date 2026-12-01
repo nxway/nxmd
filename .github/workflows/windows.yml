@@ -67,7 +67,7 @@ jobs:
       - name: Exercise responsive table layouts in native Windows windows
         shell: pwsh
         run: |
-          foreach ($fixture in 'exercise','oversized') {
+          foreach ($fixture in 'exercise','oversized','span-control','span','rtl') {
             ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/table-layout/$fixture"
           }
       - name: Native window smoke test

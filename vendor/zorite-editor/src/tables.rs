@@ -1058,6 +1058,14 @@ fn cell_run_slice(runs: &[TextRun], range: Range<usize>) -> Vec<TextRun> {
 pub(crate) struct TableMetrics {
     minimum: Vec<f32>,
     preferred: Vec<f32>,
+    // Empty for rectangular tables. Index is the first column of a trailing span.
+    spans: Vec<SpanRequirement>,
+}
+
+#[derive(Clone, Copy, Default)]
+struct SpanRequirement {
+    minimum: f32,
+    preferred: f32,
 }
 
 pub(super) struct TableColumns {
@@ -1101,12 +1109,36 @@ impl TableMetrics {
                 .floor()
                 .clamp(MIN_TABLE_CELL_PAD, TABLE_CELL_PAD)
         });
-        let pad = pad.min(pad_limit);
+        if !self.spans.is_empty() {
+            // A covered span uses one pair of insets. Leave enough room for the
+            // preceding column minima, including padding on flexible columns.
+            let total: f32 = minimum.iter().sum();
+            let mut prefix = 0.;
+            let mut flex_before = 0;
+            for (col, span) in self.spans.iter().enumerate() {
+                if span.minimum > 0. {
+                    if let Some(budget) = budget {
+                        pad_limit = pad_limit.min(
+                            (budget - prefix - span.minimum) / (2. * (flex_before + 1) as f32),
+                        );
+                    }
+                    if flex_before == flexible {
+                        pad_limit = pad_limit.min((total - prefix - span.minimum) / 2.);
+                    }
+                }
+                prefix += minimum[col];
+                flex_before += usize::from(fixed(col).is_none());
+            }
+        }
+        let pad = pad.min(pad_limit.max(MIN_TABLE_CELL_PAD));
         for col in 0..minimum.len() {
             if fixed(col).is_none() {
                 minimum[col] += pad * 2.;
                 preferred[col] += pad * 2.;
             }
+        }
+        if !self.spans.is_empty() {
+            self.apply_spans(&mut minimum, &mut preferred, pad * 2., fixed);
         }
         let widths = crate::table_layout::column_widths(&minimum, &preferred, budget)
             .into_iter()
@@ -1115,6 +1147,50 @@ impl TableMetrics {
         TableColumns {
             widths,
             pad: px(pad),
+        }
+    }
+
+    /// All multi-column cells cover suffixes, so the constraints are nested.
+    /// Solve the innermost first. Smaller spans count toward larger ones.
+    fn apply_spans(
+        &self,
+        minimum: &mut [f32],
+        preferred: &mut [f32],
+        insets: f32,
+        fixed: impl Fn(usize) -> Option<f32>,
+    ) {
+        let mut suffix_min = vec![0.; minimum.len() + 1];
+        let mut preferred_sum = 0.;
+        let mut flexible_col = None;
+        for col in (0..minimum.len()).rev() {
+            if fixed(col).is_none() {
+                flexible_col = Some(col);
+            }
+            preferred[col] = preferred[col].max(minimum[col]);
+            preferred_sum += preferred[col];
+            suffix_min[col] = minimum[col] + suffix_min[col + 1];
+            let span = self.spans[col];
+            if span.minimum == 0. {
+                continue;
+            }
+            suffix_min[col] = suffix_min[col].max(span.minimum + insets);
+            // Authored widths may wrap prose. Enlarge an all-fixed span only
+            // when its longest unbreakable text would otherwise be clipped.
+            let target =
+                flexible_col.map_or(span.minimum, |_| span.preferred.max(span.minimum)) + insets;
+            let extra = (target - preferred_sum).max(0.);
+            preferred[flexible_col.unwrap_or(col)] += extra;
+            preferred_sum += extra;
+        }
+
+        // Realize the smallest feasible total inside the preferred widths.
+        // Leave available width in later columns, where it also satisfies the
+        // narrower spans.
+        let mut remaining = suffix_min[0];
+        for col in 0..minimum.len() {
+            preferred_sum -= preferred[col];
+            minimum[col] = minimum[col].max(remaining - preferred_sum);
+            remaining -= minimum[col];
         }
     }
 }
@@ -1140,23 +1216,29 @@ pub(super) fn measure_table_columns(
     let em = f32::from(measure_width(window, "m", base_font, font_size)).ceil();
     let mut minimum = vec![em; cols];
     let mut preferred = minimum.clone();
+    let mut spans = Vec::new();
     for li in region
         .lines
         .clone()
         .filter(|&li| li != region.lines.start + 1)
     {
         let font = cell_font(base_font, li == region.lines.start);
-        for (c, source) in markdown_syntax::table_cells(editor.line_str(li))
-            .into_iter()
-            .enumerate()
-            .take(cols)
-        {
+        let cells = markdown_syntax::table_cells(editor.line_str(li));
+        let cells_len = cells.len();
+        for (c, source) in cells.into_iter().enumerate() {
+            let (min_width, pref_width) = if cell_columns(cols, cells_len, c).len() > 1 {
+                spans.resize(cols, SpanRequirement::default());
+                let span = &mut spans[c];
+                (&mut span.minimum, &mut span.preferred)
+            } else {
+                (&mut minimum[c], &mut preferred[c])
+            };
             let cell = project_cell(source, &font, color, style, None, false);
             let shaped =
                 window
                     .text_system()
                     .shape_line(cell.text.clone(), font_size, &cell.runs, None);
-            preferred[c] = preferred[c].max(f32::from(shaped.width()).ceil());
+            *pref_width = pref_width.max(f32::from(shaped.width()).ceil());
             for (offset, word) in cell
                 .text
                 .split_word_bound_indices()
@@ -1167,11 +1249,15 @@ pub(super) fn measure_table_columns(
                     .text_system()
                     .shape_line(word.to_owned().into(), font_size, &runs, None)
                     .width();
-                minimum[c] = minimum[c].max(f32::from(width).ceil());
+                *min_width = min_width.max(f32::from(width).ceil());
             }
         }
     }
-    TableMetrics { minimum, preferred }
+    TableMetrics {
+        minimum,
+        preferred,
+        spans,
+    }
 }
 
 /// Horizontal inset (px) of a table cell's text from its column's left edge.
@@ -1278,9 +1364,6 @@ fn table_header_row(t: &TableRow, row: usize) -> usize {
     }
 }
 
-/// The width available to cell `c` of a row with `cells_len` cells: a short
-/// row's LAST cell spans the remaining columns (reader parity — e.g. a
-/// two-cell header over a wider body), otherwise its own column.
 /// Distance from the table's LEFT edge to column `c`'s left edge.
 ///
 /// Mirrored for an RTL table, so column 0 sits at the right — matching the
@@ -1296,12 +1379,23 @@ pub(crate) fn col_offset(col_widths: &[Pixels], cells_len: usize, c: usize, rtl:
     total - before - cell_span_width(col_widths, cells_len, c)
 }
 
-pub(crate) fn cell_span_width(col_widths: &[Pixels], cells_len: usize, c: usize) -> Pixels {
-    if c + 1 == cells_len && cells_len < col_widths.len() {
-        col_widths[c..].iter().copied().sum()
+/// The width available to cell `c` of a row with `cells_len` cells: a short
+/// row's LAST cell spans the remaining columns (reader parity — e.g. a
+/// two-cell header over a wider body), otherwise its own column.
+fn cell_columns(cols: usize, cells_len: usize, c: usize) -> Range<usize> {
+    let end = if c + 1 == cells_len {
+        cols
     } else {
-        col_widths.get(c).copied().unwrap_or(px(0.))
-    }
+        (c + 1).min(cols)
+    };
+    c.min(cols)..end
+}
+
+pub(crate) fn cell_span_width(col_widths: &[Pixels], cells_len: usize, c: usize) -> Pixels {
+    col_widths[cell_columns(col_widths.len(), cells_len, c)]
+        .iter()
+        .copied()
+        .sum()
 }
 
 pub(crate) fn table_row_wrap_rows(
@@ -1662,4 +1756,45 @@ pub(crate) struct TableAffordance {
     pub(crate) row: usize,
     pub(crate) col: usize,
     pub(crate) accent: Hsla,
+}
+
+#[cfg(test)]
+mod span_allocation_tests {
+    use super::*;
+
+    #[test]
+    fn nested_minimums_charge_one_pair_of_insets_and_respect_fixed_widths() {
+        let mut spans = vec![SpanRequirement::default(); 4];
+        spans[1] = SpanRequirement {
+            minimum: 120.,
+            preferred: 260.,
+        };
+        spans[2] = SpanRequirement {
+            minimum: 72.,
+            preferred: 150.,
+        };
+        let metrics = TableMetrics {
+            minimum: vec![5.; 4],
+            preferred: vec![20.; 4],
+            spans,
+        };
+        let authored = [40., 48., 40., 40.];
+        // At every budget the words fit inside the authored geometry with
+        // four-pixel insets. Extra space is not permission to widen a column.
+        for budget in [167., 168., 300.] {
+            let allocation = metrics.allocate(Some(px(budget)), |c| Some(authored[c]));
+            assert_eq!(allocation.pad, px(4.));
+            assert_eq!(&*allocation.widths, &authored.map(px));
+        }
+        // With the second column flexible the same 168px is the true minimum.
+        // Below that budget the table must overflow. At larger sizes it wraps
+        // or grows until the preferred width of the covered span is reached.
+        for (budget, expected) in [(150., 168.), (168., 168.), (220., 220.), (500., 308.)] {
+            let allocation =
+                metrics.allocate(Some(px(budget)), |c| (c != 1).then_some(authored[c]));
+            let w = &allocation.widths;
+            assert_eq!((w[0], w[2], w[3]), (px(40.), px(40.), px(40.)));
+            assert_eq!(w.iter().copied().sum::<Pixels>(), px(expected));
+        }
+    }
 }

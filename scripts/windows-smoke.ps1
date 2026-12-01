@@ -4,7 +4,7 @@ param(
     [switch]$SpaceControl,
     [switch]$TypedBreak,
     [switch]$ImeProbe,
-    [ValidateSet("exercise","oversized")][string]$TableFixture,
+    [ValidateSet("exercise","oversized","span-control","span","rtl")][string]$TableFixture,
     [switch]$WrappedMarkdown,
     [string]$ResultDirectory = "smoke-results"
 )
@@ -22,6 +22,12 @@ $note = Join-Path $vault 'Smoke.md'
 $text = "# Windows smoke test`r`n`r`n**Native** Markdown with 日本語.`r`n"
 if ($TableFixture -eq 'exercise') {
     $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../tests/fixtures/responsive-exercise-tables.md'))
+} elseif ($TableFixture -in 'span','span-control') {
+    $word = 'W' * 24
+    $last = if ($TableFixture -eq 'span') { $word } else { 'x' }
+    $text = "| A | B | C | D |`r`n| --- | --- | --- | --- |`r`n| a | b | $word | d |`r`n| z | $last |"
+} elseif ($TableFixture -eq 'rtl') {
+    $text = "<!-- table:grid cols=160,140 -->`r`n| שם | פריט |`r`n| --- | --- |`r`n| שלום | 東京 |"
 } elseif ($TableFixture -eq 'oversized') {
     $rows = 1..32 | ForEach-Object { "| Row $_ | 10 | Жим | 中文 | 👩‍💻 | 60s | 20kg | Cable | https://example.com/abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz | Finish |" }
     $text = (@('| Exercise | Sets | Reps | Rest | Notes | Time | Load | Gear | Reference | Cue |',

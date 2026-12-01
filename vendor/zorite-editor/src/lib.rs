@@ -291,6 +291,7 @@ enum DragTarget {
     Column {
         preview: TableColResize,
         widths: Vec<f32>,
+        rtl: bool,
     },
     Thumb {
         header: usize,
@@ -3817,9 +3818,13 @@ impl EditorState {
                 self.autofit_table_col(header_row, col, window, cx);
                 return;
             }
-            let Some(widths) = self.painted_column_widths(header_row) else {
+            // Capture the geometry that produced this grip before a drag can
+            // invalidate its publication. The RTL grip lies on the left edge.
+            let Some(header) = self.layout.table_rows.get(header_row).and_then(Option::as_ref) else {
                 return;
             };
+            let widths = header.col_widths.iter().map(|w| f32::from(*w)).collect();
+            let rtl = header.rtl;
             self.horizontal_drag = Some(HorizontalDrag {
                 stamp,
                 grab_x: event.position.x,
@@ -3831,6 +3836,7 @@ impl EditorState {
                         width,
                     },
                     widths,
+                    rtl,
                 },
             });
             self.selection_pointer = None;
@@ -3950,8 +3956,9 @@ impl EditorState {
                 &mut preview.width,
                 (drag.initial + dx).clamp(IMG_MIN_W, *max_width),
             ),
-            DragTarget::Column { preview, .. } => {
-                (&mut preview.width, (drag.initial + dx).max(24.))
+            DragTarget::Column { preview, rtl, .. } => {
+                let outward = if *rtl { -dx } else { dx };
+                (&mut preview.width, (drag.initial + outward).max(24.))
             }
             DragTarget::Thumb { header, factor } => (
                 self.table_scroll_x.entry(*header).or_default(),
@@ -3995,7 +4002,7 @@ impl EditorState {
                 {
                     self.commit_image_resize(preview, cx)
                 }
-                DragTarget::Column { preview, widths }
+                DragTarget::Column { preview, widths, .. }
                     if preview.width.round() != drag.initial.round() =>
                 {
                     self.commit_table_col_widths(preview, widths, cx)
@@ -7982,6 +7989,8 @@ mod tests {
 #[cfg(test)]
 mod remediation_tests;
 
+#[cfg(test)]
+mod responsive_span_tests;
 #[cfg(test)]
 mod gesture_tests;
 #[cfg(test)]

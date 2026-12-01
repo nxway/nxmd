@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 10
+Updated: 2026-12-01 · Revision 11
 
 **Your notes. Your files. Your machine.**
 
@@ -87,6 +87,8 @@ Independent acceptance returned **FAIL** on `daf5b20c02be9413dafb6d0b6d7218f52e1
 | F3-IA-02 | P1 | In a Hebrew-first table with `cols=160,140`, drag the first column’s left edge 40 px left. The packaged executable saves `cols=120,140`; the intended width is 200 px. Use the captured column direction when applying pointer displacement. Retest both drag directions, the final release position, saved bytes, Undo/Redo and the existing LTR control. |
 
 The exact Windows package reproduced both failures using disposable vaults. The independent paired short-note timing difference was −0.76 ms (95% paired bootstrap interval −4.57 to +7.24 ms, 16 process pairs across two Windows runners). The reported 17.4% slowdown did not meet the prespecified reproduction criterion. [Native and GPUI defect probes](https://github.com/nxway/nxmd/actions/runs/46585490195) · [Paired Windows comparison and positive controls](https://github.com/nxway/nxmd/actions/runs/46584950187)
+
+**Correction submitted for independent retest.** The implementation branch now carries acceptance record `9935ceaa062f2f3c223144d66363aa466bf40f12`. Intrinsic measurement accounts for the combined width of a trailing cell’s covered columns. The captured divider applies displacement in its painted writing direction. The locked tests retain the original independent assertions, and the Windows package checks cover the four-column control, its spanning variant and an RTL drag through save, Undo/Redo and reopen. F3 remains **BLOCKED** pending fresh independent acceptance of both findings.
 
 Use the accepted main as the base. Inspect the existing table branch and port only its intended behavior; do not blindly merge the old release-preparation branch, stale packaging changes or duplicate geometry logic.
 
@@ -205,3 +207,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 8 | Closed F2 after the authorized fast-forward from `7d4f6b5` to `7f4d1ad`. Verified package provenance, the recovery startup regression and native dialogs on main. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/46528900987) · [Main native dialogs](https://github.com/nxway/nxmd/actions/runs/46531272835) |
 | 2026-12-01 | 9 | Owner authorized F3 from the verified F2 closure. Port responsive table sizing within the accepted editor contracts. |
 | 2026-12-01 | 10 | Recorded independent F3 FAIL on `daf5b20`. F3-IA-01 and F3-IA-02 block integration pending correction and independent retest. |
+| 2026-12-01 | 11 | Submitted the scoped F3-IA-01 and F3-IA-02 corrections for independent retest. Both findings remain open. |

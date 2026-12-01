@@ -53,6 +53,78 @@ function Get-TableThumb($Frame) {
 }
 Wait-SmokeForeground $mainWindow
 [void][TableViewport]::SetCursorPos(15,15)
+# Detect the vertical grid lines in the short acceptance fixtures. The frame
+# can highlight a divider when reopening; move the pointer away before capture.
+function Get-GridRails($Frame, [int]$Right) {
+    $border=[Drawing.Color]::FromArgb(87,97,90).ToArgb()
+    for ($x=303; $x -lt $Right; $x++) {
+        $ys=@(for ($y=120; $y -lt 500; $y++) {
+            if ($Frame.GetPixel($x,$y).ToArgb() -eq $border) { $y }
+        })
+        if ($ys.Count -ge 28) { [pscustomobject]@{x=$x; y=$ys[[int]($ys.Count/2)]} }
+    }
+}
+if ($TableFixture -in 'span-control','span') {
+    foreach ($width in 790,860,960) {
+        [void][TableViewport]::MoveWindow($mainWindow,0,0,$width,730,$true)
+        Save-TableFrame "width-$width"
+    }
+    $frame=Capture-Images ''
+    try {
+        # Five visible grid borders prove that the fourth column fits. Also
+        # check the bottom border for the distinctive painted scroll thumb.
+        $rails=@(Get-GridRails $frame 950)
+        if ($rails.Count -ne 5) { throw "Expected five visible borders, found $($rails.Count)" }
+        $ink=[Drawing.Color]::FromArgb(118,131,121).ToArgb()
+        for ($y=140; $y -lt 380; $y++) {
+            $count=0
+            for ($x=$rails[0].x; $x -le $rails[-1].x; $x++) {
+                if ($frame.GetPixel($x,$y).ToArgb() -eq $ink) { $count++ }
+            }
+            if ($count -ge 24) { throw 'Fitting table still painted a scroll thumb' }
+        }
+    } finally { $frame.Dispose() }
+    if ((Read-SmokeSnapshot $note -Hash) -ne $before) { throw 'Span reflow changed source bytes' }
+    "All four columns visible; borders $($rails.x -join ','); no scrollbar; original hash $before" | Set-Content (Join-Path $resultDir 'span-result.txt')
+    return
+}
+if ($TableFixture -eq 'rtl') {
+    [void][TableViewport]::MoveWindow($mainWindow,0,0,980,730,$true)
+    Save-TableFrame 'before'
+    $frame=Capture-Images ''
+    try { $rails=@(Get-GridRails $frame 968) } finally { $frame.Dispose() }
+    if ($rails.Count -ne 3) { throw "Expected three painted RTL borders, found $($rails.Count)" }
+    $middle=$rails[1]
+    [void][TableViewport]::SetCursorPos($middle.x,$middle.y)
+    Start-Sleep -Milliseconds 300
+    [TableViewport]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
+    try {
+        [void][TableViewport]::SetCursorPos(($middle.x-8),$middle.y)
+        Start-Sleep -Milliseconds 80
+        [void][TableViewport]::SetCursorPos(($middle.x-40),$middle.y)
+    } finally { [TableViewport]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
+    [void][TableViewport]::SetCursorPos(15,15)
+    $expected=$text.Replace('160,140','200,140')
+    [System.Windows.Forms.SendKeys]::SendWait('^s')
+    Wait-SavedText $note $expected 'RTL final sample'
+    [System.Windows.Forms.SendKeys]::SendWait('^z')
+    [System.Windows.Forms.SendKeys]::SendWait('^s')
+    Wait-SavedText $note $text 'RTL undo'
+    [System.Windows.Forms.SendKeys]::SendWait('^+z')
+    [System.Windows.Forms.SendKeys]::SendWait('^s')
+    Wait-SavedText $note $expected 'RTL redo'
+    [System.Windows.Forms.SendKeys]::SendWait('^w')
+    Wait-ImageCondition { (Active-ImagePath) -eq '' } 'RTL note did not close'
+    Open-EditorFixture 0 'Smoke.md'
+    [void][TableViewport]::SetCursorPos(15,15)
+    Save-TableFrame 'reopened'
+    $frame=Capture-Images ''
+    try { $reopened=@(Get-GridRails $frame 968) } finally { $frame.Dispose() }
+    if ($reopened.Count -ne 3 -or [Math]::Abs($reopened[1].x-($middle.x-40)) -gt 2) { throw 'Wrong RTL divider after reopening' }
+    Wait-SavedText $note $expected 'RTL reopen'
+    "RTL grip $($middle.x), release $($middle.x-40), reopened $($reopened[1].x); cols=200,140" | Add-Content (Join-Path $resultDir 'input-sync.txt')
+    return
+}
 if ($TableFixture -eq 'exercise') {
     foreach ($width in 720,750,780,850,1000) {
         if (![TableViewport]::MoveWindow($mainWindow,0,0,$width,730,$true)) { throw 'Cannot resize the native window' }
