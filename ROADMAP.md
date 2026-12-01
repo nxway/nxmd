@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 20
+Updated: 2026-12-01 · Revision 21
 
 **Your notes. Your files. Your machine.**
 
@@ -117,6 +117,9 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **Correction tested · FAIL · owner scope decision pending.** Branch code `e7e37df4c736d3034f68d9fceba2255bd0516f2f` removed the repeated table-region searches. The exact packaged executable passed both original probes, including byte-exact clipboard, autosave and Undo. Two separate 4 MiB dense launches still missed the 15 s edit/select/copy watchdog. One returned 98 measured acknowledgements, with 92 over the frozen one-second budget. Collector errors also prevented the full three-replicate p95 comparison. F4-RS-01 remains P1 and open. A scoped change to how immutable glyph layouts are carried through measurement, prepaint and publication requires owner approval before implementation on the branch. Independent acceptance and authorization to resume W2–W6 remain pending. [Diagnosis and scope request](docs/f4-rs01-correction.md) · [Windows probes](https://github.com/nxway/nxmd/actions/runs/46707710063)
 
 **Owner authorization following the rejected partial correction.** On 2026-12-01 the owner approved pass-local immutable glyph sharing through measurement, prepaint and publication, retirement checks and repair of the corrective evidence collector. Verify the original probes and the frozen timing matrix, including distinct-content controls, on an identified Windows package. F4 remains BLOCKED pending fresh independent acceptance. A remaining measured failure returns to the owner before expanding scope.
+
+**Bounded glyph correction tested · FAIL.** Candidate `a19029a12aee6ec1cb555490b50f0fb41e3868fe` passed both original packaged probes. All five original dense 4 MiB launches met the one-second budget. With distinct bodies in the same number of tables, two launch p95s were 1,230 and 2,021 ms. A third launch missed the 15 s input watchdog with a period on the clipboard instead of `q`. Another completed the timed inputs and missed the tab-close session assertion. All 80 scheduled process launches produced evidence, with 7,999 of 8,000 measured acknowledgements. The same packaged binary passed Windows release and dialog validation. F4-RS-01 remains open at P1, F4 remains BLOCKED, and the remaining audit sequence awaits the owner's decision. [Correction report](docs/f4-rs01-glyph-correction.md) · [Windows matrix](https://github.com/nxway/nxmd/actions/runs/46739236881)
+
 
 
 
@@ -240,3 +243,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 18 | Owner authorized F4-RS-01 correction and targeted verification. F4 remains BLOCKED pending results and independent acceptance. |
 | 2026-12-01 | 19 | Recorded partial correction e7e37df, two successful original replays, repeated stress failure and the layout ownership approval gate. F4 remains BLOCKED. |
 | 2026-12-01 | 20 | Approved bounded glyph ownership and collector correction against e691f82 before implementation. |
+| 2026-12-01 | 21 | Recorded measured glyph sharing, successful owner retirement and the remaining distinct-content failures on a19029a. F4 stays BLOCKED. |
