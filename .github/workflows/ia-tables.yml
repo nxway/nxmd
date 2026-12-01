@@ -1,0 +1,46 @@
+name: F3 independent packaged acceptance
+on:
+  push:
+    branches: [verification/f3-independent]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46531785911
+          name: nxmd-windows-x64-e43335ef9890634cadc294b3a9814a16ba3c9b22
+          path: base
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46541197077
+          name: nxmd-windows-x64-daf5b20c02be9413dafb6d0b6d7218f52e100508
+          path: candidate
+      - name: Verify package identities and time paired input
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory smoke-results | Out-Null
+          if ((Get-Content base/commit.txt) -ne 'e43335ef9890634cadc294b3a9814a16ba3c9b22' -or (Get-FileHash base/nxmd.exe).Hash -ne 'cd8639c434cae1c603d018987a32f6ba7273c16812dfcf2cf8d75d4c64764a7b') { throw 'Baseline mismatch' }
+          if ((Get-Content candidate/commit.txt) -ne 'daf5b20c02be9413dafb6d0b6d7218f52e100508' -or (Get-FileHash candidate/nxmd.exe).Hash -ne 'e6b12ddc5050d16de07348c7e1694f31f37de68454aef38b8c466db9bbfc34e6') { throw 'Candidate mismatch' }
+          ./scripts/ia-table-timings.ps1 -Baseline base/nxmd.exe -Candidate candidate/nxmd.exe -Runner ${{ matrix.replica }}
+      - name: Exercise packaged table interactions
+        shell: pwsh
+        run: |
+          $fixture = if (${{ matrix.replica }} -eq 1) {'exercise'} else {'oversized'}
+          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/$fixture"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-F3-${{ matrix.replica }}
+          path: smoke-results
