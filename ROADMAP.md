@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 17
+Updated: 2026-12-01 · Revision 20
 
 **Your notes. Your files. Your machine.**
 
@@ -115,6 +115,9 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **BLOCKED · F4-RS-01 · P1 · reproducible Windows UI starvation.** On accepted main `08a4182de24df0bf46e21bf09e2decec8b00b8a2`, use the plan generator's 4 MiB formatted note (28,532 short tables). In a disposable vault, open it from a neutral note, allow two minutes to settle, press Ctrl+Home, wait two seconds and type one character. Two independent packaged Windows runs missed the 15 s content-acknowledgement watchdog. Main-window message probes timed out consecutively across 17.45 s and 17.10 s. The stalled interval started at Ctrl+Home. An earlier open/select/copy also timed out. The 4 MiB, 32-table formatting controls completed the edit/select/copy check. Affected W1 work stopped. The approved correctness gate withheld the full W2–W5 sequence and both four-hour soaks. Preserve evidence and keep F5 planned. Retest both original paths, equal-byte controls, durable bytes and main-window progress against the frozen budgets before resuming the interrupted audit. The measured failure establishes UI starvation. Its underlying function and eventual save outcome remain unverified. [Original](https://github.com/nxway/nxmd/actions/runs/46660918076) · [Paired independent confirmation](https://github.com/nxway/nxmd/actions/runs/46662785896) · [Table-density controls](https://github.com/nxway/nxmd/actions/runs/46663125792)
 
 **Correction tested · FAIL · owner scope decision pending.** Branch code `e7e37df4c736d3034f68d9fceba2255bd0516f2f` removed the repeated table-region searches. The exact packaged executable passed both original probes, including byte-exact clipboard, autosave and Undo. Two separate 4 MiB dense launches still missed the 15 s edit/select/copy watchdog. One returned 98 measured acknowledgements, with 92 over the frozen one-second budget. Collector errors also prevented the full three-replicate p95 comparison. F4-RS-01 remains P1 and open. A scoped change to how immutable glyph layouts are carried through measurement, prepaint and publication requires owner approval before implementation on the branch. Independent acceptance and authorization to resume W2–W6 remain pending. [Diagnosis and scope request](docs/f4-rs01-correction.md) · [Windows probes](https://github.com/nxway/nxmd/actions/runs/46707710063)
+
+**Owner authorization following the rejected partial correction.** On 2026-12-01 the owner approved pass-local immutable glyph sharing through measurement, prepaint and publication, retirement checks and repair of the corrective evidence collector. Verify the original probes and the frozen timing matrix, including distinct-content controls, on an identified Windows package. F4 remains BLOCKED pending fresh independent acceptance. A remaining measured failure returns to the owner before expanding scope.
+
 
 
 [Full F4 audit report and gate ledger](docs/f4-runtime-audit-results.md). Three idle cohorts, 1,200 ordinary input acknowledgements and both three-run path-attribution controls completed. B01 exact 256 KiB snapshot payload is established in diagnostic builds; native saturation remains open. B02 stable logical reads stayed within the approved band at 100 small notes and at four 1 MiB notes. Six W1 idle cells completed. Both four-hour soaks were withheld at the correctness gate. Independent acceptance and any production correction remain pending. [Ordinary input](https://github.com/nxway/nxmd/actions/runs/46660238595) · [Polling traces](https://github.com/nxway/nxmd/actions/runs/46663212765)
@@ -236,3 +239,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 17 | Recorded the stopped-audit report, completed unaffected controls and open budgets. F4 remains BLOCKED on F4-RS-01. |
 | 2026-12-01 | 18 | Owner authorized F4-RS-01 correction and targeted verification. F4 remains BLOCKED pending results and independent acceptance. |
 | 2026-12-01 | 19 | Recorded partial correction e7e37df, two successful original replays, repeated stress failure and the layout ownership approval gate. F4 remains BLOCKED. |
+| 2026-12-01 | 20 | Approved bounded glyph ownership and collector correction against e691f82 before implementation. |
