@@ -1,0 +1,36 @@
+name: F3 independent geometry probes
+on:
+  push:
+    branches: [verification/f3-independent]
+    paths: ['scripts/acceptance/f3-ia/**', '.github/workflows/ia-table-repro.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  packaged:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46541197077
+          name: nxmd-windows-x64-daf5b20c02be9413dafb6d0b6d7218f52e100508
+          path: candidate
+      - run: ./scripts/acceptance/f3-ia/package.ps1
+        shell: pwsh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-native-geometry
+          path: evidence
+  editor:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          $code=[IO.File]::ReadAllText('scripts/acceptance/f3-ia/probes.rs.txt').Replace('PAD','t.pad')
+          [IO.File]::AppendAllText('vendor/zorite-editor/src/lib.rs',$code)
+          cargo test --locked -p zorite-editor --lib f3_independent -- --nocapture

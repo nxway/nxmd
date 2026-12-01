@@ -2,6 +2,7 @@ name: F3 independent packaged acceptance
 on:
   push:
     branches: [verification/f3-independent]
+    paths: [scripts/ia-table-timings.ps1]
 permissions:
   contents: read
   actions: read
