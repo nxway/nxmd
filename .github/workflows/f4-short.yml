@@ -1,0 +1,44 @@
+name: F4 W0 and W1
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-short.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  short:
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - name: W0 clean startup and idle
+        shell: pwsh
+        run: ./scripts/audit/f4-idle.ps1 -Phase W0 -Replicate ${{ matrix.replica }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W0-${{ matrix.replica }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
+      - name: W1 catalog, tabs and multi-large polling
+        shell: pwsh
+        run: |
+          Move-Item evidence W0
+          ./scripts/audit/f4-idle.ps1 -Phase W1 -Replicate ${{ matrix.replica }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W1-${{ matrix.replica }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
