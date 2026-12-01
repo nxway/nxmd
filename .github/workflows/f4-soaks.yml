@@ -1,0 +1,51 @@
+name: F4 two independent four-hour continuous Windows soaks
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-soaks.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  correctness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Require completed short suites and storage-denial control
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 46658283186 46655861699 46658764542; do
+            while true; do
+              read -r state result < <(gh api repos/nxway/nxmd/actions/runs/$id --jq '[.status,(.conclusion // "pending")]|@tsv')
+              if [[ "$state" == completed ]]; then
+                [[ "$result" == success ]] || { echo "Correctness gate $id: $result"; exit 1; }
+                break
+              fi
+              sleep 45
+            done
+          done
+  audit:
+    needs: correctness
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2]
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - shell: pwsh
+        run: ./scripts/audit/f4-soak.ps1 -Replicate ${{ matrix.rep }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f4-soaks.yml-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
