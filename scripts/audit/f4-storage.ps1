@@ -1,4 +1,4 @@
-param([int]$Replicate,[switch]$Qualification)
+param([int]$Replicate,[switch]$Qualification,[switch]$PollingOnly)
 . "$PSScriptRoot/f4-lab.ps1"
 . "$PSScriptRoot/f4-interaction.ps1"
 . "$PSScriptRoot/../windows-portable-procmon.ps1"
@@ -57,6 +57,11 @@ function Trace-Poll([string]$name,[int]$count,[int]$kib){
  Close-App
 }
 try{
+ if($PollingOnly){
+   if($Replicate%2){Trace-Poll 'open-100' 100 8;Trace-Poll 'four-large' 4 1024}
+   else{Trace-Poll 'four-large' 4 1024;Trace-Poll 'open-100' 100 8}
+   return
+ }
  $v=(New-Item -ItemType Directory (Join-Path $root 'conflict')).FullName
  $file=Join-Path $v 'note.md';$orig='external-A';$other='external-B'
  [IO.File]::WriteAllText($file,$orig)
