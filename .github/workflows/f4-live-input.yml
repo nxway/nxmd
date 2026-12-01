@@ -1,0 +1,48 @@
+name: F4 W1 foreground input under increasing live sets
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-live-input.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Require all W0 native idle artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            n=$(gh api repos/nxway/nxmd/actions/runs/46655861699/jobs --jq '[.jobs[].steps[]|select(.name=="W0 clean startup and idle" and .conclusion=="success")]|length')
+            [[ $n == 3 ]] && break
+            bad=$(gh api repos/nxway/nxmd/actions/runs/46655861699 --jq '.conclusion // ""')
+            [[ -z "$bad" || "$bad" == success ]] || exit 1
+            sleep 45
+          done
+  audit:
+    needs: ready
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46640688322
+          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          path: package
+      - shell: pwsh
+        run: ./scripts/audit/f4-live-input.ps1 -Replicate ${{ matrix.rep }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f4-live-input.yml-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence
+          retention-days: 90
