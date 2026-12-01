@@ -1,0 +1,27 @@
+name: F4 Windows test-only resource ownership controls
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-owner-controls.yml']
+permissions:
+  contents: read
+jobs:
+  probes:
+    timeout-minutes: 75
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          $env:CARGO_TARGET_DIR=Join-Path $env:RUNNER_TEMP 'f4-test-target'
+          python scripts/audit/diagnostic/run.py 2>&1 | Tee-Object owner-receipts.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owner-control-receipts
+          path: owner-receipts.log
+          retention-days: 90
