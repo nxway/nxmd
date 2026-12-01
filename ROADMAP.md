@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 16
+Updated: 2026-12-01 · Revision 17
 
 **Your notes. Your files. Your machine.**
 
@@ -113,6 +113,8 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 ### F4 — Runtime Safety & Resource Lifecycle Audit
 
 **BLOCKED · F4-RS-01 · P1 · reproducible Windows UI starvation.** On accepted main `08a4182de24df0bf46e21bf09e2decec8b00b8a2`, use the plan generator's 4 MiB formatted note (28,532 short tables). In a disposable vault, open it from a neutral note, allow two minutes to settle, press Ctrl+Home, wait two seconds and type one character. Two independent packaged Windows runs missed the 15 s content-acknowledgement watchdog. Main-window message probes timed out consecutively across 17.45 s and 17.10 s. The stalled interval started at Ctrl+Home. An earlier open/select/copy also timed out. The 4 MiB, 32-table formatting controls completed the edit/select/copy check. Affected W1 work stopped. The approved correctness gate withheld the full W2–W5 sequence and both four-hour soaks. Preserve evidence and keep F5 planned. Retest both original paths, equal-byte controls, durable bytes and main-window progress against the frozen budgets before resuming the interrupted audit. The measured failure establishes UI starvation. Its underlying function and eventual save outcome remain unverified. [Original](https://github.com/nxway/nxmd/actions/runs/46660918076) · [Paired independent confirmation](https://github.com/nxway/nxmd/actions/runs/46662785896) · [Table-density controls](https://github.com/nxway/nxmd/actions/runs/46663125792)
+
+[Full F4 audit report and gate ledger](docs/f4-runtime-audit-results.md). Three idle cohorts, 1,200 ordinary input acknowledgements and both three-run path-attribution controls completed. B01 exact 256 KiB snapshot payload is established in diagnostic builds; native saturation remains open. B02 stable logical reads stayed within the approved band at 100 small notes and at four 1 MiB notes. Six W1 idle cells completed. Both four-hour soaks were withheld at the correctness gate. Independent acceptance and any production correction remain pending. [Ordinary input](https://github.com/nxway/nxmd/actions/runs/46660238595) · [Polling traces](https://github.com/nxway/nxmd/actions/runs/46663212765)
 
 **Execution authorization.** The owner approved W0–W6 and the budgets in plan `7294c4b9a26c724764819fb044babde851d9dc84` before measurements, against accepted main `08a4182de24df0bf46e21bf09e2decec8b00b8a2`. Record time-weighted mean, median and peak CPU; pair B01 plain and Markdown at equal byte counts; add a bounded B02 multi-large-note cell; match retained state at lifecycle/soak checkpoints; qualify clocks, counters and observer overhead. Execute three short-suite replicates and two uninterrupted four-hour soaks subject to the approved stop rules. Production corrections, independent acceptance, merge and F5 require separate decisions. [Frozen audit plan](https://github.com/nxway/nxmd/blob/7294c4b9a26c724764819fb044babde851d9dc84/docs/f4-runtime-audit.md)
 
@@ -228,3 +230,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 14 | Activated F4 preparation on the verified F3 closure baseline. Submitted the inventory, workload and budget proposals for owner approval before measurement. |
 | 2026-12-01 | 15 | Recorded owner authorization and the five supplementary measurement requirements before starting the Windows pilot. |
 | 2026-12-01 | 16 | Blocked F4 on F4-RS-01 after two independent native reproductions. Stopped the affected workload at the approved gate. |
+| 2026-12-01 | 17 | Recorded the stopped-audit report, completed unaffected controls and open budgets. F4 remains BLOCKED on F4-RS-01. |
