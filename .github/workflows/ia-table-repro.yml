@@ -1,7 +1,7 @@
-name: Replay original F3 blocker probes
+name: Independent F3 corrective acceptance
 on:
   push:
-    branches: [verification/f3-blocker-replay]
+    branches: [verification/f3-final-retest-adfb323]
     paths: ['scripts/acceptance/f3-ia/**', '.github/workflows/ia-table-repro.yml']
 permissions:
   contents: read
@@ -19,10 +19,25 @@ jobs:
           path: candidate
       - run: ./scripts/acceptance/f3-ia/package.ps1
         shell: pwsh
+      - name: Replay packaged LTR and RTL persistence, spanning and overflow controls
+        shell: pwsh
+        run: |
+          foreach ($case in 'exercise','oversized','span-control','span','rtl') {
+            ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -TableFixture $case -ResultDirectory "evidence/controls/$case"
+          }
+      - name: Independently exercise the opposite RTL gesture on a fresh note
+        shell: pwsh
+        run: |
+          $dir=Join-Path $env:RUNNER_TEMP 'f3-inward'
+          Copy-Item scripts $dir -Recurse
+          $path=Join-Path $dir 'windows-table-layout.ps1'
+          $s=[IO.File]::ReadAllText($path).Replace('$middle.x-8','$middle.x+8').Replace('$middle.x-40','$middle.x+40').Replace('200,140','120,140')
+          [IO.File]::WriteAllText($path,$s)
+          & (Join-Path $dir 'windows-smoke.ps1') -Executable ./candidate/nxmd.exe -TableFixture rtl -ResultDirectory evidence/inward
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: original-probe-replay
+          name: fresh-native-evidence
           path: evidence
   editor:
     runs-on: windows-latest
