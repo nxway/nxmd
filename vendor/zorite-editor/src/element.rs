@@ -13,7 +13,7 @@ pub(crate) struct EditorElement {
 pub(crate) struct PrepaintState {
     stamp: LayoutStamp,
     line_insets: Vec<Pixels>,
-    wrapped: Vec<WrappedLine>,
+    wrapped: Vec<std::rc::Rc<WrappedLine>>,
     /// Per-line wrap-row count (see [`PublishedLayout::wrap_rows`]).
     wrap_rows: Vec<usize>,
     /// The hovered line's gutter drag grip (line, rect) + its cursor hitbox.
@@ -351,6 +351,7 @@ impl Element for EditorElement {
         let ShapedDoc {
             line_tops,
             layout_height: _,
+            placeholder_index: _,
             wrapped,
             heights: line_heights,
             widgets,
@@ -375,7 +376,7 @@ impl Element for EditorElement {
             let n = w.len();
             let rows: Vec<usize> = w.iter().map(|l| l.wrap_boundaries().len() + 1).collect();
             ShapedDoc {
-                wrapped: w,
+                wrapped: w.into_iter().map(std::rc::Rc::new).collect(),
                 heights: vec![base_lh; n],
                 widgets: vec![None; n],
                 backgrounds: vec![None; n],
@@ -2692,6 +2693,10 @@ fn shape_document(
     folded_headings: &std::collections::HashSet<String>,
 ) -> ShapedDoc {
     let mut out = ShapedDoc::default();
+    // Grid rows still publish their real, unwrapped source geometry. Within this
+    // shaping pass the window, font and palette are fixed. Identical raw rows
+    // with equivalent shaping runs can share that immutable GPUI allocation.
+    let mut grid_lines = std::collections::HashMap::new();
     let content = &editor.content;
     let starts = editor.line_starts();
     // Ordered items paint their computed CommonMark position, not their
@@ -3884,8 +3889,29 @@ fn shape_document(
         } else {
             wrap_width
         };
-        let shaped = shape_runs(window, &shaped_text, fs, &runs, line_wrap);
-        if let Some(wl) = shaped.into_iter().next() {
+        let grid_key = (table.is_some()
+            && widget.is_none()
+            && line_wrap.is_none()
+            && shaped_text.as_ref() == line)
+            .then_some((line, f32::from(fs).to_bits()));
+        // The text and size locate a candidate. Check the actual font and
+        // decoration runs too, including diagnostic underlines. Direction is
+        // encoded by this exact text; table RTL allocation remains per row.
+        let cached = grid_key
+            .and_then(|key| grid_lines.get(&key))
+            .filter(|(stored_runs, _)| stored_runs == &runs)
+            .map(|(_, glyphs)| std::rc::Rc::clone(glyphs));
+        let wrapped_line = cached.or_else(|| {
+            let line = shape_runs(window, &shaped_text, fs, &runs, line_wrap)
+                .into_iter()
+                .next()?;
+            let wl = std::rc::Rc::new(line);
+            if let Some(key) = grid_key {
+                grid_lines.insert(key, (runs.clone(), wl.clone()));
+            }
+            Some(wl)
+        });
+        if let Some(wl) = wrapped_line {
             let h = if collapse_fence || collapse_marker {
                 px(0.)
             } else {

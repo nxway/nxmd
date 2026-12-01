@@ -1,7 +1,8 @@
 # Common controls for the Windows audit. Each job owns a fresh interactive runner.
 $ErrorActionPreference='Stop'
 $root=Join-Path $env:RUNNER_TEMP ("f4-"+[Guid]::NewGuid().ToString('N'))
-$results=(New-Item -ItemType Directory -Force (Join-Path (Get-Location) 'evidence')).FullName
+$evidenceName = if ($env:F4_EVIDENCE_DIRECTORY) { $env:F4_EVIDENCE_DIRECTORY } else { 'evidence' }
+$results=(New-Item -ItemType Directory -Force (Join-Path (Get-Location) $evidenceName)).FullName
 $appDir=(New-Item -ItemType Directory (Join-Path $root 'install') -Force).FullName
 Copy-Item package/* $appDir -Recurse
 $exe=Join-Path $appDir 'nxmd.exe'
@@ -36,6 +37,7 @@ public static class F4Window {
  public static int Visible(int pid){int count=0;EnumWindows((h,a)=>{uint id;GetWindowThreadProcessId(h,out id);if(id==pid && IsWindowVisible(h))count++;return true;},IntPtr.Zero);return count;}
 }
 '@
+$script:clipboardContention=0
 function Event([string]$kind,$data){
  [ordered]@{utc=[DateTime]::UtcNow.ToString('o');tick=[Environment]::TickCount64;kind=$kind;data=$data} | ConvertTo-Json -Depth 8 -Compress | Add-Content (Join-Path $results 'events.jsonl')
 }
@@ -76,17 +78,60 @@ function Close-App {
  Event 'exit' $app.Id
  $app.Dispose(); $script:app=$null
 }
+# A competing Win32 clipboard owner can briefly make a read unavailable.
+# Keep the original deadline and require the complete expected contents.
+function Test-ClipboardText([string]$expected) {
+ try { return ([Windows.Forms.Clipboard]::GetText()) -ceq $expected }
+ catch [Runtime.InteropServices.ExternalException] {
+  if ($_.Exception.GetBaseException().HResult -ne -2147221040) { throw }
+  $script:clipboardContention++
+  return $false
+ }
+}
+function Save-FailureEvidence([string]$note,[string]$case,[string]$errorMessage) {
+ $stamp=[Environment]::TickCount64
+ $dir=(New-Item -ItemType Directory (Join-Path $results "failure-$case-$stamp")).FullName
+ $fg=[F4Window]::GetForegroundWindow();[uint32]$owner=0
+ [void][F4Window]::GetWindowThreadProcessId($fg,[ref]$owner)
+ $state=@{case=$case;error=$errorMessage;foreground=$fg.ToInt64();foreground_pid=$owner;clipboard_busy_reads=$script:clipboardContention}
+ if($app){
+  $app.Refresh();$state.pid=$app.Id;$state.exited=$app.HasExited
+  if(!$app.HasExited){
+   $state.hwnd=$app.MainWindowHandle.ToInt64();$state.responding=$app.Responding
+   $state.private=$app.PrivateMemorySize64;$state.cpu_ms=$app.TotalProcessorTime.TotalMilliseconds
+  }
+ }
+ try {
+  $actual=[Windows.Forms.Clipboard]::GetText()
+  [IO.File]::WriteAllText((Join-Path $dir 'clipboard.txt'),$actual)
+  $state.clipboard_chars=$actual.Length
+ }catch{$state.clipboard_error=$_.Exception.GetBaseException().Message}
+ try {
+  [IO.File]::Copy($note,(Join-Path $dir 'source.md'))
+  $state.source_sha=(Get-FileHash (Join-Path $dir 'source.md')).Hash
+ }catch{$state.source_error=$_.Exception.GetBaseException().Message}
+ Event 'failure-evidence' $state
+}
+function Join-Collector($process,[string]$name) {
+ if(!$process){return}
+ # Each observer exits on its owned PID's termination and flushes in finally.
+ $process.WaitForExit()
+ $code=$process.ExitCode
+ $process.Dispose()
+ Event 'collector-closed' @{name=$name;code=$code}
+ if($code -ne 0){throw "$name observer exited with code $code"}
+}
 function Copy-All([string]$expected){
  [Windows.Forms.Clipboard]::SetText([Guid]::NewGuid().ToString())
  Key '^a';Key '^c'
- Wait-Until {([Windows.Forms.Clipboard]::GetText()) -ceq $expected} 'exact clipboard source'
+ Wait-Until {Test-ClipboardText $expected} 'exact clipboard source'
  Key '^{END}'
 }
 function Probe {
  $clock=[Diagnostics.Stopwatch]::StartNew()
  [Windows.Forms.Clipboard]::SetText([Guid]::NewGuid().ToString())
  Key '^{END}';Key 'q';Key '+{LEFT}';Key '^c'
- Wait-Until {([Windows.Forms.Clipboard]::GetText()) -ceq 'q'} 'edit/select/copy'
+ Wait-Until {Test-ClipboardText 'q'} 'edit/select/copy'
  $ms=$clock.Elapsed.TotalMilliseconds
  Key '^z'
  return $ms

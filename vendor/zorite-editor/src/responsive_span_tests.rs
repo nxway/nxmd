@@ -433,3 +433,78 @@ fn separate_regions_keep_markers_projections_and_current_intrinsics(cx: &mut gpu
         assert_eq!(e.layout.table_rows[4].as_ref().unwrap().projected[1].text.as_ref(), "changed");
     }).unwrap();
 }
+
+#[gpui::test]
+fn shared_grid_source_keeps_real_glyphs_and_distinct_cell_geometry(cx: &mut gpui::TestAppContext) {
+    let source = "<!-- table:grid cols=80,90 -->\n| A | B |\n|---|---|\n| 同 | אב |\n\n<!-- table:grid cols=150,140 -->\n| A | B |\n|---|---|\n| 同 | אב |";
+    let view = editor(source, 640., cx);
+    draw(view, cx);
+    view.update(cx, |e, _, _| {
+        let layout = &e.layout;
+        let a = layout.table_rows[3].as_ref().unwrap();
+        let b = layout.table_rows[8].as_ref().unwrap();
+        assert_ne!(a.col_widths, b.col_widths);
+        assert!(std::rc::Rc::ptr_eq(&layout.wrapped[3], &layout.wrapped[8]));
+        assert_eq!(layout.wrapped[3].text.as_ref(), "| 同 | אב |");
+        assert_eq!(layout.wrapped[8].len(), "| 同 | אב |".len());
+        assert_eq!(b.projected[1].text.as_ref(), "אב");
+    })
+    .unwrap();
+}
+
+#[gpui::test]
+fn grid_glyphs_follow_actual_runs_and_retire_with_publication(cx: &mut gpui::TestAppContext) {
+    use std::rc::Rc;
+    let source = "intro\n| H |\n|---|\n| 同 |\n| 同 |";
+    let view = editor(source, 640., cx);
+    draw(view, cx);
+    let first = view
+        .update(cx, |e, _, cx| {
+            assert!(Rc::ptr_eq(&e.layout.wrapped[3], &e.layout.wrapped[4]));
+            let first = Rc::downgrade(&e.layout.wrapped[3]);
+            let at = source.find('同').unwrap();
+            e.set_diagnostics(
+                vec![Diagnostic {
+                    range: at..at + '同'.len_utf8(),
+                }],
+                cx,
+            );
+            first
+        })
+        .unwrap();
+    draw(view, cx);
+    assert!(first.upgrade().is_none());
+    view.update(cx, |e, _, _| {
+        assert!(!Rc::ptr_eq(&e.layout.wrapped[3], &e.layout.wrapped[4]));
+    })
+    .unwrap();
+    for _ in 0..3 {
+        let retired = view
+            .update(cx, |e, _, cx| {
+                let old = Rc::downgrade(&e.layout.wrapped[3]);
+                e.replace_range(0..0, "x", cx);
+                old
+            })
+            .unwrap();
+        draw(view, cx);
+        assert!(retired.upgrade().is_none());
+    }
+    let retired = view
+        .update(cx, |e, _, cx| {
+            let old = Rc::downgrade(&e.layout.wrapped[3]);
+            e.set_text("reset", cx);
+            old
+        })
+        .unwrap();
+    draw(view, cx);
+    assert!(retired.upgrade().is_none());
+    let last = view
+        .update(cx, |e, w, _| {
+            let glyphs = Rc::downgrade(&e.layout.wrapped[0]);
+            w.remove_window();
+            glyphs
+        })
+        .unwrap();
+    cx.run_until_parked();
+    assert!(last.upgrade().is_none());
+}

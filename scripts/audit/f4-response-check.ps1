@@ -8,6 +8,7 @@ foreach($style in $(if($Replicate%2){@('formatted','plain')}else{@('plain','form
  $src=if($style -eq 'plain'){[regex]::Replace($source,'[#*|]','x')}else{$source}
  $note=Join-Path $v '01.md';[IO.File]::WriteAllText($note,$src);$original=(Get-FileHash $note).Hash
  $case="$KiB-$style"
+ $sam=$null;$hb=$null
  try{
    Open-App $v @('00.md');Copy-All 'neutral'
    $sam=Sample $case 260
@@ -34,11 +35,11 @@ foreach($style in $(if($Replicate%2){@('formatted','plain')}else{@('plain','form
    Copy-All $src
    Close-Tab;Close-App
  }catch{
+   Save-FailureEvidence $note $case $_.Exception.Message
    Event 'case-failure' @{case=$case;error=$_.Exception.Message}
    if($app -and !$app.HasExited){$app.Kill();$app.WaitForExit();$script:app=$null}
  }finally{
-   if($sam){[void]$sam.WaitForExit(6000)}
-   if($hb){[void]$hb.WaitForExit(6000)}
+   try {Join-Collector $sam 'resources'} finally {Join-Collector $hb 'heartbeat'}
    Capture-Lab
  }
 }

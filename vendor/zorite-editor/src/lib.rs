@@ -981,7 +981,7 @@ struct PublishedLayout {
     /// Last paint's wrapped lines (one per logical line) and each line's top
     /// offset relative to the editor's top — both used for hit-testing and
     /// cursor/IME positioning.
-    wrapped: Vec<WrappedLine>,
+    wrapped: Vec<std::rc::Rc<WrappedLine>>,
     line_tops: Vec<Pixels>,
     /// Per-logical-line wrap-row height. Variable so a heading (bigger font) gets
     /// a taller row (W2); `line_height` is the base/fallback for the empty doc
@@ -7089,9 +7089,11 @@ impl LineMark {
 /// the only writers, so the lockstep invariant lives here.
 #[derive(Default)]
 struct ShapedDoc {
+    // Within a shaping pass all placeholder rows use the same empty glyph layout.
+    placeholder_index: Option<usize>,
     line_tops: Vec<Pixels>,
     layout_height: Pixels,
-    wrapped: Vec<WrappedLine>,
+    wrapped: Vec<std::rc::Rc<WrappedLine>>,
     heights: Vec<Pixels>,
     widgets: Vec<Option<Block>>,
     backgrounds: Vec<Option<CodeBg>>,
@@ -7130,16 +7132,16 @@ impl ShapedDoc {
         mark: Option<LineMark>,
         rows: usize,
     ) {
-        let wl = shape_runs(
-            window,
-            &SharedString::default(),
-            base_font_size,
-            &[],
-            wrap_width,
-        )
-        .into_iter()
-        .next()
-        .expect("a line always shapes to one wrapped line");
+        let wl = if let Some(i) = self.placeholder_index {
+            self.wrapped[i].clone()
+        } else {
+            self.placeholder_index = Some(self.wrapped.len());
+            let empty = shape_runs(window, &SharedString::default(), base_font_size, &[], wrap_width)
+                .into_iter()
+                .next()
+                .expect("a line always shapes to one wrapped line");
+            std::rc::Rc::new(empty)
+        };
         self.wrapped.push(wl);
         self.heights.push(h);
         self.widgets.push(widget);

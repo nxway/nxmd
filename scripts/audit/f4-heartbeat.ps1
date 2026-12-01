@@ -1,4 +1,4 @@
-param([int]$TargetPid,[long]$Hwnd,[string]$Csv,[int]$Seconds=240)
+param([int]$TargetPid,[long]$Hwnd,[string]$Csv,[int]$Seconds=240,[int]$IntervalMs=50)
 $ErrorActionPreference='Stop'
 Add-Type -TypeDefinition @'
 using System;
@@ -19,6 +19,6 @@ try{
    $ret=[F4Pulse]::SendMessageTimeout([IntPtr]$Hwnd,0,[UIntPtr]::Zero,[IntPtr]::Zero,3,200,[ref]$result)
    $err=[Runtime.InteropServices.Marshal]::GetLastWin32Error()
    $out.WriteLine((@($start,$TargetPid,$tick,[long]$ret,$sw.ElapsedMilliseconds,$err) -join ','))
-   Start-Sleep -Milliseconds 50
+   Start-Sleep -Milliseconds $IntervalMs
  }
 }finally{$out.Dispose();$p.Dispose()}
