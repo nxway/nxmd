@@ -961,11 +961,11 @@ impl Element for EditorElement {
                     && !rt.col_widths.is_empty()
                 {
                     let cc = ccell.min(rt.col_widths.len() - 1);
-                    let x: Pixels = left + col_offset(&rt.col_widths, rt.cells.len(), cc, rt.rtl);
+                    let x: Pixels = left + col_offset(&rt.col_widths, rt.projected.len(), cc, rt.rtl);
                     let rect = Bounds::new(
                         point(x, bounds.origin.y + line_tops[crow]),
                         size(
-                            cell_span_width(&rt.col_widths, rt.cells.len(), cc),
+                            cell_span_width(&rt.col_widths, rt.projected.len(), cc),
                             line_heights[crow],
                         ),
                     );
@@ -1041,7 +1041,7 @@ impl Element for EditorElement {
                         .is_some_and(|a| a.plus.contains(&mouse) || a.minus.contains(&mouse));
                     if !on_row_pill && mouse.x >= left && mouse.x < left + width {
                         for (col, &cw) in t.col_widths.iter().enumerate() {
-                            let colx = left + col_offset(&t.col_widths, t.cells.len(), col, t.rtl);
+                            let colx = left + col_offset(&t.col_widths, t.projected.len(), col, t.rtl);
                             if (mouse.x >= colx && mouse.x < colx + cw)
                                 || col + 1 == t.col_widths.len()
                             {
@@ -1136,12 +1136,12 @@ impl Element for EditorElement {
                         };
                         let display = display_col_in(Some(&content.map), start - range.start)
                             ..display_col_in(Some(&content.map), end - range.start);
-                        let avail = (cell_span_width(&t.col_widths, t.cells.len(), cell) - pad * 2.)
+                        let avail = (cell_span_width(&t.col_widths, t.projected.len(), cell) - pad * 2.)
                             .max(px(8.));
                         let Some(wl) = shape_cell(window, content, font_size, Some(avail)) else {
                             continue;
                         };
-                        let x = left + col_offset(&t.col_widths, t.cells.len(), cell, t.rtl) + pad;
+                        let x = left + col_offset(&t.col_widths, t.projected.len(), cell, t.rtl) + pad;
                         let mut paint = |k: usize, l: Pixels, r: Pixels| {
                             let dy = base_lh * k;
                             let origin = x + cell_alignment_offset(
@@ -2869,10 +2869,10 @@ fn shape_document(
     let region_cols = {
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
-        scan.generation.hash(&mut h);
         f32::from(base_font_size).to_bits().hash(&mut h);
         run_epoch.hash(&mut h);
-        let metrics_key = h.finish();
+        let font_key = h.finish();
+        scan.generation.hash(&mut h);
         wrap_width.map(|w| f32::from(w).to_bits()).hash(&mut h);
         if let Some(r) = col_resize {
             r.header_row.hash(&mut h);
@@ -2896,31 +2896,27 @@ fn shape_document(
             cols.clone()
         } else {
             let mut metrics = caches.table_metrics.borrow_mut();
-            if metrics.as_ref().is_none_or(|(k, _)| *k != metrics_key) {
-                *metrics = Some((
-                    metrics_key,
-                    regions
-                        .iter()
-                        .map(|r| {
-                            measure_table_columns(
-                                editor,
-                                r,
-                                window,
-                                base_font,
-                                base_font_size,
-                                base_color,
-                                md,
-                            )
-                        })
-                        .collect(),
-                ));
+            if metrics.font_key != Some(font_key) {
+                metrics.entries.clear();
+                metrics.font_key = Some(font_key);
             }
             let available = wrap_width.map(|w| (w - px(TABLE_GUTTER * 2.)).max(px(0.)));
             let cols = std::rc::Rc::new(
                 regions
                     .iter()
-                    .zip(&metrics.as_ref().unwrap().1)
-                    .map(|(r, m)| {
+                    .map(|r| {
+                        let end = starts.get(r.lines.end).copied().unwrap_or(content.len());
+                        let source = &content[starts[r.lines.start]..end];
+                        let entry = if let Some(entry) = metrics.entries.get_mut(source) {
+                            entry
+                        } else {
+                            let widths = measure_table_columns(
+                                editor, r, window, base_font, base_font_size, base_color, md,
+                            );
+                            metrics.entries.entry(source.into()).or_insert((scan.generation, widths))
+                        };
+                        entry.0 = scan.generation;
+                        let m = &entry.1;
                         let header = r.lines.start;
                         m.allocate(available, |col| {
                             if let Some(drag) = col_resize.filter(|d| d.header_row == header) {
@@ -2936,6 +2932,7 @@ fn shape_document(
                     })
                     .collect::<Vec<_>>(),
             );
+            metrics.entries.retain(|_, (generation, _)| *generation == scan.generation);
             *allocated = Some((cols_key, cols.clone()));
             cols
         }
@@ -3259,7 +3256,6 @@ fn shape_document(
         let table = region
             .filter(|r| r.lines.contains(&idx) && !is_code && caret_row != Some(r.lines.start + 1))
             .map(|r| {
-                let ranges = markdown_syntax::table_cell_ranges(line);
                 let is_header = idx == r.lines.start;
                 let projection_key = {
                     use std::hash::{Hash, Hasher};
@@ -3284,7 +3280,8 @@ fn shape_document(
                     .get(&projection_key)
                     .filter(|(source, _)| source == line)
                     .map(|(_, cells)| cells.clone());
-                let projected = cached.unwrap_or_else(|| {
+                let (ranges, projected) = cached.unwrap_or_else(|| {
+                    let ranges: std::rc::Rc<[_]> = markdown_syntax::table_cell_ranges(line).into();
                     let font = if is_header {
                         Font {
                             weight: FontWeight::BOLD,
@@ -3314,19 +3311,16 @@ fn shape_document(
                             })
                             .collect(),
                     );
+                    let projection = (ranges, cells);
                     caches
                         .table_cells
                         .borrow_mut()
-                        .insert(projection_key, (line.to_owned(), cells.clone()));
-                    cells
+                        .insert(projection_key, (line.to_owned(), projection.clone()));
+                    projection
                 });
                 TableRow {
                     projected,
                     projection_key,
-                    cells: markdown_syntax::table_cells(line)
-                        .into_iter()
-                        .map(|c| SharedString::from(c.to_string()))
-                        .collect(),
                     cell_ranges: ranges,
                     aligns: r.aligns.clone(),
                     col_widths: region_cols[table_index].widths.clone(),

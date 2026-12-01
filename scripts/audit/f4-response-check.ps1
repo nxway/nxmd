@@ -22,11 +22,11 @@ foreach($style in $(if($Replicate%2){@('formatted','plain')}else{@('plain','form
       $clock=[Diagnostics.Stopwatch]::StartNew()
       Key 'x'
       Event 'key-return' @{case=$case;ms=$clock.Elapsed.TotalMilliseconds}
-      Wait-Until {(Get-Item $note).Length -eq $KiB*1024+1} 'single character reached autosave'
+      Wait-Until {(Get-Item -LiteralPath $note -ErrorAction SilentlyContinue).Length -eq $KiB*1024+1} 'single character reached autosave'
       if([IO.File]::ReadAllText($note) -cne ('x'+$src)){throw 'Single-key oracle differs'}
       Event 'durable' @{case=$case;ms=$clock.Elapsed.TotalMilliseconds}
       Key '^z'
-      Wait-Until {(Get-Item $note).Length -eq $KiB*1024} 'undo reached autosave'
+      Wait-Until {(Get-Item -LiteralPath $note -ErrorAction SilentlyContinue).Length -eq $KiB*1024} 'undo reached autosave'
       if((Get-FileHash $note).Hash -ne $original){throw 'Undo changed original source'}
       Start-Sleep -Seconds 1
    }

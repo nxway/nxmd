@@ -41,7 +41,7 @@ fn ragged_spanning_last_cell_fits(cx: &mut gpui::TestAppContext) {
             for t in rows.iter().flatten().filter(|t|!t.is_separator){
                 for (i,c) in t.projected.iter().enumerate(){
                     let ink=w.text_system().shape_line(c.text.clone(),e.layout.font_size,&c.runs,None).width();
-                    let span=cell_span_width(&widths,t.cells.len(),i);
+                    let span=cell_span_width(&widths,t.projected.len(),i);
                     assert!(ink+pad*2.<=span+px(0.01),"control allocation must fit every actual cell including both insets: {ink:?}, {span:?}");
                 }
             }
@@ -181,7 +181,7 @@ fn rtl_divider_tracks_release(cx: &mut gpui::TestAppContext) {
     v.update(cx, |e, w, cx| {
         let t = e.layout.table_rows[1].as_ref().unwrap();
         let actual_x = e.table_left(t, 1, &e.layout.last_bounds.unwrap())
-            + col_offset(&t.col_widths, t.cells.len(), 0, true);
+            + col_offset(&t.col_widths, t.projected.len(), 0, true);
         let actual = e.text().to_owned();
         eprintln!(
             "RTL grip_x={:?} release_x={:?} painted_x={actual_x:?} source_marker={:?}",
@@ -222,8 +222,8 @@ fn nested_spans_keep_wrapped_hits_and_authored_width(cx: &mut gpui::TestAppConte
                 let left = e.table_left(t, row, &b);
                 let col = e.line_str(row).find(needle).unwrap();
                 let (x, y, c, _) = table_caret_pos(t, col, left, e.layout.font_size, w).unwrap();
-                assert_eq!(c, t.cells.len() - 1);
-                let span = cell_span_width(&t.col_widths, t.cells.len(), c);
+                assert_eq!(c, t.projected.len() - 1);
+                let span = cell_span_width(&t.col_widths, t.projected.len(), c);
                 let shaped = tables::shape_cell(
                     w,
                     &t.projected[c],
@@ -402,4 +402,34 @@ fn rtl_grid_grip_uses_header_divider_when_last_row_spans(cx: &mut gpui::TestAppC
         assert_eq!(e.text(), source.replace("80,90,100,110", "80,105,100,110"));
     })
     .unwrap();
+}
+
+#[gpui::test]
+fn separate_regions_keep_markers_projections_and_current_intrinsics(cx: &mut gpui::TestAppContext) {
+    let source = "intro\n<!-- table:grid cols=80,90 -->\n| A | B |\n|---|---|\n| one | 好 |\n\n| X | Y |\n|---|---|\n| two | three |";
+    let view = editor(source, 640., cx);
+    draw(view, cx);
+    view.update(cx, |e, _, cx| {
+        assert!(e.layout.table_rows[1].is_none());
+        assert_eq!(e.layout.table_rows[2].as_ref().unwrap().col_widths[0], px(80.));
+        assert_eq!(e.layout.table_rows[4].as_ref().unwrap().projected[1].text.as_ref(), "好");
+        assert_eq!(e.layout.table_rows[8].as_ref().unwrap().projected[0].text.as_ref(), "two");
+        assert_eq!(e.shape_caches.table_metrics.borrow().entries.len(), 2);
+        e.move_to(source.find("|---").unwrap(), cx);
+    }).unwrap();
+    draw(view, cx);
+    view.update(cx, |e, _, cx| {
+        assert!(e.layout.table_rows[2..5].iter().all(Option::is_none));
+        assert!(e.layout.table_rows[6..9].iter().all(Option::is_some));
+        let at = source.find("好").unwrap();
+        e.replace_range(at..at + "好".len(), "changed", cx);
+    }).unwrap();
+    draw(view, cx);
+    view.update(cx, |e, _, _| {
+        let cache = e.shape_caches.table_metrics.borrow();
+        assert_eq!(cache.entries.len(), 2);
+        assert!(cache.entries.keys().any(|key| key.contains("changed")));
+        assert!(!cache.entries.keys().any(|key| key.contains("好")));
+        assert_eq!(e.layout.table_rows[4].as_ref().unwrap().projected[1].text.as_ref(), "changed");
+    }).unwrap();
 }

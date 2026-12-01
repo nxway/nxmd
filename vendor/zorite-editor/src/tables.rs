@@ -269,17 +269,17 @@ impl EditorState {
         let hit_x = rel.x.max(px(0.)).min(total - px(0.01));
         let mut cell = t.col_widths.len() - 1;
         for c in 0..t.col_widths.len() {
-            let x = col_offset(&t.col_widths, t.cells.len(), c, t.rtl);
-            if hit_x >= x && hit_x < x + cell_span_width(&t.col_widths, t.cells.len(), c) {
+            let x = col_offset(&t.col_widths, t.projected.len(), c, t.rtl);
+            if hit_x >= x && hit_x < x + cell_span_width(&t.col_widths, t.projected.len(), c) {
                 cell = c;
                 break;
             }
         }
         // A click in a spanned trailing column lands in the short row's last cell.
-        let cell = cell.min(t.cells.len().saturating_sub(1));
-        let cx = col_offset(&t.col_widths, t.cells.len(), cell, t.rtl);
+        let cell = cell.min(t.projected.len().saturating_sub(1));
+        let cx = col_offset(&t.col_widths, t.projected.len(), cell, t.rtl);
         let content = t.projected.get(cell)?;
-        let cw = cell_span_width(&t.col_widths, t.cells.len(), cell);
+        let cw = cell_span_width(&t.col_widths, t.projected.len(), cell);
         let avail = (cw - pad * 2.).max(px(8.));
         let shaped = shape_cell(window, content, font_size, Some(avail))?;
         let row_y = (rel.y - self.layout.line_tops[row] - px(6.)).max(px(0.));
@@ -348,7 +348,7 @@ impl EditorState {
         }
         let (x, y, cell, _) = table_caret_pos(table, col, px(0.), self.layout.font_size, window)?;
         let projected = table.projected.get(cell)?;
-        let width = (cell_span_width(&table.col_widths, table.cells.len(), cell) - table.pad * 2.)
+        let width = (cell_span_width(&table.col_widths, table.projected.len(), cell) - table.pad * 2.)
             .max(px(8.));
         let line = shape_cell(window, projected, self.layout.font_size, Some(width))?;
         let line_h = self.layout.font_size * LINE_HEIGHT_RATIO;
@@ -356,7 +356,7 @@ impl EditorState {
         if target_y >= px(0.) && target_y < line.size(line_h).height {
             let align =
                 cell_alignment_offset(&line, target_y, line_h, width, cell_alignment(table, cell));
-            let cell_x = col_offset(&table.col_widths, table.cells.len(), cell, table.rtl);
+            let cell_x = col_offset(&table.col_widths, table.projected.len(), cell, table.rtl);
             let source = cell_offset_for_point(
                 projected,
                 &line,
@@ -1594,9 +1594,9 @@ pub(crate) fn paint_table_row(
         window.paint_quad(fill(Bounds::new(origin, size(table_w, thick)), t.border));
     }
     let pad = t.pad;
-    for c in 0..t.cells.len() {
-        let cw = cell_span_width(&t.col_widths, t.cells.len(), c);
-        let x = origin.x + col_offset(&t.col_widths, t.cells.len(), c, t.rtl);
+    for c in 0..t.projected.len() {
+        let cw = cell_span_width(&t.col_widths, t.projected.len(), c);
+        let x = origin.x + col_offset(&t.col_widths, t.projected.len(), c, t.rtl);
         // Inner cell separator at the left of every cell except the first (Grid
         // only; the other styles drop vertical lines). A short row draws no
         // dividers past its last cell — that cell spans the remaining columns.

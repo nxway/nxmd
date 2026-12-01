@@ -6984,13 +6984,12 @@ struct ProjectedCell {
 
 #[derive(Clone)]
 struct TableRow {
-    cells: Vec<SharedString>,
     projected: std::rc::Rc<Vec<ProjectedCell>>,
     projection_key: u64,
     /// Byte range of each cell's trimmed content within its source line — for
     /// placing the caret inside a cell + hit-testing a click back to a source
     /// offset (in-cell editing).
-    cell_ranges: Vec<Range<usize>>,
+    cell_ranges: std::rc::Rc<[Range<usize>]>,
     aligns: Vec<markdown_syntax::Align>,
     col_widths: std::rc::Rc<[Pixels]>,
     pad: Pixels,
@@ -7482,6 +7481,15 @@ type RowKeys = (Option<u64>, Vec<Option<u64>>);
 /// The measured table column widths cache: one keyed entry for the doc.
 type RegionCols = Option<(u64, std::rc::Rc<Vec<tables::TableColumns>>)>;
 
+type CellProjection = (std::rc::Rc<[Range<usize>]>, std::rc::Rc<Vec<ProjectedCell>>);
+
+/// Each entry is keyed by the exact table source, including its separator.
+#[derive(Default)]
+struct TableMeasurements {
+    font_key: Option<u64>,
+    entries: std::collections::HashMap<Box<str>, (u64, tables::TableMetrics)>,
+}
+
 /// The editor-owned caches `shape_document` reads and writes (interior-
 /// mutable — shaping runs under a read borrow of the editor):
 /// - `line_runs`: each markdown line's built display + runs (cross-frame).
@@ -7492,10 +7500,10 @@ type RegionCols = Option<(u64, std::rc::Rc<Vec<tables::TableColumns>>)>;
 struct ShapeCaches {
     line_runs: std::cell::RefCell<std::collections::HashMap<u64, CachedLineRuns>>,
     region_cols: std::cell::RefCell<RegionCols>,
-    table_metrics: std::cell::RefCell<Option<(u64, Vec<tables::TableMetrics>)>>,
+    table_metrics: std::cell::RefCell<TableMeasurements>,
     cell_rows: std::cell::RefCell<std::collections::HashMap<u64, usize>>,
     table_cells: std::cell::RefCell<
-        std::collections::HashMap<u64, (String, std::rc::Rc<Vec<ProjectedCell>>)>,
+        std::collections::HashMap<u64, (String, CellProjection)>,
     >,
     /// Per-line (row height, wrap rows), keyed by the line-run key ⊕ font
     /// size ⊕ wrap width — the shaping window's exact heights for skipped
