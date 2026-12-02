@@ -2,7 +2,7 @@ param([ValidateSet('rapid','acknowledged','session')][string]$Mode,[switch]$Orig
 $ErrorActionPreference='Stop'
 $base=(Resolve-Path "$PSScriptRoot/..").Path
 $hash=if($Original){'c9310d5ef964d5235ed455d50e97a0be1f914eea1025eb0d32d58e693847cc4b'}else{(Get-Content package/instrumented.sha256).Trim()}
-$sha='36ce3c6d6288fe35492705f0f996a0990d35c072'
+$sha='73b253e23d4b5ae27e467c5811a28d710ef6ab4d'
 if((Get-FileHash package/nxmd.exe).Hash -ne $hash -or (Get-Content package/commit.txt).Trim() -cne $sha){throw 'Unexpected binary or base'}
 # Private copy of the historical driver. Only switch the two pinned package
 # identifiers to the verified binary. The original rapid probe stays intact.

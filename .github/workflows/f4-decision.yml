@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 36ce3c6d6288fe35492705f0f996a0990d35c072
+          ref: 73b253e23d4b5ae27e467c5811a28d710ef6ab4d
           path: candidate
       - uses: dtolnay/rust-toolchain@stable
       - shell: pwsh
