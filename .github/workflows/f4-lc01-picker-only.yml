@@ -1,8 +1,9 @@
 name: F4-LC-01 isolate accepted folder dialogs from vault installation
 on:
+  workflow_dispatch:
   push:
     branches: [foundation/f4-runtime-audit]
-    paths: ['.github/workflows/f4-lc01-picker-only.yml']
+    paths: ['.github/workflows/f4-lc01-picker-only.yml', 'scripts/audit/f4-lc01-picker-control.py']
 permissions: {contents: read, actions: read}
 jobs:
   control:
@@ -34,6 +35,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: 'picker-only-${{ matrix.rep }}', path: evidence/}
   plain:
+    # These are retained, SHA-pinned replays of the original corrective submission.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -60,6 +63,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: 'retained-plain-${{ matrix.backend }}', path: evidence/}
   packaged:
+    # These are retained, SHA-pinned replays of the original corrective submission.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 55
     strategy:

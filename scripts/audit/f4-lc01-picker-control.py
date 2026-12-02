@@ -23,7 +23,7 @@ else:
     p = "scripts/audit/f4-interaction.ps1"
     replace(p, " Key '^o'", " Remove-Item $env:F4_LC_PICKER_ACK -Force -ErrorAction SilentlyContinue\n Key '^o'")
     replace(p, "if(!$cancel){Wait-Until {(Current).vault -eq [NativeSmoke]::LongPath($vault)} 'switch persisted'}",
-            """if(!$cancel){Wait-Until {(Test-Path $env:F4_LC_PICKER_ACK) -and ([IO.File]::ReadAllText($env:F4_LC_PICKER_ACK) -eq [NativeSmoke]::LongPath($vault))} 'actual picker returned requested path'}""")
+            """if(!$cancel){Wait-Until {(Test-Path $env:F4_LC_PICKER_ACK) -and ((Read-SmokeSnapshot $env:F4_LC_PICKER_ACK) -eq [NativeSmoke]::LongPath($vault))} 'actual picker returned requested path'}""")
     p = "scripts/audit/f4-lifecycle-attribution.ps1"
     replace(p, "foreach($b in 1..5)", "foreach($b in 1..10)")
     replace(p, "if($b -eq 5)", "if($b -in 5,10)")
