@@ -15,10 +15,37 @@ struct Traces { HANDLE handle; ULONG count; Trace entries[1]; };
 using Query = LONG(NTAPI*)(HANDLE,ULONG,void*,ULONG,ULONG*);
 using Set = LONG(NTAPI*)(HANDLE,ULONG,void*,ULONG);
 struct Module { uintptr_t start,end; std::wstring name; };
+// Type/name reads use copies in the observer process. Never close a target handle.
+struct NativeString { USHORT bytes,capacity; wchar_t* data; };
+using ObjectQuery = LONG(NTAPI*)(HANDLE,ULONG,void*,ULONG,ULONG*);
+static std::wstring object_string(HANDLE h,ULONG kind) {
+ static auto ask=reinterpret_cast<ObjectQuery>(GetProcAddress(GetModuleHandleW(L"ntdll"),"NtQueryObject"));
+ std::vector<char> buf(8192);ULONG used=0;
+ if(ask(h,kind,buf.data(),(ULONG)buf.size(),&used)<0)return {};
+ auto x=reinterpret_cast<const NativeString*>(buf.data());
+ if(!x->data||x->bytes>buf.size())return {};
+ return std::wstring(x->data,x->bytes/sizeof(wchar_t));
+}
+static void identify(HANDLE target,HANDLE value) {
+ HANDLE copy=nullptr;
+ if(!DuplicateHandle(target,value,GetCurrentProcess(),&copy,0,FALSE,DUPLICATE_SAME_ACCESS))return;
+ auto type=object_string(copy,2);std::wstring name;
+ if(type==L"Key"||type==L"Directory")name=object_string(copy,1);
+ if(type==L"File"&&GetFileType(copy)==FILE_TYPE_DISK){
+  wchar_t buf[4096];auto n=GetFinalPathNameByHandleW(copy,buf,4096,FILE_NAME_NORMALIZED);
+  if(n&&n<4096)name.assign(buf,n);
+ }
+ if(type==L"Thread"){
+  wchar_t* desc=nullptr;if(SUCCEEDED(GetThreadDescription(copy,&desc))&&desc){name=desc;LocalFree(desc);}
+ }
+ printf("OBJECT %zx %ls | %ls\n",(size_t)value,type.c_str(),name.c_str());
+ CloseHandle(copy);
+}
 int wmain(int argc,wchar_t**argv) {
  if(argc!=3)return 2;
  DWORD pid=wcstoul(argv[1],nullptr,10);bool setup=std::wstring(argv[2])==L"enable";
- HANDLE target=OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ|(setup?PROCESS_SET_INFORMATION:0),FALSE,pid);
+ bool names=std::wstring(argv[2])==L"names-and-stacks";
+ HANDLE target=OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ|(names?PROCESS_DUP_HANDLE:0)|(setup?PROCESS_SET_INFORMATION:0),FALSE,pid);
  if(!target){printf("OpenProcess error=%lu\n",GetLastError());return 2;}
  auto ntdll=GetModuleHandleW(L"ntdll");
  if(setup){
@@ -40,7 +67,7 @@ int wmain(int argc,wchar_t**argv) {
  if(query(target,51,table.data(),(ULONG)table.size(),&used)<0)return 4;
  auto s=reinterpret_cast<Snapshot*>(table.data());
  for(size_t i=0;i<s->count;++i){
-  auto e=s->entries[i];auto t=reinterpret_cast<Traces*>(buffer.data());t->handle=e.value;t->count=0;
+  auto e=s->entries[i];if(names)identify(target,e.value);auto t=reinterpret_cast<Traces*>(buffer.data());t->handle=e.value;t->count=0;
   auto st=query(target,32,t,(ULONG)buffer.size(),&used);
   printf("%zx %lu %lx ",(size_t)e.value,e.type,st);
   if(st>=0){for(ULONG j=0;j<t->count&&offsetof(Traces,entries)+(j+1)*sizeof(Trace)<=buffer.size();++j){
