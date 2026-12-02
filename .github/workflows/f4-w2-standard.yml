@@ -1,4 +1,4 @@
-name: F4 standard-token NTFS lifecycle confirmation
+name: F4 Basic User NTFS lifecycle confirmation
 on:
   push:
     branches: [foundation/f4-runtime-audit]
