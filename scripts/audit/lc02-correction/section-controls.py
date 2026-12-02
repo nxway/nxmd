@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 kind = sys.argv[1]
-assert kind in ("tiny-vaults","cancel","shell")
+assert kind in ("tiny-vaults","cancel","shell","recent")
 p=Path("scripts/audit/f4-standard-lifecycle.ps1")
 s=p.read_text()
 a=s.index("  if($ReviewOnly){&");b=s.index("\n",a)
@@ -17,6 +17,8 @@ if kind=="shell":
   }
   if($bad){throw 'Native shell control did not complete'}
 """
+elif kind=="recent":
+ call='  & "$PSScriptRoot/f4-vault-recents.ps1"'
 else:
  call='  & "$PSScriptRoot/f4-lifecycle-attribution.ps1" -Case '+kind+' -Replicate $Replicate'
 p.write_text(s[:a]+call+s[b:])

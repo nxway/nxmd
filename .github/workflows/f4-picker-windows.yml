@@ -2,7 +2,7 @@ name: F4 picker ownership and independent windows
 on:
   push:
     branches: [foundation/f4-runtime-audit]
-    paths: ['vendor/gpui-pre-windows/src/picker.rs','vendor/gpui-pre-windows/src/dialog.rs','scripts/audit/lc02-correction/**','.github/workflows/f4-picker-windows.yml']
+    paths: ['vendor/gpui-pre-windows/src/platform.rs','scripts/audit/f4-vault-recents.ps1','vendor/gpui-pre-windows/src/picker.rs','vendor/gpui-pre-windows/src/dialog.rs','scripts/audit/lc02-correction/**','.github/workflows/f4-picker-windows.yml']
 permissions: {contents: read}
 jobs:
   native:
@@ -74,7 +74,7 @@ jobs:
     runs-on: windows-latest
     strategy:
       fail-fast: false
-      matrix: {kind: [standard-profile, native, ime], rep: [1], include: [{kind: standard-profile, rep: 2}]}
+      matrix: {kind: [standard-profile, native, ime], rep: [1], include: [{kind: standard-profile, rep: 2}, {kind: mixed, rep: 1}, {kind: mixed, rep: 2}, {kind: mixed, rep: 3}]}
     permissions: {contents: read, actions: read}
     steps:
       - uses: actions/checkout@v4
@@ -93,6 +93,10 @@ jobs:
           $env:F4_LC_PACKAGE_HASH=$Matches[1]
           if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Wrong shipping binary'}
           switch ('${{ matrix.kind }}') {
+            mixed {
+              $env:F4_RESUMED_AUDIT='1'
+              ./scripts/audit/f4-lifecycle.ps1 -Replicate ${{ matrix.rep }}
+            }
             standard-profile {
               python scripts/audit/lc02/observe-focus.py
               if($LASTEXITCODE){exit $LASTEXITCODE}
@@ -114,3 +118,51 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: 'retained-candidate-${{ matrix.kind }}-${{ matrix.rep }}-${{ github.run_attempt }}', path: evidence/}
+
+  shell-policy:
+    needs: package
+    runs-on: windows-latest
+    permissions: {contents: read, actions: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [prior, corrected]
+        probe: [tiny-vaults, recent, cancel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.version == 'prior' && '46921412835' || needs.package.outputs.run }}
+          artifact-ids: ${{ matrix.version == 'prior' && '15631120811' || needs.package.outputs.artifact }}
+          merge-multiple: true
+          path: package
+      - uses: ilammy/msvc-dev-cmd@v1
+      - shell: pwsh
+        run: |
+          $prior='${{ matrix.version }}' -eq 'prior'
+          $env:F4_LC_PACKAGE_SHA=if($prior){'00c1a07bf666a1c7a60f827564259a11ec1e6a36'}else{$env:GITHUB_SHA}
+          $receipt=Get-Content package/SHA256.txt -Raw
+          if($receipt -notmatch '(?im)^Hash\s*:\s*([0-9a-f]{64})\s*$'){throw 'Missing binary hash'}
+          $env:F4_LC_PACKAGE_HASH=$Matches[1]
+          if($prior -and $env:F4_LC_PACKAGE_HASH -ne '4729e49aea2b83dda1e7ed37cc4e0908ce7ef4ed8214249f3b5936cf9a6cc6a5'){throw 'Incorrect control package'}
+          if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Wrong executable'}
+          python scripts/audit/lc02/observe-focus.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/lc02-correction/standard-profile.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          if('${{ matrix.probe }}' -eq 'recent'){
+            python scripts/audit/lc02-correction/field-control.py
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+          } else {
+            cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+            python scripts/audit/lc02-correction/standard-stacks.py
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+          }
+          python scripts/audit/lc02-correction/section-controls.py '${{ matrix.probe }}'
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'vault-history-${{ matrix.version }}-${{ matrix.probe }}-${{ github.run_attempt }}', path: evidence/}

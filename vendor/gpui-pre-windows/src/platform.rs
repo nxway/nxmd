@@ -1618,6 +1618,10 @@ fn file_open_dialog(
     }
     if options.directories {
         dialog_options |= FOS_PICKFOLDERS;
+        // nxmd's single directory-only request is Open Vault. Its history is portable.
+        if !options.files && !options.multiple {
+            dialog_options |= FOS_DONTADDTORECENT;
+        }
     }
 
     unsafe {

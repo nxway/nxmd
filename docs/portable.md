@@ -24,6 +24,10 @@ Only this explicit command reads `%LOCALAPPDATA%\nxmd`. It copies the validated 
 
 An interrupted import may leave a hidden `.import-*` directory. While an incomplete stage is present and no published profile exists, ordinary startup stops. Retry the import after closing the old editor. The abandoned stage is ignored during retry and can be inspected and removed after checking the new profile. A completed import refuses to run again in the same extraction. To roll back, close the portable editor, retain its entire directory (including any newer drafts), and reopen the legacy installation with its original profile. Notes saved to the vault are shared user files. Rolling back a profile does not rewind those files.
 
+## Recent vaults on Windows
+
+Open Vault records the selected directory in nxmd's portable session history. Reopening a vault moves it to the front of the list, which holds up to ten entries. In the pinned gpui-pre-windows 0.3.12 backend, the single directory-only request adds `FOS_DONTADDTORECENT` so the shell skips Recent Documents registration. Keep this option scoped to Open Vault when rebasing the fork or adding picker callers. File-open and Save As retain their native history policies. Existing Windows history entries are preserved.
+
 ## Write boundaries and validation
 
 The vault owns notes, attachments, recoverable `.nxmd-trash` entries and same-directory save, import and displaced-file transaction evidence. Preserve such evidence when resolving conflicts. nxmd uses explicit same-directory temporary files for these operations. The image cache and vendored editor operate in memory. The Windows GPUI backend uses COM shell dialogs, Windows text services, Direct3D and system fonts. nxmd does not configure a registry settings store, install services or request persistent jump-list updates. Windows shell history, Prefetch, WER and driver-managed caches have independent lifecycles.
