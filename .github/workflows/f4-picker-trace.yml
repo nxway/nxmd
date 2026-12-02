@@ -1,0 +1,34 @@
+name: F4 shipping picker stacks and focus predicate
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-picker-trace.yml','scripts/audit/lc02/shipping.ps1','scripts/audit/lc02/observe-focus.py']
+permissions: {contents: read, actions: read}
+jobs:
+  trace:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: {kind: [shell,standard], rep: [1,2]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46876626119
+          artifact-ids: 15602231344
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        env:
+          F4_LC_PACKAGE_SHA: 22d43805821640fa73dd2015eeb482e515ba37a2
+          F4_LC_PACKAGE_HASH: 04a155f8e725288379af4e8181a2b676fe17e9c0e2613be87c372c0a17c9aee3
+        run: |
+          python scripts/audit/lc02/observe-focus.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          if('${{ matrix.kind }}' -eq 'standard'){./scripts/audit/f4-standard-lifecycle.ps1 -Replicate ${{ matrix.rep }}}
+          else{./scripts/audit/lc02/shipping.ps1}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'picker-${{ matrix.kind }}-${{ matrix.rep }}', path: evidence/}

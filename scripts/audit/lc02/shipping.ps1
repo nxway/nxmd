@@ -1,0 +1,26 @@
+# The UI oracle is the existing Switch-Vault, including its combined focus condition.
+. "$PSScriptRoot/../f4-lab.ps1"
+. "$PSScriptRoot/../f4-interaction.ps1"
+. "$PSScriptRoot/../../windows-portable-procmon.ps1"
+$v=(New-Item -ItemType Directory (Join-Path $root 'A')).FullName
+$b=(New-Item -ItemType Directory (Join-Path $root 'B')).FullName
+[IO.File]::WriteAllText((Join-Path $v 'a.md'),'original')
+[IO.File]::WriteAllText((Join-Path $b 'b.md'),'selected')
+try{
+ Open-App $v @('a.md')
+ $primary=$app.MainWindowHandle
+ Copy-All 'original'
+ $monitor=Start-PortableMonitor $root $results "$PSScriptRoot/nxmd-sxs.pmc"
+ if(!$monitor){throw 'Capture unavailable'}
+ try{
+  foreach($i in 1..4){Switch-Vault $b;Switch-Vault $v;Switch-Vault $v -cancel}
+ }finally{
+  Invoke-MonitorCommand $monitor '/Terminate' 40
+  $pml=Join-Path $root 'fixture.pml'
+  Copy-Item $pml $results
+  $xml=Join-Path $results 'stacks.xml'
+  Invoke-MonitorCommand $monitor "/Quiet /OpenLog `"$pml`" /SaveAs2 `"$xml`"" 130
+ }
+ Click-Row 0 'a.md';Close-App
+ Start-RetainedSession $v @('a.md') 0 'shell-trace-restart';Close-App
+}finally{Capture-Lab}
