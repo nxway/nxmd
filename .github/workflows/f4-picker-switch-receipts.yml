@@ -1,0 +1,51 @@
+name: F4 shipping picker-to-session failure receipts
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-picker-switch-receipts.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  control:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [mixed, standard]
+        rep: [1,2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46921412835
+          artifact-ids: 15631120811
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        env:
+          F4_LC_PACKAGE_SHA: 00c1a07bf666a1c7a60f827564259a11ec1e6a36
+          F4_LC_PACKAGE_HASH: 4729e49aea2b83dda1e7ed37cc4e0908ce7ef4ed8214249f3b5936cf9a6cc6a5
+          NXMD_DIAGNOSTICS: verbose
+          F4_RESUMED_AUDIT: '1'
+        run: |
+          if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Wrong shipping binary'}
+          python scripts/audit/lc02/observe-focus.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/lc02-correction/switch-receipt.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          $rep=${{ matrix.rep }}
+          switch ('${{ matrix.kind }}') {
+            mixed { ./scripts/audit/f4-lifecycle.ps1 -Replicate $rep }
+            standard {
+              python scripts/audit/lc02-correction/standard-profile.py
+              if($LASTEXITCODE){exit $LASTEXITCODE}
+              $script='scripts/audit/f4-standard-lifecycle.ps1'
+              $code=[IO.File]::ReadAllText((Resolve-Path $script))
+              [IO.File]::WriteAllText((Resolve-Path $script),$code.Replace('if ($Child) {','if ($Child) { $env:NXMD_DIAGNOSTICS="verbose"'))
+              ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate $rep
+            }
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'shipping-switch-${{ matrix.kind }}-${{ matrix.rep }}-${{ github.run_attempt }}', path: evidence/}
