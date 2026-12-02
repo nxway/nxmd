@@ -1,0 +1,32 @@
+name: F4 native shell apartment attribution
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['scripts/audit/lc02/picker.cpp','.github/workflows/f4-picker-owner.yml']
+permissions: {contents: read}
+jobs:
+  owner:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [fresh,reinit,persistent]
+        action: [accept,cancel,init,create]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          cl /nologo /EHsc /std:c++17 /Zi scripts/audit/lc02/picker.cpp /link /out:picker.exe ole32.lib user32.lib shell32.lib uuid.lib
+          if($LASTEXITCODE){throw 'Diagnostic build failed'}
+          $failed=$false
+          foreach($rep in 1,2){
+            & ./picker.exe '${{ matrix.mode }}' '${{ matrix.action }}' "$env:RUNNER_TEMP/real shell selection $rep" > "evidence/launch-$rep.txt"
+            if($LASTEXITCODE){$failed=$true}
+          }
+          if($failed){throw 'One or more retained launches failed'}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'shell-${{ matrix.mode }}-${{ matrix.action }}', path: evidence/}
