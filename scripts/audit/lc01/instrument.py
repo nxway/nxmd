@@ -4,9 +4,9 @@ from pathlib import Path
 
 def insert(file, before, extra):
     p = Path(file)
-    s = p.read_text()
+    s = p.read_text(encoding='utf-8')
     assert s.count(before) == 1, (file, before)
-    p.write_text(s.replace(before, extra + before))
+    p.write_text(s.replace(before, extra + before), encoding='utf-8')
 
 
 backend = 'vendor/gpui-pre-windows/src/'
@@ -43,12 +43,12 @@ insert(w, '        inner.handle_msg(hwnd, msg, wparam, lparam)', '''
 ''')
 # Record the real result while preserving error handling on either backend.
 p = Path(w)
-s = p.read_text()
+s = p.read_text(encoding='utf-8')
 for handle in ('handle', 'self.hwnd'):
     call = f'RevokeDragDrop({handle})'
     if call in s:
         s = s.replace(call, call + f'.inspect(|_| lc_trace({handle}, format_args!("revoke-ok"))).inspect_err(|e| lc_trace({handle}, format_args!("revoke-error {{e:?}}")))')
-p.write_text(s)
+p.write_text(s, encoding='utf-8')
 insert(backend+'directx_renderer.rs', '        #[cfg(debug_assertions)]\n        if let Some(devices)', '        crate::window::lc_trace(self.hwnd, format_args!("renderer-drop"));\n')
 # Launch the actual disk inspector using the existing recovery shortcut in this diagnostic build.
 insert('src/review.rs', '    cx.open_window(\n        WindowOptions {\n            titlebar: Some(TitlebarOptions {\n                title: Some("nxmd — Recovered draft"', '''
