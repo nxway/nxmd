@@ -1,5 +1,6 @@
 name: F4 picker ownership and independent windows
 on:
+  workflow_dispatch:
   push:
     branches: [foundation/f4-runtime-audit, audit/f4-vault-package-validation]
     paths: ['vendor/gpui-pre-windows/src/platform.rs','scripts/audit/f4-vault-recents.ps1','vendor/gpui-pre-windows/src/picker.rs','vendor/gpui-pre-windows/src/dialog.rs','scripts/audit/lc02-correction/**','.github/workflows/f4-picker-windows.yml']
