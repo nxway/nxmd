@@ -1,0 +1,52 @@
+name: F4 multi-large W5 same-size and physical read controls
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-large-conflict.yml']
+permissions: {contents: read, actions: read}
+env:
+  F4_RESUMED_AUDIT: '1'
+jobs:
+  W4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - name: Require all three W4 layout controls before the W5 extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/46839612019/jobs?per_page=100" > jobs.json
+            count=$(jq '[.jobs[]|select(.name|startswith("W4 ("))]|length' jobs.json)
+            if [[ "$count" == 3 ]] && jq -e 'all(.jobs[]|select(.name|startswith("W4 (")); .status=="completed")' jobs.json; then
+              jq -e 'all(.jobs[]|select(.name|startswith("W4 (")); .conclusion=="success")' jobs.json
+              break
+            fi
+            sleep 45
+          done
+  conflict:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    needs: W4
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-storage.ps1 -Replicate ${{ matrix.rep }} -LargeConflictOnly
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: large-conflict-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90

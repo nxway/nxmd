@@ -1,4 +1,4 @@
-param([int]$Replicate,[switch]$Qualification,[switch]$PollingOnly)
+param([int]$Replicate,[switch]$Qualification,[switch]$PollingOnly,[switch]$LargeConflictOnly)
 . "$PSScriptRoot/f4-lab.ps1"
 . "$PSScriptRoot/f4-interaction.ps1"
 . "$PSScriptRoot/../windows-portable-procmon.ps1"
@@ -60,6 +60,32 @@ function Trace-Poll([string]$name,[int]$count,[int]$kib){
  Close-App
 }
 try{
+ if($LargeConflictOnly){
+   $v=(New-Item -ItemType Directory (Join-Path $root 'four-large-conflict')).FullName
+   $tabs=@('0.md','1.md','2.md','3.md')
+   $orig=('p'*63+"`n")*16384;$other='X'+$orig.Substring(1)
+   $file=Join-Path $v $tabs[0]
+   foreach($t in $tabs){[IO.File]::WriteAllText((Join-Path $v $t),$orig)}
+   Open-App $v $tabs;Copy-All $orig;Pause-Audit 120
+   $sam=Sample 'W5-large-idle' 125
+   $disk=Get-Counter '\PhysicalDisk(_Total)\Disk Read Bytes/sec','\PhysicalDisk(_Total)\Disk Write Bytes/sec','\Memory\Pages Input/sec' -SampleInterval 1 -MaxSamples 125
+   $disk.CounterSamples|Select-Object Timestamp,Path,CookedValue,Status|Export-Csv (Join-Path $results 'host-disk.csv') -NoTypeInformation
+   if(!$sam.WaitForExit(15000) -or $sam.ExitCode){throw 'Idle counter collector failed'}
+   Close-App
+   foreach($i in 1..20){
+     Open-App $v $tabs;Copy-All $orig;Start-Sleep -Seconds 2
+     if(Conflict-Band){throw 'Unexpected pre-existing conflict'}
+     $stamp=[IO.File]::GetLastWriteTimeUtc($file)
+     $clock=[Diagnostics.Stopwatch]::StartNew()
+     [IO.File]::WriteAllText($file,$other);[IO.File]::SetLastWriteTimeUtc($file,$stamp)
+     Wait-Until {Conflict-Band} 'large same-size conflict'
+     Event 'banner-delta' @{ms=$clock.Elapsed.TotalMilliseconds;trial=$i;same_size=$true;same_mtime=$true;eligible_bytes=4MB}
+     Key '^s';Close-App
+     if((Read-SmokeSnapshot $file -Hash) -cne [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($other)))){throw 'External version changed'}
+     [IO.File]::WriteAllText($file,$orig)
+   }
+   return
+ }
  if($PollingOnly){
    if($Replicate%2){Trace-Poll 'open-100' 100 8;Trace-Poll 'four-large' 4 1024}
    else{Trace-Poll 'four-large' 4 1024;Trace-Poll 'open-100' 100 8}
