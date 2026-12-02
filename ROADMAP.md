@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 28
+Updated: 2026-12-02 · Revision 29
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | ACTIVE · remaining frozen audit workloads authorized | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · F4-LC-01 matched-state resource growth | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -119,6 +119,8 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 - **Retained anomalies.** The historical recovery clipboard sentinel and vault-picker timeout remain unexplained. Fresh restart controls verified the recovery bytes, actual selected directory, persisted session and reopened note. Neither observation establishes a recurring P1 on the candidate. The first independent picker driver failed before launching the application. Its corrected UTF-8 driver passed on both the exact package and the separately instrumented callback build. [Recovery control](https://github.com/nxway/nxmd/actions/runs/46832021136/artifacts/15580942077) · [Picker and restart controls](https://github.com/nxway/nxmd/actions/runs/46832466351)
 
 **Resumption authorized · 2026-12-02.** The owner approved W0/W1 applicability checks and the remaining W2–W6 workloads on the independently accepted production executable from release run `46821829163`, artifact `15576221234`. Use the original methodology, budgets, watchdogs, matched-state controls and two uninterrupted four-hour processes. Preserve failed attempts and stop affected work for confirmed P0/P1 findings. F4-IN-01 and F4-RS-01 are closed. B08 remains P2. Final F4 acceptance belongs to the owner.
+
+**F4-LC-01 · P1 · OPEN.** Three independent W2 launches of the accepted `ad24c14` package returned to the same vault, one note, one reviewable draft, exact source and draft hashes, and one visible HWND. Each ten-cycle block added about 83 MiB of private commit. After 50 cycles and a two-minute settle the increases were 417.2, 415.4 and 415.7 MiB, with 253, 213 and 252 extra process handles. The frozen limits are 16 MiB at these warm baselines and an investigation threshold of eight handles. All 30 separate restarts restored the expected session. Withhold the four-hour soaks at the failed lifecycle gate. Isolate the edit, review and vault-picker operations with read-only resource instrumentation. [Three W2 receipts](https://github.com/nxway/nxmd/actions/runs/46839612019)
 
 #### Prior F4 findings, authorizations and submissions
 
@@ -276,3 +278,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 26 | Submitted the integrated dispatch and layout correction on `ad24c14` with original and corrected native traces, the complete frozen matrix and both dialog outcomes. Both P1 findings await independent acceptance. |
 | 2026-12-02 | 27 | Independent PASS for F4-IN-01 and F4-RS-01 at `ad24c14`. Closed both findings and paused F4 for the owner’s decision on the outstanding W2–W6 audit. |
 | 2026-12-02 | 28 | Recorded owner authorization before resuming the outstanding audit on the accepted `ad24c14` package under the frozen plan. |
+| 2026-12-02 | 29 | Reproduced F4-LC-01 on all three accepted-package W2 launches. Withheld dependent soaks and opened focused resource attribution. |
