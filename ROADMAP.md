@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 29
+Updated: 2026-12-02 · Revision 30
 
 **Your notes. Your files. Your machine.**
 
@@ -122,6 +122,8 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 
 **F4-LC-01 · P1 · OPEN.** Three independent W2 launches of the accepted `ad24c14` package returned to the same vault, one note, one reviewable draft, exact source and draft hashes, and one visible HWND. Each ten-cycle block added about 83 MiB of private commit. After 50 cycles and a two-minute settle the increases were 417.2, 415.4 and 415.7 MiB, with 253, 213 and 252 extra process handles. The frozen limits are 16 MiB at these warm baselines and an investigation threshold of eight handles. All 30 separate restarts restored the expected session. Withhold the four-hour soaks at the failed lifecycle gate. Isolate the edit, review and vault-picker operations with read-only resource instrumentation. [Three W2 receipts](https://github.com/nxway/nxmd/actions/runs/46839612019)
 
+**Resumed audit recommendation · FAIL.** F4-LC-01 remains open on `ad24c14e5d4cad080c8ae57bc89b947b3d6c3250`. Twenty recovery-review window open/close operations alone added 416.2 / 417.0 MiB of settled private commit in two Windows controls. Each process added 60 graphics-kernel shared-resource handles and 60 section handles. Two independent nonadministrator NTFS controls reproduced +416.2 / +414.4 MiB with the same four native HWND identities at each checkpoint. The retaining graphics owner requires diagnosis. Vault-only controls also exceeded the handle investigation threshold with much smaller private growth. W0/W1, the three frozen W2–W5 replicates and focused controls are recorded in the [consolidated audit report](docs/f4-resumed-audit-results.md). The failed W2 gate withheld both four-hour soaks. B08 stays P2. F4-IN-01 and F4-RS-01 stay closed. The owner retains final audit acceptance and any corrective scope decision. [Review controls](https://github.com/nxway/nxmd/actions/runs/46848966873) · [Standard-account NTFS controls](https://github.com/nxway/nxmd/actions/runs/46859446794) · [Native W4/W5 evidence](https://github.com/nxway/nxmd/actions/runs/46856769085)
+
 #### Prior F4 findings, authorizations and submissions
 
 **BLOCKED · F4-RS-01 · P1 · reproducible Windows UI starvation.** On accepted main `08a4182de24df0bf46e21bf09e2decec8b00b8a2`, use the plan generator's 4 MiB formatted note (28,532 short tables). In a disposable vault, open it from a neutral note, allow two minutes to settle, press Ctrl+Home, wait two seconds and type one character. Two independent packaged Windows runs missed the 15 s content-acknowledgement watchdog. Main-window message probes timed out consecutively across 17.45 s and 17.10 s. The stalled interval started at Ctrl+Home. An earlier open/select/copy also timed out. The 4 MiB, 32-table formatting controls completed the edit/select/copy check. Affected W1 work stopped. The approved correctness gate withheld the full W2–W5 sequence and both four-hour soaks. Preserve evidence and keep F5 planned. Retest both original paths, equal-byte controls, durable bytes and main-window progress against the frozen budgets before resuming the interrupted audit. The measured failure establishes UI starvation. Its underlying function and eventual save outcome remain unverified. [Original](https://github.com/nxway/nxmd/actions/runs/46660918076) · [Paired independent confirmation](https://github.com/nxway/nxmd/actions/runs/46662785896) · [Table-density controls](https://github.com/nxway/nxmd/actions/runs/46663125792)
@@ -202,8 +204,8 @@ The roadmap is the single planning authority; it is not an exhaustive bug tracke
 
 | Ref | Item | Disposition |
 | --- | --- | --- |
-| B01 | Undo history retains up to 256 full-text snapshots on main without a total byte budget | Investigate F4 |
-| B02 | External-byte verification on the workspace tick at two-second intervals | Measure F4; retain conflict safety |
+| B01 | Undo history retains up to 256 full-text snapshots on main without a total byte budget | F4 measured the 256-snapshot cap and up to 294.1 MiB incremental private on the 1 MiB cell. Keep as size-dependent debt. [Results](docs/f4-resumed-audit-results.md) |
+| B02 | External-byte verification on the workspace tick at two-second intervals | F4 confirmed full-byte reads scaled with eligible data and preserved conflict safety in the measured workloads. Retain the current protection. [Results](docs/f4-resumed-audit-results.md) |
 | B03 | Remaining legacy edit paths / optional vendor overlays | Fix only demonstrated contract defects; otherwise backlog |
 | B04 | First-frame-only GIF/WebP rendering, image paste selection, external file drop | UX / images backlog; reverify |
 | B05 | Folder rename/move/delete, tab reordering, recent-vault picker | Product backlog; schedule after core workflow |
@@ -279,3 +281,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 27 | Independent PASS for F4-IN-01 and F4-RS-01 at `ad24c14`. Closed both findings and paused F4 for the owner’s decision on the outstanding W2–W6 audit. |
 | 2026-12-02 | 28 | Recorded owner authorization before resuming the outstanding audit on the accepted `ad24c14` package under the frozen plan. |
 | 2026-12-02 | 29 | Reproduced F4-LC-01 on all three accepted-package W2 launches. Withheld dependent soaks and opened focused resource attribution. |
+| 2026-12-02 | 30 | Recorded the resumed audit recommendation, isolated F4-LC-01 to recovery-window use, and withheld both continuous soaks at the failed W2 gate. F4 awaits owner review. |
