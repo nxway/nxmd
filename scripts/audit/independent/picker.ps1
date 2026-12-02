@@ -5,6 +5,8 @@ $filename = 'Smoke.md'
 [IO.File]::WriteAllText((Join-Path $destination $filename), $unique)
 Open-Dialog '^o'
 Select-Path $destination.FullName $true
+$callbackLog = Get-ChildItem $logDir -Filter "*-$($process.Id).log"
+Copy-Item $callbackLog.FullName (Join-Path $resultDir 'before-close-dialog.log')
 Open-EditorFixture 0 $filename
 [Windows.Forms.Clipboard]::SetText([Guid]::NewGuid().ToString())
 Assert-EditorText $unique
