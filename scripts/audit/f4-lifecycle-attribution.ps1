@@ -54,7 +54,8 @@ function Act {
  if($Case -in 'review','cancel'){
   [void][NativeSmoke]::SetForegroundWindow($primary)
   Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $primary} 'primary window foreground'
-  [NativeSmoke]::Click($primary,450,180)
+  Click-Row 0 '00.md'
+  Event 'modal-source-check' @{action=$Case;primary=$primary.ToInt64()}
   Copy-All 'stable owner'
   # Refresh() invalidates the process object's lazy HWND lookup. Resolve it
   # while the main window is the only one, before opening another HWND.
@@ -84,7 +85,7 @@ function Map([string]$tag){
  Event 'map' @{tag=$tag;pid=$app.Id;private=$app.PrivateMemorySize64;handles=$app.HandleCount;tool=[bool]$tool}
 }
 try {
- Open-App $v @('00.md');$primary=$app.MainWindowHandle;Copy-All 'stable owner'
+ Open-App $v @('00.md');$primary=$app.MainWindowHandle;Copy-All 'stable owner';Event 'initial-editor-ack' $app.Id
  $sam=Sample "attribution-$Case" 1600
  Act; Pause-Audit 120
  $drafts=[int]($Case -eq 'review');$baseline=Get-State $v @('00.md') 0 'warm' $drafts

@@ -1,4 +1,4 @@
-name: F4 pinned-HWND resource attribution controls
+name: F4 active-editor and pinned-HWND resource controls
 on:
   push:
     branches: [foundation/f4-runtime-audit]
