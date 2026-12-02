@@ -6,9 +6,31 @@ $nonce=[guid]::NewGuid().ToString('N')
 $first=(New-Item -ItemType Directory (Join-Path $root "vault A Ω $nonce")).FullName
 $second=(New-Item -ItemType Directory (Join-Path $root "vault B 東京 $nonce")).FullName
 foreach($vault in $first,$second){[IO.File]::WriteAllText((Join-Path $vault '00.md'),(Split-Path $vault -Leaf))}
+# A new noninteractive local profile can have no initialized Recent folder.
+# Resolve/create only this disposable user's known folder before taking the baseline.
+$who=[Security.Principal.WindowsIdentity]::GetCurrent()
+if($who.Name.Split('\')[-1] -notmatch '^f4lab[0-9a-f]{10}$'){throw 'Expected disposable account'}
+$recentDir=Join-Path $env:APPDATA 'Microsoft/Windows/Recent'
+if(![IO.Path]::GetFullPath($recentDir).StartsWith($env:USERPROFILE+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid disposable Recent path'}
+$unverified=[Environment]::GetFolderPath('Recent','DoNotVerify')
+New-Item -ItemType Directory -Force $recentDir | Out-Null
+if([Environment]::GetFolderPath('Recent') -ne $recentDir){
+ Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class AuditRecentFolder {
+ [DllImport("shell32.dll",CharSet=CharSet.Unicode)]
+ public static extern int SHSetKnownFolderPath(ref Guid folder,uint flags,IntPtr token,string path);
+}
+'@
+ $recentId=[Guid]'AE50C081-EBD2-438A-8655-8A092E34987A'
+ $hr=[AuditRecentFolder]::SHSetKnownFolderPath([ref]$recentId,0,[IntPtr]::Zero,$recentDir)
+ if($hr -lt 0){throw "Initializing own disposable Recent folder failed: $hr"}
+}
+Event 'recent-folder-setup' @{sid=$who.User.Value;original=$unverified;expected=$recentDir;actual=[Environment]::GetFolderPath('Recent')}
 function Shell-History {
  $dir=[Environment]::GetFolderPath('Recent')
- if(!$dir -or !(Test-Path -LiteralPath $dir)){throw 'Disposable shell Recent folder unavailable'}
+ if($dir -ne $recentDir -or !(Test-Path -LiteralPath $dir)){throw 'Disposable shell Recent folder unavailable'}
  $shell=New-Object -ComObject WScript.Shell
  try {
   $links=@(foreach($file in Get-ChildItem -LiteralPath $dir -Filter '*.lnk'){
@@ -22,7 +44,21 @@ function Shell-History {
  }})
  $hits=@($links|Where-Object {$_.target -in $first,$second})
  $folderHits=@($entries|Where-Object {$_ -in (Split-Path $first -Leaf),(Split-Path $second -Leaf)})
- [pscustomobject]@{recent=$dir;links=$links;folderEntries=$entries;hits=$hits;folderHits=$folderHits}
+ $destinations=@(foreach($child in 'AutomaticDestinations','CustomDestinations'){
+  $base=Join-Path $dir $child
+  if(Test-Path $base){foreach($f in Get-ChildItem -LiteralPath $base -File){
+   $bytes=[IO.File]::ReadAllBytes($f.FullName)
+   foreach($v in $first,$second){
+    $needle=Split-Path $v -Leaf
+    foreach($offset in 0,1){
+     if($bytes.Length -gt $offset -and [Text.Encoding]::Unicode.GetString($bytes,$offset,$bytes.Length-$offset).Contains($needle)){
+      [pscustomobject]@{file=$f.Name;fixture=$needle};break
+     }
+    }
+   }
+  }}
+ })
+ [pscustomobject]@{destinationHits=$destinations;recent=$dir;links=$links;folderEntries=$entries;hits=$hits;folderHits=$folderHits}
 }
 function Recent-Vaults([string]$a,[string]$b){
  $paths=@((Current).recent)
@@ -43,6 +79,6 @@ try{
  Recent-Vaults $second $first;Close-App
  Start-Sleep -Seconds 5
  $final=Shell-History; Event 'recent-after' $final
- if(!$prior -and ($final.hits.Count -or $final.folderHits.Count)){throw 'Corrected Open Vault was registered in shell Recent Documents'}
- if($prior -and !($final.hits.Count -or $final.folderHits.Count)){throw 'Prior shell history registration was not independently observable'}
+ if(!$prior -and ($final.hits.Count -or $final.folderHits.Count -or $final.destinationHits.Count)){throw 'Corrected Open Vault was registered in shell Recent Documents'}
+ if($prior -and !($final.hits.Count -or $final.folderHits.Count -or $final.destinationHits.Count)){throw 'Prior shell history registration was not independently observable'}
 } finally {Capture-Lab}

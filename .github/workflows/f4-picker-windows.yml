@@ -1,8 +1,14 @@
 name: F4 picker ownership and independent windows
 on:
   workflow_dispatch:
+    inputs:
+      controls:
+        description: Corrective validation controls
+        type: choice
+        default: full
+        options: [full, history]
   push:
-    branches: [foundation/f4-runtime-audit, audit/f4-vault-package-validation]
+    branches: [foundation/f4-runtime-audit]
     paths: ['vendor/gpui-pre-windows/src/platform.rs','scripts/audit/f4-vault-recents.ps1','vendor/gpui-pre-windows/src/picker.rs','vendor/gpui-pre-windows/src/dialog.rs','scripts/audit/lc02-correction/**','.github/workflows/f4-picker-windows.yml']
 permissions: {contents: read}
 jobs:
@@ -83,6 +89,7 @@ jobs:
             sleep 35
           done
   shipping:
+    if: inputs.controls != 'history'
     needs: package
     runs-on: windows-latest
     strategy:
@@ -140,7 +147,7 @@ jobs:
       fail-fast: false
       matrix:
         version: [prior, corrected]
-        probe: [tiny-vaults, recent, cancel]
+        probe: ${{ fromJSON(inputs.controls == 'history' && '["recent"]' || '["tiny-vaults","recent","cancel"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
