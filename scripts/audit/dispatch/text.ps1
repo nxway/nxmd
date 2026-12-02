@@ -1,8 +1,14 @@
-# Run from the archived probe checkout, with a disposable observer installation.
+# Exercise the packaged executable or the separately built queue observer.
+param([switch]$Packaged)
 $ErrorActionPreference='Stop'
-. ./scripts/audit/phase-observe/prepare.ps1
-. $lab
-. "$tmp/audit/f4-interaction.ps1"
+if($Packaged){
+    . "$PSScriptRoot/../f4-lab.ps1"
+    . "$PSScriptRoot/../f4-interaction.ps1"
+} else {
+    . ./scripts/audit/phase-observe/prepare.ps1
+    . $lab
+    . "$tmp/audit/f4-interaction.ps1"
+}
 Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;
@@ -49,6 +55,21 @@ try {
     Wait-Until {(Read-SmokeSnapshot $a) -ceq 'firsté'} 'dead key and base letter'
     [NativeText]::UnicodeText($window,'東京🧩')
     Wait-Until {(Read-SmokeSnapshot $a) -ceq 'firsté東京🧩'} 'UTF-16 packet including surrogate pair'
+    Copy-All 'firsté東京🧩'
+    Key '^n'
+    Wait-Until {
+        $h=[NativeSmoke]::Dialog($app.Id)
+        $h -ne 0 -and [F4Window]::GetForegroundWindow() -eq $h -and [NativeSmoke]::GetDlgItem($h,1) -ne [IntPtr]::Zero
+    } 'native New note dialog has focus'
+    $dialog=[NativeSmoke]::Dialog($app.Id)
+    Key '^a'
+    [NativeText]::UnicodeText($dialog,'候補')
+    [Windows.Forms.Clipboard]::SetText('sentinel')
+    Key '^a'
+    Key '^c'
+    Wait-Until {Test-ClipboardText '候補'} 'exact dialog text'
+    Key '{ESC}'
+    Wait-Until {[NativeSmoke]::Dialog($app.Id) -eq 0 -and [F4Window]::GetForegroundWindow() -eq $window} 'editor focus restored'
     Copy-All 'firsté東京🧩'
     Click-Row 1 '01.md'
     Copy-All 'other'

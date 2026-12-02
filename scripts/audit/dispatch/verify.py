@@ -13,7 +13,11 @@ queue = re.search(r"filtered hwnd=(\S+) queue_ms=(\d+) msg=256 key=81\n[^\n]*fil
 assert queue, "The filtered loop must translate the actual printable key"
 tail = trace[queue.end():]
 target = re.escape(queue[1])
-char = rf"(?:native|filtered) hwnd={target} queue_ms={queue[2]} msg=258 key=113"
+# MSG.time belongs to each queued message. TranslateMessage can post WM_CHAR
+# on a later tick than Q-down. The rendezvous brackets exactly one printable
+# key and one matching character on this HWND.
+char = rf"native hwnd={target} queue_ms=\d+ msg=258 key=113\b"
+assert len(re.findall(char, tail)) == 1
 left = rf"(?:native|filtered) hwnd={target} queue_ms=\d+ msg=256 key=37"
 def ordered(*patterns):
     offset = 0
@@ -29,7 +33,7 @@ def receipt(kind):
 
 original = "5b288e7b7cf2e6392b088b220adce5017c0d0520d8906bc74b68b3fe338ebbe5"
 if mode == "before":
-    ordered("commands queued=true", left, r"state left rev=1 .*start=4194303 end=4194304", char,
+    ordered("commands queued=true", rf"filtered hwnd={target} queue_ms=\d+ msg=256 key=37", r"state left rev=1 .*start=4194303 end=4194304", char,
             r"state commit rev=2 .*len=4194304 .*tail=Some\(113\).*undo=1", "dirty .*gen=1",
             r"saved .*gen=1 len=4194304 tail=Some\(113\)", "state undo rev=3",
             r"saved .*gen=2 len=4194304 tail=Some\(46\)")
@@ -46,5 +50,5 @@ else:
             "dirty .*gen=2", r"saved .*gen=2 len=4194304 tail=Some\(46\)")
     assert receipt("copied") == "q"
     assert receipt("restored").lower() == original
-    assert receipt("appended").lower() != original  # Driver compared the complete appended source.
+    assert receipt("appended").lower() == "cf7c91867aa995dfba42e71f42eea928dfbb9ae08a69a0be2c06dd6e86e30c06"
 print("Qualified", mode, "keyboard order, selected range, generation, clipboard, saved bytes and Undo")

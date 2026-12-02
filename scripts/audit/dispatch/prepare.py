@@ -4,7 +4,7 @@ import os
 import subprocess
 import sys
 
-witness = Path("witness/scripts/audit")
+witness = Path("witness/scripts/audit").resolve()
 sha = os.environ["GITHUB_SHA"]
 assert os.environ["GITHUB_ACTIONS"] == "true"
 assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == sha
@@ -18,12 +18,17 @@ def replace(path, old, new):
 
 if sys.argv[1] == "build":
     inject = witness / "diagnostic/decision-inject.py"
-    replace(inject, "73b253e23d4b5ae27e467c5811a28d710ef6ab4d", sha)
-    replace(inject, 'platform, = registry.glob("registry/src/*/gpui-pre-windows-0.3.12/src/platform.rs")',
-            'platform = root / "vendor/gpui-pre-windows/src/platform.rs"')
     gate = witness / "queue-order/gate.py"
-    replace(gate, "p,=r.glob('registry/src/*/gpui-pre-windows-0.3.12/src/platform.rs')",
-            'p=Path("vendor/gpui-pre-windows/src/platform.rs")')
+    if sys.argv[2] == "before":
+        # Rebuild the pinned control from its checkout and its private registry
+        # so the permanent test also works after historical artifacts expire.
+        os.chdir("control")
+    else:
+        replace(inject, "73b253e23d4b5ae27e467c5811a28d710ef6ab4d", sha)
+        replace(inject, 'platform, = registry.glob("registry/src/*/gpui-pre-windows-0.3.12/src/platform.rs")',
+                'platform = root / "vendor/gpui-pre-windows/src/platform.rs"')
+        replace(gate, "p,=r.glob('registry/src/*/gpui-pre-windows-0.3.12/src/platform.rs')",
+                'p=Path("vendor/gpui-pre-windows/src/platform.rs")')
     # Include dead characters and IME messages in the observer.
     for path in (inject, gate):
         replace(path, "0x100..=0x102", "0x100..=0x10f")

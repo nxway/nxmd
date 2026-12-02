@@ -7,6 +7,10 @@ jobs:
   observer:
     runs-on: windows-latest
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [before, corrected]
     env:
       CARGO_BUILD_JOBS: 3
     steps:
@@ -15,23 +19,34 @@ jobs:
         with:
           ref: 0529bfb8441d136999e68aa45bee0b6e7bc2df6e
           path: witness
+      - if: matrix.backend == 'before'
+        uses: actions/checkout@v4
+        with:
+          ref: 73b253e23d4b5ae27e467c5811a28d710ef6ab4d
+          path: control
       - uses: dtolnay/rust-toolchain@stable
       - shell: pwsh
         run: |
           $env:CARGO_HOME = Join-Path $env:RUNNER_TEMP rs-private-registry
           $env:RS_DISPOSABLE = '1'
-          python scripts/audit/dispatch/prepare.py build
+          $output = Join-Path (Get-Location) observed
+          if ('${{ matrix.backend }}' -eq 'before') {
+            cargo fetch --locked --manifest-path control/Cargo.toml --target x86_64-pc-windows-msvc
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          python scripts/audit/dispatch/prepare.py build ${{ matrix.backend }}
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ('${{ matrix.backend }}' -eq 'before') { Set-Location control }
           cargo build --locked --release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          mkdir observed
-          Copy-Item target/release/nxmd.exe observed/
-          (git rev-parse HEAD).Trim() | Set-Content observed/commit.txt
-          (Get-FileHash observed/nxmd.exe).Hash | Set-Content observed/instrumented.sha256
-          git diff | Out-File observed/instrumentation.diff -Encoding utf8
+          mkdir $output
+          Copy-Item target/release/nxmd.exe $output
+          (git rev-parse HEAD).Trim() | Set-Content "$output/commit.txt"
+          (Get-FileHash "$output/nxmd.exe").Hash | Set-Content "$output/instrumented.sha256"
+          git diff | Out-File "$output/instrumentation.diff" -Encoding utf8
       - uses: actions/upload-artifact@v4
         with:
-          name: dispatch-observer
+          name: dispatch-observer-${{ matrix.backend }}
           path: observed/
   compare:
     needs: observer
@@ -47,18 +62,9 @@ jobs:
         with:
           ref: ${{ matrix.mode == 'rollover' && '75c2eefe2727168b143f23f14a945ccf28b02381' || '0529bfb8441d136999e68aa45bee0b6e7bc2df6e' }}
           path: witness
-      - if: matrix.mode == 'before'
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 46786458517
-          artifact-ids: 15559772008
-          merge-multiple: true
-          path: witness/package
-      - if: matrix.mode != 'before'
-        uses: actions/download-artifact@v4
-        with:
-          name: dispatch-observer
+          name: dispatch-observer-${{ matrix.mode == 'before' && 'before' || 'corrected' }}
           path: witness/package
       - shell: pwsh
         env:
@@ -67,7 +73,6 @@ jobs:
           python scripts/audit/dispatch/prepare.py $env:MODE
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Push-Location witness
-          if ($env:MODE -eq 'before' -and (Get-FileHash package/nxmd.exe).Hash -ne '764258f802667ad2ef4a70d6b964ef1404b3a1b89aeb671ac8188f53e88750ee') {throw 'Unexpected baseline observer'}
           if ($env:MODE -in 'rapid','acknowledged') {
             ./scripts/audit/diagnostic/decision-native.ps1 $env:MODE
           } elseif ($env:MODE -eq 'text') {

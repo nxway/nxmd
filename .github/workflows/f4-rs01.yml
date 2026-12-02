@@ -49,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        path: [cold, settled, distinct]
+        path: [cold, settled, distinct, keyboard]
     env:
       F4_CHECK_CHECKOUT_PACKAGE: '1'
     steps:
@@ -65,6 +65,8 @@ jobs:
         run: |
           if ('${{ matrix.path }}' -eq 'cold') {
             ./scripts/audit/f4-large.ps1 -Replicate 1 -Size 4096 -Style formatted
+          } elseif ('${{ matrix.path }}' -eq 'keyboard') {
+            ./scripts/audit/dispatch/text.ps1 -Packaged
           } elseif ('${{ matrix.path }}' -eq 'distinct') {
             ./scripts/audit/f4-large.ps1 -Replicate 1 -Size 4096 -Style distinct -Samples 5
           } else {
