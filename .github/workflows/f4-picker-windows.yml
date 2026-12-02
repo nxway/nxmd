@@ -23,5 +23,67 @@ jobs:
           Get-FileHash target/release/examples/native.exe | Format-List | Out-File evidence/binary.txt
           ./scripts/audit/lc02-correction/native.ps1
       - if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force deferred-evidence | Out-Null
+          Copy-Item scripts/audit/lc-ia/deferred.rs examples/deferred.rs
+          python scripts/audit/lc01/instrument.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cargo build --locked --release --example deferred
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          $env:LC_WORKERS=Join-Path $PWD deferred-evidence/workers.txt
+          try { ./scripts/audit/lc-ia/deferred.ps1 } finally {
+            foreach($name in 'closures.csv','ownership.txt'){
+              if(Test-Path "evidence/$name"){Move-Item "evidence/$name" deferred-evidence/}
+            }
+          }
+      - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: 'f4-picker-modal-${{ github.run_attempt }}', path: evidence/}
+        with:
+          name: 'f4-picker-modal-${{ github.run_attempt }}'
+          path: |
+            evidence/
+            deferred-evidence/
+  shipping:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: {kind: [standard-profile, native, ime], rep: [1], include: [{kind: standard-profile, rep: 2}]}
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46915298114
+          artifact-ids: 15626406431
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        env:
+          F4_LC_PACKAGE_SHA: 897a83de344b5cbe9ca3b3d9f1d0104274e9830a
+          F4_LC_PACKAGE_HASH: e2bd2dd607b9ad2398d5a764ae6fbc075cd91b715f8eaad3de3cc07883ecc17a
+        run: |
+          if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Wrong shipping binary'}
+          switch ('${{ matrix.kind }}') {
+            standard-profile {
+              python scripts/audit/lc02/observe-focus.py
+              if($LASTEXITCODE){exit $LASTEXITCODE}
+              python scripts/audit/lc02-correction/standard-profile.py
+              if($LASTEXITCODE){exit $LASTEXITCODE}
+              ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate ${{ matrix.rep }}
+            }
+            native { ./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe -ResultDirectory evidence/native }
+            ime {
+              $languages=Get-WinUserLanguageList
+              if(!($languages|Where-Object LanguageTag -match '^ja')){$languages.Add('ja-JP')}
+              Set-WinUserLanguageList -LanguageList $languages -Force
+              $tip=(Get-WinUserLanguageList|Where-Object LanguageTag -match '^ja').InputMethodTips|Select-Object -First 1
+              if($tip){Set-WinDefaultInputMethodOverride -InputTip $tip}
+              Start-Process ctfmon.exe
+              ./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe -ImeProbe -ResultDirectory evidence/ime
+            }
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'retained-candidate-${{ matrix.kind }}-${{ matrix.rep }}-${{ github.run_attempt }}', path: evidence/}

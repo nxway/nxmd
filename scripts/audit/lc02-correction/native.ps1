@@ -23,6 +23,11 @@ public static class WindowsIA {
   uint p;var i=new Info();i.size=Marshal.SizeOf(i);if(!GetGUIThreadInfo(GetWindowThreadProcessId(dialog,out p),ref i)||i.focus==IntPtr.Zero)return "";
   var text=new StringBuilder(2048);IntPtr copied;SendMessageTimeout(i.focus,13,(IntPtr)text.Capacity,text,2,200,out copied);return text.ToString();
  }
+ public static string Windows(int pid) {
+  var log=new StringBuilder();EnumWindows((h,arg)=>{uint p;uint t=GetWindowThreadProcessId(h,out p);if(p!=(uint)pid)return true;
+    var c=new StringBuilder(160);var s=new StringBuilder(256);GetClassName(h,c,160);GetWindowText(h,s,256);
+    log.AppendLine("hwnd="+h+" owner="+GetWindow(h,4)+" thread="+t+" visible="+IsWindowVisible(h)+" class="+c+" title="+s);return true;},IntPtr.Zero);return log.ToString();
+ }
  public static IntPtr Find(int pid,string title,IntPtr owner){
   IntPtr result=IntPtr.Zero;
   EnumWindows((h,arg)=>{GetWindowThreadProcessId(h,out var p);if(p!=pid||!IsWindowVisible(h))return true;
@@ -39,9 +44,11 @@ function Await([scriptblock]$check,[string]$name){
  $bmp=[Drawing.Bitmap]::new($screen.Width,$screen.Height);$g=[Drawing.Graphics]::FromImage($bmp)
  try{$g.CopyFromScreen($screen.Location,[Drawing.Point]::Empty,$screen.Size);$bmp.Save("$PWD/evidence/watchdog.png")}finally{$g.Dispose();$bmp.Dispose()}
  "deadline=$name foreground=$([WindowsIA]::GetForegroundWindow()) parent=$parent child=$child dlgA=$a dlgB=$b" | Set-Content evidence/watchdog.txt
+ [WindowsIA]::Windows($app.Id) | Add-Content evidence/watchdog.txt
  throw "15 s watchdog: $name"
 }
 function Signal([string]$command){
+ "$command fg=$([WindowsIA]::GetForegroundWindow())" | Add-Content evidence/driver.txt
  [IO.File]::WriteAllText(($env:LC_COMMAND+'.new'),$command)
  [IO.File]::Move(($env:LC_COMMAND+'.new'),$env:LC_COMMAND)
  Await {!(Test-Path $env:LC_COMMAND)} "received $command"
