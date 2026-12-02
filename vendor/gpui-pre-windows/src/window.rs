@@ -741,6 +741,7 @@ impl PlatformWindow for WindowsWindow {
         let dialog = crate::dialog::show_dialog(
             Some(self.0.dialog_owner.clone()),
             &self.0.executor,
+            None,
             move |handle| {
                 unsafe {
                     let mut config = TASKDIALOGCONFIG::default();

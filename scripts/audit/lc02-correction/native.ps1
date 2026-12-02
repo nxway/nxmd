@@ -1,0 +1,80 @@
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class WindowsIA {
+ public delegate bool Each(IntPtr h,IntPtr p);
+ [DllImport("user32.dll")] static extern bool EnumWindows(Each cb,IntPtr p);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h,StringBuilder s,int n);
+ [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h,uint cmd);
+ [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+ [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
+ public static IntPtr Find(int pid,string title,IntPtr owner){
+  IntPtr result=IntPtr.Zero;
+  EnumWindows((h,arg)=>{GetWindowThreadProcessId(h,out var p);if(p!=pid||!IsWindowVisible(h))return true;
+   var s=new StringBuilder(160);if(owner==IntPtr.Zero){GetWindowText(h,s,160);if(s.ToString()!=title)return true;}
+   else{GetClassName(h,s,160);if(s.ToString()!="#32770"||GetWindow(h,4)!=owner)return true;}
+   result=h;return false;},IntPtr.Zero);return result;
+ }
+}
+'@
+function Await([scriptblock]$check,[string]$name){
+ $clock=[Diagnostics.Stopwatch]::StartNew()
+ do{if(&$check){return};Start-Sleep -Milliseconds 35}while($clock.Elapsed.TotalSeconds -lt 15)
+ throw "15 s watchdog: $name"
+}
+function Signal([string]$command){
+ [IO.File]::WriteAllText(($env:LC_COMMAND+'.new'),$command)
+ [IO.File]::Move(($env:LC_COMMAND+'.new'),$env:LC_COMMAND)
+ Await {!(Test-Path $env:LC_COMMAND)} "received $command"
+}
+function Focus($hw){
+ [void][WindowsIA]::SetForegroundWindow($hw)
+ Await {[WindowsIA]::GetForegroundWindow() -eq $hw} "focused $hw"
+}
+function Modal($owner){
+ Await {[WindowsIA]::Find($app.Id,'',$owner) -ne 0} "modal of $owner"
+ return [WindowsIA]::Find($app.Id,'',$owner)
+}
+function Confirm($dlg){
+ $btn=[WindowsIA]::GetDlgItem($dlg,1);if(!$btn){throw 'Missing confirmation button'}
+ [void][WindowsIA]::PostMessage($btn,0xf5,0,0)
+}
+function Receipt([string]$exact){
+ Await {(Test-Path $env:LC_RECEIPTS) -and $exact -cin (Get-Content $env:LC_RECEIPTS -Encoding utf8)} $exact
+}
+$env:LC_COMMAND=Join-Path $env:RUNNER_TEMP lc-command
+$env:LC_RECEIPTS=Join-Path $PWD evidence/modal-results.txt
+$env:LC_FIXTURE=(New-Item -Type Directory (Join-Path $env:RUNNER_TEMP '窓 Ω picker')).FullName
+$file=Join-Path $env:LC_FIXTURE '日付 Ω.md'
+[IO.File]::WriteAllText($file,'原文')
+$app=Start-Process target/release/examples/native.exe -PassThru
+try{
+ Await {[WindowsIA]::Find($app.Id,'LC secondary',0) -ne 0} 'secondary window'
+ $parent=[WindowsIA]::Find($app.Id,'LC primary',0);$child=[WindowsIA]::Find($app.Id,'LC secondary',0)
+ Focus $child;Signal 'queue';$a=Modal $child
+ Focus $parent;Signal 'file';$b=Modal $parent
+ if($a -eq $b -or ![WindowsIA]::IsWindowVisible($a)){throw 'Independent modal windows required'}
+ Focus $b
+ [Windows.Forms.Clipboard]::SetText($file)
+ foreach($key in '^l','^v','{ENTER}'){[Windows.Forms.SendKeys]::SendWait($key)}
+ Receipt "file $file"
+ if(![WindowsIA]::IsWindowVisible($a)){throw 'Sibling dialog lost'}
+ Signal 'remove';Await {![WindowsIA]::IsWindowVisible($a) -and ![WindowsIA]::IsWindowVisible($child)} 'close active owner'
+ Await {(Get-Content $env:LC_RECEIPTS) -match '^queue .*Err' -and (Get-Content $env:LC_RECEIPTS) -match '^pending .*Err'} 'cancel active and queued requests'
+ Focus $parent;Signal 'save';$save=Modal $parent;Confirm $save
+ Receipt ('save '+(Join-Path $env:LC_FIXTURE '新しい Ω.md'))
+ Await {[WindowsIA]::GetForegroundWindow() -eq $parent} 'focus after save'
+ Signal 'folder';$folder=Modal $parent;Focus $folder;[Windows.Forms.SendKeys]::SendWait('{ESC}');Receipt 'folder cancelled'
+ Await {[WindowsIA]::GetForegroundWindow() -eq $parent} 'focus after cancel'
+ Signal 'shutdown';$last=Modal $parent;Signal 'quit'
+ if(!$app.WaitForExit(15000) -or $app.ExitCode){throw 'Shutdown with active/pending picker failed'}
+ Receipt 'platform exited'
+}finally{if(!$app.HasExited){$app.Kill();$app.WaitForExit()}}

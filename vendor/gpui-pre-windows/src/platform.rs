@@ -51,6 +51,7 @@ impl TrackedWindow {
 }
 
 pub struct WindowsPlatform {
+    picker_workers: Rc<crate::picker::PickerWorkers>,
     inner: Rc<WindowsPlatformInner>,
     raw_window_handles: Arc<RwLock<SmallVec<[TrackedWindow; 4]>>>,
     /// The windowing mode to start in, applied when `run` starts. Windowed when unset.
@@ -268,6 +269,7 @@ impl WindowsPlatform {
         };
 
         Ok(Self {
+            picker_workers: crate::picker::PickerWorkers::new(),
             inner,
             handle,
             raw_window_handles,
@@ -588,6 +590,7 @@ impl Platform for WindowsPlatform {
             }
         }
 
+        self.picker_workers.shutdown();
         self.inner.with_callback(
             |callbacks| &callbacks.quit,
             |callback| {
@@ -787,9 +790,12 @@ impl Platform for WindowsPlatform {
             .find_current_active_window()
             .and_then(|hwnd| self.window_from_hwnd(hwnd))
             .map(|window| window.dialog_owner.clone());
-        crate::dialog::show_dialog(owner, &self.foreground_executor, move |window| {
-            file_open_dialog(options, Some(window))
-        })
+        crate::dialog::show_dialog(
+            owner,
+            &self.foreground_executor,
+            Some(self.picker_workers.clone()),
+            move |window| file_open_dialog(options, Some(window)),
+        )
     }
 
     fn prompt_for_new_path(
@@ -803,9 +809,12 @@ impl Platform for WindowsPlatform {
             .find_current_active_window()
             .and_then(|hwnd| self.window_from_hwnd(hwnd))
             .map(|window| window.dialog_owner.clone());
-        crate::dialog::show_dialog(owner, &self.foreground_executor, move |window| {
-            file_save_dialog(directory, suggested_name, Some(window))
-        })
+        crate::dialog::show_dialog(
+            owner,
+            &self.foreground_executor,
+            Some(self.picker_workers.clone()),
+            move |window| file_save_dialog(directory, suggested_name, Some(window)),
+        )
     }
 
     fn can_select_mixed_files_and_dirs(&self) -> bool {
@@ -1467,6 +1476,7 @@ unsafe fn power_saving_status(lparam: LPARAM) -> Option<bool> {
 
 impl Drop for WindowsPlatform {
     fn drop(&mut self) {
+        self.picker_workers.shutdown();
         if let Some(stop) = self.vsync_stop.borrow_mut().take() {
             stop.store(true, Ordering::Release);
         }
@@ -1618,7 +1628,7 @@ fn file_open_dialog(
             folder_dialog.SetOkButtonLabel(&HSTRING::from(prompt))?;
         }
 
-        if let Err(error) = folder_dialog.Show(window) {
+        if let Err(error) = crate::dialog::show_picker(&folder_dialog, window) {
             if error.code() == HRESULT::from_win32(ERROR_CANCELLED.0) {
                 return Ok(None);
             }
@@ -1635,8 +1645,10 @@ fn file_open_dialog(
     let mut paths = Vec::with_capacity(file_count as usize);
     for i in 0..file_count {
         let item = unsafe { results.GetItemAt(i)? };
-        let path = unsafe { item.GetDisplayName(SIGDN_FILESYSPATH)?.to_string()? };
-        paths.push(PathBuf::from(path));
+        let name = unsafe { item.GetDisplayName(SIGDN_FILESYSPATH)? };
+        let path = unsafe { name.to_string() };
+        unsafe { CoTaskMemFree(Some(name.0.cast())) };
+        paths.push(PathBuf::from(path?));
     }
 
     Ok(Some(paths))
@@ -1680,7 +1692,7 @@ fn file_save_dialog(
             pszName: windows::core::w!("All files"),
             pszSpec: windows::core::w!("*.*"),
         }])?;
-        if let Err(error) = dialog.Show(window) {
+        if let Err(error) = crate::dialog::show_picker(&dialog, window) {
             if error.code() == HRESULT::from_win32(ERROR_CANCELLED.0) {
                 return Ok(None);
             }

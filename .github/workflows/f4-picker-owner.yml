@@ -2,7 +2,7 @@ name: F4 native shell apartment attribution
 on:
   push:
     branches: [foundation/f4-runtime-audit]
-    paths: ['scripts/audit/lc02/picker.cpp','.github/workflows/f4-picker-owner.yml']
+    paths: ['scripts/audit/lc02/picker.cpp','.github/workflows/f4-picker-owner.yml','vendor/gpui-pre-windows/src/picker.rs']
 permissions: {contents: read}
 jobs:
   owner:

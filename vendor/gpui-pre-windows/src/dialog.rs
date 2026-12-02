@@ -1,5 +1,5 @@
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     rc::Rc,
     sync::{
         Arc,
@@ -33,6 +33,7 @@ pub(crate) struct DialogOwner {
     hwnd: HWND,
     closed: Arc<AtomicBool>,
     serialization: Mutex<()>,
+    picker_requests: Cell<usize>,
 }
 
 impl DialogOwner {
@@ -41,6 +42,7 @@ impl DialogOwner {
             hwnd,
             closed: Arc::new(AtomicBool::new(false)),
             serialization: Mutex::new(()),
+            picker_requests: Cell::new(0),
         })
     }
 
@@ -59,22 +61,36 @@ impl DialogOwner {
 struct Cancellation {
     requested: Arc<AtomicBool>,
     owner_closed: Option<Arc<AtomicBool>>,
+    service_closed: Option<Arc<AtomicBool>>,
 }
 
 impl Cancellation {
     fn new(owner: Option<&DialogOwner>) -> Self {
         Self {
+            service_closed: None,
             owner_closed: owner.map(|owner| owner.closed.clone()),
             ..Self::default()
         }
     }
 
     fn is_requested(&self) -> bool {
-        self.requested.load(Ordering::Acquire)
+        self.service_closed
+            .as_ref()
+            .is_some_and(|c| c.load(Ordering::Acquire))
+            || self.requested.load(Ordering::Acquire)
             || self
                 .owner_closed
                 .as_ref()
                 .is_some_and(|closed| closed.load(Ordering::Acquire))
+    }
+}
+
+// Includes the active request. Excess requests fail before spawning a waiting task.
+const MAX_PICKER_REQUESTS_PER_OWNER: usize = 32;
+struct PickerRequest(Rc<DialogOwner>);
+impl Drop for PickerRequest {
+    fn drop(&mut self) {
+        self.0.picker_requests.set(self.0.picker_requests.get() - 1);
     }
 }
 
@@ -85,10 +101,25 @@ impl Cancellation {
 pub(crate) fn show_dialog<T: Send + 'static>(
     owner: Option<Rc<DialogOwner>>,
     executor: &ForegroundExecutor,
+    pickers: Option<Rc<crate::picker::PickerWorkers>>,
     dialog: impl FnOnce(HWND) -> Result<T> + Send + 'static,
 ) -> oneshot::Receiver<Result<T>> {
     let (mut sender, receiver) = oneshot::channel();
-    let cancellation = Cancellation::new(owner.as_deref());
+    let owner = owner.or_else(|| pickers.as_ref().map(|p| p.unowned.clone()));
+    let mut cancellation = Cancellation::new(owner.as_deref());
+    let mut admission = None;
+    if let Some(pickers) = &pickers {
+        cancellation.service_closed = Some(pickers.closed.clone());
+        let lane = owner.as_ref().expect("ownerless picker lane");
+        if lane.picker_requests.get() >= MAX_PICKER_REQUESTS_PER_OWNER {
+            sender
+                .send(Err(anyhow!("too many pending pickers for this window")))
+                .ok();
+            return receiver;
+        }
+        lane.picker_requests.set(lane.picker_requests.get() + 1);
+        admission = Some(PickerRequest(lane.clone()));
+    }
     if cancellation.is_requested() {
         sender.send(Err(anyhow!("dialog owner has closed"))).ok();
         return receiver;
@@ -96,6 +127,7 @@ pub(crate) fn show_dialog<T: Send + 'static>(
     let hwnd = owner.as_ref().map(|owner| SafeHwnd::from(owner.hwnd));
     executor
         .spawn(async move {
+            let _admission = admission;
             // Let Windows manage enabling and activating the owner. Overlapping
             // modal loops could otherwise re-enable it while another dialog is open.
             let serialization = if let Some(owner) = owner.as_ref() {
@@ -110,31 +142,41 @@ pub(crate) fn show_dialog<T: Send + 'static>(
                 return;
             }
             let (result_sender, mut result_receiver) = oneshot::channel();
-            let thread = std::thread::Builder::new()
-                .name("windows-native-dialog".into())
-                .spawn({
-                    let cancellation = cancellation.clone();
-                    move || {
-                        let result = (|| {
-                            let _apartment = Apartment::new()?;
-                            let _timer = CancellationTimer::new(cancellation.clone())?;
-                            if cancellation.is_requested() {
-                                return Err(anyhow!("dialog cancelled"));
-                            }
-                            let result = dialog(hwnd.map(|hwnd| hwnd.as_raw()).unwrap_or_default());
-                            if cancellation.is_requested() {
-                                return Err(anyhow!("dialog cancelled"));
-                            }
-                            result
-                        })();
-                        result_sender.send(result).ok();
+            let token = cancellation.clone();
+            let work: crate::picker::Job = Box::new(move |initialized| {
+                let result = (|| {
+                    initialized?;
+                    let _timer = CancellationTimer::new(token.clone())?;
+                    if token.is_requested() {
+                        return Err(anyhow!("dialog cancelled"));
                     }
-                });
-            if let Err(error) = thread {
-                drop(serialization);
-                sender.send(Err(error.into())).ok();
-                return;
-            }
+                    let result = dialog(hwnd.map(|hwnd| hwnd.as_raw()).unwrap_or_default());
+                    if token.is_requested() {
+                        return Err(anyhow!("dialog cancelled"));
+                    }
+                    result
+                })();
+                result_sender.send(result).ok();
+            });
+            let dispatched = if let Some(pickers) = pickers {
+                pickers.submit(work).map(Some)
+            } else {
+                std::thread::Builder::new()
+                    .name("windows-native-dialog".into())
+                    .spawn(move || {
+                        let apartment = Apartment::new();
+                        work(apartment.as_ref().map(|_| ()).map_err(|e| anyhow!("{e:#}")));
+                    })
+                    .map(|_| None)
+                    .map_err(Into::into)
+            };
+            let _reservation = match dispatched {
+                Ok(reservation) => reservation,
+                Err(error) => {
+                    sender.send(Err(error)).ok();
+                    return;
+                }
+            };
             let result = match select(&mut result_receiver, sender.cancellation()).await {
                 Either::Left((result, _)) => result,
                 Either::Right(((), _)) => {
@@ -153,10 +195,10 @@ pub(crate) fn show_dialog<T: Send + 'static>(
     receiver
 }
 
-struct Apartment;
+pub(crate) struct Apartment;
 
 impl Apartment {
-    fn new() -> Result<Self> {
+    pub(crate) fn new() -> Result<Self> {
         unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()? };
         Ok(Self)
     }
@@ -170,6 +212,19 @@ impl Drop for Apartment {
 
 thread_local! {
     static CANCELLATION: RefCell<Option<Cancellation>> = const { RefCell::new(None) };
+}
+
+// Close the current interface. Other shell windows on a persistent STA may
+// belong to a prior request (for example a "Location is not available" alert).
+use windows::Win32::UI::Shell::IFileDialog;
+thread_local! {
+    static ACTIVE_PICKER: RefCell<Option<IFileDialog>> = const { RefCell::new(None) };
+}
+pub(crate) fn show_picker(dialog: &IFileDialog, owner: Option<HWND>) -> windows::core::Result<()> {
+    ACTIVE_PICKER.with(|slot| slot.replace(Some(dialog.clone())));
+    let result = unsafe { dialog.Show(owner) };
+    ACTIVE_PICKER.with(|slot| slot.take());
+    result
 }
 
 struct CancellationTimer(usize);
@@ -195,6 +250,11 @@ impl Drop for CancellationTimer {
 
 unsafe extern "system" fn cancel_dialog(_: HWND, _: u32, _: usize, _: u32) {
     if cancellation_requested() {
+        let active = ACTIVE_PICKER.with(|slot| slot.borrow().clone());
+        if let Some(dialog) = active {
+            unsafe { dialog.Close(HRESULT::from_win32(ERROR_CANCELLED.0)) }.log_err();
+            return;
+        }
         unsafe {
             EnumThreadWindows(GetCurrentThreadId(), Some(close_dialog), LPARAM(0))
                 .ok()

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [foundation/f4-runtime-audit]
-    paths: ['.github/workflows/f4-lc01-picker-only.yml', 'scripts/audit/f4-lc01-picker-control.py']
+    paths: ['.github/workflows/f4-lc01-picker-only.yml', 'scripts/audit/f4-lc01-picker-control.py','vendor/gpui-pre-windows/src/picker.rs']
 permissions: {contents: read, actions: read}
 jobs:
   control:

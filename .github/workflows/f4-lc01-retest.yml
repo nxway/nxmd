@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [mixed, review, disk, standard, tiny-vaults, large-vault, veto]
+        kind: [mixed, review, disk, standard, tiny-vaults, large-vault, veto, standard-mixed]
         rep: [1, 2]
         include:
           - {kind: mixed, rep: 3}
@@ -59,6 +59,11 @@ jobs:
           $kind='${{ matrix.kind }}';$rep=${{ matrix.rep }}
           switch ($kind) {
             mixed { ./scripts/audit/f4-lifecycle.ps1 -Replicate $rep }
+            standard-mixed {
+              python scripts/audit/lc02/observe-focus.py
+              if($LASTEXITCODE){exit $LASTEXITCODE}
+              ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate $rep
+            }
             standard { ./scripts/audit/f4-standard-lifecycle.ps1 -ReviewOnly -Replicate $rep }
             veto { ./scripts/audit/f4-lc01-veto.ps1 }
             default { ./scripts/audit/f4-lifecycle-attribution.ps1 -Case $kind -Replicate $rep }

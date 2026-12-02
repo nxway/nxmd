@@ -2,7 +2,7 @@ name: F4 independent deferred owner and native controls
 on:
   push:
     branches: [foundation/f4-runtime-audit]
-    paths: ['scripts/audit/lc-ia/**','.github/workflows/f4-lc-close-controls.yml']
+    paths: ['scripts/audit/lc-ia/**','vendor/gpui-pre-windows/src/picker.rs','.github/workflows/f4-lc-close-controls.yml']
 permissions: {contents: read,actions: read}
 jobs:
   teardown:

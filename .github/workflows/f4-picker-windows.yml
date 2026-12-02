@@ -1,0 +1,25 @@
+name: F4 picker ownership and independent windows
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['vendor/gpui-pre-windows/src/picker.rs','vendor/gpui-pre-windows/src/dialog.rs','scripts/audit/lc02-correction/**','.github/workflows/f4-picker-windows.yml']
+permissions: {contents: read}
+jobs:
+  native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force examples,evidence | Out-Null
+          Copy-Item scripts/audit/lc02-correction/native.rs examples/native.rs
+          cargo test --locked -p gpui-pre-windows --lib --release
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cargo build --locked --release --example native
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          Get-FileHash target/release/examples/native.exe | Format-List | Out-File evidence/binary.txt
+          ./scripts/audit/lc02-correction/native.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'f4-picker-modal-${{ github.run_attempt }}', path: evidence/}
