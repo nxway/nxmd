@@ -1,0 +1,136 @@
+name: F4 same-package native validation
+on:
+  push:
+    branches: [diagnostic/f4-rs01-decision]
+    paths: ['.github/workflows/f4-package-receipt.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  acl:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 73b253e23d4b5ae27e467c5811a28d710ef6ab4d
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46786423452
+          artifact-ids: 15559154200
+          merge-multiple: true
+          path: artifacts
+      - shell: pwsh
+        run: |
+          if ((Get-FileHash artifacts/nxmd.exe).Hash -ne '859439425ab275bf34ef7b34f0bb9bf0e928d78a4be3e16902f5fffcf9edf662' -or (Get-Content artifacts/commit.txt).Trim() -ne '73b253e23d4b5ae27e467c5811a28d710ef6ab4d') {throw 'Original package identity mismatch'}
+          New-Item -ItemType Directory -Force target/release,smoke-results | Out-Null
+          Copy-Item artifacts/nxmd.exe target/release/
+          Copy-Item artifacts/commit.txt smoke-results/package-commit.txt
+          Get-FileHash artifacts/nxmd.exe | Out-String | Set-Content smoke-results/package-sha256.txt
+      - name: Replay original split-permission and restart assertions
+        shell: pwsh
+        run: |
+          $p='scripts/acceptance/f2-recovery-acl.ps1'
+          $src=[IO.File]::ReadAllText((Resolve-Path $p))
+          $anchor='$evidence.drafts_after_restart=DraftCount'
+          if ($src.IndexOf($anchor) -lt 0 -or $src.IndexOf($anchor) -ne $src.LastIndexOf($anchor)) {throw 'Invalid observer location'}
+          $extra='$evidence.observed_disk=[IO.File]::ReadAllText($note);$evidence.observed_note_hash=(Get-FileHash $note).Hash;$evidence.original_note_hash=$originalNote;'
+          [IO.File]::WriteAllText((Resolve-Path $p),$src.Replace($anchor,$extra+$anchor))
+          ./scripts/acceptance/f2-recovery-acl.ps1 -Package ./artifacts -ExpectedCommit 73b253e23d4b5ae27e467c5811a28d710ef6ab4d
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: same-package-acl
+          path: smoke-results
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 73b253e23d4b5ae27e467c5811a28d710ef6ab4d
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46786423452
+          artifact-ids: 15559154200
+          merge-multiple: true
+          path: artifacts
+      - shell: pwsh
+        run: |
+          if ((Get-FileHash artifacts/nxmd.exe).Hash -ne '859439425ab275bf34ef7b34f0bb9bf0e928d78a4be3e16902f5fffcf9edf662' -or (Get-Content artifacts/commit.txt).Trim() -ne '73b253e23d4b5ae27e467c5811a28d710ef6ab4d') {throw 'Original package identity mismatch'}
+          New-Item -ItemType Directory -Force target/release,smoke-results | Out-Null
+          Copy-Item artifacts/nxmd.exe target/release/
+          Copy-Item artifacts/commit.txt smoke-results/package-commit.txt
+          Get-FileHash artifacts/nxmd.exe | Out-String | Set-Content smoke-results/package-sha256.txt
+      - name: Trace portable filesystem and registry activity
+        shell: pwsh
+        run: ./scripts/windows-portable-trace.ps1 -Executable ./artifacts/nxmd.exe
+      - name: Exercise responsive table layouts in native Windows windows
+        shell: pwsh
+        run: |
+          foreach ($fixture in 'exercise','oversized','span-control','span','rtl') {
+            ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/table-layout/$fixture"
+          }
+      - name: Native window smoke test
+        shell: pwsh
+        timeout-minutes: 10
+        run: ./scripts/windows-smoke.ps1 -Executable ./target/release/nxmd.exe
+      - name: Verify multiline mouse selection and clipboard on Windows
+        shell: pwsh
+        run: |
+          $exe = './target/release/nxmd.exe'
+          foreach ($ending in 'LF','CRLF') {
+            ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding $ending -TypedBreak -ResultDirectory "smoke-results/typed-$ending"
+          }
+          ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding LF -SpaceControl -ResultDirectory smoke-results/explicit-spaces
+          ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding LF -WrappedMarkdown -ResultDirectory smoke-results/wrapped-markdown
+      # Historical artifacts expire; their absence must not block a release.
+      - name: Download comparison baseline
+        id: baseline
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          # Accepted Stage 2 main, before host navigation consolidation.
+          run-id: 46531785911
+          name: nxmd-windows-x64-e43335ef9890634cadc294b3a9814a16ba3c9b22
+          path: baseline-release
+      - name: Compare native process metrics
+        if: steps.baseline.outcome == 'success'
+        shell: pwsh
+        run: ./scripts/windows-performance.ps1 -Baseline ./baseline-release/nxmd.exe -Candidate ./target/release/nxmd.exe
+      - name: Install Japanese basic typing on the disposable Windows runner
+        shell: pwsh
+        timeout-minutes: 4
+        continue-on-error: true
+        run: |
+          $language = 'Language.Basic~~~ja-JP~0.0.1.0'
+          # A registered Microsoft Japanese TIP can already compose on the hosted image.
+          if (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{03B5835F-F03C-411B-9CE2-AA23E1171E36}\LanguageProfile\0x00000411') { return }
+          try {
+            if ((Get-WindowsCapability -Online -Name $language).State -ne 'Installed') {
+              Add-WindowsCapability -Online -Name $language -ErrorAction Stop | Format-List
+            }
+          } catch { Write-Warning $_ }
+      - name: Activate the Japanese input profile for the probe
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $languages = Get-WinUserLanguageList
+          if (!($languages | Where-Object { $_.LanguageTag -match '^ja(-|$)' })) { $languages.Add('ja-JP') }
+          Set-WinUserLanguageList -LanguageList $languages -Force
+          $profile = (Get-WinUserLanguageList | Where-Object { $_.LanguageTag -match '^ja(-|$)' }).InputMethodTips | Select-Object -First 1
+          if ($profile) { Set-WinDefaultInputMethodOverride -InputTip $profile }
+          Get-WinUserLanguageList | Format-List LanguageTag, InputMethodTips
+          Start-Process ctfmon.exe
+      - name: Observe native IME composition when the runner has Japanese input
+        shell: pwsh
+        run: ./scripts/windows-smoke.ps1 -Executable ./target/release/nxmd.exe -ImeProbe -ResultDirectory smoke-results/ime
+      - name: Upload smoke-test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: same-package-native
+          path: smoke-results/
+          if-no-files-found: warn
+          retention-days: 30
