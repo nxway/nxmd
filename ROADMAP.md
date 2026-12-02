@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 40
+Updated: 2026-12-02 · Revision 41
 
 **Your notes. Your files. Your machine.**
 
@@ -111,6 +111,8 @@ Use the accepted main as the base. Inspect the existing table branch and port on
 Exit: independent scoped acceptance, native Windows validation and authorized merge; no unrelated UI overhaul.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**Independent Open Vault correction PASS on 9c473f5.** Fresh standard-account confirmations reproduced +40 matching anonymous Sections on the prior package and zero on the candidate. Fresh logged-in desktop controls verified Windows shell history, portable recency, cancellation and actual restart. W2 remains unresolved. The owner conditionally permits two diagnostic W6 soaks after review of the remaining extended controls for progressive growth and blocking defects. The original budgets remain frozen. [Independent evidence](docs/f4-vault-independent.md)
 
 **Open Vault correction submitted · W2 FAIL · F4 BLOCKED.** Packaged candidate `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e` held zero measurable anonymous 4 KiB Sections through forty standard-account confirmations in two completed controls. The prior package gained forty. Windows Recent shortcuts were suppressed while portable Unicode vault history and unseeded restarts passed. The 5 completed primary W2 launches ended +11 to +47 total handles above warmup. Standard-account controls ended +44 and +51. Partial ownership attribution leaves the +8 gate open. Submit for independent review and keep both soaks withheld pending subsequent owner authorization. [Full measurements and limitations](docs/f4-open-vault-recents.md) · [Windows package](https://github.com/nxway/nxmd/actions/runs/46942505461/artifacts/15638193453) · [Handle ownership and mixed W2 receipts](https://github.com/nxway/nxmd/actions/runs/46947473686)
 
@@ -322,3 +324,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 38 | Closed the original F4-LC-02 directory finding after independent acceptance. Documented a supported folder-picker option for the separate W2 Section failure and requested owner approval. |
 | 2026-12-02 | 39 | Owner authorized the bounded Open Vault correction and frozen W2 retest. |
 | 2026-12-02 | 40 | Submitted the folder-only shell history correction, verified portable recents and recorded the frozen mixed W2 handle failure. F4 remains BLOCKED for independent review. |
+| 2026-12-02 | 41 | Independently accepted the Open Vault Section correction and recorded the conditional W6 execution-order authorization. W2 remains under investigation. |
