@@ -2,7 +2,7 @@ name: F4 corrected shipping picker path and residual handle controls
 on:
   push:
     branches: [foundation/f4-runtime-audit]
-    paths: ['.github/workflows/f4-picker-paths.yml']
+    paths: ['.github/workflows/f4-picker-paths.yml','scripts/audit/lc02-correction/field-control.py']
 permissions: {contents: read, actions: read}
 jobs:
   control:

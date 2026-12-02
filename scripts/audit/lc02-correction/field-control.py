@@ -7,20 +7,35 @@ b=s.index("  $btn=[NativeSmoke]",a)
 s=s[:a]+r"""  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
   $element=[System.Windows.Automation.AutomationElement]::FromHandle($dlg)
   $scope=[System.Windows.Automation.TreeScope]::Descendants
-  $condition=[System.Windows.Automation.PropertyCondition]::new(
-    [System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)
-  $edits=$element.FindAll($scope,$condition)
-  $names=@($edits|ForEach-Object {$_.Current.Name+' #'+$_.Current.AutomationId})
-  Event 'picker-edit-fields' $names
-  # The shipping picker is English on this Windows image. Identify the shell's
-  # filename/folder box, never the address or search box.
-  $field=@($edits|Where-Object {$_.Current.Name -match '^(Folder|File name)\s*:'})|Select-Object -First 1
-  if(!$field){throw 'Shell folder-name field unavailable'}
-  $field.SetFocus()
-  $value=$field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
-  Key '^a'
-  [Windows.Forms.Clipboard]::SetText($vault);Key '^v'
-  Wait-Until {$value.Current.Value -ceq $vault} 'exact folder field before confirmation'
-  Event 'picker-confirm-field' @{value=$value.Current.Value;owner=$app.MainWindowHandle.ToInt64();dialog=$dlg.ToInt64()}
+  # Use the same address bar as the original driver. Record both the typed
+  # text and the shell's displayed current directory before confirmation.
+  $all=[System.Windows.Automation.Condition]::TrueCondition
+  $readField={
+    try{
+      $focus=[System.Windows.Automation.AutomationElement]::FocusedElement
+      if($focus.Current.ProcessId -eq $app.Id){
+        return $focus.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+      }
+    }catch{}
+    return $null
+  }
+  Key '^l'
+  Wait-Until { $null -ne (&$readField) } 'shell address input focused'
+  Key '^a';[Windows.Forms.Clipboard]::SetText($vault);Key '^v'
+  Wait-Until { (&$readField) -ceq $vault } 'exact address before native navigation'
+  Key '{ENTER}'
+  $target=[NativeSmoke]::LongPath($vault)
+  $names=@()
+  try{
+    Wait-Until {
+      $items=$element.FindAll($scope,$all)
+      $script:names=@($items | ForEach-Object {$_.Current.Name} | Where-Object {$_ -like 'Address:*'})
+      foreach($name in $script:names){
+        $label=$name.Substring(8).TrimEnd('\')
+        if($label -ieq $target -or $label -ieq $vault){return $true}
+      }
+      return $false
+    } 'native shell current folder equals request'
+  }finally{Event 'picker-confirm-address' @{wanted=$vault;displayed=$script:names;dialog=$dlg.ToInt64()}}
 """+s[b:]
 p.write_text(s,encoding="utf-8")
