@@ -38,12 +38,15 @@ try{
  # Keep the existing selection modifier down before translation. Caps+Shift
  # preserves lowercase q, so the byte and selection oracle remain identical.
  $caps=[Windows.Forms.Control]::IsKeyLocked([Windows.Forms.Keys]::CapsLock)
- if(!$caps){Key '{CAPSLOCK}'}
+ if(!$caps){[RSQueue]::Keys($app.MainWindowHandle,[int[]]@(20,-20))}
+ Wait-Until {[Windows.Forms.Control]::IsKeyLocked([Windows.Forms.Keys]::CapsLock)} 'Caps indicator active'
  [RSQueue]::Keys($app.MainWindowHandle,[int[]]@(16))
  Start-Sleep -Milliseconds 250
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'align'),'1')
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'armed'),'1')
  Wait-Until {(Test-Path (Join-Path $env:RS_GATE 'ready'))} 'one foreground task paused'
+ # Ensure the diagnostic foreground task crosses the backend's 10 ms drain threshold.
+ Start-Sleep -Milliseconds 35
  Event 'packet-submit' 'q-down';[RSQueue]::Keys($app.MainWindowHandle,[int[]]@(81));Event 'packet-return' 'q-down'
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'sent'),'1')
  Wait-Until {(Test-Path (Join-Path $env:RS_GATE 'translated'))} 'q translated by filtered loop'
@@ -66,7 +69,7 @@ try{
  if($app -and !$app.HasExited){
   if([F4Window]::GetForegroundWindow() -eq $app.MainWindowHandle){
    [RSQueue]::Keys($app.MainWindowHandle,[int[]]@(-16))
-   if($null -ne $caps -and !$caps -and [Windows.Forms.Control]::IsKeyLocked([Windows.Forms.Keys]::CapsLock)){Key '{CAPSLOCK}'}
+   if($null -ne $caps -and !$caps -and [Windows.Forms.Control]::IsKeyLocked([Windows.Forms.Keys]::CapsLock)){[RSQueue]::Keys($app.MainWindowHandle,[int[]]@(20,-20))}
   }
   $app.Kill();$app.WaitForExit()
  }
