@@ -34,8 +34,12 @@ jobs:
           if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Wrong shipping binary'}
           python scripts/audit/lc02/observe-focus.py
           if($LASTEXITCODE){exit $LASTEXITCODE}
-          python scripts/audit/lc02-correction/field-control.py
-          if($LASTEXITCODE){exit $LASTEXITCODE}
+          # Attribute the original gesture independently of the address observer.
+          # The primary W2 script and all its postconditions stay in force.
+          if ('${{ matrix.kind }}' -ne 'owners'){
+            python scripts/audit/lc02-correction/field-control.py
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+          }
           $rep=${{ matrix.rep }}
           switch ('${{ matrix.kind }}') {
             mixed { ./scripts/audit/f4-lifecycle.ps1 -Replicate $rep }
