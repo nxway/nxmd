@@ -1,0 +1,39 @@
+name: F4 independent standard-account picker phase and retention
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-lc02-independent.yml','scripts/audit/lc02-independent/**']
+permissions: {contents: read}
+jobs:
+  standalone:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mode: persistent, action: accept, option: default, count: 256}
+          - {mode: persistent, action: accept, option: no-recent, count: 256}
+          - {mode: persistent, action: cancel, option: default, count: 32}
+          - {mode: fresh, action: accept, option: default, count: 32}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force package,evidence | Out-Null
+          python scripts/audit/lc02-correction/standard-profile.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/lc02-independent/prepare.py '${{ matrix.mode }}' '${{ matrix.action }}' '${{ matrix.option }}' '${{ matrix.count }}'
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          Copy-Item scripts/audit/lc02-independent/subject.cpp evidence/
+          cl /nologo /EHsc /std:c++17 scripts/audit/lc02-independent/subject.cpp /link /out:scripts/audit/lc02-independent/subject.exe ole32.lib user32.lib shell32.lib uuid.lib psapi.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          Get-FileHash scripts/audit/lc02-independent/subject.exe | Format-List | Out-File evidence/subject-sha256.txt
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | ConvertTo-Json | Set-Content evidence/os.json
+          ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 'independent-${{ matrix.mode }}-${{ matrix.action }}-${{ matrix.option }}'
+          path: evidence/
