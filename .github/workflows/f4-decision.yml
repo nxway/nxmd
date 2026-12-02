@@ -1,0 +1,83 @@
+name: F4 focused diagnostic observations
+on:
+  push:
+    branches: [diagnostic/f4-rs01-decision]
+    paths: ['.github/workflows/f4-decision.yml', 'scripts/audit/diagnostic/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      CARGO_BUILD_JOBS: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: a19029a12aee6ec1cb555490b50f0fb41e3868fe
+          path: candidate
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        working-directory: candidate
+        run: |
+          $env:CARGO_HOME=Join-Path $env:RUNNER_TEMP rs-private-registry
+          $env:RS_DISPOSABLE='1'
+          cargo fetch --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/diagnostic/decision-inject.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --locked --release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          mkdir ../observed
+          Copy-Item target/release/nxmd.exe ../observed/
+          (git rev-parse HEAD).Trim() | Set-Content ../observed/commit.txt
+          (Get-FileHash ../observed/nxmd.exe).Hash | Set-Content ../observed/instrumented.sha256
+          git diff | Out-File ../observed/instrumentation.diff -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: observed
+          path: observed
+  traced:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [rapid, acknowledged, session]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: observed, path: package}
+      - run: ./scripts/audit/diagnostic/decision-native.ps1 ${{ matrix.mode }}
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observed-${{ matrix.mode }}
+          path: evidence
+  original:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [rapid, session]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46739236852
+          artifact-ids: 15539200296
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: ./scripts/audit/diagnostic/decision-native.ps1 ${{ matrix.mode }} -Original
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-${{ matrix.mode }}
+          path: evidence
