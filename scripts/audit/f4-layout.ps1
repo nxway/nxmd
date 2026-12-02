@@ -21,6 +21,14 @@ function Frame([string]$tag){
  $g=[Drawing.Graphics]::FromImage($bmp)
  try{$g.CopyFromScreen($rect.Location,[Drawing.Point]::Empty,$rect.Size);$bmp.Save((Join-Path $results "$tag.png"))}finally{$g.Dispose();$bmp.Dispose()}
 }
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class F4FrameWindow {
+ public struct Rect { public int Left,Top,Right,Bottom; }
+ [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h,out Rect r);
+}
+'@
 function Present-Control([int]$tables){
  $pm=Join-Path $root 'PresentMon-2.3.1-x64.exe'
  if(!(Test-Path $pm)){
@@ -29,21 +37,46 @@ function Present-Control([int]$tables){
  }
  foreach($mode in $(if($Replicate%2){@('bare','etw')}else{@('etw','bare')})){
    $capture=$null
+   $trace=$false;$sessionName='F4-DXGI-'+$app.Id
+   $log=Join-Path $results "dxgi-$tables.etl"
+   $expectedFile=Join-Path $results "presents-$tables.csv"
    if($mode -eq 'etw'){
-    $capture=Start-Process $pm -ArgumentList @('--process_id',$app.Id,'--output_file',(Join-Path $results "presents-$tables.csv"),'--no_console_stats','--timed','16','--terminate_after_timed') -PassThru -WindowStyle Hidden -RedirectStandardError (Join-Path $results "presents-$tables.stderr")
+    & logman start $sessionName -p 'Microsoft-Windows-DXGI' 0xffffffffffffffff 5 -bs 64 -nb 8 64 -o $log -ets *> (Join-Path $results "dxgi-$tables-start.txt")
+    $trace=$LASTEXITCODE -eq 0
+    $capture=Start-Process $pm -ArgumentList @('--process_id',$app.Id,'--output_file',(Join-Path $results "presents-$tables.csv"),'--no_console_stats','--timed','16','--terminate_after_timed') -PassThru -WindowStyle Hidden -RedirectStandardError (Join-Path $results "presents-$tables.stderr") -RedirectStandardOutput (Join-Path $results "presents-$tables.stdout")
    }
    Start-Sleep -Seconds 2
    $clock=[Diagnostics.Stopwatch]::StartNew();$app.Refresh();$cpu=$app.TotalProcessorTime.TotalMilliseconds
+   $widths=@{}
    foreach($i in 0..119){
     $w=if($i%2){720}else{900}
     [void][F4Window]::MoveWindow($app.MainWindowHandle,0,0,$w,730,$true)
+    $rect=[F4FrameWindow+Rect]::new()
+    if(![F4FrameWindow]::GetClientRect($app.MainWindowHandle,[ref]$rect)){throw 'Missing main window client size'}
+    $widths[[string]$rect.Right]++
     $remain=(100*($i+1))-$clock.ElapsedMilliseconds
     if($remain -gt 0){Start-Sleep -Milliseconds $remain}
    }
-   $app.Refresh();Event 'present-control' @{tables=$tables;mode=$mode;cpu_ms=$app.TotalProcessorTime.TotalMilliseconds-$cpu;elapsed=$clock.Elapsed.TotalMilliseconds;resizes=120}
+   $app.Refresh();Event 'present-control' @{tables=$tables;mode=$mode;cpu_ms=$app.TotalProcessorTime.TotalMilliseconds-$cpu;elapsed=$clock.Elapsed.TotalMilliseconds;resizes=120;client_widths=$widths}
    if($capture){
     if(!$capture.WaitForExit(30000)){$capture.Kill();throw 'PresentMon failed to drain'}
-    Event 'present-receipt' @{status=$capture.ExitCode;rows=@(Import-Csv (Join-Path $results "presents-$tables.csv") -ErrorAction SilentlyContinue).Count}
+    if($trace){
+     & logman query $sessionName -ets *> (Join-Path $results "dxgi-$tables-quality.txt")
+     & logman stop $sessionName -ets *> (Join-Path $results "dxgi-$tables-stop.txt")
+     if($LASTEXITCODE){throw 'DXGI observer failed to close'}
+    }
+    $pmRows=if(Test-Path $expectedFile){@(Import-Csv $expectedFile).Count}else{0}
+    $dxCount=0
+    if($trace -and (Test-Path $log)){
+     try{
+      $rows=@(Get-WinEvent -Path $log -Oldest -ErrorAction Stop | Where-Object {$_.ProcessId -eq $app.Id -and $_.ProviderName -eq 'Microsoft-Windows-DXGI'} | Select-Object ProcessId,Id,TimeCreated,ActivityId,ThreadId)
+      $rows|Export-Csv (Join-Path $results "dxgi-$tables.csv") -NoTypeInformation
+      $dxCount=$rows.Count
+     }catch{Event 'dxgi-provider-unavailable' $_.Exception.Message}
+    }
+    Event 'present-receipt' @{status=$capture.ExitCode;pid=$app.Id;rows=$pmRows;direct_dxgi=$dxCount;provider_started=$trace;has_output=(Test-Path $expectedFile);widths=$widths}
+    if($widths.Count -ne 2){throw 'Resize control did not produce both client widths'}
+
    }
  }
 }
