@@ -1,0 +1,48 @@
+name: F4 filtered keyboard queue reproduction
+on:
+  push:
+    branches: [diagnostic/f4-rs01-decision]
+    paths: ['.github/workflows/f4-queue-order.yml','scripts/audit/queue-order/**']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      CARGO_BUILD_JOBS: 3
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: a19029a12aee6ec1cb555490b50f0fb41e3868fe
+          path: candidate
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        working-directory: candidate
+        run: |
+          $env:CARGO_HOME=Join-Path $env:RUNNER_TEMP rs-private-registry
+          $env:RS_DISPOSABLE='1'
+          cargo fetch --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/diagnostic/decision-inject.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/queue-order/gate.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --locked --release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          mkdir ../package
+          Copy-Item target/release/nxmd.exe ../package/
+          (git rev-parse HEAD).Trim() | Set-Content ../package/commit.txt
+          (Get-FileHash ../package/nxmd.exe).Hash | Set-Content ../package/instrumented.sha256
+      - shell: pwsh
+        run: ./scripts/audit/queue-order/collect.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: queue-order
+          path: |
+            evidence
+            package/commit.txt
+            package/instrumented.sha256
