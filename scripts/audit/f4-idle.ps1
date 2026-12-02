@@ -1,4 +1,4 @@
-param([ValidateSet('W0','W1')]$Phase,[int]$Replicate,[int]$Catalog=0)
+param([ValidateSet('W0','W1')]$Phase,[int]$Replicate,[int]$Catalog=0,[switch]$OrdinaryOnly)
 . "$PSScriptRoot/f4-lab.ps1"
 function Idle([string]$name,[int]$seconds){
  Guard
@@ -53,6 +53,7 @@ try{
     $k=$counts[($j+$Replicate-1)%4]
     Stable "catalog-$n-tabs-$k" $v @($docs[0..($k-1)])
    }
+   if ($OrdinaryOnly) {continue}
    if($n -eq 10000){
     $flat=(New-Item -ItemType Directory (Join-Path $lab 'flat')).FullName
     foreach($d in $docs){Copy-Item (Join-Path $v $d) $flat}
