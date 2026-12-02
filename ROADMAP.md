@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 26
+Updated: 2026-12-02 · Revision 27
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · F4-RS-01 and F4-IN-01 (P1) | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | Paused at owner authorization gate for W2–W6 · both corrective P1 findings closed | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -111,6 +111,16 @@ Use the accepted main as the base. Inspect the existing table branch and port on
 Exit: independent scoped acceptance, native Windows validation and authorized merge; no unrelated UI overhaul.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**Independent corrective acceptance · 2026-12-02.** Reviewed `ad24c14e5d4cad080c8ae57bc89b947b3d6c3250` from evidence record `5ec128d` against the frozen plan. Windows x64 artifact `15576221234` from run `46821829163` contained the reviewed commit and executable SHA-256 `272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2`. [Shipping package](https://github.com/nxway/nxmd/actions/runs/46821829163/artifacts/15576221234)
+
+- **F4-IN-01 · PASS · CLOSED.** Fresh prior-backend alignment replaced the final period. With the corrected backend, the same native sequence appended exactly one q, selected and copied it, saved generation 1 and restored the exact original on Undo at generation 2. Rapid, acknowledged, rollover, dead-key, Unicode, focus, Japanese IME and finite posted-backlog controls passed. [Negative control](https://github.com/nxway/nxmd/actions/runs/46832021136/artifacts/15579979448) · [Corrected trace](https://github.com/nxway/nxmd/actions/runs/46832021136/artifacts/15580213556) · [Posted-input progress](https://github.com/nxway/nxmd/actions/runs/46833256290) · [Native regressions](https://github.com/nxway/nxmd/actions/runs/46832021136/artifacts/15581420247)
+- **F4-RS-01 · PASS · CLOSED.** Both original packaged Windows probes passed. Independent reduction verified the submitted 80 launches and a fresh 80 launches (8,000 measured operations each). Every launch met the frozen p95 gates. Fresh 4 MiB distinct-table p95 was 339–426 ms. Two individual repeated-table operations exceeded one second. Eager comparisons, source-offset shifts, resize, RTL, reset and real-tab retirement passed. Fresh peak private memory was 661–780 MiB for distinct 4 MiB documents. Short post-close samples do not settle the W2/W6 budgets. [Independent matrix jobs](https://github.com/nxway/nxmd/actions/runs/46832021136) · [Settled starvation reproduction](https://github.com/nxway/nxmd/actions/runs/46832021136/artifacts/15581146067)
+- **Retained anomalies.** The historical recovery clipboard sentinel and vault-picker timeout remain unexplained. Fresh restart controls verified the recovery bytes, actual selected directory, persisted session and reopened note. Neither observation establishes a recurring P1 on the candidate. The first independent picker driver failed before launching the application. Its corrected UTF-8 driver passed on both the exact package and the separately instrumented callback build. [Recovery control](https://github.com/nxway/nxmd/actions/runs/46832021136/artifacts/15580942077) · [Picker and restart controls](https://github.com/nxway/nxmd/actions/runs/46832466351)
+
+**Owner gate.** W2–W6 are outstanding and require owner authorization to resume. F4 is incomplete. B08 remains P2 backlog and F5 remains planned.
+
+#### Prior F4 findings, authorizations and submissions
 
 **BLOCKED · F4-RS-01 · P1 · reproducible Windows UI starvation.** On accepted main `08a4182de24df0bf46e21bf09e2decec8b00b8a2`, use the plan generator's 4 MiB formatted note (28,532 short tables). In a disposable vault, open it from a neutral note, allow two minutes to settle, press Ctrl+Home, wait two seconds and type one character. Two independent packaged Windows runs missed the 15 s content-acknowledgement watchdog. Main-window message probes timed out consecutively across 17.45 s and 17.10 s. The stalled interval started at Ctrl+Home. An earlier open/select/copy also timed out. The 4 MiB, 32-table formatting controls completed the edit/select/copy check. Affected W1 work stopped. The approved correctness gate withheld the full W2–W5 sequence and both four-hour soaks. Preserve evidence and keep F5 planned. Retest both original paths, equal-byte controls, durable bytes and main-window progress against the frozen budgets before resuming the interrupted audit. The measured failure establishes UI starvation. Its underlying function and eventual save outcome remain unverified. [Original](https://github.com/nxway/nxmd/actions/runs/46660918076) · [Paired independent confirmation](https://github.com/nxway/nxmd/actions/runs/46662785896) · [Table-density controls](https://github.com/nxway/nxmd/actions/runs/46663125792)
 
@@ -264,3 +274,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 24 | Submitted immutable grid layouts at `73b253e` with the frozen matrix verified. Captured the F4-IN-01 failing dispatch sequence. Independent retest and backend scope approval remain open. |
 | 2026-12-02 | 25 | Owner authorized bounded Windows dispatch correction for F4-IN-01 and integrated validation before independent retest. |
 | 2026-12-02 | 26 | Submitted the integrated dispatch and layout correction on `ad24c14` with original and corrected native traces, the complete frozen matrix and both dialog outcomes. Both P1 findings await independent acceptance. |
+| 2026-12-02 | 27 | Independent PASS for F4-IN-01 and F4-RS-01 at `ad24c14`. Closed both findings and paused F4 for the owner’s decision on the outstanding W2–W6 audit. |
