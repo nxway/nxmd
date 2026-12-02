@@ -1,0 +1,101 @@
+name: Independent F4-LC-01 exact-package retest
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-lc-ia.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  packages:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [original, corrected]
+        kind: [review, disk, standard, mixed]
+        rep: [1,2]
+        include:
+          - {version: corrected, kind: mixed, rep: 3}
+          - {version: corrected, kind: review, rep: 3}
+          - {version: corrected, kind: veto, rep: 1}
+          - {version: corrected, kind: native, rep: 1}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.version == 'corrected' && '46876626119' || '46821829163' }}
+          artifact-ids: ${{ matrix.version == 'corrected' && '15602231344' || '15576221234' }}
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        env:
+          F4_LC_PACKAGE_SHA: ${{ matrix.version == 'corrected' && '22d43805821640fa73dd2015eeb482e515ba37a2' || 'ad24c14e5d4cad080c8ae57bc89b947b3d6c3250' }}
+          F4_LC_PACKAGE_HASH: ${{ matrix.version == 'corrected' && '04a155f8e725288379af4e8181a2b676fe17e9c0e2613be87c372c0a17c9aee3' || '272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2' }}
+          F4_RESUMED_AUDIT: '1'
+        run: |
+          if ((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Wrong package'}
+          $rep=${{ matrix.rep }}
+          $kind='${{ matrix.kind }}'
+          switch ($kind){
+            mixed { ./scripts/audit/f4-lifecycle.ps1 -Replicate $rep }
+            standard { ./scripts/audit/f4-standard-lifecycle.ps1 -ReviewOnly -Replicate $rep }
+            veto { ./scripts/audit/f4-lc01-veto.ps1 }
+            native {
+              ./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe -ResultDirectory evidence/native
+              $languages=Get-WinUserLanguageList
+              if(!($languages|Where-Object LanguageTag -match '^ja')){$languages.Add('ja-JP')}
+              Set-WinUserLanguageList -LanguageList $languages -Force
+              $tip=(Get-WinUserLanguageList|Where-Object LanguageTag -match '^ja').InputMethodTips|Select-Object -First 1
+              if($tip){Set-WinDefaultInputMethodOverride -InputTip $tip}
+              Start-Process ctfmon.exe
+              ./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe -ImeProbe -ResultDirectory evidence/ime
+            }
+            default { ./scripts/audit/f4-lifecycle-attribution.ps1 -Case $kind -Replicate $rep }
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'ia-${{ matrix.version }}-${{ matrix.kind }}-${{ matrix.rep }}-${{ github.run_attempt }}', path: evidence/, retention-days: 90}
+  plain:
+    # These are retained, SHA-pinned replays of the original corrective submission.
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {backend: original, artifact: 15601116550}
+          - {backend: corrected, artifact: 15598989853}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46876626106
+          artifact-ids: ${{ matrix.artifact }}
+          merge-multiple: true
+          path: diagnostic
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force evidence | Out-Null
+          $env:F4_LC_TRACE=Join-Path $PWD 'evidence/ownership.txt'
+          Get-FileHash diagnostic/plain.exe | Format-List | Out-File evidence/subject.txt
+          ./scripts/audit/lc01/plain.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'retained-plain-${{ matrix.backend }}', path: evidence/}
+  catalog:
+    runs-on: windows-latest
+    strategy:
+      matrix: {rep: [1,2]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force examples,evidence | Out-Null
+          Copy-Item scripts/audit/f4-catalog-handle-control.rs examples/catalog.rs
+          cargo run --locked --no-default-features --example catalog | Tee-Object evidence/catalog.txt
+          exit $LASTEXITCODE
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'catalog-only-${{ matrix.rep }}', path: evidence/}
