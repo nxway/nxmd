@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 27
+Updated: 2026-12-02 · Revision 28
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | Paused at owner authorization gate for W2–W6 · both corrective P1 findings closed | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | ACTIVE · remaining frozen audit workloads authorized | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -118,7 +118,7 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 - **F4-RS-01 · PASS · CLOSED.** Both original packaged Windows probes passed. Independent reduction verified the submitted 80 launches and a fresh 80 launches (8,000 measured operations each). Every launch met the frozen p95 gates. Fresh 4 MiB distinct-table p95 was 339–426 ms. Two individual repeated-table operations exceeded one second. Eager comparisons, source-offset shifts, resize, RTL, reset and real-tab retirement passed. Fresh peak private memory was 661–780 MiB for distinct 4 MiB documents. Short post-close samples do not settle the W2/W6 budgets. [Independent matrix jobs](https://github.com/nxway/nxmd/actions/runs/46832021136) · [Settled starvation reproduction](https://github.com/nxway/nxmd/actions/runs/46832021136/artifacts/15581146067)
 - **Retained anomalies.** The historical recovery clipboard sentinel and vault-picker timeout remain unexplained. Fresh restart controls verified the recovery bytes, actual selected directory, persisted session and reopened note. Neither observation establishes a recurring P1 on the candidate. The first independent picker driver failed before launching the application. Its corrected UTF-8 driver passed on both the exact package and the separately instrumented callback build. [Recovery control](https://github.com/nxway/nxmd/actions/runs/46832021136/artifacts/15580942077) · [Picker and restart controls](https://github.com/nxway/nxmd/actions/runs/46832466351)
 
-**Owner gate.** W2–W6 are outstanding and require owner authorization to resume. F4 is incomplete. B08 remains P2 backlog and F5 remains planned.
+**Resumption authorized · 2026-12-02.** The owner approved W0/W1 applicability checks and the remaining W2–W6 workloads on the independently accepted production executable from release run `46821829163`, artifact `15576221234`. Use the original methodology, budgets, watchdogs, matched-state controls and two uninterrupted four-hour processes. Preserve failed attempts and stop affected work for confirmed P0/P1 findings. F4-IN-01 and F4-RS-01 are closed. B08 remains P2. Final F4 acceptance belongs to the owner.
 
 #### Prior F4 findings, authorizations and submissions
 
@@ -275,3 +275,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 25 | Owner authorized bounded Windows dispatch correction for F4-IN-01 and integrated validation before independent retest. |
 | 2026-12-02 | 26 | Submitted the integrated dispatch and layout correction on `ad24c14` with original and corrected native traces, the complete frozen matrix and both dialog outcomes. Both P1 findings await independent acceptance. |
 | 2026-12-02 | 27 | Independent PASS for F4-IN-01 and F4-RS-01 at `ad24c14`. Closed both findings and paused F4 for the owner’s decision on the outstanding W2–W6 audit. |
+| 2026-12-02 | 28 | Recorded owner authorization before resuming the outstanding audit on the accepted `ad24c14` package under the frozen plan. |
