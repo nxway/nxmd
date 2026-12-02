@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 25
+Updated: 2026-12-02 · Revision 26
 
 **Your notes. Your files. Your machine.**
 
@@ -129,6 +129,8 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **Immutable layout blocks submitted · F4 remains BLOCKED.** Candidate `73b253e23d4b5ae27e467c5811a28d710ef6ab4d` passed both original F4-RS-01 reproductions and all 80 corrective Windows timing launches. The 4 MiB distinct-case p95 was 314–394 ms across five launches. F4-RS-01 remains open for independent retest. A bounded two-loop trace established that the Windows filtered input drain can select the previous character ahead of an earlier translated character. F4-IN-01 remains P1 and requires owner authorization for a production dispatch correction. B08 stays in the backlog. W2–W6 remain withheld. [Correction, evidence and decision gate](docs/f4-rs01-layout-blocks.md) · [Measured Windows package and probes](https://github.com/nxway/nxmd/actions/runs/46786422426) · [Failing dispatch trace](https://github.com/nxway/nxmd/actions/runs/46785129607)
 
 **F4-IN-01 dispatch correction authorized.** The owner approved a bounded change to the pinned Windows GPUI message pump on evidence record `902bf7f`. Preserve the layout candidate `73b253e`, native translation and accelerator semantics. Require the original aligned failure and corrected trace, rapid and acknowledged controls, dead-key/Unicode/IME coverage, the frozen corrective matrix, native validation and package provenance. F4-RS-01 and F4-IN-01 remain open for independent acceptance. W2–W6 remain withheld and B08 remains in the backlog.
+
+**Integrated input and layout candidate submitted for independent retest.** On `ad24c14e5d4cad080c8ae57bc89b947b3d6c3250`, the corrected native input order selected and copied the appended `q`, autosaved the exact expected document and restored the original bytes on Undo. The pinned control reproduced the prior replacement. All 80 Windows launches met the frozen latency gates (8,000 measured operations). Native Japanese IME and the release regression suites passed on the measured package. The separate dialog workflow had a vault-picker timeout and a successful same-package replay. Both receipts remain part of the submission. F4 remains **BLOCKED**. F4-IN-01 and F4-RS-01 remain open for independent acceptance. B08 remains P2 and the outstanding W2–W6 work is withheld. [Correction and residual risks](docs/f4-in01-dispatch.md) · [Integrated matrix and traces](https://github.com/nxway/nxmd/actions/runs/46821829068) · [Windows release](https://github.com/nxway/nxmd/actions/runs/46821829163) · [Failed dialog run](https://github.com/nxway/nxmd/actions/runs/46823977289) · [Dialog replay](https://github.com/nxway/nxmd/actions/runs/46828495033)
 
 
 
@@ -261,3 +263,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 23 | Owner authorized exact immutable layout-block reuse and bounded input-order diagnosis. Production input correction and B08 changes require separate authorization. Both P1 findings remain open. |
 | 2026-12-02 | 24 | Submitted immutable grid layouts at `73b253e` with the frozen matrix verified. Captured the F4-IN-01 failing dispatch sequence. Independent retest and backend scope approval remain open. |
 | 2026-12-02 | 25 | Owner authorized bounded Windows dispatch correction for F4-IN-01 and integrated validation before independent retest. |
+| 2026-12-02 | 26 | Submitted the integrated dispatch and layout correction on `ad24c14` with original and corrected native traces, the complete frozen matrix and both dialog outcomes. Both P1 findings await independent acceptance. |
