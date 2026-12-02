@@ -1,0 +1,54 @@
+name: F4 independent deferred owner and native controls
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['scripts/audit/lc-ia/**','.github/workflows/f4-lc-close-controls.yml']
+permissions: {contents: read,actions: read}
+jobs:
+  teardown:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force examples,evidence | Out-Null
+          Copy-Item scripts/audit/lc-ia/deferred.rs examples/deferred.rs
+          python scripts/audit/lc01/instrument.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cargo build --locked --release --example deferred
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          Get-FileHash target/release/examples/deferred.exe | Format-List | Out-File evidence/digest.txt
+          ./scripts/audit/lc-ia/deferred.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: deferred-closure, path: evidence/}
+  regression:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: {kind: [ime,native]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46876626119
+          artifact-ids: 15602231344
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          if((Get-FileHash package/nxmd.exe).Hash -ne '04a155f8e725288379af4e8181a2b676fe17e9c0e2613be87c372c0a17c9aee3'){throw 'Unexpected binary'}
+          if('${{ matrix.kind }}' -eq 'ime'){
+            $languages=Get-WinUserLanguageList
+            if(!($languages|Where-Object LanguageTag -match '^ja')){$languages.Add('ja-JP')}
+            Set-WinUserLanguageList -LanguageList $languages -Force
+            $tip=(Get-WinUserLanguageList|Where-Object LanguageTag -match '^ja').InputMethodTips|Select-Object -First 1
+            if($tip){Set-WinDefaultInputMethodOverride -InputTip $tip}
+            Start-Process ctfmon.exe
+            ./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe -ImeProbe -ResultDirectory evidence/ime
+          }else{./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe -ResultDirectory evidence/native}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'exact-package-${{ matrix.kind }}', path: evidence/}
