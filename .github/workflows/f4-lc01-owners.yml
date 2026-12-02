@@ -1,0 +1,58 @@
+name: F4-LC-01 secondary window owner traces
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-lc01-owners.yml', 'scripts/audit/lc01/**', 'vendor/gpui-pre-windows/src/window.rs', 'vendor/gpui-pre-windows/src/events.rs']
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force examples,diagnostic | Out-Null
+          Copy-Item scripts/audit/lc01/plain.rs examples/plain.rs
+          python scripts/audit/lc01/instrument.py
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          cargo build --locked --release --example plain --bin nxmd
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          Copy-Item target/release/nxmd.exe,target/release/examples/plain.exe diagnostic/
+          git rev-parse HEAD | Set-Content diagnostic/commit.txt
+          Get-FileHash diagnostic/nxmd.exe | Format-List | Out-String | Set-Content diagnostic/SHA256.txt
+          git diff | Set-Content diagnostic/instrumentation.diff
+      - uses: actions/upload-artifact@v4
+        with: {name: lc01-diagnostic, path: diagnostic/}
+  trace:
+    needs: build
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: {kind: [plain, disk, review]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: lc01-diagnostic, path: diagnostic}
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force evidence | Out-Null
+          $env:F4_LC_TRACE=Join-Path $PWD 'evidence/ownership.txt'
+          if ('${{ matrix.kind }}' -eq 'plain') {
+            ./scripts/audit/lc01/plain.ps1
+          } else {
+            Copy-Item diagnostic package -Recurse
+            $env:F4_CHECK_CHECKOUT_PACKAGE='1'
+            if ('${{ matrix.kind }}' -eq 'disk') {
+              $env:F4_LC_DISK='1'
+              # The actual Disk view is read-only and has no editor clipboard action.
+              $p='scripts/audit/f4-lifecycle-attribution.ps1'
+              $s=[IO.File]::ReadAllText("$PWD/$p")
+              $s=$s.Replace(' Copy-All $recovered',' $title=[Text.StringBuilder]::new(256);[void][NativeSmoke]::GetWindowText($aux,$title,256);if($title.ToString() -cne "nxmd — Disk version"){throw "Wrong disk window: $title"}')
+              [IO.File]::WriteAllText("$PWD/$p",$s)
+            }
+            ./scripts/audit/f4-lifecycle-attribution.ps1 -Case review -Replicate 1
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'lc01-owner-${{ matrix.kind }}', path: evidence/}
