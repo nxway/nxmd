@@ -9,7 +9,11 @@ $exe=Join-Path $appDir 'nxmd.exe'
 $wanted='08a4182de24df0bf46e21bf09e2decec8b00b8a2'
 $binHash=(Get-FileHash $exe).Hash
 $expectedHash='52577375405c3f6eeaf9e551df0f1b1a4d194b70e0af8f1823323537bb6b51cd'
-if ($env:F4_RESUMED_AUDIT -eq '1') {
+if ($env:F4_LC_PACKAGE_SHA) {
+ $wanted=$env:F4_LC_PACKAGE_SHA
+ $expectedHash=$env:F4_LC_PACKAGE_HASH
+ if($wanted -cnotmatch '^[0-9a-f]{40}$' -or $expectedHash -notmatch '^[0-9a-f]{64}$'){throw 'Invalid lifecycle package identity'}
+} elseif ($env:F4_RESUMED_AUDIT -eq '1') {
  $wanted='ad24c14e5d4cad080c8ae57bc89b947b3d6c3250'
  $expectedHash='272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2'
 } elseif($env:F4_CHECK_CHECKOUT_PACKAGE -eq '1'){

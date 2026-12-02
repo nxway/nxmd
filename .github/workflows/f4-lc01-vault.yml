@@ -1,0 +1,45 @@
+name: F4-LC-01 vault handle attribution
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-lc01-vault.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  catalog:
+    runs-on: windows-latest
+    strategy:
+      matrix: {rep: [1,2]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force examples,evidence | Out-Null
+          Copy-Item scripts/audit/f4-catalog-handle-control.rs examples/catalog.rs
+          cargo run --locked --no-default-features --example catalog | Tee-Object evidence/catalog.txt
+          exit $LASTEXITCODE
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'catalog-only-${{ matrix.rep }}', path: evidence/}
+  picker:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: {rep: [1,2], kind: [tiny-vaults, disk, veto]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        env: {F4_RESUMED_AUDIT: '1'}
+        run: |
+          if ('${{ matrix.kind }}' -eq 'veto') { ./scripts/audit/f4-lc01-veto.ps1 }
+          else { ./scripts/audit/f4-lifecycle-attribution.ps1 -Case ${{ matrix.kind }} -Replicate ${{ matrix.rep }} }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'lc01-original-${{ matrix.kind }}-${{ matrix.rep }}', path: evidence/}

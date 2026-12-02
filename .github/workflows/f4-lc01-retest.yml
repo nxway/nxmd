@@ -1,0 +1,68 @@
+name: F4-LC-01 packaged corrective lifecycle evidence
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['vendor/gpui-pre-windows/src/window.rs', 'vendor/gpui-pre-windows/src/events.rs']
+permissions: {contents: read, actions: read}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+      artifact: ${{ steps.find.outputs.artifact }}
+    steps:
+      - id: find
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          while true; do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/windows.yml/runs?head_sha=$GITHUB_SHA" --jq '.workflow_runs | map(select(.event=="push")) | first | .id // empty')
+            if [[ -n "$run" ]]; then
+              artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --jq ".artifacts[]|select(.name==\"nxmd-windows-x64-$GITHUB_SHA\")|.id")
+              if [[ -n "$artifact" ]]; then
+                echo "run=$run" >> "$GITHUB_OUTPUT"
+                echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
+                break
+              fi
+              state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .status)
+              [[ "$state" != completed ]] || { echo 'Release ended without the required artifact'; exit 1; }
+            fi
+            sleep 35
+          done
+  lifecycle:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [mixed, review, disk, standard, tiny-vaults, large-vault, veto]
+        rep: [1, 2]
+        include:
+          - {kind: mixed, rep: 3}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.package.outputs.run }}
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          $env:F4_LC_PACKAGE_SHA=$env:GITHUB_SHA
+          $receipt=Get-Content package/SHA256.txt -Raw
+          if ($receipt -notmatch '(?im)^Hash\s*:\s*([0-9a-f]{64})\s*$'){throw 'Missing release hash'}
+          $env:F4_LC_PACKAGE_HASH=$Matches[1]
+          $env:F4_RESUMED_AUDIT='1'
+          $kind='${{ matrix.kind }}';$rep=${{ matrix.rep }}
+          switch ($kind) {
+            mixed { ./scripts/audit/f4-lifecycle.ps1 -Replicate $rep }
+            standard { ./scripts/audit/f4-standard-lifecycle.ps1 -ReviewOnly -Replicate $rep }
+            veto { ./scripts/audit/f4-lc01-veto.ps1 }
+            default { ./scripts/audit/f4-lifecycle-attribution.ps1 -Case $kind -Replicate $rep }
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'lc01-${{ matrix.kind }}-${{ matrix.rep }}-${{ github.run_attempt }}', path: evidence/, retention-days: 90}

@@ -1,8 +1,9 @@
-param([int]$Replicate,[switch]$Child,[string]$Lab,[switch]$ReviewOnly)
+param([int]$Replicate,[switch]$Child,[string]$Lab,[switch]$ReviewOnly,[string]$PackageCommit,[string]$PackageHash)
 $ErrorActionPreference='Stop'
 if ($Child) {
  Set-Location $PSScriptRoot/../..
  $env:F4_RESUMED_AUDIT='1'
+ if($PackageCommit){$env:F4_LC_PACKAGE_SHA=$PackageCommit;$env:F4_LC_PACKAGE_HASH=$PackageHash}
  $env:RUNNER_TEMP=$Lab
  $principal=[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
  try{
@@ -27,6 +28,10 @@ try{
  $credential=[pscredential]::new(("$env:COMPUTERNAME\$name"),$secret)
  $childPath=Join-Path $kit.FullName 'scripts/audit/f4-standard-lifecycle.ps1'
  $arguments='-NoProfile -File "{0}" -Child -Lab "{1}" -Replicate {2}' -f $childPath,$Lab,$Replicate
+ if($env:F4_LC_PACKAGE_SHA){
+  if($env:F4_LC_PACKAGE_SHA -cnotmatch '^[a-f0-9]{40}$' -or $env:F4_LC_PACKAGE_HASH -notmatch '^[a-f0-9]{64}$'){throw 'Invalid child package identity'}
+  $arguments+=' -PackageCommit '+$env:F4_LC_PACKAGE_SHA+' -PackageHash '+$env:F4_LC_PACKAGE_HASH
+ }
  if($ReviewOnly){$arguments+=' -ReviewOnly'}
  $worker=Start-Process (Get-Command pwsh).Source -Credential $credential -LoadUserProfile -ArgumentList $arguments -WorkingDirectory $kit.FullName -PassThru
  $clock=[Diagnostics.Stopwatch]::StartNew()
