@@ -5,7 +5,7 @@ import sys
 import subprocess
 
 root = Path.cwd()
-sha = "a19029a12aee6ec1cb555490b50f0fb41e3868fe"
+sha = "36ce3c6d6288fe35492705f0f996a0990d35c072"
 assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip() == sha
 assert os.environ["RS_DISPOSABLE"] == "1"
 def sub(file, a, b):

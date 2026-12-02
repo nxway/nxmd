@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: a19029a12aee6ec1cb555490b50f0fb41e3868fe
+          ref: 36ce3c6d6288fe35492705f0f996a0990d35c072
           path: candidate
       - uses: dtolnay/rust-toolchain@stable
       - shell: pwsh
@@ -27,6 +27,8 @@ jobs:
           cargo fetch --locked --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python ../scripts/audit/diagnostic/decision-inject.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/queue-order/gate.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo build --locked --release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
