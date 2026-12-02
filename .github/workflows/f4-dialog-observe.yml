@@ -1,0 +1,57 @@
+name: F4 bounded native picker observation
+on:
+  push:
+    branches: [diagnostic/f4-rs01-decision]
+    paths: ['.github/workflows/f4-dialog-observe.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  observe:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        executable: [shipped, callback-observer]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+          path: subject
+      - if: matrix.executable == 'shipped'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: subject/package
+      - if: matrix.executable == 'callback-observer'
+        uses: dtolnay/rust-toolchain@stable
+      - if: matrix.executable == 'callback-observer'
+        working-directory: subject
+        shell: pwsh
+        run: |
+          python ../scripts/audit/chooser/observe.py build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --locked --release -j 3
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          mkdir package
+          Copy-Item target/release/nxmd.exe package/
+      - working-directory: subject
+        shell: pwsh
+        run: |
+          python ../scripts/audit/chooser/observe.py driver
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          mkdir smoke-results
+          $digest = (Get-FileHash package/nxmd.exe).Hash
+          $digest | Set-Content smoke-results/executable-sha256.txt
+          git rev-parse HEAD | Set-Content smoke-results/subject.txt
+          git diff | Out-File smoke-results/instrumentation.diff -Encoding utf8
+          if ('${{ matrix.executable }}' -eq 'shipped' -and $digest -ne '272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2') {throw 'Artifact mismatch'}
+          ./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chooser-${{ matrix.executable }}
+          path: subject/smoke-results/
