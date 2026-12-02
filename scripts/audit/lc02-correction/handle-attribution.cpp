@@ -30,10 +30,23 @@ static void identify(HANDLE target,HANDLE value) {
  HANDLE copy=nullptr;
  if(!DuplicateHandle(target,value,GetCurrentProcess(),&copy,0,FALSE,DUPLICATE_SAME_ACCESS))return;
  auto type=object_string(copy,2);std::wstring name;
- if(type==L"Key"||type==L"Directory")name=object_string(copy,1);
+ if(type==L"Key"||type==L"Directory"||type==L"Section")name=object_string(copy,1);
  if(type==L"File"&&GetFileType(copy)==FILE_TYPE_DISK){
   wchar_t buf[4096];auto n=GetFinalPathNameByHandleW(copy,buf,4096,FILE_NAME_NORMALIZED);
   if(n&&n<4096)name.assign(buf,n);
+ }
+ if(type==L"Section"){
+  struct Basic { void* base; ULONG flags; LARGE_INTEGER size; } basic{};
+  using SectionQuery = LONG(NTAPI*)(HANDLE,ULONG,void*,SIZE_T,SIZE_T*);
+  auto ask=reinterpret_cast<SectionQuery>(GetProcAddress(GetModuleHandleW(L"ntdll"),"NtQuerySection"));
+  SIZE_T used=0;auto hr=ask(copy,0,&basic,sizeof basic,&used);
+  if(hr>=0)name+=L" size="+std::to_wstring(basic.size.QuadPart)+L" flags="+std::to_wstring(basic.flags);
+  // One read-only observer view to identify a file-backed mapping.
+  if(void* view=MapViewOfFile(copy,FILE_MAP_READ,0,0,1)){
+   wchar_t path[4096];auto n=GetMappedFileNameW(GetCurrentProcess(),view,path,4096);
+   if(n&&n<4096)name+=L" file="+std::wstring(path,n);
+   UnmapViewOfFile(view);
+  }
  }
  if(type==L"Thread"){
   wchar_t* desc=nullptr;if(SUCCEEDED(GetThreadDescription(copy,&desc))&&desc){name=desc;LocalFree(desc);}
