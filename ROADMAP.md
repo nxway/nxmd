@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 39
+Updated: 2026-12-02 · Revision 40
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · W2 standard-account Section retention / owner decision | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · W2 total-handle gate / independent corrective review | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -112,11 +112,13 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
 
+**Open Vault correction submitted · W2 FAIL · F4 BLOCKED.** Packaged candidate `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e` held zero measurable anonymous 4 KiB Sections through forty standard-account confirmations in two completed controls. The prior package gained forty. Windows Recent shortcuts were suppressed while portable Unicode vault history and unseeded restarts passed. The 5 completed primary W2 launches ended +11 to +47 total handles above warmup. Standard-account controls ended +44 and +51. Partial ownership attribution leaves the +8 gate open. Submit for independent review and keep both soaks withheld pending subsequent owner authorization. [Full measurements and limitations](docs/f4-open-vault-recents.md) · [Windows package](https://github.com/nxway/nxmd/actions/runs/46942505461/artifacts/15638193453) · [Handle ownership and mixed W2 receipts](https://github.com/nxway/nxmd/actions/runs/46947473686)
+
 **Owner authorization · Open Vault Recent Documents correction.** On accepted picker candidate `00c1a07` and decision record `6c842bf`, apply FOS_DONTADDTORECENT only to the single, directory-only Windows Open Vault request. Retain portable recent vaults and all other native dialog policies. Test the prior and shipping candidate on disposable profiles and rerun the three frozen mixed W2 launches and standard-account NTFS control. The +8 handle threshold and independent acceptance gate remain in force. Both soaks remain withheld.
 
 **F4-LC-02 named Common Controls directory accumulation · independent PASS · CLOSED on `00c1a07bf666a1c7a60f827564259a11ec1e6a36`.** Across 80 measured standard-account selections on the exact shipping executables, the prior package rose from 10 to 91 matching directory handles. The corrected package held ten at all eleven checkpoints. The two-owner diagnostic verified bounded admission, independent modal owners, cancellation and balanced STA shutdown. [Independent report](docs/f4-lc02-independent.md) · [Paired shipping receipts](https://github.com/nxway/nxmd/actions/runs/46935816092) · [Fixed-vault and multi-owner controls](https://github.com/nxway/nxmd/actions/runs/46936028399)
 
-**W2 residual · P2 OPEN · W2 FAIL · F4 BLOCKED.** Both shipping packages retained 80 additional measurable anonymous 4 KiB Section handles. The standalone default picker retained 256 additional matching handles after 256 confirmed paths, release of all dialog interfaces, COM teardown and two minutes idle. Adding the documented `FOS_DONTADDTORECENT` option in the standalone control returned all 256 expected paths with zero additional matching handles. The exact Windows internal owner and per-object kernel cost remain unknown. Owner decision requested on a folder-only Windows option change, its shell-recents effect and a same-package frozen W2 retest. All gross handle counts and the +8 investigation threshold remain in force. Both four-hour soaks are withheld. [Native phase and retention measurements](https://github.com/nxway/nxmd/actions/runs/46935625066)
+**Previous W2 residual assessment · prior package · P2.** Both shipping packages retained 80 additional measurable anonymous 4 KiB Section handles. The standalone default picker retained 256 additional matching handles after 256 confirmed paths, release of all dialog interfaces, COM teardown and two minutes idle. Adding the documented `FOS_DONTADDTORECENT` option in the standalone control returned all 256 expected paths with zero additional matching handles. The exact Windows internal owner and per-object kernel cost remain unknown. Owner decision requested on a folder-only Windows option change, its shell-recents effect and a same-package frozen W2 retest. All gross handle counts and the +8 investigation threshold remain in force. Both four-hour soaks are withheld. [Native phase and retention measurements](https://github.com/nxway/nxmd/actions/runs/46935625066)
 
 **Independent corrective acceptance · 2026-12-02.** Reviewed `ad24c14e5d4cad080c8ae57bc89b947b3d6c3250` from evidence record `5ec128d` against the frozen plan. Windows x64 artifact `15576221234` from run `46821829163` contained the reviewed commit and executable SHA-256 `272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2`. [Shipping package](https://github.com/nxway/nxmd/actions/runs/46821829163/artifacts/15576221234)
 
@@ -319,3 +321,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 37 | Authorized independent named-directory acceptance and one bounded standard-account Section investigation. F4 remains BLOCKED. |
 | 2026-12-02 | 38 | Closed the original F4-LC-02 directory finding after independent acceptance. Documented a supported folder-picker option for the separate W2 Section failure and requested owner approval. |
 | 2026-12-02 | 39 | Owner authorized the bounded Open Vault correction and frozen W2 retest. |
+| 2026-12-02 | 40 | Submitted the folder-only shell history correction, verified portable recents and recorded the frozen mixed W2 handle failure. F4 remains BLOCKED for independent review. |
