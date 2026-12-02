@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 30
+Updated: 2026-12-02 · Revision 32
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · F4-LC-01 matched-state resource growth | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · F4-LC-01 independent retest and separate picker-handle decision | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -125,6 +125,10 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **Resumed audit recommendation · FAIL.** F4-LC-01 remains open on `ad24c14e5d4cad080c8ae57bc89b947b3d6c3250`. Twenty recovery-review window open/close operations alone added 416.2 / 417.0 MiB of settled private commit in two Windows controls. Each process added 60 graphics-kernel shared-resource handles and 60 section handles. Two independent nonadministrator NTFS controls reproduced +416.2 / +414.4 MiB with the same four native HWND identities at each checkpoint. The retaining graphics owner requires diagnosis. Vault-only controls also exceeded the handle investigation threshold with much smaller private growth. W0/W1, the three frozen W2–W5 replicates and focused controls are recorded in the [consolidated audit report](docs/f4-resumed-audit-results.md). The failed W2 gate withheld both four-hour soaks. B08 stays P2. F4-IN-01 and F4-RS-01 stay closed. The owner retains final audit acceptance and any corrective scope decision. [Review controls](https://github.com/nxway/nxmd/actions/runs/46848966873) · [Standard-account NTFS controls](https://github.com/nxway/nxmd/actions/runs/46859446794) · [Native W4/W5 evidence](https://github.com/nxway/nxmd/actions/runs/46856769085)
 
 **Owner authorization · F4-LC-01.** Diagnose retirement of native secondary-window graphics resources and correct the demonstrated owner within the Windows teardown path. Retest the original review and mixed W2 workloads, disk inspection, a minimal GPUI secondary window, nonadministrator NTFS, recovery safety and actual restart. Attribute vault-only handle changes separately. Keep the finding open and F4 blocked pending independent acceptance. Both soaks remain withheld.
+
+**F4-LC-01 correction submitted · OPEN, P1.** On candidate `22d43805821640fa73dd2015eeb482e515ba37a2`, revoke the OLE drop target during WM_DESTROY. Earlier deferred revocation failed after destruction and the registered COM target held the entire window renderer. Corrected review, disk-inspection and plain GPUI controls retired their drop targets and renderers. In three mixed W2 launches all five plateaus and 30 total unseeded restarts completed. Final private growth was +0.88 / −0.14 / −0.24 MiB against the frozen 16 MiB limit. Mixed handle deltas were +57 / +96 / +54. The targeted correction is ready for fresh independent retest. F4 remains BLOCKED and both soaks remain withheld. [Correction, failed attempts and scope decision](docs/f4-lc01-correction.md) · [Windows package](https://github.com/nxway/nxmd/actions/runs/46876626119/artifacts/15602231344) · [Matched W2 evidence](https://github.com/nxway/nxmd/actions/runs/46876626430)
+
+**F4-LC-02 · OPEN, P2 product impact, W2 owner decision.** On `ad24c14` and `22d4380`, 40 accepted native folder selections retained 40 additional File handles to the same WinSxS Common Controls directory. Catalog-only ownership stayed at 77 handles throughout 40 round trips. Two final isolated picker runs each went from 11 to 91 matching directory handles after 80 confirmations with the original vault and catalog held constant. Keep the handle gate open. Seek separate approval for attribution inside the native dialog/apartment and any resulting production change. Preserve standard-account picker/focus timeouts and the earlier dialog observations. [Picker controls](https://github.com/nxway/nxmd/actions/runs/46879289227) · [Follow-up receipts](https://github.com/nxway/nxmd/actions/runs/46881934545)
 
 #### Prior F4 findings, authorizations and submissions
 
@@ -285,3 +289,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 29 | Reproduced F4-LC-01 on all three accepted-package W2 launches. Withheld dependent soaks and opened focused resource attribution. |
 | 2026-12-02 | 30 | Recorded the resumed audit recommendation, isolated F4-LC-01 to recovery-window use, and withheld both continuous soaks at the failed W2 gate. F4 awaits owner review. |
 | 2026-12-02 | 31 | Owner authorized focused F4-LC-01 diagnosis, a demonstrated teardown correction and lifecycle retest. |
+| 2026-12-02 | 32 | Submitted F4-LC-01 for independent retest and separated the native folder-picker handle finding F4-LC-02. F4 remains BLOCKED. |
