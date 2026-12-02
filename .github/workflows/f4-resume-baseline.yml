@@ -1,0 +1,110 @@
+name: F4 accepted package baseline refresh
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-resume-baseline.yml']
+permissions: {contents: read, actions: read}
+env:
+  F4_RESUMED_AUDIT: '1'
+jobs:
+  W0:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-idle.ps1 -Phase W0 -Replicate ${{ matrix.rep }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: W0-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
+  W1:
+    runs-on: windows-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+        catalog: [250, 1000, 10000]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-idle.ps1 -Phase W1 -Replicate ${{ matrix.rep }} -Catalog ${{ matrix.catalog }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: W1-${{ matrix.catalog }}-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
+  poll:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-storage.ps1 -PollingOnly -Replicate ${{ matrix.rep }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poll-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
+  foreground:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-live-input.ps1 -Replicate ${{ matrix.rep }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foreground-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90

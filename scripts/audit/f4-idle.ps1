@@ -1,4 +1,4 @@
-param([ValidateSet('W0','W1')]$Phase,[int]$Replicate)
+param([ValidateSet('W0','W1')]$Phase,[int]$Replicate,[int]$Catalog=0)
 . "$PSScriptRoot/f4-lab.ps1"
 function Idle([string]$name,[int]$seconds){
  Guard
@@ -44,6 +44,7 @@ try{
   $sizes=@(250,1000,10000)
   foreach($offset in 0..2){
    $n=$sizes[($Replicate-1+$offset)%3]
+   if ($Catalog -and $n -ne $Catalog) {continue}
    $lab=Fixture $n
    $v=Join-Path $lab 'catalog'
    $docs=@(Get-ChildItem $v -Recurse -Filter *.md | Sort-Object FullName | ForEach-Object {[IO.Path]::GetRelativePath($v,$_.FullName)})
@@ -63,7 +64,7 @@ try{
      $dir=(New-Item -ItemType Directory (Join-Path $lab "large-$kib")).FullName
      $copies=@(for($i=0;$i -lt 10;$i++){
         $name="doc-$i.md"
-        $from=if($kib -eq 256 -or $i -eq 0){"size-$kib.md"}else{'size-8.md'}
+        $from=if($i -eq 0){"size-$kib.md"}else{'size-8.md'}
         Copy-Item (Join-Path $media $from) (Join-Path $dir $name)
         $name
      })

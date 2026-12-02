@@ -9,7 +9,10 @@ $exe=Join-Path $appDir 'nxmd.exe'
 $wanted='08a4182de24df0bf46e21bf09e2decec8b00b8a2'
 $binHash=(Get-FileHash $exe).Hash
 $expectedHash='52577375405c3f6eeaf9e551df0f1b1a4d194b70e0af8f1823323537bb6b51cd'
-if($env:F4_CHECK_CHECKOUT_PACKAGE -eq '1'){
+if ($env:F4_RESUMED_AUDIT -eq '1') {
+ $wanted='ad24c14e5d4cad080c8ae57bc89b947b3d6c3250'
+ $expectedHash='272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2'
+} elseif($env:F4_CHECK_CHECKOUT_PACKAGE -eq '1'){
  $wanted=(git rev-parse HEAD).Trim()
  if($wanted -cne $env:GITHUB_SHA){throw 'Checkout does not match workflow SHA'}
  $receipt=Get-Content (Join-Path $appDir 'SHA256.txt') -Raw
