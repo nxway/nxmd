@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 41
+Updated: 2026-12-02 · Revision 42
 
 **Your notes. Your files. Your machine.**
 
@@ -111,6 +111,8 @@ Use the accepted main as the base. Inspect the existing table branch and port on
 Exit: independent scoped acceptance, native Windows validation and authorized merge; no unrelated UI overhaul.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**Diagnostic W6 authorized on 9c473f5 under the owner's execution-order exception.** Open Vault independently passed. In both 100-cycle controls, gross medians plateaued. A standard-account control completed nine matched blocks, with no progressive growth and +17 ETW registrations that persisted from block one. It stopped at block ten on a B08 session write denial, with the correct visible vault and retained draft. No tenth matched endpoint or new P0/P1 was established. Run two independent four-hour PIDs with the original eight blocks, thresholds and stop rules. W2 remains unresolved and F4 incomplete. [Independent evidence and gate assessment](docs/f4-vault-independent.md)
 
 **Independent Open Vault correction PASS on 9c473f5.** Fresh standard-account confirmations reproduced +40 matching anonymous Sections on the prior package and zero on the candidate. Fresh logged-in desktop controls verified Windows shell history, portable recency, cancellation and actual restart. W2 remains unresolved. The owner conditionally permits two diagnostic W6 soaks after review of the remaining extended controls for progressive growth and blocking defects. The original budgets remain frozen. [Independent evidence](docs/f4-vault-independent.md)
 
@@ -325,3 +327,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 39 | Owner authorized the bounded Open Vault correction and frozen W2 retest. |
 | 2026-12-02 | 40 | Submitted the folder-only shell history correction, verified portable recents and recorded the frozen mixed W2 handle failure. F4 remains BLOCKED for independent review. |
 | 2026-12-02 | 41 | Independently accepted the Open Vault Section correction and recorded the conditional W6 execution-order authorization. W2 remains under investigation. |
+| 2026-12-02 | 42 | Recorded the satisfied prerequisites and owner-authorized execution-order exception before starting diagnostic W6. Preserved the incomplete standard-account control and B08 observation. |
