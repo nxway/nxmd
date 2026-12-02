@@ -6,7 +6,7 @@ on:
         description: Corrective validation controls
         type: choice
         default: full
-        options: [full, history, investigate]
+        options: [full, history, investigate, desktop-history]
   push:
     branches: [foundation/f4-runtime-audit]
     paths: ['vendor/gpui-pre-windows/src/platform.rs','scripts/audit/f4-vault-recents.ps1','vendor/gpui-pre-windows/src/picker.rs','vendor/gpui-pre-windows/src/dialog.rs','scripts/audit/lc02-correction/**','.github/workflows/f4-picker-windows.yml']
@@ -89,7 +89,7 @@ jobs:
             sleep 35
           done
   shipping:
-    if: inputs.controls != 'history' && inputs.controls != 'investigate'
+    if: inputs.controls != 'history' && inputs.controls != 'desktop-history' && inputs.controls != 'investigate'
     needs: package
     runs-on: windows-latest
     strategy:
@@ -148,7 +148,7 @@ jobs:
       fail-fast: false
       matrix:
         version: [prior, corrected]
-        probe: ${{ fromJSON(inputs.controls == 'history' && '["recent"]' || '["tiny-vaults","recent","cancel"]') }}
+        probe: ${{ fromJSON((inputs.controls == 'history' || inputs.controls == 'desktop-history') && '["recent"]' || '["tiny-vaults","recent","cancel"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -180,6 +180,10 @@ jobs:
             if($LASTEXITCODE){exit $LASTEXITCODE}
             python scripts/audit/lc02-correction/standard-stacks.py
             if($LASTEXITCODE){exit $LASTEXITCODE}
+          }
+          if('${{ inputs.controls }}' -eq 'desktop-history'){
+            ./scripts/audit/f4-vault-recents.ps1 -HostedDesktop
+            exit
           }
           python scripts/audit/lc02-correction/section-controls.py '${{ matrix.probe }}'
           if($LASTEXITCODE){exit $LASTEXITCODE}

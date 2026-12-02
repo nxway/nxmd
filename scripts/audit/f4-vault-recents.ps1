@@ -1,20 +1,31 @@
 # Runs inside the disposable nonadministrator account, using an exact packaged exe.
+param([switch]$HostedDesktop)
 . "$PSScriptRoot/f4-lab.ps1"
 . "$PSScriptRoot/f4-interaction.ps1"
 $prior=$wanted -eq '00c1a07bf666a1c7a60f827564259a11ec1e6a36'
 $nonce=[guid]::NewGuid().ToString('N')
-$first=(New-Item -ItemType Directory (Join-Path $root "vault A Ω $nonce")).FullName
-$second=(New-Item -ItemType Directory (Join-Path $root "vault B 東京 $nonce")).FullName
-foreach($vault in $first,$second){[IO.File]::WriteAllText((Join-Path $vault '00.md'),(Split-Path $vault -Leaf))}
 # A new noninteractive local profile can have no initialized Recent folder.
 # Resolve/create only this disposable user's known folder before taking the baseline.
 $who=[Security.Principal.WindowsIdentity]::GetCurrent()
-if($who.Name.Split('\')[-1] -notmatch '^f4lab[0-9a-f]{10}$'){throw 'Expected disposable account'}
+if($HostedDesktop){
+ if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -cne 'nxway/nxmd' -or $env:USERNAME -ine 'runneradmin'){throw 'Expected the disposable GitHub-hosted desktop'}
+} elseif($who.Name.Split('\')[-1] -notmatch '^f4lab[0-9a-f]{10}$'){throw 'Expected disposable account'}
+# Shell history policies can omit temporary paths. Choose unique directories in
+# this throwaway account's Documents folder for the desktop control.
+$fixture=if($HostedDesktop){
+ $documents=[Environment]::GetFolderPath('MyDocuments')
+ if(!$documents -or !$documents.StartsWith($env:USERPROFILE+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Expected own Documents folder'}
+ (New-Item -ItemType Directory -Path (Join-Path $documents "nxmd-f4-$nonce")).FullName
+}else{$root}
+$first=(New-Item -ItemType Directory (Join-Path $fixture "vault A Ω $nonce")).FullName
+$second=(New-Item -ItemType Directory (Join-Path $fixture "vault B 東京 $nonce")).FullName
+foreach($vault in $first,$second){[IO.File]::WriteAllText((Join-Path $vault '00.md'),(Split-Path $vault -Leaf))}
 $recentDir=Join-Path $env:APPDATA 'Microsoft/Windows/Recent'
 if(![IO.Path]::GetFullPath($recentDir).StartsWith($env:USERPROFILE+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid disposable Recent path'}
 $unverified=[Environment]::GetFolderPath('Recent','DoNotVerify')
 New-Item -ItemType Directory -Force $recentDir | Out-Null
 if([Environment]::GetFolderPath('Recent') -ne $recentDir){
+ if($HostedDesktop){throw 'Interactive account Recent folder differs, leaving settings intact'}
  Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -28,6 +39,7 @@ public static class AuditRecentFolder {
  if($hr -lt 0){throw "Initializing own disposable Recent folder failed: $hr"}
 }
 Event 'recent-folder-setup' @{sid=$who.User.Value;original=$unverified;expected=$recentDir;actual=[Environment]::GetFolderPath('Recent')}
+Event 'recent-desktop-context' @{hosted=[bool]$HostedDesktop;fixture=$fixture;explorer=@(Get-Process explorer -ErrorAction SilentlyContinue|Select-Object Id,SessionId);trackDocs=(Get-ItemPropertyValue 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Explorer/Advanced' 'Start_TrackDocs' -ErrorAction SilentlyContinue);noRecentDocs=(Get-ItemPropertyValue 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Policies/Explorer' 'NoRecentDocsHistory' -ErrorAction SilentlyContinue)}
 function Shell-History {
  $dir=[Environment]::GetFolderPath('Recent')
  if($dir -ne $recentDir -or !(Test-Path -LiteralPath $dir)){throw 'Disposable shell Recent folder unavailable'}
@@ -68,7 +80,7 @@ function Recent-Vaults([string]$a,[string]$b){
 # Calibrate the observation on a separate, unique fixture in this disposable SID.
 # This is an explicit test-driver write, recorded after the product observations.
 function Check-Observer {
- $marker=Join-Path $root "observer-$nonce.txt"
+ $marker=Join-Path $fixture "observer-$nonce.txt"
  [IO.File]::WriteAllText($marker,'shell observer positive control')
  Add-Type -TypeDefinition @'
 using System;
