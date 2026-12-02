@@ -6,7 +6,7 @@ on:
         description: Corrective validation controls
         type: choice
         default: full
-        options: [full, history]
+        options: [full, history, investigate]
   push:
     branches: [foundation/f4-runtime-audit]
     paths: ['vendor/gpui-pre-windows/src/platform.rs','scripts/audit/f4-vault-recents.ps1','vendor/gpui-pre-windows/src/picker.rs','vendor/gpui-pre-windows/src/dialog.rs','scripts/audit/lc02-correction/**','.github/workflows/f4-picker-windows.yml']
@@ -89,7 +89,7 @@ jobs:
             sleep 35
           done
   shipping:
-    if: inputs.controls != 'history'
+    if: inputs.controls != 'history' && inputs.controls != 'investigate'
     needs: package
     runs-on: windows-latest
     strategy:
@@ -140,6 +140,7 @@ jobs:
         with: {name: 'retained-candidate-${{ matrix.kind }}-${{ matrix.rep }}-${{ github.run_attempt }}', path: evidence/}
 
   shell-policy:
+    if: inputs.controls != 'investigate'
     needs: package
     runs-on: windows-latest
     permissions: {contents: read, actions: read}
@@ -186,3 +187,71 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: 'vault-history-${{ matrix.version }}-${{ matrix.probe }}-${{ github.run_attempt }}', path: evidence/}
+
+  investigate:
+    if: inputs.controls == 'investigate'
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 95
+    permissions: {contents: read, actions: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {kind: mixed, rep: 4}
+          - {kind: mixed, rep: 5}
+          - {kind: admin-owners, rep: 1}
+          - {kind: admin-owners, rep: 2}
+          - {kind: standard-owners, rep: 1}
+          - {kind: standard-owners, rep: 2}
+          - {kind: tiny-vaults, rep: 2}
+          - {kind: confirmed-folder, rep: 3}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.package.outputs.run }}
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          merge-multiple: true
+          path: package
+      - if: matrix.kind != 'mixed'
+        uses: ilammy/msvc-dev-cmd@v1
+      - shell: pwsh
+        run: |
+          $env:F4_LC_PACKAGE_SHA='${{ needs.package.outputs.sha }}'
+          $env:F4_LC_PACKAGE_HASH='74793c81e808b9c5b210d3af247eb68dfac699d521558478671df0d4f3df023f'
+          $env:F4_RESUMED_AUDIT='1'
+          if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Incorrect measured executable'}
+          $kind='${{ matrix.kind }}'
+          python scripts/audit/lc02-correction/switch-receipt.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          if($kind -ne 'mixed'){
+            cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+            python scripts/audit/lc02/observe-focus.py
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+            python scripts/audit/lc02-correction/standard-stacks.py
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+            if($kind -eq 'admin-owners'){
+              $env:F4_STANDARD_OWNER='1'
+              ./scripts/audit/lc02-correction/mixed-inventory.ps1 -Replicate ${{ matrix.rep }}
+            } else {
+              python scripts/audit/lc02-correction/standard-profile.py
+              if($LASTEXITCODE){exit $LASTEXITCODE}
+              if($kind -in 'confirmed-folder','tiny-vaults'){
+                if($kind -eq 'confirmed-folder'){
+                  python scripts/audit/lc02-correction/field-control.py
+                  if($LASTEXITCODE){exit $LASTEXITCODE}
+                }
+                python scripts/audit/lc02-correction/section-controls.py tiny-vaults
+                if($LASTEXITCODE){exit $LASTEXITCODE}
+              }
+              ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate ${{ matrix.rep }}
+            }
+          } else {
+            ./scripts/audit/f4-lifecycle.ps1 -Replicate ${{ matrix.rep }}
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'followup-${{ matrix.kind }}-${{ matrix.rep }}-${{ github.run_attempt }}', path: evidence/}
