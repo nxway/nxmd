@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 75
     env:
       CARGO_BUILD_JOBS: 3
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -39,11 +40,15 @@ jobs:
           (Get-FileHash ../package/nxmd.exe).Hash | Set-Content ../package/instrumented.sha256
       - shell: pwsh
         run: ./scripts/audit/phase-observe/queued.ps1
+      - shell: pwsh
+        if: always() && hashFiles('package/nxmd.exe') != ''
+        run: ./scripts/audit/phase-observe/clean-close.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: native-phases
           path: |
             evidence
+            clean-close
             package/commit.txt
             package/instrumented.sha256

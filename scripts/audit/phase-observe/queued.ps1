@@ -1,11 +1,5 @@
 $ErrorActionPreference='Stop'
-# Same verified diagnostic package controls as the other collector.
-$driver=[IO.File]::ReadAllText((Resolve-Path "$PSScriptRoot/../diagnostic/decision-native.ps1"))
-$start=$driver.IndexOf('$ErrorActionPreference')
-$stop=$driver.IndexOf("if("+ '$Mode' +" -eq 'rapid')")
-if($stop -le $start){throw 'Diagnostic setup missing'}
-# Evaluate the literal prelude from this checked-in diagnostic, then explicitly load the driver.
-. ([scriptblock]::Create($driver.Substring($start,$stop-$start).Replace('$PSScriptRoot/..',"$PSScriptRoot/..")))
+. "$PSScriptRoot/prepare.ps1"
 . $lab
 . "$tmp/audit/f4-interaction.ps1"
 Add-Type -TypeDefinition @'
