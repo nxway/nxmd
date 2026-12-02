@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 38
+Updated: 2026-12-02 · Revision 39
 
 **Your notes. Your files. Your machine.**
 
@@ -111,6 +111,8 @@ Use the accepted main as the base. Inspect the existing table branch and port on
 Exit: independent scoped acceptance, native Windows validation and authorized merge; no unrelated UI overhaul.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**Owner authorization · Open Vault Recent Documents correction.** On accepted picker candidate `00c1a07` and decision record `6c842bf`, apply FOS_DONTADDTORECENT only to the single, directory-only Windows Open Vault request. Retain portable recent vaults and all other native dialog policies. Test the prior and shipping candidate on disposable profiles and rerun the three frozen mixed W2 launches and standard-account NTFS control. The +8 handle threshold and independent acceptance gate remain in force. Both soaks remain withheld.
 
 **F4-LC-02 named Common Controls directory accumulation · independent PASS · CLOSED on `00c1a07bf666a1c7a60f827564259a11ec1e6a36`.** Across 80 measured standard-account selections on the exact shipping executables, the prior package rose from 10 to 91 matching directory handles. The corrected package held ten at all eleven checkpoints. The two-owner diagnostic verified bounded admission, independent modal owners, cancellation and balanced STA shutdown. [Independent report](docs/f4-lc02-independent.md) · [Paired shipping receipts](https://github.com/nxway/nxmd/actions/runs/46935816092) · [Fixed-vault and multi-owner controls](https://github.com/nxway/nxmd/actions/runs/46936028399)
 
@@ -316,3 +318,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 36 | Submitted bounded picker ownership on `00c1a07`; recorded corrected named-directory behavior and reproducible standard-token Section growth on both backends. F4-LC-02 remains open and W2 remains blocked. |
 | 2026-12-02 | 37 | Authorized independent named-directory acceptance and one bounded standard-account Section investigation. F4 remains BLOCKED. |
 | 2026-12-02 | 38 | Closed the original F4-LC-02 directory finding after independent acceptance. Documented a supported folder-picker option for the separate W2 Section failure and requested owner approval. |
+| 2026-12-02 | 39 | Owner authorized the bounded Open Vault correction and frozen W2 retest. |
