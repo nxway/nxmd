@@ -36,6 +36,10 @@ jobs:
           Copy-Item target/release/nxmd.exe ../package/
           (git rev-parse HEAD).Trim() | Set-Content ../package/commit.txt
           (Get-FileHash ../package/nxmd.exe).Hash | Set-Content ../package/instrumented.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: queue-observer-executable
+          path: package
       - shell: pwsh
         run: ./scripts/audit/queue-order/collect.ps1
       - uses: actions/upload-artifact@v4
@@ -46,3 +50,19 @@ jobs:
             evidence
             package/commit.txt
             package/instrumented.sha256
+  natural:
+    if: always() && !cancelled()
+    needs: focused
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: queue-observer-executable, path: package}
+      - shell: pwsh
+        run: ./scripts/audit/diagnostic/decision-native.ps1 rapid
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: natural-both-loops
+          path: evidence

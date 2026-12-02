@@ -28,3 +28,23 @@ s=s.replace(a,'''                        if matches!(msg.message,0x100..=0x102) 
                         }
 '''+a)
 p.write_text(s,encoding="utf-8")
+# For the alignment control only, allow the driver to queue the two normal
+# commands just after the real filtered loop translates the printable key.
+s=p.read_text(encoding="utf-8")
+a="                            _ = unsafe { TranslateMessage(msg) };"
+assert s.count(a)==1
+p.write_text(s.replace(a,a+'''
+                            if msg.message==0x100 && msg.wParam.0==81 {
+                                if let Some(dir)=std::env::var_os("RS_GATE") {
+                                    let dir=std::path::PathBuf::from(dir);
+                                    if dir.join("align").is_file() {
+                                        rslog(format_args!("filtered translated q"));
+                                        std::fs::write(dir.join("translated"),"q").unwrap();
+                                        let wait=std::time::Instant::now();
+                                        while !dir.join("commands").is_file() && wait.elapsed()<std::time::Duration::from_secs(3) {
+                                            std::thread::sleep(std::time::Duration::from_millis(1));
+                                        }
+                                        rslog(format_args!("commands queued={}",dir.join("commands").is_file()));
+                                    }
+                                }
+                            }'''),encoding='utf-8')

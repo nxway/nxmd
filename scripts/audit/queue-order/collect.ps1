@@ -14,12 +14,19 @@ try{
  Open-App $v @('01.md');Copy-All $text
  Wait-Until {(Read-SmokeSnapshot $env:RS_TRACE) -match 'state end .*len=4194304 start=4194304 end=4194304'} 'EOD baseline'
  [Windows.Forms.Clipboard]::SetText('unpublished')
+ # The preceding native End and key-ups must have drained for q to be
+ # the first key received in the observed foreground-task window.
+ Start-Sleep -Seconds 1
+ [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'align'),'1')
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'armed'),'1')
  Wait-Until {(Test-Path (Join-Path $env:RS_GATE 'ready'))} 'one foreground task paused'
- foreach($k in @('^{END}','q','+{LEFT}','^c')){
+ Event 'key-submit' 'q';Key 'q';Event 'key-return' 'q'
+ [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'sent'),'1')
+ Wait-Until {(Test-Path (Join-Path $env:RS_GATE 'translated'))} 'q translated by filtered loop'
+ foreach($k in @('+{LEFT}','^c')){
   Event 'key-submit' $k;Key $k;Event 'key-return' $k
  }
- [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'sent'),'1')
+ [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'commands'),'1')
  Wait-Until {Test-ClipboardText 'q'} 'original exact q oracle after foreground backlog'
  Wait-Until {(Read-SmokeSnapshot $path) -ceq ($text+'q')} 'appended q autosave'
  Key '^z';Wait-Until {(Read-SmokeSnapshot $path) -ceq $text} 'Undo autosave'
