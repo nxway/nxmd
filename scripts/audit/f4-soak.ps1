@@ -43,6 +43,9 @@ try{
  $scale=if($Qualification){0.01}else{1}
  $blocks=if($Qualification){1}else{8}
  if(!$Qualification){Pause-Audit 120}
+ Close-App
+ Start-RetainedSession $v $tabs 9 'soak-preflight'
+ if(!$Qualification){Pause-Audit 120}
  $baseline=Get-State $v $tabs 9 'warm'
  Inventory 'warm'
  $sam=Sample 'W6' 15500 5
@@ -78,5 +81,7 @@ try{
  }
  Event 'soak-end' @{elapsed=$clock.Elapsed.TotalSeconds;blocks=$blocks;qualification=[bool]$Qualification}
  Close-App
- if(!$sam.WaitForExit(15000)){throw 'Sampler persisted after exit'}
+ if(!$sam.WaitForExit(15000) -or $sam.ExitCode){throw 'Soak sampler did not exit successfully'}
+ Start-RetainedSession $v $tabs 9 'soak-final-restart'
+ Close-App
 }finally{Capture-Lab}

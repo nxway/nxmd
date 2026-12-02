@@ -55,7 +55,9 @@ function Get-State([string]$vault,[string[]]$tabs,[int]$active,[string]$tag,[int
  $snap=@{id=$app.Id;start=$app.StartTime.ToUniversalTime().ToString('o');vault=$state.vault;tabs=$state.tabs;active=$active;note_hashes=$notes;hwnds=$windows;drafts=@(Get-ChildItem $profile -Filter draft.json -Recurse | ForEach-Object {(Get-FileHash $_.FullName).Hash});handles=$app.HandleCount;threads=$app.Threads.Count;private=$app.PrivateMemorySize64;working_set=$app.WorkingSet64}
  Event "state-$tag" $snap
  if($windows -ne 1){throw "Unexpected visible child HWND count $windows at $tag"}
- return ($snap|Select-Object id,start,vault,tabs,active,note_hashes,hwnds,drafts|ConvertTo-Json -Compress)
+ $identity=[ordered]@{}
+ foreach($field in 'id','start','vault','tabs','active','note_hashes','hwnds','drafts'){$identity[$field]=$snap[$field]}
+ return ($identity|ConvertTo-Json -Compress)
 }
 function Pause-Audit([int]$seconds){
  $clock=[Diagnostics.Stopwatch]::StartNew()
@@ -74,4 +76,17 @@ function Edit-Cycle([string]$vault,[int]$row,[string]$name){
  Key 'x';Save-Exact $path ($source+'x')
  Key '^z';Save-Exact $path $source
  Close-Tab
+}
+
+# Launch the existing installation, leaving its portable session intact.
+function Start-RetainedSession([string]$vault,[string[]]$tabs,[int]$active,[string]$tag,[int]$draftCount=0) {
+ $before=Current
+ if($before.vault -ne [NativeSmoke]::LongPath($vault) -or $before.active -ne $active -or ($before.tabs -join '|') -cne ($tabs -join '|')){throw "Persisted restart checkpoint differs at $tag"}
+ $script:app=Start-Process $exe -WorkingDirectory $root -PassThru
+ Wait-Until {$app.Refresh(); $app.MainWindowHandle -ne 0} 'retained restart window'
+ [void][NativeSmoke]::SetForegroundWindow($app.MainWindowHandle)
+ Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $app.MainWindowHandle} 'retained restart focus'
+ Copy-All ([IO.File]::ReadAllText((Join-Path $vault $tabs[$active])))
+ $signature=Get-State $vault $tabs $active $tag $draftCount
+ Event 'restart-without-reseed' @{tag=$tag;state=($signature|ConvertFrom-Json)}
 }

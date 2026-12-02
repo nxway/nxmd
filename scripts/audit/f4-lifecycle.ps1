@@ -49,5 +49,5 @@ try{
  }
  Close-App
  if(!$sam.WaitForExit(7000)){throw 'Sampler persisted across process exit'}
- foreach($i in 1..$(if($Qualification){1}else{10})){Open-App $v @('00.md'); Copy-All 'stable owner'; Close-App}
+ foreach($i in 1..$(if($Qualification){1}else{10})){Start-RetainedSession $v @('00.md') 0 "restart-$i" 1; Close-App}
 }finally{Capture-Lab}
