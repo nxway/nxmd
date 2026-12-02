@@ -19,7 +19,8 @@ function Untraced-Control {
 try{
  Guard
  if($Replicate%2){Untraced-Control}
- $tool=Start-PortableMonitor $dir $results
+ $config = if ($env:F4_RESUMED_AUDIT) { Join-Path $PSScriptRoot 'f4-process-name.pmc' }
+ $tool=Start-PortableMonitor $dir $results $config
  if(!$tool){throw 'Required supplemental capture unavailable'}
  try{
     $env:TEMP=$test;$env:TMP=$test

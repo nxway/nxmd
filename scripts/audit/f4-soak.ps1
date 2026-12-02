@@ -45,10 +45,10 @@ try{
  if(!$Qualification){Pause-Audit 120}
  Close-App
  Start-RetainedSession $v $tabs 9 'soak-preflight'
+ $sam=Sample 'W6' 15500 5
  if(!$Qualification){Pause-Audit 120}
  $baseline=Get-State $v $tabs 9 'warm'
  Inventory 'warm'
- $sam=Sample 'W6' 15500 5
  $clock=[Diagnostics.Stopwatch]::StartNew()
  for($b=1;$b -le $blocks;$b++){
    $zero=($b-1)*1800*$scale
@@ -63,11 +63,26 @@ try{
    }while($clock.Elapsed.TotalSeconds -lt $zero+1200*$scale)
    if($b -in 2,6 -or $Qualification){
     Click-Row 10 $scratch
+    $original=[Text.Encoding]::UTF8.GetString($initialBytes)
+    Copy-All $original
     $changed=[byte[]]$initialBytes.Clone();$changed[0]=[byte][char]'X'
     [IO.File]::WriteAllBytes($p,$changed);Start-Sleep -Seconds 3
-    Key '^s';Close-Tab
+    Key 'x';Key '^s';Key '^w'
+    Wait-Until {
+      $j=Get-ChildItem $profile -Filter draft.json -Recurse|Select-Object -First 1
+      $j -and ((Read-SmokeSnapshot $j.FullName)|ConvertFrom-Json).draft.text -ceq ($original+'x')
+    } 'soak conflict durable draft'
+    $snapshot=Current
+    if($snapshot.tabs[$snapshot.active] -cne $scratch -or $snapshot.tabs.Count -ne 11){throw 'Dirty conflict close was not vetoed'}
     if(![Linq.Enumerable]::SequenceEqual([byte[]][IO.File]::ReadAllBytes($p),[byte[]]$changed)){throw 'Conflict lost external version'}
-    [IO.File]::WriteAllBytes($p,$initialBytes);Event 'soak-conflict-preserved' $b
+    $journal=Get-ChildItem $profile -Filter draft.json -Recurse|Select-Object -First 1
+    $receipt=(Read-SmokeSnapshot $journal.FullName)|ConvertFrom-Json
+    Event 'soak-conflict-preserved' @{block=$b;external=(Get-FileHash $p).Hash;slot=$journal.Directory.Name;generation=$receipt.draft.generation;draft_hash=$receipt.text_sha256}
+    [IO.File]::WriteAllBytes($p,$initialBytes)
+    Save-Exact $p ($original+'x');Key '^z';Save-Exact $p $original
+    Close-Tab
+    Wait-Until {@(Get-ChildItem $profile -Filter draft.json -Recurse).Count -eq 0} 'soak conflict retired'
+
    }
    Event 'soak-media' @{block=$b;edits=$cycles}
    do{

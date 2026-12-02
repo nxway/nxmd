@@ -15,11 +15,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for id in 46835348594 46835655810; do
+          for id in 46835348594 46835655810 46837246079; do
             while true; do
               read -r state result < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '[.status,(.conclusion // "pending")]|@tsv')
               if [[ "$state" == completed ]]; then
-                [[ "$result" == success ]] || { echo "Prior control $id ended $result"; exit 1; }
+                if [[ "$id" == 46835348594 ]]; then
+                  # These 15 exact non-trace jobs remain authoritative. All replacement
+                  # trace jobs below must pass, including the two uncertainty replicates.
+                  gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" > jobs.json
+                  python - <<'PYTHON'
+          import json
+          jobs={j['name']:j['conclusion'] for j in json.load(open('jobs.json'))['jobs']}
+          required={f'{name} ({rep})' for rep in (1,2,3) for name in ('W0','foreground')}
+          required.update(f'W1 ({rep}, {count})' for rep in (1,2,3) for count in (250,1000,10000))
+          assert all(jobs.get(name)=='success' for name in required),jobs
+          PYTHON
+                else
+                  [[ "$result" == success ]] || { echo "Prior control $id ended $result"; exit 1; }
+                fi
                 break
               fi
               sleep 45

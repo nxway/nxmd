@@ -43,7 +43,12 @@ function Switch-Vault([string]$vault,[switch]$cancel){
 }
 function Save-Exact([string]$path,[string]$text){
  Key '^s'
- Wait-Until {(Read-SmokeSnapshot $path) -ceq $text} "saved exact bytes $path"
+ if ($env:F4_RESUMED_AUDIT) {
+   $digest=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($text)))
+   Wait-Until {(Read-SmokeSnapshot $path -Hash) -ceq $digest} "saved exact UTF-8 bytes $path"
+ } else {
+   Wait-Until {(Read-SmokeSnapshot $path) -ceq $text} "saved exact bytes $path"
+ }
 }
 function Get-State([string]$vault,[string[]]$tabs,[int]$active,[string]$tag,[int]$draftCount=0) {
  $state=Current
