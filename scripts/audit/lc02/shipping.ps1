@@ -15,7 +15,20 @@ try{
  try{
   [void][NativeSmoke]::SetForegroundWindow($primary)
   Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $primary} 'shipping trace focus after starting monitor'
-  foreach($i in 1..4){Switch-Vault $b;Switch-Vault $v;Switch-Vault $v -cancel}
+  # This stack capture issues the next request only after the host callback.
+  # The original rapid observer and all its failed receipts remain separate.
+  function Confirm-Callback([int]$expected){
+   Wait-Until {
+    $count=@(Get-ChildItem "$appDir/data/logs" -Filter '*.log' | Select-String -SimpleMatch 'dialog open-vault completed').Count
+    $count -eq $expected
+   } 'host picker callback'
+  }
+  $ordinal=0
+  foreach($i in 1..4){
+   Switch-Vault $b;Confirm-Callback (++$ordinal)
+   Switch-Vault $v;Confirm-Callback (++$ordinal)
+   Switch-Vault $v -cancel;Confirm-Callback (++$ordinal)
+  }
  }finally{
   Invoke-MonitorCommand $monitor '/Terminate' 40
   $pml=Join-Path $root 'fixture.pml'
