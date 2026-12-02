@@ -1,0 +1,45 @@
+name: Independent Windows posted-input progress
+on:
+  push:
+    branches: [acceptance/f4-integrated-p1]
+    paths: ['.github/workflows/f4-posted-progress.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  progress:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+          path: subject
+      - uses: actions/checkout@v4
+        with:
+          ref: 0529bfb8441d136999e68aa45bee0b6e7bc2df6e
+          path: subject/witness
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829068
+          artifact-ids: 15576800611
+          merge-multiple: true
+          path: subject/witness/package
+      - shell: pwsh
+        working-directory: subject
+        run: |
+          if ((Get-FileHash witness/package/nxmd.exe).Hash -ne 'd170db6870dd1da3b6e5c63e245a36a7d061ca9e06df8accde5d62311d719178') {throw 'Wrong diagnostic executable'}
+          $env:GITHUB_SHA=(git rev-parse HEAD).Trim()
+          python scripts/audit/dispatch/prepare.py aligned
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/independent/posted.py prepare
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location witness
+          ./scripts/audit/queue-packet/collect.ps1
+          Pop-Location
+          python ../scripts/audit/independent/posted.py verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finite-posted-backlog
+          path: subject/witness/evidence/
