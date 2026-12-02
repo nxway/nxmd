@@ -1,4 +1,4 @@
-param([int]$Replicate,[switch]$Child,[string]$Lab)
+param([int]$Replicate,[switch]$Child,[string]$Lab,[switch]$ReviewOnly)
 $ErrorActionPreference='Stop'
 if ($Child) {
  Set-Location $PSScriptRoot/../..
@@ -8,7 +8,7 @@ if ($Child) {
  try{
   [IO.File]::WriteAllText("$Lab/token.json",(@{elevated=$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator);user=$principal.Identity.Name;session=(Get-Process -Id $PID).SessionId;volume=(Get-Volume -DriveLetter C).FileSystem} | ConvertTo-Json))
   if($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) -or (Get-Volume -DriveLetter C).FileSystem -ne 'NTFS'){throw 'Standard-token NTFS condition unavailable'}
-  & "$PSScriptRoot/f4-lifecycle.ps1" -Replicate $Replicate
+  if($ReviewOnly){& "$PSScriptRoot/f4-lifecycle-attribution.ps1" -Case review -Replicate $Replicate}else{& "$PSScriptRoot/f4-lifecycle.ps1" -Replicate $Replicate}
   Set-Content "$Lab/completion.txt" 'passed'
  }catch{Set-Content "$Lab/completion.txt" $_.ToString();exit 1}
  exit 0
@@ -27,6 +27,7 @@ try{
  $credential=[pscredential]::new(("$env:COMPUTERNAME\$name"),$secret)
  $childPath=Join-Path $kit.FullName 'scripts/audit/f4-standard-lifecycle.ps1'
  $arguments='-NoProfile -File "{0}" -Child -Lab "{1}" -Replicate {2}' -f $childPath,$Lab,$Replicate
+ if($ReviewOnly){$arguments+=' -ReviewOnly'}
  $worker=Start-Process (Get-Command pwsh).Source -Credential $credential -LoadUserProfile -ArgumentList $arguments -WorkingDirectory $kit.FullName -PassThru
  $clock=[Diagnostics.Stopwatch]::StartNew()
  while(!(Test-Path "$Lab/completion.txt")){

@@ -36,6 +36,26 @@ public static class F4Map {
   public IntPtr Base,AllocationBase;public uint AllocationProtect;public ushort Partition;
   public UIntPtr Size;public uint State,Protect,Type;
  }
+ public delegate bool Each(IntPtr handle,IntPtr arg);
+ [DllImport("user32.dll")] static extern bool EnumWindows(Each each,IntPtr arg);
+ [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent,Each each,IntPtr arg);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd,System.Text.StringBuilder text,int capacity);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+ public class WindowInfo {public long Hwnd,Parent;public bool Visible;public string Class;}
+ public static List<WindowInfo> Windows(uint pid) {
+  var rows=new List<WindowInfo>();
+  Action<IntPtr,long> add=(hw,parent)=>{
+   var text=new System.Text.StringBuilder(256);GetClassName(hw,text,text.Capacity);
+   rows.Add(new WindowInfo{Hwnd=hw.ToInt64(),Parent=parent,Class=text.ToString(),Visible=IsWindowVisible(hw)});
+  };
+  EnumWindows((hw,arg)=>{
+   GetWindowThreadProcessId(hw,out var p);if(p!=pid)return true;
+   add(hw,0);EnumChildWindows(hw,(child,ignored)=>{GetWindowThreadProcessId(child,out var c);if(c==pid)add(child,hw.ToInt64());return true;},IntPtr.Zero);
+   return true;
+  },IntPtr.Zero);
+  return rows;
+ }
  public class Entry {public long Base,AllocationBase,Bytes;public uint Type,Protect;}
  [DllImport("kernel32.dll",SetLastError=true)] static extern UIntPtr VirtualQueryEx(IntPtr handle,IntPtr address,out Mbi info,UIntPtr length);
  public static List<Entry> Query(IntPtr handle) {
@@ -80,6 +100,7 @@ if(!$tool){
 }
 function Map([string]$tag){
  $app.Refresh()
+ [F4Map]::Windows($app.Id)|Export-Csv (Join-Path $results "windows-$tag.csv") -NoTypeInformation
  [F4Map]::Query($app.Handle)|Export-Csv (Join-Path $results "memory-$tag.csv") -NoTypeInformation
  if($tool){& $tool.Source -accepteula -nobanner -s -p $app.Id *> (Join-Path $results "handles-$tag.txt")}
  Event 'map' @{tag=$tag;pid=$app.Id;private=$app.PrivateMemorySize64;handles=$app.HandleCount;tool=[bool]$tool}

@@ -1,4 +1,4 @@
-name: F4 disposable standard-account NTFS lifecycle confirmation
+name: F4 standard-account NTFS recovery-window isolation
 on:
   push:
     branches: [foundation/f4-runtime-audit]
@@ -25,10 +25,10 @@ jobs:
           path: package
       - shell: pwsh
         run: |
-          ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate ${{ matrix.rep }}
+          ./scripts/audit/f4-standard-lifecycle.ps1 -ReviewOnly -Replicate ${{ matrix.rep }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: standard-NTFS-${{ matrix.rep }}-${{ github.run_attempt }}
+          name: standard-review-${{ matrix.rep }}-${{ github.run_attempt }}
           path: evidence/
           retention-days: 90
