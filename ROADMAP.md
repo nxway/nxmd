@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 22
+Updated: 2026-12-02 · Revision 23
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · F4-RS-01 (P1) | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · F4-RS-01 and F4-IN-01 (P1) | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -123,6 +123,8 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **Diagnostic decision gate · F4-RS-01 remains P1 and BLOCKED.** The owner authorized diagnosis and architectural assessment on `a19029a12aee6ec1cb555490b50f0fb41e3868fe`. Warm native publication rebuilt 171,195 rows with 19 visible. A tail edit reused all intrinsic measurements but reallocated widths for 28,532 tables. Proposed correction for approval is reuse of unchanged immutable layout blocks with exact document extents. [Decision report, measurements and acceptance criteria](docs/f4-rs01-decision.md)
 
 **F4-IN-01 · P1 · Windows rapid input can replace the wrong byte.** On the same SHA, run End, type `q`, Shift+Left, Copy under the approved distinct 4 MiB workload. A production-path trace recorded Shift+Left selecting the previous period before printable text delivery. The host then autosaved the replacement. Sixteen state-acknowledged controls passed. This blocks F4 independently of latency. Require the original rapid oracle, correct event order under backlog, exact saved bytes and Undo on a corrective package. [Rapid evidence and control](https://github.com/nxway/nxmd/actions/runs/46777554943)
+
+**Owner authorization · 2026-12-02 · bounded layout-block correction.** On decision record `eece5868a44688d14213533992ca07f9944f72b8`, the owner authorized implementation of unchanged immutable layout-block reuse across frames with exact global row/byte/height extents, within [the engineering decision boundary](docs/f4-rs01-decision.md). The production baseline for the correction is `a19029a12aee6ec1cb555490b50f0fb41e3868fe`. Maintain one source model, revision-bound publication, context-sensitive invalidation, old/new reveal invalidation, coherent table geometry, safe suffix recomputation and full-rebuild fallback; verify eager-reference equivalence and retirement. No approximate extents, full viewport virtualization, unbounded global cache or unrelated architecture change is authorized. The owner separately authorized focused F4-IN-01 diagnosis and disposable experiments only; a concrete production Windows backend patch requires subsequent explicit approval after a failing two-loop trace or deterministic dispatcher reproduction. B08 remains P2 backlog; session redesign is not authorized. Keep the original rapid oracle, all frozen budgets and watchdogs. Use focused native checks before the integrated corrective matrix. Both P1s remain open, F4 remains BLOCKED, W2–W6 remain withheld, and F5 remains PLANNED. This record establishes scope only; no implementation, tests, or acceptance are asserted.
 
 
 
@@ -251,3 +253,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 20 | Approved bounded glyph ownership and collector correction against e691f82 before implementation. |
 | 2026-12-01 | 21 | Recorded measured glyph sharing, successful owner retirement and the remaining distinct-content failures on a19029a. F4 stays BLOCKED. |
 | 2026-12-02 | 22 | Recorded scoped F4-RS-01 diagnosis, native rapid input finding F4-IN-01 and session backlog item B08. Proposed layout scope awaits owner approval. |
+| 2026-12-02 | 23 | Owner authorized exact immutable layout-block reuse and bounded input-order diagnosis. Production input correction and B08 changes require separate authorization. Both P1 findings remain open. |
