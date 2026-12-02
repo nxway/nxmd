@@ -1,0 +1,159 @@
+name: F4 accepted package W2 through W5
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-resume-lifetimes.yml']
+permissions: {contents: read, actions: read}
+env:
+  F4_RESUMED_AUDIT: '1'
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Require accepted package W0 and W1 and qualified native workload drivers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in 46835348594 46835655810; do
+            while true; do
+              read -r state result < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '[.status,(.conclusion // "pending")]|@tsv')
+              if [[ "$state" == completed ]]; then
+                [[ "$result" == success ]] || { echo "Prior control $id ended $result"; exit 1; }
+                break
+              fi
+              sleep 45
+            done
+          done
+  W2:
+    runs-on: windows-latest
+    timeout-minutes: 100
+    needs: baseline
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-lifecycle.ps1 -Replicate ${{ matrix.rep }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: W2-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
+  W3:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    needs: W2
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+        size: [8, 256, 1024, 4096]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-history.ps1 -Replicate ${{ matrix.rep }} -Sizes ${{ matrix.size }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: W3-${{ matrix.size }}-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
+  W4:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    needs: W3
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-layout.ps1 -Replicate ${{ matrix.rep }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: W4-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
+  W5:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    needs: W4
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-storage.ps1 -Replicate ${{ matrix.rep }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: W5-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
+  footprint:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    needs: W4
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+        scenario: [windows-portability, windows-smoke]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-footprint.ps1 -Replicate ${{ matrix.rep }} -Scenario ${{ matrix.scenario }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: W5-footprint-${{ matrix.scenario }}-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90

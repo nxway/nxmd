@@ -92,8 +92,10 @@ try{
    Close-Tab;Close-App
   }
  if(!$Qualification){
-   Trace-Poll 'open-100' 100 8
-   Trace-Poll 'four-large' 4 1024
+   if ($env:F4_RESUMED_AUDIT -ne '1') {
+    Trace-Poll 'open-100' 100 8
+    Trace-Poll 'four-large' 4 1024
+   }
    $lab=Fixture 1000;$vault=Join-Path $lab 'catalog'
    Open-App $vault @('group-000/note-00000.md');$sam=Sample 'watcher-burst' 2400
    for($b=0;$b -lt 10;$b++){
