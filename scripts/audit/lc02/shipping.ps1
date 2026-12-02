@@ -13,6 +13,8 @@ try{
  $monitor=Start-PortableMonitor $root $results "$PSScriptRoot/nxmd-sxs.pmc"
  if(!$monitor){throw 'Capture unavailable'}
  try{
+  [void][NativeSmoke]::SetForegroundWindow($primary)
+  Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $primary} 'shipping trace focus after starting monitor'
   foreach($i in 1..4){Switch-Vault $b;Switch-Vault $v;Switch-Vault $v -cancel}
  }finally{
   Invoke-MonitorCommand $monitor '/Terminate' 40
