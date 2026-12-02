@@ -34,7 +34,11 @@ impl Drop for WindowsWindowInner {
 
 ''')
 insert(w, '        register_drag_drop(&this)?;', '        lc_trace(hwnd, format_args!("register-target"));\n')
-insert(w, '        self.0.dialog_owner.close();', '        lc_trace(self.0.hwnd, format_args!("platform-drop strong={}", Rc::strong_count(&self.0)));\n')
+p = Path(w)
+entry = 'impl Drop for WindowsWindow {\n    fn drop(&mut self) {'
+s = p.read_text(encoding='utf-8')
+assert s.count(entry) == 1
+p.write_text(s.replace(entry, entry+'\n        lc_trace(self.0.hwnd, format_args!("platform-drop strong={}", Rc::strong_count(&self.0)));'), encoding='utf-8')
 insert(w, '                this.dialog_owner.when_idle().await;', '                lc_trace(this.hwnd, format_args!("teardown-enter"));\n')
 insert(w, '        inner.handle_msg(hwnd, msg, wparam, lparam)', '''
         if matches!(msg, WM_CLOSE | WM_DESTROY | WM_NCDESTROY) {
@@ -44,7 +48,7 @@ insert(w, '        inner.handle_msg(hwnd, msg, wparam, lparam)', '''
 # Record the real result while preserving error handling on either backend.
 p = Path(w)
 s = p.read_text(encoding='utf-8')
-for handle in ('handle', 'self.hwnd'):
+for handle in ('handle', 'hwnd'):
     call = f'RevokeDragDrop({handle})'
     if call in s:
         s = s.replace(call, call + f'.inspect(|_| lc_trace({handle}, format_args!("revoke-ok"))).inspect_err(|e| lc_trace({handle}, format_args!("revoke-error {{e:?}}")))')

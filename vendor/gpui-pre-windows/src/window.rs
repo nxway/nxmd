@@ -95,6 +95,8 @@ pub struct WindowsWindowState {
 
 pub(crate) struct WindowsWindowInner {
     hwnd: HWND,
+    // An opened window owns its OLE registration until WM_DESTROY.
+    drop_target_registered: Cell<bool>,
     pub(crate) dialog_owner: Rc<crate::dialog::DialogOwner>,
     drop_target_helper: IDropTargetHelper,
     pub(crate) state: WindowsWindowState,
@@ -286,6 +288,7 @@ impl WindowsWindowInner {
 
         Ok(Rc::new(Self {
             hwnd,
+            drop_target_registered: Cell::new(false),
             dialog_owner: crate::dialog::DialogOwner::new(hwnd),
             drop_target_helper: context.drop_target_helper.clone(),
             state,
@@ -572,6 +575,7 @@ impl WindowsWindow {
         let this = this.unwrap();
 
         register_drag_drop(&this)?;
+        this.drop_target_registered.set(true);
         set_non_rude_hwnd(hwnd, true);
         configure_dwm_dark_mode(hwnd, appearance);
         this.state.border_offset.update(hwnd)?;
@@ -612,6 +616,10 @@ impl rwh::HasDisplayHandle for WindowsWindow {
 
 impl Drop for WindowsWindow {
     fn drop(&mut self) {
+        // DefWindowProc may already have destroyed the native window.
+        if !self.0.drop_target_registered.get() {
+            return;
+        }
         self.0.dialog_owner.close();
         unsafe { ShowWindowAsync(self.0.hwnd, SW_HIDE).ok().log_err() };
         // `DestroyWindow` below sends `WM_SHOWWINDOW`; without a callback the
@@ -623,10 +631,9 @@ impl Drop for WindowsWindow {
             .executor
             .spawn(async move {
                 this.dialog_owner.when_idle().await;
-                let handle = this.hwnd;
-                unsafe {
-                    RevokeDragDrop(handle).log_err();
-                    DestroyWindow(handle).log_err();
+                // A native close may also have arrived while a dialog was active.
+                if this.drop_target_registered.get() {
+                    unsafe { DestroyWindow(this.hwnd).log_err() };
                 }
             })
             .detach();
@@ -1471,6 +1478,11 @@ unsafe extern "system" fn window_procedure(
     }
     let inner = unsafe { &*ptr };
     let result = if let Some(inner) = inner.upgrade() {
+        if msg == WM_DESTROY && inner.drop_target_registered.replace(false) {
+            // OLE holds a strong reference to the drop target and its renderer.
+            // Revoke while this HWND is valid, before the close callback can drop GPUI's owner.
+            unsafe { RevokeDragDrop(hwnd).log_err() };
+        }
         if msg == WM_NCDESTROY {
             inner.dialog_owner.close();
         }

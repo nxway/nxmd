@@ -7,8 +7,14 @@ permissions: {contents: read}
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: {backend: [original, corrected]}
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - if: matrix.backend == 'original'
+        run: git checkout ad24c14e5d4cad080c8ae57bc89b947b3d6c3250 -- vendor/gpui-pre-windows
       - uses: dtolnay/rust-toolchain@stable
       - shell: pwsh
         run: |
@@ -23,17 +29,17 @@ jobs:
           Get-FileHash diagnostic/nxmd.exe | Format-List | Out-String | Set-Content diagnostic/SHA256.txt
           git diff | Set-Content diagnostic/instrumentation.diff
       - uses: actions/upload-artifact@v4
-        with: {name: lc01-diagnostic, path: diagnostic/}
+        with: {name: 'lc01-diagnostic-${{ matrix.backend }}', path: diagnostic/}
   trace:
     needs: build
     runs-on: windows-latest
     strategy:
       fail-fast: false
-      matrix: {kind: [plain, disk, review]}
+      matrix: {kind: [plain, disk, review], backend: [original, corrected]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: lc01-diagnostic, path: diagnostic}
+        with: {name: 'lc01-diagnostic-${{ matrix.backend }}', path: diagnostic}
       - shell: pwsh
         run: |
           New-Item -Type Directory -Force evidence | Out-Null
@@ -55,4 +61,4 @@ jobs:
           }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: 'lc01-owner-${{ matrix.kind }}', path: evidence/}
+        with: {name: 'lc01-owner-${{ matrix.backend }}-${{ matrix.kind }}', path: evidence/}

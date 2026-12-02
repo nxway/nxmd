@@ -21,13 +21,13 @@ function Until([scriptblock]$test){
  do{if(&$test){return};Start-Sleep -Milliseconds 50}while($clock.Elapsed.TotalSeconds -lt 15 -and !$app.HasExited)
  throw 'Standalone GPUI window control timed out'
 }
+$env:F4_LC_REQUEST=Join-Path $PWD 'diagnostic/create-child'
 $app=Start-Process ./diagnostic/plain.exe -PassThru
 try{
  Until {(Window 'LC parent') -ne 0}
  $parent=Window 'LC parent'
  foreach($n in 1..21){
-  # Native click at client (40,40) on the full-window surface.
-  foreach($m in 0x200,0x201,0x202){[void][PlainWin]::PostMessage($parent,$m,[int]($m -eq 0x201),0x00280028)}
+  [IO.File]::WriteAllText($env:F4_LC_REQUEST,[string]$n)
   Until {(Window 'LC child') -ne 0}
   $child=Window 'LC child'
   Start-Sleep -Milliseconds 250
