@@ -58,7 +58,10 @@ function Focus($hw){
  Await {[WindowsIA]::GetForegroundWindow() -eq $hw} "focused $hw"
 }
 function Modal($owner){
- Await {[WindowsIA]::Find($app.Id,'',$owner) -ne 0} "modal of $owner"
+ Await {
+  $found=[WindowsIA]::Find($app.Id,'',$owner)
+  $found -ne 0 -and [WindowsIA]::GetDlgItem($found,1) -ne 0
+ } "modal of $owner"
  return [WindowsIA]::Find($app.Id,'',$owner)
 }
 function Confirm($dlg){

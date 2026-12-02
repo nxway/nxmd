@@ -218,7 +218,10 @@ thread_local! {
 
 // Close the current interface. Other shell windows on a persistent STA may
 // belong to a prior request (for example a "Location is not available" alert).
-use windows::Win32::UI::Shell::IFileDialog;
+use windows::{
+    Win32::{System::Ole::IOleWindow, UI::Shell::IFileDialog},
+    core::Interface,
+};
 thread_local! {
     static ACTIVE_PICKER: RefCell<Option<IFileDialog>> = const { RefCell::new(None) };
 }
@@ -262,7 +265,16 @@ unsafe extern "system" fn cancel_dialog(_: HWND, _: u32, timer: usize, _: u32) {
         if picker {
             let active = ACTIVE_PICKER.with(|slot| slot.borrow().clone());
             if let Some(dialog) = active {
-                unsafe { dialog.Close(HRESULT::from_win32(ERROR_CANCELLED.0)) }.log_err();
+                // Let the shell dispatch WM_CLOSE outside this timer callback. Calling
+                // IFileDialog::Close reentrantly can return S_OK without ending Show.
+                // Query the live interface on its STA on each tick: a delayed timer
+                // must never close a window cached from an earlier request.
+                if let Ok(window) = dialog.cast::<IOleWindow>()
+                    && let Ok(hwnd) = unsafe { window.GetWindow() }
+                    && !hwnd.is_invalid()
+                {
+                    unsafe { PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) }.log_err();
+                }
             }
             return;
         }

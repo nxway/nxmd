@@ -35,5 +35,6 @@ pub(crate) struct DialogOwner {""")
 once("self.closed.store(true, Ordering::Release);", 'trace(format_args!("owner-close {:?}", self.hwnd));\n        self.closed.store(true, Ordering::Release);')
 once("let result = unsafe { dialog.Show(owner) };", 'trace(format_args!("show {:?}", owner));\n    let result = unsafe { dialog.Show(owner) };\n    trace(format_args!("returned {:?}", result));')
 once("let picker = CANCELLATION.with", 'trace(format_args!("cancel timer={timer}"));\n        let picker = CANCELLATION.with')
-once("unsafe { dialog.Close(HRESULT::from_win32(ERROR_CANCELLED.0)) }.log_err();", 'let result = unsafe { dialog.Close(HRESULT::from_win32(ERROR_CANCELLED.0)) };\n                trace(format_args!("close-result {:?}", result));')
+once("unsafe { PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) }.log_err();\n                }",
+     'let posted = unsafe { PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) };\n                    trace(format_args!("posted-close {:?} {:?}", hwnd, posted));\n                }')
 p.write_text(s, encoding="utf-8")
