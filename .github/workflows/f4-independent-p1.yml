@@ -1,0 +1,277 @@
+name: Independent integrated F4 P1 retest
+on:
+  push:
+    branches: [acceptance/f4-integrated-p1]
+    paths: ['.github/workflows/f4-independent-p1.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [before, aligned, rollover, rapid, acknowledged, text]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.mode == 'rollover' && '75c2eefe2727168b143f23f14a945ccf28b02381' || '0529bfb8441d136999e68aa45bee0b6e7bc2df6e' }}
+          path: witness
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829068
+          name: dispatch-observer-${{ matrix.mode == 'before' && 'before' || 'corrected' }}
+          path: witness/package
+      - shell: pwsh
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          $expected = if ($env:MODE -eq 'before') { '1be4a3bed9402b2dff3522fa3f1ffff3befc5994582a471f75756d1a815741cf' } else { 'd170db6870dd1da3b6e5c63e245a36a7d061ca9e06df8accde5d62311d719178' }
+          if ((Get-FileHash witness/package/nxmd.exe).Hash -ne $expected) { throw 'Observer mismatch' }
+          $env:GITHUB_SHA=(git rev-parse HEAD).Trim()
+          python scripts/audit/dispatch/prepare.py $env:MODE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location witness
+          if ($env:MODE -in 'rapid','acknowledged') {
+            ./scripts/audit/diagnostic/decision-native.ps1 $env:MODE
+          } elseif ($env:MODE -eq 'text') {
+            ../scripts/audit/dispatch/text.ps1
+          } else {
+            if ($env:MODE -eq 'before') {
+              try { ./scripts/audit/queue-packet/collect.ps1; throw 'Missing baseline failure' }
+              catch { if ($_.Exception.Message -notlike '*15 s watchdog: original exact q oracle*') { throw } }
+            } else {
+              ./scripts/audit/queue-packet/collect.ps1
+            }
+            Pop-Location
+            python scripts/audit/dispatch/verify.py $env:MODE
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dispatch-${{ matrix.mode }}
+          path: witness/evidence
+  reproduce:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        path: [cold, settled, distinct, keyboard]
+    env:
+      F4_CHECK_CHECKOUT_PACKAGE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          $env:GITHUB_SHA=(git rev-parse HEAD).Trim()
+          if ((Get-FileHash package/nxmd.exe).Hash -ne '272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2') { throw 'Wrong subject' }
+          if ('${{ matrix.path }}' -eq 'cold') {
+            ./scripts/audit/f4-large.ps1 -Replicate 1 -Size 4096 -Style formatted
+          } elseif ('${{ matrix.path }}' -eq 'keyboard') {
+            ./scripts/audit/dispatch/text.ps1 -Packaged
+          } elseif ('${{ matrix.path }}' -eq 'distinct') {
+            ./scripts/audit/f4-large.ps1 -Replicate 1 -Size 4096 -Style distinct -Samples 5
+          } else {
+            ./scripts/audit/f4-response-check.ps1 -Replicate 2 -KiB 4096
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: RS01-${{ matrix.path }}-${{ github.run_attempt }}
+          path: evidence
+  scaling:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [8, 256, 1024, 4096]
+        replicate: [1, 2, 3, 4, 5]
+    env:
+      F4_CHECK_CHECKOUT_PACKAGE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          $env:GITHUB_SHA=(git rev-parse HEAD).Trim()
+          if ((Get-FileHash package/nxmd.exe).Hash -ne '272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2') { throw 'Wrong subject' }
+          $PSNativeCommandUseErrorActionPreference = $false
+          $styles = 'plain', 'thirty-two-tables', 'formatted', 'distinct'
+          $failed = $false
+          foreach ($i in 0..3) {
+            $style = $styles[($i + ${{ matrix.replicate }} - 1) % 4]
+            $env:F4_EVIDENCE_DIRECTORY = "receipts-$style"
+            pwsh -NoProfile -File ./scripts/audit/f4-large.ps1 -Replicate ${{ matrix.replicate }} -Size ${{ matrix.size }} -Style $style -Samples 100
+            if ($LASTEXITCODE) { $failed = $true }
+          }
+          if ($failed) { throw 'One or more size/density cells failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: RS01-scaling-${{ matrix.size }}-${{ matrix.replicate }}-${{ github.run_attempt }}
+          path: receipts-*
+  acl:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: artifacts
+      - shell: pwsh
+        run: |
+          if ((Get-FileHash artifacts/nxmd.exe).Hash -ne '272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2' -or (Get-Content artifacts/commit.txt).Trim() -ne 'ad24c14e5d4cad080c8ae57bc89b947b3d6c3250') {throw 'Original package identity mismatch'}
+          New-Item -ItemType Directory -Force target/release,smoke-results | Out-Null
+          Copy-Item artifacts/nxmd.exe target/release/
+          Copy-Item artifacts/commit.txt smoke-results/package-commit.txt
+          Get-FileHash artifacts/nxmd.exe | Out-String | Set-Content smoke-results/package-sha256.txt
+      - name: Replay original split-permission and restart assertions
+        shell: pwsh
+        run: |
+          $p='scripts/acceptance/f2-recovery-acl.ps1'
+          $src=[IO.File]::ReadAllText((Resolve-Path $p))
+          $anchor='$evidence.drafts_after_restart=DraftCount'
+          if ($src.IndexOf($anchor) -lt 0 -or $src.IndexOf($anchor) -ne $src.LastIndexOf($anchor)) {throw 'Invalid observer location'}
+          $extra='$evidence.observed_disk=[IO.File]::ReadAllText($note);$evidence.observed_note_hash=(Get-FileHash $note).Hash;$evidence.original_note_hash=$originalNote;'
+          [IO.File]::WriteAllText((Resolve-Path $p),$src.Replace($anchor,$extra+$anchor))
+          ./scripts/acceptance/f2-recovery-acl.ps1 -Package ./artifacts -ExpectedCommit ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: same-package-acl
+          path: smoke-results
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: artifacts
+      - shell: pwsh
+        run: |
+          if ((Get-FileHash artifacts/nxmd.exe).Hash -ne '272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2' -or (Get-Content artifacts/commit.txt).Trim() -ne 'ad24c14e5d4cad080c8ae57bc89b947b3d6c3250') {throw 'Original package identity mismatch'}
+          New-Item -ItemType Directory -Force target/release,smoke-results | Out-Null
+          Copy-Item artifacts/nxmd.exe target/release/
+          Copy-Item artifacts/commit.txt smoke-results/package-commit.txt
+          Get-FileHash artifacts/nxmd.exe | Out-String | Set-Content smoke-results/package-sha256.txt
+      - name: Exercise responsive table layouts in native Windows windows
+        shell: pwsh
+        run: |
+          foreach ($fixture in 'exercise','oversized','span-control','span','rtl') {
+            ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/table-layout/$fixture"
+          }
+      - name: Native window smoke test
+        shell: pwsh
+        timeout-minutes: 10
+        run: ./scripts/windows-smoke.ps1 -Executable ./target/release/nxmd.exe
+      - name: Verify multiline mouse selection and clipboard on Windows
+        shell: pwsh
+        run: |
+          $exe = './target/release/nxmd.exe'
+          foreach ($ending in 'LF','CRLF') {
+            ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding $ending -TypedBreak -ResultDirectory "smoke-results/typed-$ending"
+          }
+          ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding LF -SpaceControl -ResultDirectory smoke-results/explicit-spaces
+          ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding LF -WrappedMarkdown -ResultDirectory smoke-results/wrapped-markdown
+      - name: Install Japanese basic typing on the disposable Windows runner
+        shell: pwsh
+        timeout-minutes: 4
+        continue-on-error: true
+        run: |
+          $language = 'Language.Basic~~~ja-JP~0.0.1.0'
+          # A registered Microsoft Japanese TIP can already compose on the hosted image.
+          if (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{03B5835F-F03C-411B-9CE2-AA23E1171E36}\LanguageProfile\0x00000411') { return }
+          try {
+            if ((Get-WindowsCapability -Online -Name $language).State -ne 'Installed') {
+              Add-WindowsCapability -Online -Name $language -ErrorAction Stop | Format-List
+            }
+          } catch { Write-Warning $_ }
+      - name: Activate the Japanese input profile for the probe
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $languages = Get-WinUserLanguageList
+          if (!($languages | Where-Object { $_.LanguageTag -match '^ja(-|$)' })) { $languages.Add('ja-JP') }
+          Set-WinUserLanguageList -LanguageList $languages -Force
+          $profile = (Get-WinUserLanguageList | Where-Object { $_.LanguageTag -match '^ja(-|$)' }).InputMethodTips | Select-Object -First 1
+          if ($profile) { Set-WinDefaultInputMethodOverride -InputTip $profile }
+          Get-WinUserLanguageList | Format-List LanguageTag, InputMethodTips
+          Start-Process ctfmon.exe
+      - name: Observe native IME composition when the runner has Japanese input
+        shell: pwsh
+        run: ./scripts/windows-smoke.ps1 -Executable ./target/release/nxmd.exe -ImeProbe -ResultDirectory smoke-results/ime
+      - name: Upload smoke-test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: same-package-native
+          path: smoke-results/
+          if-no-files-found: warn
+          retention-days: 30
+  picker:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ad24c14e5d4cad080c8ae57bc89b947b3d6c3250
+          path: subject
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: subject/package
+      - working-directory: subject
+        shell: pwsh
+        run: |
+          if ((Get-FileHash package/nxmd.exe).Hash -ne '272c48ae5dbd72e87e018a9fb294a1cf533fda94c922caefa126297867ad30c2') {throw 'Wrong executable'}
+          python ../scripts/audit/chooser/observe.py driver
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/independent/driver.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-picker
+          path: subject/smoke-results/
