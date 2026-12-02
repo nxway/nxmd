@@ -55,6 +55,16 @@ function Shell-History {
   if($n -match '^\d+$'){[Text.Encoding]::Unicode.GetString($folderKey.GetValue($n)).Split([char]0)[0]}
  }})
  $hits=@($links|Where-Object {$_.target -in $first,$second})
+ # Folder shortcuts may identify a shell item by PIDL and expose an empty
+ # WScript TargetPath. Preserve the actual entries for independent decoding.
+ $folderLinks=@(foreach($v in $first,$second){
+  $fileName=(Split-Path $v -Leaf)+'.lnk'
+  foreach($item in $links|Where-Object {$_.link -ceq $fileName}){
+   $path=Join-Path $dir $fileName
+   Copy-Item -LiteralPath $path -Destination (Join-Path $results $fileName) -Force
+   [pscustomobject]@{link=$fileName;requested=$v;target=$item.target;sha256=(Get-FileHash -LiteralPath $path).Hash}
+  }
+ })
  $folderHits=@($entries|Where-Object {$_ -in (Split-Path $first -Leaf),(Split-Path $second -Leaf)})
  $destinations=@(foreach($child in 'AutomaticDestinations','CustomDestinations'){
   $base=Join-Path $dir $child
@@ -70,7 +80,7 @@ function Shell-History {
    }
   }}
  })
- [pscustomobject]@{destinationHits=$destinations;recent=$dir;links=$links;folderEntries=$entries;hits=$hits;folderHits=$folderHits}
+ [pscustomobject]@{fixtureShortcuts=$folderLinks;destinationHits=$destinations;recent=$dir;links=$links;folderEntries=$entries;hits=$hits;folderHits=$folderHits}
 }
 function Recent-Vaults([string]$a,[string]$b){
  $paths=@((Current).recent)
@@ -95,10 +105,11 @@ public static class AuditRecentMarker {
  $obs=Shell-History
  $seen=@($obs.links|Where-Object {$_.target -ieq $marker})
  Event 'recent-observer-positive' @{marker=$marker;links=$obs.links;matching=$seen.Count}
+ if($HostedDesktop -and $seen.Count -ne 1){throw 'Unable to detect the explicit positive-control Recent shortcut'}
 }
 try{
  $initial=Shell-History; Event 'recent-before' $initial
- if($initial.hits.Count -or $initial.folderHits.Count){throw 'Test paths already in shell history'}
+ if($initial.hits.Count -or $initial.folderHits.Count -or $initial.fixtureShortcuts.Count){throw 'Test paths already in shell history'}
  Open-App $first @('00.md')
  Switch-Vault $second;Switch-Vault $first;Recent-Vaults $first $second
  Event 'recent-after-two-confirmations' (Shell-History)
@@ -113,8 +124,8 @@ try{
  Recent-Vaults $second $first;Close-App
  Start-Sleep -Seconds 5
  $final=Shell-History; Event 'recent-after' $final
- if(!$prior -and ($final.hits.Count -or $final.folderHits.Count -or $final.destinationHits.Count)){throw 'Corrected Open Vault was registered in shell Recent Documents'}
- if($prior -and !($final.hits.Count -or $final.folderHits.Count -or $final.destinationHits.Count)){throw 'Prior shell history registration was not independently observable'}
+ if(!$prior -and ($final.hits.Count -or $final.folderHits.Count -or $final.destinationHits.Count -or $final.fixtureShortcuts.Count)){throw 'Corrected Open Vault was registered in shell Recent Documents'}
+ if($prior -and !($final.hits.Count -or $final.folderHits.Count -or $final.destinationHits.Count -or $final.fixtureShortcuts.Count -eq 2)){throw 'Prior shell history registration was not independently observable'}
  } finally {
  try {
   Event 'recent-at-exit' (Shell-History)
