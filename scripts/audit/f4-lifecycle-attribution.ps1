@@ -1,11 +1,19 @@
 param([ValidateSet('edit','review','cancel','tiny-vaults','large-vault')][string]$Case,[int]$Replicate)
 . "$PSScriptRoot/f4-lab.ps1"
 . "$PSScriptRoot/f4-interaction.ps1"
-$source=Get-Content "$PSScriptRoot/f4-lifecycle.ps1" -Raw
-# Use the exact retained review gesture, from the frozen W2 driver.
-$ast=[Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$null)
-$review=$ast.Find({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Review'},$true)
-. ([scriptblock]::Create($review.Extent.Text))
+function Review {
+ Key '^+r'
+ Wait-Until {
+  $hw=[NativeSmoke]::GetForegroundWindow();[uint32]$owner=0
+  [void][F4Window]::GetWindowThreadProcessId($hw,[ref]$owner)
+  [F4Window]::Visible($app.Id) -ge 2 -and $hw -ne $primary -and $owner -eq $app.Id
+ } 'review window distinct from pinned main'
+ $aux=[NativeSmoke]::GetForegroundWindow()
+ Copy-All $recovered
+ [void][F4Window]::PostMessage($aux,0x10,0,0)
+ Wait-Until {[F4Window]::Visible($app.Id) -eq 1} 'review close'
+ [void][NativeSmoke]::SetForegroundWindow($primary)
+}
 $v=(New-Item -ItemType Directory (Join-Path $root 'lifecycle')).FullName
 [IO.File]::WriteAllText((Join-Path $v '00.md'),'stable owner')
 [IO.File]::WriteAllText((Join-Path $v '01.md'),'transactional note')
@@ -43,6 +51,15 @@ public static class F4Map {
 }
 '@
 function Act {
+ if($Case -in 'review','cancel'){
+  [void][NativeSmoke]::SetForegroundWindow($primary)
+  Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $primary} 'primary window foreground'
+  [NativeSmoke]::Click($primary,450,180)
+  Copy-All 'stable owner'
+  # Refresh() invalidates the process object's lazy HWND lookup. Resolve it
+  # while the main window is the only one, before opening another HWND.
+  if($app.MainWindowHandle -ne $primary){throw 'Primary HWND diverged before input'}
+ }
  switch($Case){
  'edit' {Edit-Cycle $v 1 '01.md'}
  'review' {Review}
@@ -51,6 +68,15 @@ function Act {
  }
 }
 $tool=Get-Command handle64.exe -ErrorAction SilentlyContinue
+if(!$tool){
+ try {
+  $path=Join-Path $root 'handle64.exe'
+  Invoke-WebRequest 'https://live.sysinternals.com/handle64.exe' -OutFile $path -TimeoutSec 30
+  $sig=Get-AuthenticodeSignature $path
+  if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation'){throw 'Handle signature unavailable'}
+  $tool=Get-Command $path
+ } catch {Event 'handle-types-unavailable' $_.Exception.Message}
+}
 function Map([string]$tag){
  $app.Refresh()
  [F4Map]::Query($app.Handle)|Export-Csv (Join-Path $results "memory-$tag.csv") -NoTypeInformation
@@ -58,7 +84,7 @@ function Map([string]$tag){
  Event 'map' @{tag=$tag;pid=$app.Id;private=$app.PrivateMemorySize64;handles=$app.HandleCount;tool=[bool]$tool}
 }
 try {
- Open-App $v @('00.md');Copy-All 'stable owner'
+ Open-App $v @('00.md');$primary=$app.MainWindowHandle;Copy-All 'stable owner'
  $sam=Sample "attribution-$Case" 1600
  Act; Pause-Audit 120
  $drafts=[int]($Case -eq 'review');$baseline=Get-State $v @('00.md') 0 'warm' $drafts
