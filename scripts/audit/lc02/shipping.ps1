@@ -7,6 +7,7 @@ $b=(New-Item -ItemType Directory (Join-Path $root 'B')).FullName
 [IO.File]::WriteAllText((Join-Path $v 'a.md'),'original')
 [IO.File]::WriteAllText((Join-Path $b 'b.md'),'selected')
 try{
+ $env:NXMD_DIAGNOSTICS='verbose'
  Open-App $v @('a.md')
  $primary=$app.MainWindowHandle
  Copy-All 'original'

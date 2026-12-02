@@ -20,6 +20,7 @@ p.write_text(s.replace(old, r"""
 """+old+r"""
  } catch {
   &$observe
+  Event 'picker-timeout-body' ([PickerIdentity]::Body([NativeSmoke]::Dialog($app.Id)))
   $state=Current
   if($state.vault -eq [NativeSmoke]::LongPath($vault)){
    # Preserve the failed assertion; inspect what the same install actually reopens.
@@ -31,6 +32,15 @@ p.write_text(s.replace(old, r"""
     if($state.tabs.Count){$name=$state.tabs[$state.active];[void][NativeSmoke]::SetForegroundWindow($app.MainWindowHandle);Copy-All ([IO.File]::ReadAllText((Join-Path $vault $name)));Event 'restart-source-ack' $name}
     elseif(Test-Path (Join-Path $vault 'group-000/note-00000.md')){
      [void][NativeSmoke]::SetForegroundWindow($app.MainWindowHandle)
+     # The native HWND can precede publication of the asynchronous catalog. Wait for the first row's text.
+     Wait-Until {
+      $point=[NativeSmoke]::ScreenPoint($app.MainWindowHandle,54,112)
+      $bmp=[Drawing.Bitmap]::new(76,16);$g=[Drawing.Graphics]::FromImage($bmp)
+      try{$g.CopyFromScreen($point[0],$point[1],0,0,$bmp.Size)
+       $bright=0;for($y=0;$y -lt 16;$y++){for($x=0;$x -lt 76;$x++){if($bmp.GetPixel($x,$y).G -gt 130){$bright++}}}
+       return $bright -gt 18
+      }finally{$g.Dispose();$bmp.Dispose()}
+     } 'first catalog row painted'
      [NativeSmoke]::Click($app.MainWindowHandle,70,119)
      Start-Sleep -Milliseconds 450
      Click-Row 1 'group-000/note-00000.md'
