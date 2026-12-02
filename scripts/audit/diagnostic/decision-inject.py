@@ -57,7 +57,7 @@ for fn,token,event in [('fn doc_end(', 'self.move_to(self.content.len(), cx);','
  ('fn select_left(', 'self.select_to(off, cx);','left'),
  ('fn undo(', 'self.restore(prev);','undo'),
  ('fn copy(', 'self.write_clipboard(text, cx);','copy'),
- ('fn commit_replacement<','self.marked_range = None;','commit'),
+ ('fn commit_replacement<','self.selected_range = selection;\n        self.selection_reversed = reversed;','commit'),
  ('fn replace_text_in_range(', 'unwrap_or(self.selected_range.clone());','native-replace')]:
     after_in_fn(e,fn,token,'\n        self.rsstate("'+event+'");')
 u = "src/ui.rs"
