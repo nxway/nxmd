@@ -14,26 +14,31 @@ if ($Child) {
  exit 0
 }
 $Lab=(New-Item -ItemType Directory ("C:\Users\Public\nxmd-f4-"+[Guid]::NewGuid().ToString('N'))).FullName
-$cmd=(Get-Command pwsh).Source
+$kit=New-Item -ItemType Directory (Join-Path $Lab 'kit')
+Copy-Item scripts,package $kit.FullName -Recurse
+$name='f4lab'+[Guid]::NewGuid().ToString('N').Substring(0,10)
+$secret=ConvertTo-SecureString (([Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(36)))+'-wA1!') -AsPlainText -Force
+$account=New-LocalUser -Name $name -Password $secret -Description 'Disposable standard-user F4 fixture'
 try{
- $levelList=& runas.exe /showtrustlevels
- $levelList|Set-Content "$Lab/trustlevels.txt"
- if(($levelList -join ' ') -notmatch '0x20000'){throw 'Windows Basic User trust level unavailable'}
- # RUNAS applies the documented Basic User restriction to the same interactive
- # identity. The child independently checks the effective token and NTFS volume.
- $line='"{0}" -NoProfile -File "{1}" -Child -Lab "{2}" -Replicate {3}' -f $cmd,$PSCommandPath,$Lab,$Replicate
- & runas.exe /trustlevel:0x20000 $line
- if($LASTEXITCODE){throw "Basic User launch returned $LASTEXITCODE"}
+ if(!(Get-LocalGroupMember -SID 'S-1-5-32-545'|Where-Object SID -eq $account.SID)){Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $account}
+ $access='*'+$account.SID.Value+':(OI)(CI)M'
+ & icacls.exe $Lab /grant $access | Out-Null
+ if($LASTEXITCODE){throw 'Unable to grant the test account access to its fixture'}
+ $credential=[pscredential]::new(("$env:COMPUTERNAME\$name"),$secret)
+ $childPath=Join-Path $kit.FullName 'scripts/audit/f4-standard-lifecycle.ps1'
+ $arguments='-NoProfile -File "{0}" -Child -Lab "{1}" -Replicate {2}' -f $childPath,$Lab,$Replicate
+ $worker=Start-Process (Get-Command pwsh).Source -Credential $credential -LoadUserProfile -ArgumentList $arguments -WorkingDirectory $kit.FullName -PassThru
  $clock=[Diagnostics.Stopwatch]::StartNew()
  while(!(Test-Path "$Lab/completion.txt")){
-  if(!(Test-Path "$Lab/token.json") -and $clock.Elapsed.TotalSeconds -gt 45){throw 'Restricted observer did not acknowledge launch'}
+  if($worker.HasExited){throw "Standard-user observer exited: $($worker.ExitCode)"}
+  if(!(Test-Path "$Lab/token.json") -and $clock.Elapsed.TotalSeconds -gt 45){throw 'Standard observer did not acknowledge launch'}
   if($clock.Elapsed.TotalMinutes -gt 30){throw 'Diagnostic reservation expired'}
   Start-Sleep -Seconds 10
  }
  if(([IO.File]::ReadAllText("$Lab/completion.txt")).Trim() -ne 'passed'){throw ([IO.File]::ReadAllText("$Lab/completion.txt"))}
 }finally{
  $dir=New-Item -Type Directory -Force evidence
- if(Test-Path "$Lab/token.json"){Copy-Item "$Lab/token.json" $dir}
- if(Test-Path "$Lab/completion.txt"){Copy-Item "$Lab/completion.txt" $dir}
- if(Test-Path "$Lab/trustlevels.txt"){Copy-Item "$Lab/trustlevels.txt" $dir}
+ if(Test-Path (Join-Path $kit.FullName 'evidence')){Copy-Item (Join-Path $kit.FullName 'evidence/*') $dir -Recurse -Force}
+ foreach($n in 'token.json','completion.txt'){if(Test-Path (Join-Path $Lab $n)){Copy-Item (Join-Path $Lab $n) $dir}}
+ Remove-LocalUser -SID $account.SID
 }
