@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 33
+Updated: 2026-12-02 · Revision 34
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · F4-LC-01 independent retest and separate picker-handle decision | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · F4-LC-02 picker lifetime / W2 handle gate | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -131,6 +131,10 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **F4-LC-02 · OPEN, P2 product impact, W2 owner decision.** On `ad24c14` and `22d4380`, 40 accepted native folder selections retained 40 additional File handles to the same WinSxS Common Controls directory. Catalog-only ownership stayed at 77 handles throughout 40 round trips. Two final isolated picker runs each went from 11 to 91 matching directory handles after 80 confirmations with the original vault and catalog held constant. Keep the handle gate open. Seek separate approval for attribution inside the native dialog/apartment and any resulting production change. Preserve standard-account picker/focus timeouts and the earlier dialog observations. [Picker controls](https://github.com/nxway/nxmd/actions/runs/46879289227) · [Follow-up receipts](https://github.com/nxway/nxmd/actions/runs/46881934545)
 
 **Owner authorization · F4 independent retest and picker diagnosis.** Independently retest F4-LC-01 on the exact packaged candidate `22d4380` and its negative controls. Separately attribute F4-LC-02 through disposable native picker, COM apartment and handle-lifetime probes. Production changes require further approval. Keep the W2 handle decision and both four-hour soaks on hold.
+
+**Independent F4-LC-01 acceptance · PASS · CLOSED on `22d43805821640fa73dd2015eeb482e515ba37a2`.** The two prior shipping review controls added 414.16 and 418.95 MiB of settled private commit and 60 graphics handles apiece. Three corrective controls added 1.02–4.18 MiB and zero graphics handles. Standard-account NTFS, disk inspection, denied-checkpoint veto, generation-8 restart and Japanese IME controls corroborated the correction. Diagnostic native-close traces showed one successful OLE revocation and renderer drop per HWND. Application removal also retired children with active, verified owned dialogs. The independent report records failed attempts and exceptional-path limitations. [Independent report](docs/f4-lifecycle-independent.md) · [Shipping retest](https://github.com/nxway/nxmd/actions/runs/46889254474) · [Deferred ownership and IME](https://github.com/nxway/nxmd/actions/runs/46891754142)
+
+**F4-LC-02 attribution · OPEN · P2. F4 remains BLOCKED.** Shipping stacks traced the directory opens to ExplorerFrame/Common Controls and the Windows side-by-side loader during native shell dialog creation. Across 16 selections or cancellations, recreating the STA increased matching handles from nine after warmup to 24, even on one worker thread. Keeping the STA initialized held nine throughout. Catalog-only controls remained at 77 total handles. Three completed corrective mixed W2 launches added 52, 54 and 59 total handles, above the frozen +8 investigation threshold. Production picker changes require a separate decision. Both four-hour soaks remain withheld. [Apartment comparisons](https://github.com/nxway/nxmd/actions/runs/46890319607) · [Shipping stack captures](https://github.com/nxway/nxmd/actions/runs/46893696593)
 
 #### Prior F4 findings, authorizations and submissions
 
@@ -293,3 +297,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 31 | Owner authorized focused F4-LC-01 diagnosis, a demonstrated teardown correction and lifecycle retest. |
 | 2026-12-02 | 32 | Submitted F4-LC-01 for independent retest and separated the native folder-picker handle finding F4-LC-02. F4 remains BLOCKED. |
 | 2026-12-02 | 33 | Owner authorized independent corrective acceptance of F4-LC-01 and diagnostic attribution of F4-LC-02. |
+| 2026-12-02 | 34 | Closed F4-LC-01 after independent corrective acceptance. Recorded F4-LC-02 shell/STA attribution and proposed picker correction for owner decision. W2 remains blocked. |
