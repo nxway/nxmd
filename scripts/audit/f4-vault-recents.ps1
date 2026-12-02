@@ -1,4 +1,4 @@
-# Runs inside the disposable nonadministrator account, using an exact packaged exe.
+# Measures an exact package in a disposable Windows user profile.
 param([switch]$HostedDesktop)
 . "$PSScriptRoot/f4-lab.ps1"
 . "$PSScriptRoot/f4-interaction.ps1"
@@ -39,7 +39,7 @@ public static class AuditRecentFolder {
  if($hr -lt 0){throw "Initializing own disposable Recent folder failed: $hr"}
 }
 Event 'recent-folder-setup' @{sid=$who.User.Value;original=$unverified;expected=$recentDir;actual=[Environment]::GetFolderPath('Recent')}
-Event 'recent-desktop-context' @{hosted=[bool]$HostedDesktop;fixture=$fixture;explorer=@(Get-Process explorer -ErrorAction SilentlyContinue|Select-Object Id,SessionId);trackDocs=(Get-ItemPropertyValue 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Explorer/Advanced' 'Start_TrackDocs' -ErrorAction SilentlyContinue);noRecentDocs=(Get-ItemPropertyValue 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Policies/Explorer' 'NoRecentDocsHistory' -ErrorAction SilentlyContinue)}
+Event 'recent-desktop-context' @{hosted=[bool]$HostedDesktop;fixture=$fixture;explorer=@(Get-Process explorer -ErrorAction SilentlyContinue|Select-Object Id,SessionId);trackDocs=[Microsoft.Win32.Registry]::GetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced','Start_TrackDocs',$null);noRecentDocs=[Microsoft.Win32.Registry]::GetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer','NoRecentDocsHistory',$null)}
 function Shell-History {
  $dir=[Environment]::GetFolderPath('Recent')
  if($dir -ne $recentDir -or !(Test-Path -LiteralPath $dir)){throw 'Disposable shell Recent folder unavailable'}
