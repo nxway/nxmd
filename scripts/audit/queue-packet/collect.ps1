@@ -35,14 +35,20 @@ try{
  # The preceding native End and key-ups must have drained for q to be
  # the first key received in the observed foreground-task window.
  Start-Sleep -Seconds 1
+ # Keep the existing selection modifier down before translation. Caps+Shift
+ # preserves lowercase q, so the byte and selection oracle remain identical.
+ $caps=[Windows.Forms.Control]::IsKeyLocked([Windows.Forms.Keys]::CapsLock)
+ if(!$caps){Key '{CAPSLOCK}'}
+ [RSQueue]::Keys($app.MainWindowHandle,[int[]]@(16))
+ Start-Sleep -Milliseconds 250
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'align'),'1')
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'armed'),'1')
  Wait-Until {(Test-Path (Join-Path $env:RS_GATE 'ready'))} 'one foreground task paused'
  Event 'packet-submit' 'q-down';[RSQueue]::Keys($app.MainWindowHandle,[int[]]@(81));Event 'packet-return' 'q-down'
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'sent'),'1')
  Wait-Until {(Test-Path (Join-Path $env:RS_GATE 'translated'))} 'q translated by filtered loop'
- Event 'packet-submit' 'shift-down,left-down,q-up,left-up,shift-up,ctrl-down,c-down,c-up,ctrl-up'
- [RSQueue]::Keys($app.MainWindowHandle,[int[]]@(16,37,-81,-37,-16,17,67,-67,-17))
+ Event 'packet-submit' 'left-down,q-up,left-up,shift-up,ctrl-down,c-down,c-up,ctrl-up'
+ [RSQueue]::Keys($app.MainWindowHandle,[int[]]@(37,-81,-37,-16,17,67,-67,-17))
  Event 'packet-return' 'selection and copy'
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'commands'),'1')
  Wait-Until {Test-ClipboardText 'q'} 'original exact q oracle after foreground backlog'
@@ -56,4 +62,13 @@ try{
   Event 'undo-restored' (Get-FileHash $path).Hash
  }
  throw
-}finally{if($app -and !$app.HasExited){$app.Kill();$app.WaitForExit()};Capture-Lab}
+}finally{
+ if($app -and !$app.HasExited){
+  if([F4Window]::GetForegroundWindow() -eq $app.MainWindowHandle){
+   [RSQueue]::Keys($app.MainWindowHandle,[int[]]@(-16))
+   if($null -ne $caps -and !$caps -and [Windows.Forms.Control]::IsKeyLocked([Windows.Forms.Keys]::CapsLock)){Key '{CAPSLOCK}'}
+  }
+  $app.Kill();$app.WaitForExit()
+ }
+ Capture-Lab
+}
