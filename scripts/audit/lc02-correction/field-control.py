@@ -31,7 +31,7 @@ s=s[:a]+r"""  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
       $items=$element.FindAll($scope,$all)
       $script:names=@($items | ForEach-Object {$_.Current.Name} | Where-Object {$_ -like 'Address:*'})
       foreach($name in $script:names){
-        $label=$name.Substring(8).TrimEnd('\')
+        $label=$name.Substring('Address:'.Length).Trim().TrimEnd('\')
         if($label -ieq $target -or $label -ieq $vault){return $true}
       }
       return $false
