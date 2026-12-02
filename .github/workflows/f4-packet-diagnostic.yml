@@ -1,0 +1,30 @@
+name: F4 ordered input packet at observed translation boundary
+on:
+  push:
+    branches: [diagnostic/f4-rs01-decision]
+    paths: ['.github/workflows/f4-packet-diagnostic.yml','scripts/audit/queue-packet/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  packet:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46778956678
+          artifact-ids: 15555064621
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          if ((Get-FileHash package/nxmd.exe).Hash -ne '708336ca0d7a20d6667b8efbd37d002cec8ae9fc64fea3aa0195dc988ae52b65') {throw 'Queue observer hash mismatch'}
+          ./scripts/audit/queue-packet/collect.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ordered-packet
+          path: evidence
