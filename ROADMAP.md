@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 23
+Updated: 2026-12-02 · Revision 24
 
 **Your notes. Your files. Your machine.**
 
@@ -125,6 +125,8 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **F4-IN-01 · P1 · Windows rapid input can replace the wrong byte.** On the same SHA, run End, type `q`, Shift+Left, Copy under the approved distinct 4 MiB workload. A production-path trace recorded Shift+Left selecting the previous period before printable text delivery. The host then autosaved the replacement. Sixteen state-acknowledged controls passed. This blocks F4 independently of latency. Require the original rapid oracle, correct event order under backlog, exact saved bytes and Undo on a corrective package. [Rapid evidence and control](https://github.com/nxway/nxmd/actions/runs/46777554943)
 
 **Owner authorization · 2026-12-02 · bounded layout-block correction.** On decision record `eece5868a44688d14213533992ca07f9944f72b8`, the owner authorized implementation of unchanged immutable layout-block reuse across frames with exact global row/byte/height extents, within [the engineering decision boundary](docs/f4-rs01-decision.md). The production baseline for the correction is `a19029a12aee6ec1cb555490b50f0fb41e3868fe`. Maintain one source model, revision-bound publication, context-sensitive invalidation, old/new reveal invalidation, coherent table geometry, safe suffix recomputation and full-rebuild fallback; verify eager-reference equivalence and retirement. No approximate extents, full viewport virtualization, unbounded global cache or unrelated architecture change is authorized. The owner separately authorized focused F4-IN-01 diagnosis and disposable experiments only; a concrete production Windows backend patch requires subsequent explicit approval after a failing two-loop trace or deterministic dispatcher reproduction. B08 remains P2 backlog; session redesign is not authorized. Keep the original rapid oracle, all frozen budgets and watchdogs. Use focused native checks before the integrated corrective matrix. Both P1s remain open, F4 remains BLOCKED, W2–W6 remain withheld, and F5 remains PLANNED. This record establishes scope only; no implementation, tests, or acceptance are asserted.
+
+**Immutable layout blocks submitted · F4 remains BLOCKED.** Candidate `73b253e23d4b5ae27e467c5811a28d710ef6ab4d` passed both original F4-RS-01 reproductions and all 80 corrective Windows timing launches. The 4 MiB distinct-case p95 was 314–394 ms across five launches. F4-RS-01 remains open for independent retest. A bounded two-loop trace established that the Windows filtered input drain can select the previous character ahead of an earlier translated character. F4-IN-01 remains P1 and requires owner authorization for a production dispatch correction. B08 stays in the backlog. W2–W6 remain withheld. [Correction, evidence and decision gate](docs/f4-rs01-layout-blocks.md) · [Measured Windows package and probes](https://github.com/nxway/nxmd/actions/runs/46786422426) · [Failing dispatch trace](https://github.com/nxway/nxmd/actions/runs/46785129607)
 
 
 
@@ -254,3 +256,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 21 | Recorded measured glyph sharing, successful owner retirement and the remaining distinct-content failures on a19029a. F4 stays BLOCKED. |
 | 2026-12-02 | 22 | Recorded scoped F4-RS-01 diagnosis, native rapid input finding F4-IN-01 and session backlog item B08. Proposed layout scope awaits owner approval. |
 | 2026-12-02 | 23 | Owner authorized exact immutable layout-block reuse and bounded input-order diagnosis. Production input correction and B08 changes require separate authorization. Both P1 findings remain open. |
+| 2026-12-02 | 24 | Submitted immutable grid layouts at `73b253e` with the frozen matrix verified. Captured the F4-IN-01 failing dispatch sequence. Independent retest and backend scope approval remain open. |
