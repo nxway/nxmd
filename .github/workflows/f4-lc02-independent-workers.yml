@@ -1,0 +1,81 @@
+name: F4 independent fixed-vault and multi-owner picker acceptance
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-lc02-independent-workers.yml']
+permissions: {contents: read}
+jobs:
+  control:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: {backend: [prior,corrected]}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package,evidence | Out-Null
+          $ref=if('${{ matrix.backend }}' -eq 'prior'){'22d43805821640fa73dd2015eeb482e515ba37a2'}else{'00c1a07bf666a1c7a60f827564259a11ec1e6a36'}
+          git restore --source $ref --staged --worktree -- Cargo.toml Cargo.lock src vendor
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          git diff --exit-code $ref -- Cargo.toml Cargo.lock src vendor
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          $ref | Out-File evidence/production-base.txt
+          python scripts/audit/f4-lc01-picker-control.py build
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          cargo build --locked --release --bin nxmd
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          Copy-Item target/release/nxmd.exe package/
+          git rev-parse HEAD | Set-Content package/commit.txt
+          Get-FileHash package/nxmd.exe | Format-List | Out-String | Set-Content package/SHA256.txt
+          python scripts/audit/f4-lc01-picker-control.py drive
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          git diff | Set-Content evidence/diagnostic.diff
+          $env:F4_LC_PICKER_ACK=Join-Path $env:RUNNER_TEMP picked.txt
+          $env:F4_CHECK_CHECKOUT_PACKAGE='1'
+          ./scripts/audit/f4-lifecycle-attribution.ps1 -Case tiny-vaults -Replicate 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'independent-fixed-vault-${{ matrix.backend }}', path: evidence/}
+  native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force examples,evidence | Out-Null
+          Copy-Item scripts/audit/lc02-correction/native.rs examples/native.rs
+          cargo test --locked -p gpui-pre-windows --lib --release
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/lc02-correction/trace.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cargo build --locked --release --example native
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          Get-FileHash target/release/examples/native.exe | Format-List | Out-File evidence/binary.txt
+          ./scripts/audit/lc02-correction/native.ps1
+      - if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force deferred-evidence | Out-Null
+          Copy-Item scripts/audit/lc-ia/deferred.rs examples/deferred.rs
+          python scripts/audit/lc01/instrument.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cargo build --locked --release --example deferred
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          $env:LC_WORKERS=Join-Path $PWD deferred-evidence/workers.txt
+          try { ./scripts/audit/lc-ia/deferred.ps1 } finally {
+            foreach($name in 'closures.csv','ownership.txt'){
+              if(Test-Path "evidence/$name"){Move-Item "evidence/$name" deferred-evidence/}
+            }
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'f4-picker-modal-${{ github.run_attempt }}'
+          path: |
+            evidence/
+            deferred-evidence/
