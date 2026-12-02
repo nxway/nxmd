@@ -1500,6 +1500,7 @@ impl EditorState {
     pub fn set_markdown_style(&mut self, style: SyntaxStyle, cx: &mut Context<Self>) {
         self.invalidate_presentation();
         self.markdown_style = Some(style);
+        self.shape_caches.table_metrics.get_mut().format = None;
         cx.notify();
     }
 
@@ -1515,6 +1516,7 @@ impl EditorState {
     /// switched off; a no-op if styling was already off.
     pub fn clear_markdown_style(&mut self, cx: &mut Context<Self>) {
         if self.markdown_style.take().is_some() {
+            self.shape_caches.table_metrics.get_mut().format = None;
             self.invalidate_presentation();
             cx.notify();
         }
@@ -7031,6 +7033,7 @@ impl std::ops::Deref for TableRow {
 }
 
 struct GridBlock {
+    presentation: u64,
     caret: Option<usize>,
     rows: Vec<GridLayoutRow>,
     outgoing_rtl: Option<bool>,
@@ -7540,7 +7543,6 @@ struct GridFormat {
     size: Pixels,
     color: Hsla,
     scale: f32,
-    presentation: u64,
     window: gpui::AnyWindowHandle,
 }
 

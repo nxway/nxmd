@@ -2877,7 +2877,6 @@ fn shape_document(
             size: base_font_size,
             color: base_color,
             scale: scale_factor,
-            presentation: editor.presentation_revision,
             window: window.window_handle(),
         };
         let mut metrics = caches.table_metrics.borrow_mut();
@@ -3063,7 +3062,8 @@ fn shape_document(
             let caret = caret_row.filter(|row| grid.lines.contains(row))
                 .map(|_| selection.0 - line_start);
             if let Some(block) = region_cols[table_index].block.borrow().upgrade()
-                .filter(|previous| previous.caret == caret)
+                .filter(|previous| previous.caret == caret
+                    && previous.presentation == editor.presentation_revision)
             {
                 let count = block.rows.len();
                 out.append_grid(&block, &mut y_acc);
@@ -4193,6 +4193,7 @@ impl ShapedDoc {
             })
             .collect();
         let block = std::rc::Rc::new(GridBlock {
+            presentation: editor.presentation_revision,
             rows: data,
             outgoing_rtl,
             caret,

@@ -649,3 +649,27 @@ fn reused_blocks_match_eager_publication_through_structural_context_changes(
         draw(view, cx); // seed the next edit with a reusable publication
     }
 }
+
+#[gpui::test]
+fn presentation_refresh_preserves_intrinsic_widths_and_retires_grid(cx: &mut gpui::TestAppContext) {
+    let v = editor("intro\n| Header |\n|---|\n| 東京 |", 400., cx);
+    draw(v, cx);
+    let (old_block, old_widths) = v
+        .update(cx, |e, _, cx| {
+            let block = published_grid(e, 1);
+            let widths = e.shape_caches.region_cols.borrow().as_ref().unwrap().1[0].clone();
+            e.refresh_layout(cx);
+            (block, widths)
+        })
+        .unwrap();
+    draw(v, cx);
+    v.update(cx, |e, _, _| {
+        assert!(old_block.upgrade().is_none());
+        let published = e.shape_caches.region_cols.borrow();
+        assert!(std::rc::Rc::ptr_eq(
+            &old_widths,
+            &published.as_ref().unwrap().1[0]
+        ));
+    })
+    .unwrap();
+}
