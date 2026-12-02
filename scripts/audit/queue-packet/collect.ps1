@@ -41,8 +41,8 @@ try{
  Event 'packet-submit' 'q-down';[RSQueue]::Keys($app.MainWindowHandle,[int[]]@(81));Event 'packet-return' 'q-down'
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'sent'),'1')
  Wait-Until {(Test-Path (Join-Path $env:RS_GATE 'translated'))} 'q translated by filtered loop'
- Event 'packet-submit' 'q-up,shift-down,left-down,left-up,shift-up,ctrl-down,c-down,c-up,ctrl-up'
- [RSQueue]::Keys($app.MainWindowHandle,[int[]]@(-81,16,37,-37,-16,17,67,-67,-17))
+ Event 'packet-submit' 'shift-down,left-down,q-up,left-up,shift-up,ctrl-down,c-down,c-up,ctrl-up'
+ [RSQueue]::Keys($app.MainWindowHandle,[int[]]@(16,37,-81,-37,-16,17,67,-67,-17))
  Event 'packet-return' 'selection and copy'
  [IO.File]::WriteAllText((Join-Path $env:RS_GATE 'commands'),'1')
  Wait-Until {Test-ClipboardText 'q'} 'original exact q oracle after foreground backlog'
