@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 34
+Updated: 2026-12-02 · Revision 35
 
 **Your notes. Your files. Your machine.**
 
@@ -135,6 +135,8 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **Independent F4-LC-01 acceptance · PASS · CLOSED on `22d43805821640fa73dd2015eeb482e515ba37a2`.** The two prior shipping review controls added 414.16 and 418.95 MiB of settled private commit and 60 graphics handles apiece. Three corrective controls added 1.02–4.18 MiB and zero graphics handles. Standard-account NTFS, disk inspection, denied-checkpoint veto, generation-8 restart and Japanese IME controls corroborated the correction. Diagnostic native-close traces showed one successful OLE revocation and renderer drop per HWND. Application removal also retired children with active, verified owned dialogs. The independent report records failed attempts and exceptional-path limitations. [Independent report](docs/f4-lifecycle-independent.md) · [Shipping retest](https://github.com/nxway/nxmd/actions/runs/46889254474) · [Deferred ownership and IME](https://github.com/nxway/nxmd/actions/runs/46891754142)
 
 **F4-LC-02 attribution · OPEN · P2. F4 remains BLOCKED.** Shipping stacks traced the directory opens to ExplorerFrame/Common Controls and the Windows side-by-side loader during native shell dialog creation. Across 16 selections or cancellations, recreating the STA increased matching handles from nine after warmup to 24, even on one worker thread. Keeping the STA initialized held nine throughout. Catalog-only controls remained at 77 total handles. Three completed corrective mixed W2 launches added 52, 54 and 59 total handles, above the frozen +8 investigation threshold. Production picker changes require a separate decision. Both four-hour soaks remain withheld. [Apartment comparisons](https://github.com/nxway/nxmd/actions/runs/46890319607) · [Shipping stack captures](https://github.com/nxway/nxmd/actions/runs/46893696593)
+
+**Owner authorization · F4-LC-02 correction.** On accepted backend `22d4380` and evidence record `a3e9ec3`, implement bounded persistent STA ownership for native pickers. Preserve independent modal windows, cancellation, per-owner serialization and explicit shutdown. Repeat the original picker controls, native regression assertions and frozen W2 matched-state measurements. F4-LC-02 remains open at P2 pending independent acceptance. Both soaks remain withheld.
 
 #### Prior F4 findings, authorizations and submissions
 
@@ -298,3 +300,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 32 | Submitted F4-LC-01 for independent retest and separated the native folder-picker handle finding F4-LC-02. F4 remains BLOCKED. |
 | 2026-12-02 | 33 | Owner authorized independent corrective acceptance of F4-LC-01 and diagnostic attribution of F4-LC-02. |
 | 2026-12-02 | 34 | Closed F4-LC-01 after independent corrective acceptance. Recorded F4-LC-02 shell/STA attribution and proposed picker correction for owner decision. W2 remains blocked. |
+| 2026-12-02 | 35 | Owner authorized bounded persistent STA picker correction and frozen W2 retest. |
