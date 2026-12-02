@@ -1,0 +1,61 @@
+name: F4 independent Open Vault controls
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-vault-independent.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {subject: prior, scenario: paired}
+          - {subject: corrected, scenario: paired}
+          - {subject: corrected, scenario: extended-standard}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.subject == 'prior' && '46921412835' || '46942505461' }}
+          artifact-ids: ${{ matrix.subject == 'prior' && '15631120811' || '15638193453' }}
+          merge-multiple: true
+          path: package
+      - uses: ilammy/msvc-dev-cmd@v1
+      - shell: pwsh
+        run: |
+          $prior='${{ matrix.subject }}' -eq 'prior'
+          $env:F4_LC_PACKAGE_SHA=if($prior){'00c1a07bf666a1c7a60f827564259a11ec1e6a36'}else{'9c473f5f63c2b1ca4a824c40fbd91e57a16d188e'}
+          $env:F4_LC_PACKAGE_HASH=if($prior){'4729e49aea2b83dda1e7ed37cc4e0908ce7ef4ed8214249f3b5936cf9a6cc6a5'}else{'74793c81e808b9c5b210d3af247eb68dfac699d521558478671df0d4f3df023f'}
+          if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Wrong executable'}
+          cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cl /nologo /EHsc /std:c++17 scripts/audit/vault-independent/etw-type.cpp /link /out:etw-type.exe advapi32.lib ole32.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          ./etw-type.exe | Set-Content evidence/etw-calibration.txt
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          foreach($script in 'lc02/observe-focus','lc02-correction/field-control','lc02-correction/standard-profile','lc02-correction/standard-stacks'){
+            python "scripts/audit/$script.py"
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+          }
+          if('${{ matrix.scenario }}' -eq 'paired'){
+            python scripts/audit/lc02-correction/section-controls.py tiny-vaults
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+          }else{
+            # Extend only the number of blocks and the observer reservation.
+            $driver='scripts/audit/f4-lifecycle.ps1'
+            $s=Get-Content -Raw $driver
+            if(!$s.Contains('else{5});$b++')){throw 'Unexpected mixed driver'}
+            [IO.File]::WriteAllText((Resolve-Path $driver),$s.Replace('else{5});$b++','else{10});$b++'))
+            $wrapper='scripts/audit/f4-standard-lifecycle.ps1'
+            $s=Get-Content -Raw $wrapper
+            [IO.File]::WriteAllText((Resolve-Path $wrapper),$s.Replace('TotalMinutes -gt 30','TotalMinutes -gt 60'))
+          }
+          ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'acceptance-${{ matrix.subject }}-${{ matrix.scenario }}-${{ github.run_attempt }}', path: evidence/, retention-days: 90}
