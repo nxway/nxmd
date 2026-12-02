@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 35
+Updated: 2026-12-02 · Revision 36
 
 **Your notes. Your files. Your machine.**
 
@@ -137,6 +137,11 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 **F4-LC-02 attribution · OPEN · P2. F4 remains BLOCKED.** Shipping stacks traced the directory opens to ExplorerFrame/Common Controls and the Windows side-by-side loader during native shell dialog creation. Across 16 selections or cancellations, recreating the STA increased matching handles from nine after warmup to 24, even on one worker thread. Keeping the STA initialized held nine throughout. Catalog-only controls remained at 77 total handles. Three completed corrective mixed W2 launches added 52, 54 and 59 total handles, above the frozen +8 investigation threshold. Production picker changes require a separate decision. Both four-hour soaks remain withheld. [Apartment comparisons](https://github.com/nxway/nxmd/actions/runs/46890319607) · [Shipping stack captures](https://github.com/nxway/nxmd/actions/runs/46893696593)
 
 **Owner authorization · F4-LC-02 correction.** On accepted backend `22d4380` and evidence record `a3e9ec3`, implement bounded persistent STA ownership for native pickers. Preserve independent modal windows, cancellation, per-owner serialization and explicit shutdown. Repeat the original picker controls, native regression assertions and frozen W2 matched-state measurements. F4-LC-02 remains open at P2 pending independent acceptance. Both soaks remain withheld.
+
+**F4-LC-02 corrective submission · P2 OPEN. W2 FAIL; F4 BLOCKED.** Candidate `00c1a07bf666a1c7a60f827564259a11ec1e6a36` reuses initialized Windows picker STAs across independent modal owners. Two 80-confirmation controls held ten named Common Controls directory handles throughout. Two retained prior-backend controls each rose from 11 to 91. Active and queued cancellation, Unicode paths, focus, active-dialog owner teardown and balanced worker exit passed in native controls. The exact x64 package passed Windows release and separate dialog validation. [Correction and W2 ledger](docs/f4-lc02-correction.md) · [Package](https://github.com/nxway/nxmd/actions/runs/46921412835/artifacts/15631120811) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/46923471478)
+
+**Separate P2 residual · successful folder selections under a standard NTFS account.** Forty native confirmations retained forty additional unnamed 4,096-byte Section objects on both the prior `22d4380` and corrected `00c1a07` packages. Both also acquired one identifiable Windows cache mapping. Corrected mixed W2 censuses independently reproduced 39 → 80 Sections in two PIDs. Native cancellation controls and a standalone shell comparison isolate the difference to the accepted-folder path. Three completed primary W2 launches ended at +11, +11 and +13 median process handles with private changes of +1.44, +0.48 and −0.43 MiB. All five plateaus and ten unseeded restarts per completed PID matched. The frozen +8 investigation threshold remains breached without a demonstrated bound. Preserve the separate stale-session and administrator-Desktop warning receipts. Keep B08 at P2, and both four-hour soaks withheld. Independent review of the submitted picker correction and an owner decision on the residual are pending. [Paired Section controls](https://github.com/nxway/nxmd/actions/runs/46929487068) · [Standard-token W2](https://github.com/nxway/nxmd/actions/runs/46926883113)
+
 
 #### Prior F4 findings, authorizations and submissions
 
@@ -301,3 +306,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 33 | Owner authorized independent corrective acceptance of F4-LC-01 and diagnostic attribution of F4-LC-02. |
 | 2026-12-02 | 34 | Closed F4-LC-01 after independent corrective acceptance. Recorded F4-LC-02 shell/STA attribution and proposed picker correction for owner decision. W2 remains blocked. |
 | 2026-12-02 | 35 | Owner authorized bounded persistent STA picker correction and frozen W2 retest. |
+| 2026-12-02 | 36 | Submitted bounded picker ownership on `00c1a07`; recorded corrected named-directory behavior and reproducible standard-token Section growth on both backends. F4-LC-02 remains open and W2 remains blocked. |
