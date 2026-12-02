@@ -1,4 +1,4 @@
-param([int]$Replicate,[switch]$Qualification,[switch]$PollingOnly,[switch]$LargeConflictOnly)
+param([int]$Replicate,[switch]$Qualification,[switch]$PollingOnly,[switch]$LargeConflictOnly,[switch]$OrdinaryConflictOnly)
 . "$PSScriptRoot/f4-lab.ps1"
 . "$PSScriptRoot/f4-interaction.ps1"
 . "$PSScriptRoot/../windows-portable-procmon.ps1"
@@ -107,6 +107,7 @@ try{
   Close-Tab;Close-App
   [IO.File]::WriteAllText($file,$orig)
  }
+ if($OrdinaryConflictOnly){return}
  foreach($mode in 'missing','denied'){
    Open-App $v @('note.md');Copy-All $orig
    if($mode -eq 'denied'){$handle=[IO.File]::Open($file,'Open','Read','None')}else{[IO.File]::Delete($file)}

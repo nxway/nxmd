@@ -1,0 +1,41 @@
+name: F4 paired conflict latency uncertainty extension
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-conflict-uncertainty.yml']
+permissions: {contents: read, actions: read}
+env:
+  F4_RESUMED_AUDIT: '1'
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          $rep=${{ matrix.rep }}
+          $conditions=if($rep%2){@('Ordinary','Large')}else{@('Large','Ordinary')}
+          foreach($size in $conditions){
+            $env:F4_EVIDENCE_DIRECTORY="evidence/$size"
+            $flag="-$($size)ConflictOnly"
+            & pwsh -NoProfile -File ./scripts/audit/f4-storage.ps1 -Replicate $rep $flag
+            if($LASTEXITCODE){throw "Failed $size exact conflict control"}
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-conflict-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
