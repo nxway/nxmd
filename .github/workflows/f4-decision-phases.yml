@@ -1,0 +1,49 @@
+name: F4 native phase and queued-input observations
+on:
+  push:
+    branches: [diagnostic/f4-rs01-decision]
+    paths: ['.github/workflows/f4-decision-phases.yml','scripts/audit/phase-observe/**']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      CARGO_BUILD_JOBS: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: a19029a12aee6ec1cb555490b50f0fb41e3868fe
+          path: candidate
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        working-directory: candidate
+        run: |
+          $env:CARGO_HOME=Join-Path $env:RUNNER_TEMP rs-private-registry
+          $env:RS_DISPOSABLE='1'
+          cargo fetch --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/diagnostic/decision-inject.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/phase-observe/profile.py .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python ../scripts/audit/phase-observe/native-extra.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --locked --release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          mkdir ../package
+          Copy-Item target/release/nxmd.exe ../package/
+          (git rev-parse HEAD).Trim() | Set-Content ../package/commit.txt
+          (Get-FileHash ../package/nxmd.exe).Hash | Set-Content ../package/instrumented.sha256
+      - shell: pwsh
+        run: ./scripts/audit/phase-observe/queued.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-phases
+          path: |
+            evidence
+            package/commit.txt
+            package/instrumented.sha256
