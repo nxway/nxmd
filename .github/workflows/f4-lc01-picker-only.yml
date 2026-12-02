@@ -1,0 +1,90 @@
+name: F4-LC-01 isolate accepted folder dialogs from vault installation
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-lc01-picker-only.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  control:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix: {rep: [1,2]}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package,evidence | Out-Null
+          python scripts/audit/f4-lc01-picker-control.py build
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          cargo build --locked --release --bin nxmd
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          Copy-Item target/release/nxmd.exe package/
+          git rev-parse HEAD | Set-Content package/commit.txt
+          Get-FileHash package/nxmd.exe | Format-List | Out-String | Set-Content package/SHA256.txt
+          python scripts/audit/f4-lc01-picker-control.py drive
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          git diff | Set-Content evidence/diagnostic.diff
+          $env:F4_LC_PICKER_ACK=Join-Path $env:RUNNER_TEMP picked.txt
+          $env:F4_CHECK_CHECKOUT_PACKAGE='1'
+          ./scripts/audit/f4-lifecycle-attribution.ps1 -Case tiny-vaults -Replicate ${{ matrix.rep }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'picker-only-${{ matrix.rep }}', path: evidence/}
+  plain:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {backend: original, artifact: 15601116550}
+          - {backend: corrected, artifact: 15598989853}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46876626106
+          artifact-ids: ${{ matrix.artifact }}
+          merge-multiple: true
+          path: diagnostic
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory -Force evidence | Out-Null
+          $env:F4_LC_TRACE=Join-Path $PWD 'evidence/ownership.txt'
+          Get-FileHash diagnostic/plain.exe | Format-List | Out-File evidence/subject.txt
+          ./scripts/audit/lc01/plain.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'retained-plain-${{ matrix.backend }}', path: evidence/}
+  packaged:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix: {kind: [tiny-vaults, standard-mixed], rep: [1, 2]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46876626119
+          artifact-ids: 15602231344
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        env:
+          F4_LC_PACKAGE_SHA: 22d43805821640fa73dd2015eeb482e515ba37a2
+          F4_LC_PACKAGE_HASH: 04a155f8e725288379af4e8181a2b676fe17e9c0e2613be87c372c0a17c9aee3
+          F4_RESUMED_AUDIT: '1'
+        run: |
+          if ('${{ matrix.kind }}' -eq 'standard-mixed') {
+            ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate ${{ matrix.rep }}
+          } else {
+            ./scripts/audit/f4-lifecycle-attribution.ps1 -Case tiny-vaults -Replicate ${{ matrix.rep }}
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'retained-package-${{ matrix.kind }}-${{ matrix.rep }}', path: evidence/}
