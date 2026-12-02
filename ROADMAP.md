@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-01 · Revision 21
+Updated: 2026-12-02 · Revision 22
 
 **Your notes. Your files. Your machine.**
 
@@ -120,6 +120,11 @@ Exit: independent scoped acceptance, native Windows validation and authorized me
 
 **Bounded glyph correction tested · FAIL.** Candidate `a19029a12aee6ec1cb555490b50f0fb41e3868fe` passed both original packaged probes. All five original dense 4 MiB launches met the one-second budget. With distinct bodies in the same number of tables, two launch p95s were 1,230 and 2,021 ms. A third launch missed the 15 s input watchdog with a period on the clipboard instead of `q`. Another completed the timed inputs and missed the tab-close session assertion. All 80 scheduled process launches produced evidence, with 7,999 of 8,000 measured acknowledgements. The same packaged binary passed Windows release and dialog validation. F4-RS-01 remains open at P1, F4 remains BLOCKED, and the remaining audit sequence awaits the owner's decision. [Correction report](docs/f4-rs01-glyph-correction.md) · [Windows matrix](https://github.com/nxway/nxmd/actions/runs/46739236881)
 
+**Diagnostic decision gate · F4-RS-01 remains P1 and BLOCKED.** The owner authorized diagnosis and architectural assessment on `a19029a12aee6ec1cb555490b50f0fb41e3868fe`. Warm native publication rebuilt 171,195 rows with 19 visible. A tail edit reused all intrinsic measurements but reallocated widths for 28,532 tables. Proposed correction for approval is reuse of unchanged immutable layout blocks with exact document extents. [Decision report, measurements and acceptance criteria](docs/f4-rs01-decision.md)
+
+**F4-IN-01 · P1 · Windows rapid input can replace the wrong byte.** On the same SHA, run End, type `q`, Shift+Left, Copy under the approved distinct 4 MiB workload. A production-path trace recorded Shift+Left selecting the previous period before printable text delivery. The host then autosaved the replacement. Sixteen state-acknowledged controls passed. This blocks F4 independently of latency. Require the original rapid oracle, correct event order under backlog, exact saved bytes and Undo on a corrective package. [Rapid evidence and control](https://github.com/nxway/nxmd/actions/runs/46777554943)
+
+
 
 
 
@@ -183,6 +188,7 @@ The roadmap is the single planning authority; it is not an exhaustive bug tracke
 | B05 | Folder rename/move/delete, tab reordering, recent-vault picker | Product backlog; schedule after core workflow |
 | B06 | Prior manual visual feedback (heading spacing, bullets, table controls, paragraph drag, dropdowns) | Reproduce on current build; prioritize later UX unless blocking |
 | B07 | Clean-machine requirements, third-party notices, broader DPI/IME/OS coverage | F5 release gate and documented limits |
+| B08 | P2 on `a19029a`. Denying replacement of portable session.json lets a tab close in memory while its old session survives restart. Applies to F4 lifecycle checkpoints. [Close and restart evidence](https://github.com/nxway/nxmd/actions/runs/46777441547/artifacts/15554194191) | Track a bounded session retry or explicit close policy for owner decision. Verify real restart after transient and persistent denial, and exclude stale sessions from equivalent-state measurements. |
 
 For each new issue, record ID, observed behavior, severity, reproduction/evidence, affected SHA, impacted milestone, decision and acceptance test. Do not mark an old finding fixed merely because code changed. Reverify current code before scheduling.
 
@@ -244,3 +250,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-01 | 19 | Recorded partial correction e7e37df, two successful original replays, repeated stress failure and the layout ownership approval gate. F4 remains BLOCKED. |
 | 2026-12-01 | 20 | Approved bounded glyph ownership and collector correction against e691f82 before implementation. |
 | 2026-12-01 | 21 | Recorded measured glyph sharing, successful owner retirement and the remaining distinct-content failures on a19029a. F4 stays BLOCKED. |
+| 2026-12-02 | 22 | Recorded scoped F4-RS-01 diagnosis, native rapid input finding F4-IN-01 and session backlog item B08. Proposed layout scope awaits owner approval. |
