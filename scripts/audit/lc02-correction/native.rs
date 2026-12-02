@@ -55,8 +55,14 @@ fn activate_owner(title: &str) {
     unsafe {
         let hwnd = FindWindowW(std::ptr::null(), title.as_ptr());
         assert!(!hwnd.is_null());
-        receipt("owner-before", format!("{hwnd:?} active={:?} foreground={:?}",
-            GetActiveWindow(), GetForegroundWindow()));
+        receipt(
+            "owner-before",
+            format!(
+                "{hwnd:?} active={:?} foreground={:?}",
+                GetActiveWindow(),
+                GetForegroundWindow()
+            ),
+        );
         SetActiveWindow(hwnd);
         assert_eq!(GetActiveWindow(), hwnd);
     }
@@ -94,7 +100,11 @@ fn main() {
                         .detach();
                     }
                     op => {
-                        activate_owner(if op == "queue" { "LC secondary" } else { "LC primary" });
+                        activate_owner(if op == "queue" {
+                            "LC secondary"
+                        } else {
+                            "LC primary"
+                        });
                         let rx = cx.prompt_for_paths(options(op != "file"));
                         if op == "queue" || op == "shutdown" {
                             // These calls capture the same owner synchronously, before Show starts.
