@@ -1,3 +1,4 @@
+#![windows_subsystem = "windows"]
 // Disposable GPUI application. Each command exercises the actual Windows platform.
 use gpui::*;
 use std::{io::Write, path::PathBuf, time::Duration};

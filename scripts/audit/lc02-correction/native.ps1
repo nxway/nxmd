@@ -23,6 +23,24 @@ public static class WindowsIA {
   uint p;var i=new Info();i.size=Marshal.SizeOf(i);if(!GetGUIThreadInfo(GetWindowThreadProcessId(dialog,out p),ref i)||i.focus==IntPtr.Zero)return "";
   var text=new StringBuilder(2048);IntPtr copied;SendMessageTimeout(i.focus,13,(IntPtr)text.Capacity,text,2,200,out copied);return text.ToString();
  }
+ [StructLayout(LayoutKind.Sequential)] struct Pt {public int x,y;}
+ [StructLayout(LayoutKind.Sequential)] struct Rect {public int left,top,right,bottom;}
+ [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Pt pt);
+ [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h,int which);
+ [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Rect r);
+ [DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);
+ [DllImport("user32.dll")] static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr extra);
+ [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int ht,uint flags);
+ public static bool FocusTitle(IntPtr h){
+  if(GetForegroundWindow()==h)return true;
+  Rect r;if(!GetWindowRect(h,out r))return false;
+  int y=r.top+15;
+  for(int x=r.left+45;x<r.right-110;x+=14){
+   var p=new Pt{x=x,y=y};if(GetAncestor(WindowFromPoint(p),2)!=h)continue;
+   SetCursorPos(x,y);mouse_event(2,0,0,0,UIntPtr.Zero);mouse_event(4,0,0,0,UIntPtr.Zero);return true;
+  }
+  return false;
+ }
  public static string Windows(int pid) {
   var log=new StringBuilder();EnumWindows((h,arg)=>{uint p;uint t=GetWindowThreadProcessId(h,out p);if(p!=(uint)pid)return true;
     var c=new StringBuilder(160);var s=new StringBuilder(256);GetClassName(h,c,160);GetWindowText(h,s,256);
@@ -55,6 +73,7 @@ function Signal([string]$command){
 }
 function Focus($hw){
  [void][WindowsIA]::SetForegroundWindow($hw)
+ [void][WindowsIA]::FocusTitle($hw)
  Await {[WindowsIA]::GetForegroundWindow() -eq $hw} "focused $hw"
 }
 function Modal($owner){
@@ -81,6 +100,9 @@ $app=Start-Process target/release/examples/native.exe -PassThru
 try{
  Await {[WindowsIA]::Find($app.Id,'LC secondary',0) -ne 0} 'secondary window'
  $parent=[WindowsIA]::Find($app.Id,'LC primary',0);$child=[WindowsIA]::Find($app.Id,'LC secondary',0)
+ # Leave both owners' title bars accessible to an actual mouse click.
+ [void][WindowsIA]::SetWindowPos($parent,0,15,440,440,260,20)
+ [void][WindowsIA]::SetWindowPos($child,0,550,440,440,260,20)
  Focus $child;Signal 'queue';$a=Modal $child
  Await {(Test-Path $env:LC_RECEIPTS) -and (Get-Content $env:LC_RECEIPTS) -match '^limit .*too many pending pickers'} 'bounded owner admission'
  Focus $parent;Signal 'file';$b=Modal $parent
