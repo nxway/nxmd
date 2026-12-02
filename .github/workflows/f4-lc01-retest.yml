@@ -2,7 +2,7 @@ name: F4-LC-01 packaged corrective lifecycle evidence
 on:
   push:
     branches: [foundation/f4-runtime-audit]
-    paths: ['vendor/gpui-pre-windows/src/window.rs', 'vendor/gpui-pre-windows/src/events.rs']
+    paths: ['vendor/gpui-pre-windows/src/window.rs', 'vendor/gpui-pre-windows/src/events.rs','vendor/gpui-pre-windows/src/dialog.rs']
 permissions: {contents: read, actions: read}
 jobs:
   package:
@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [mixed, review, disk, standard, tiny-vaults, large-vault, veto, standard-mixed]
+        kind: [mixed, review, disk, standard, tiny-vaults, large-vault, veto, standard-mixed, owners]
         rep: [1, 2]
         include:
           - {kind: mixed, rep: 3}
@@ -58,6 +58,7 @@ jobs:
           $env:F4_RESUMED_AUDIT='1'
           $kind='${{ matrix.kind }}';$rep=${{ matrix.rep }}
           switch ($kind) {
+            owners { ./scripts/audit/lc02-correction/mixed-inventory.ps1 -Replicate $rep }
             mixed { ./scripts/audit/f4-lifecycle.ps1 -Replicate $rep }
             standard-mixed {
               python scripts/audit/lc02/observe-focus.py

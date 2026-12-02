@@ -1702,9 +1702,9 @@ fn file_save_dialog(
     let shell_item = unsafe { dialog.GetResult()? };
     let file_path_string = unsafe {
         let pwstr = shell_item.GetDisplayName(SIGDN_FILESYSPATH)?;
-        let string = pwstr.to_string()?;
+        let string = pwstr.to_string();
         CoTaskMemFree(Some(pwstr.0 as _));
-        string
+        string?
     };
     Ok(Some(PathBuf::from(file_path_string)))
 }

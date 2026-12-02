@@ -16,6 +16,8 @@ jobs:
           Copy-Item scripts/audit/lc02-correction/native.rs examples/native.rs
           cargo test --locked -p gpui-pre-windows --lib --release
           if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/lc02-correction/trace.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
           cargo build --locked --release --example native
           if($LASTEXITCODE){exit $LASTEXITCODE}
           Get-FileHash target/release/examples/native.exe | Format-List | Out-File evidence/binary.txt

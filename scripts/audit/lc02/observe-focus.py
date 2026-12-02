@@ -20,7 +20,18 @@ p.write_text(s.replace(old, r"""
 """+old+r"""
  } catch {
   &$observe
-  Event 'picker-timeout-body' ([PickerIdentity]::Body([NativeSmoke]::Dialog($app.Id)))
+  $warning=[NativeSmoke]::Dialog($app.Id)
+  Event 'picker-timeout-body' ([PickerIdentity]::Body($warning))
+  if($warning -ne 0){
+   try{
+    Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+    $node=[System.Windows.Automation.AutomationElement]::FromHandle($warning)
+    if($node.Current.ProcessId -eq $app.Id){
+     $children=$node.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+     Event 'picker-timeout-accessibility' @($children|ForEach-Object {$_.Current.Name})
+    }
+   }catch{Event 'picker-timeout-accessibility-error' $_.Exception.Message}
+  }
   $state=Current
   if($state.vault -eq [NativeSmoke]::LongPath($vault)){
    # Preserve the failed assertion; inspect what the same install actually reopens.

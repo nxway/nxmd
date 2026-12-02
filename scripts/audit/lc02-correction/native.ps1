@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -16,6 +16,13 @@ public static class WindowsIA {
  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
+ [StructLayout(LayoutKind.Sequential)] struct Info { public int size,flags; public IntPtr active,focus,capture,menu,move,caret;public int l,t,r,b; }
+ [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint tid,ref Info info);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h,uint msg,IntPtr n,StringBuilder text,uint flags,uint ms,out IntPtr count);
+ public static string FocusText(IntPtr dialog){
+  uint p;var i=new Info();i.size=Marshal.SizeOf(i);if(!GetGUIThreadInfo(GetWindowThreadProcessId(dialog,out p),ref i)||i.focus==IntPtr.Zero)return "";
+  var text=new StringBuilder(2048);IntPtr copied;SendMessageTimeout(i.focus,13,(IntPtr)text.Capacity,text,2,200,out copied);return text.ToString();
+ }
  public static IntPtr Find(int pid,string title,IntPtr owner){
   IntPtr result=IntPtr.Zero;
   EnumWindows((h,arg)=>{GetWindowThreadProcessId(h,out var p);if(p!=pid||!IsWindowVisible(h))return true;
@@ -28,6 +35,10 @@ public static class WindowsIA {
 function Await([scriptblock]$check,[string]$name){
  $clock=[Diagnostics.Stopwatch]::StartNew()
  do{if(&$check){return};Start-Sleep -Milliseconds 35}while($clock.Elapsed.TotalSeconds -lt 15)
+ $screen=[Windows.Forms.Screen]::PrimaryScreen.Bounds
+ $bmp=[Drawing.Bitmap]::new($screen.Width,$screen.Height);$g=[Drawing.Graphics]::FromImage($bmp)
+ try{$g.CopyFromScreen($screen.Location,[Drawing.Point]::Empty,$screen.Size);$bmp.Save("$PWD/evidence/watchdog.png")}finally{$g.Dispose();$bmp.Dispose()}
+ "deadline=$name foreground=$([WindowsIA]::GetForegroundWindow()) parent=$parent child=$child dlgA=$a dlgB=$b" | Set-Content evidence/watchdog.txt
  throw "15 s watchdog: $name"
 }
 function Signal([string]$command){
@@ -50,6 +61,7 @@ function Confirm($dlg){
 function Receipt([string]$exact){
  Await {(Test-Path $env:LC_RECEIPTS) -and $exact -cin (Get-Content $env:LC_RECEIPTS -Encoding utf8)} $exact
 }
+$env:LC_WORKERS=Join-Path $PWD evidence/workers.txt
 $env:LC_COMMAND=Join-Path $env:RUNNER_TEMP lc-command
 $env:LC_RECEIPTS=Join-Path $PWD evidence/modal-results.txt
 $env:LC_FIXTURE=(New-Item -Type Directory (Join-Path $env:RUNNER_TEMP '窓 Ω picker')).FullName
@@ -60,11 +72,14 @@ try{
  Await {[WindowsIA]::Find($app.Id,'LC secondary',0) -ne 0} 'secondary window'
  $parent=[WindowsIA]::Find($app.Id,'LC primary',0);$child=[WindowsIA]::Find($app.Id,'LC secondary',0)
  Focus $child;Signal 'queue';$a=Modal $child
+ Await {(Test-Path $env:LC_RECEIPTS) -and (Get-Content $env:LC_RECEIPTS) -match '^limit .*too many pending pickers'} 'bounded owner admission'
  Focus $parent;Signal 'file';$b=Modal $parent
  if($a -eq $b -or ![WindowsIA]::IsWindowVisible($a)){throw 'Independent modal windows required'}
  Focus $b
  [Windows.Forms.Clipboard]::SetText($file)
- foreach($key in '^l','^v','{ENTER}'){[Windows.Forms.SendKeys]::SendWait($key)}
+ foreach($key in '%n','^a','^v'){[Windows.Forms.SendKeys]::SendWait($key)}
+ Await {[WindowsIA]::FocusText($b) -ceq $file} 'filename field contains requested Unicode path'
+ Confirm $b
  Receipt "file $file"
  if(![WindowsIA]::IsWindowVisible($a)){throw 'Sibling dialog lost'}
  Signal 'remove';Await {![WindowsIA]::IsWindowVisible($a) -and ![WindowsIA]::IsWindowVisible($child)} 'close active owner'
@@ -77,4 +92,9 @@ try{
  Signal 'shutdown';$last=Modal $parent;Signal 'quit'
  if(!$app.WaitForExit(15000) -or $app.ExitCode){throw 'Shutdown with active/pending picker failed'}
  Receipt 'platform exited'
+ $events=Get-Content $env:LC_WORKERS
+ $started=@($events|Where-Object {$_ -like 'initialized *'}|ForEach-Object {$_.Split(' ')[1]}|Sort-Object)
+ $ended=@($events|Where-Object {$_ -like 'uninitialized *'}|ForEach-Object {$_.Split(' ')[1]}|Sort-Object)
+ if($started.Count -ne 2 -or ($ended -join ',') -cne ($started -join ',')){throw 'Picker STA lifetime mismatch'}
+ if(@($events|Where-Object {$_ -like 'dispatched *'}).Count -ne 5){throw 'Cancelled queued picker reached worker'}
 }finally{if(!$app.HasExited){$app.Kill();$app.WaitForExit()}}

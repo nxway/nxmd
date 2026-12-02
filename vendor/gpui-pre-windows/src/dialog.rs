@@ -143,29 +143,29 @@ pub(crate) fn show_dialog<T: Send + 'static>(
             }
             let (result_sender, mut result_receiver) = oneshot::channel();
             let token = cancellation.clone();
-            let work: crate::picker::Job = Box::new(move |initialized| {
-                let result = (|| {
-                    initialized?;
-                    let _timer = CancellationTimer::new(token.clone())?;
-                    if token.is_requested() {
-                        return Err(anyhow!("dialog cancelled"));
-                    }
-                    let result = dialog(hwnd.map(|hwnd| hwnd.as_raw()).unwrap_or_default());
-                    if token.is_requested() {
-                        return Err(anyhow!("dialog cancelled"));
-                    }
-                    result
-                })();
-                result_sender.send(result).ok();
-            });
+            let run = move || {
+                let _timer = CancellationTimer::new(token.clone())?;
+                if token.is_requested() {
+                    return Err(anyhow!("dialog cancelled"));
+                }
+                let result = dialog(hwnd.map(|hwnd| hwnd.as_raw()).unwrap_or_default());
+                if token.is_requested() {
+                    return Err(anyhow!("dialog cancelled"));
+                }
+                result
+            };
             let dispatched = if let Some(pickers) = pickers {
-                pickers.submit(work).map(Some)
+                pickers
+                    .submit(Box::new(move |initialized| {
+                        result_sender.send(initialized.and_then(|()| run())).ok();
+                    }))
+                    .map(Some)
             } else {
                 std::thread::Builder::new()
                     .name("windows-native-dialog".into())
                     .spawn(move || {
-                        let apartment = Apartment::new();
-                        work(apartment.as_ref().map(|_| ()).map_err(|e| anyhow!("{e:#}")));
+                        let result = Apartment::new().and_then(|_apartment| run());
+                        result_sender.send(result).ok();
                     })
                     .map(|_| None)
                     .map_err(Into::into)
@@ -173,6 +173,7 @@ pub(crate) fn show_dialog<T: Send + 'static>(
             let _reservation = match dispatched {
                 Ok(reservation) => reservation,
                 Err(error) => {
+                    cancellation.requested.store(true, Ordering::Release);
                     sender.send(Err(error)).ok();
                     return;
                 }
@@ -212,6 +213,7 @@ impl Drop for Apartment {
 
 thread_local! {
     static CANCELLATION: RefCell<Option<Cancellation>> = const { RefCell::new(None) };
+    static TIMER_ID: Cell<usize> = const { Cell::new(0) };
 }
 
 // Close the current interface. Other shell windows on a persistent STA may
@@ -236,6 +238,7 @@ impl CancellationTimer {
             return Err(windows::core::Error::from_thread())
                 .context("starting native dialog cancellation timer");
         }
+        TIMER_ID.set(timer);
         CANCELLATION.with(|slot| slot.replace(Some(cancellation)));
         Ok(Self(timer))
     }
@@ -243,16 +246,24 @@ impl CancellationTimer {
 
 impl Drop for CancellationTimer {
     fn drop(&mut self) {
+        TIMER_ID.set(0);
         CANCELLATION.with(|slot| slot.take());
         unsafe { KillTimer(None, self.0).log_err() };
     }
 }
 
-unsafe extern "system" fn cancel_dialog(_: HWND, _: u32, _: usize, _: u32) {
-    if cancellation_requested() {
-        let active = ACTIVE_PICKER.with(|slot| slot.borrow().clone());
-        if let Some(dialog) = active {
-            unsafe { dialog.Close(HRESULT::from_win32(ERROR_CANCELLED.0)) }.log_err();
+unsafe extern "system" fn cancel_dialog(_: HWND, _: u32, timer: usize, _: u32) {
+    if TIMER_ID.get() == timer && cancellation_requested() {
+        let picker = CANCELLATION.with(|slot| {
+            slot.borrow()
+                .as_ref()
+                .is_some_and(|request| request.service_closed.is_some())
+        });
+        if picker {
+            let active = ACTIVE_PICKER.with(|slot| slot.borrow().clone());
+            if let Some(dialog) = active {
+                unsafe { dialog.Close(HRESULT::from_win32(ERROR_CANCELLED.0)) }.log_err();
+            }
             return;
         }
         unsafe {
