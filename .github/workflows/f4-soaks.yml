@@ -3,49 +3,59 @@ on:
   push:
     branches: [foundation/f4-runtime-audit]
     paths: ['.github/workflows/f4-soaks.yml']
-permissions:
-  contents: read
-  actions: read
+permissions: {contents: read, actions: read}
 jobs:
-  correctness:
-    runs-on: ubuntu-latest
-    timeout-minutes: 355
-    steps:
-      - name: Require completed short suites and storage-denial control
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for id in 46658283186 46655861699 46658764542; do
-            while true; do
-              read -r state result < <(gh api repos/nxway/nxmd/actions/runs/$id --jq '[.status,(.conclusion // "pending")]|@tsv')
-              if [[ "$state" == completed ]]; then
-                [[ "$result" == success ]] || { echo "Correctness gate $id: $result"; exit 1; }
-                break
-              fi
-              sleep 45
-            done
-          done
   audit:
-    needs: correctness
+    runs-on: windows-latest
+    timeout-minutes: 345
     strategy:
       fail-fast: false
       matrix:
-        rep: [1, 2]
-    runs-on: windows-latest
-    timeout-minutes: 300
+        include:
+          - {rep: 1, account: hosted}
+          - {rep: 2, account: standard}
+    env:
+      F4_RESUMED_AUDIT: '1'
+      F4_LC_PACKAGE_SHA: 9c473f5f63c2b1ca4a824c40fbd91e57a16d188e
+      F4_LC_PACKAGE_HASH: 74793c81e808b9c5b210d3af247eb68dfac699d521558478671df0d4f3df023f
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Confirm accepted source and recorded W6 decision
+        shell: bash
+        run: |
+          git merge-base --is-ancestor "$F4_LC_PACKAGE_SHA" HEAD
+          git diff --exit-code "$F4_LC_PACKAGE_SHA"..HEAD -- src vendor Cargo.toml Cargo.lock
+          grep -F 'Diagnostic W6 authorized on 9c473f5' ROADMAP.md
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46640688322
-          name: nxmd-windows-x64-08a4182de24df0bf46e21bf09e2decec8b00b8a2
+          run-id: 46942505461
+          artifact-ids: 15638193453
+          merge-multiple: true
           path: package
+      - uses: ilammy/msvc-dev-cmd@v1
       - shell: pwsh
-        run: ./scripts/audit/f4-soak.ps1 -Replicate ${{ matrix.rep }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: f4-soaks.yml-${{ matrix.rep }}-${{ github.run_attempt }}
-          path: evidence
-          retention-days: 90
+        run: |
+          if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Shipping package mismatch'}
+          python scripts/audit/lc02-correction/field-control.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/vault-independent/prepare-soak.py '${{ matrix.account }}'
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cl /nologo /EHsc /std:c++17 scripts/audit/vault-independent/etw-type.cpp /link /out:etw-type.exe advapi32.lib ole32.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          ./etw-type.exe | Set-Content evidence/etw-calibration.txt
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          if('${{ matrix.account }}' -eq 'standard'){
+            python scripts/audit/lc02-correction/standard-profile.py
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+            ./scripts/audit/f4-standard-lifecycle.ps1 -Replicate 2
+          }else{
+            ./scripts/audit/f4-soak.ps1 -Replicate 1
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'diagnostic-w6-${{ matrix.account }}-${{ github.run_attempt }}', path: evidence/, retention-days: 90}
