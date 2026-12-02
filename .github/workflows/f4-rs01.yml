@@ -6,10 +6,15 @@ on:
       - '.github/workflows/f4-rs01.yml'
       - 'scripts/audit/f4-large.ps1'
       - 'vendor/zorite-editor/src/**'
+      - 'vendor/gpui-pre-windows/**'
+      - 'scripts/audit/dispatch/**'
+      - '.github/workflows/f4-input-order.yml'
 permissions:
   contents: read
   actions: read
 jobs:
+  dispatch:
+    uses: ./.github/workflows/f4-input-order.yml
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 65
@@ -71,7 +76,7 @@ jobs:
           name: RS01-${{ matrix.path }}-${{ github.run_attempt }}
           path: evidence
   scaling:
-    needs: [package, reproduce]
+    needs: [package, reproduce, dispatch]
     runs-on: windows-latest
     timeout-minutes: 55
     strategy:

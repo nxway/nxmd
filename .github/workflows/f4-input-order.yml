@@ -1,0 +1,90 @@
+name: F4 Windows keyboard ordering
+on: workflow_call
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observer:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      CARGO_BUILD_JOBS: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 0529bfb8441d136999e68aa45bee0b6e7bc2df6e
+          path: witness
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          $env:CARGO_HOME = Join-Path $env:RUNNER_TEMP rs-private-registry
+          $env:RS_DISPOSABLE = '1'
+          python scripts/audit/dispatch/prepare.py build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --locked --release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          mkdir observed
+          Copy-Item target/release/nxmd.exe observed/
+          (git rev-parse HEAD).Trim() | Set-Content observed/commit.txt
+          (Get-FileHash observed/nxmd.exe).Hash | Set-Content observed/instrumented.sha256
+          git diff | Out-File observed/instrumentation.diff -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dispatch-observer
+          path: observed/
+  compare:
+    needs: observer
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [before, aligned, rollover, rapid, acknowledged, text]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.mode == 'rollover' && '75c2eefe2727168b143f23f14a945ccf28b02381' || '0529bfb8441d136999e68aa45bee0b6e7bc2df6e' }}
+          path: witness
+      - if: matrix.mode == 'before'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46786458517
+          artifact-ids: 15559772008
+          merge-multiple: true
+          path: witness/package
+      - if: matrix.mode != 'before'
+        uses: actions/download-artifact@v4
+        with:
+          name: dispatch-observer
+          path: witness/package
+      - shell: pwsh
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          python scripts/audit/dispatch/prepare.py $env:MODE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location witness
+          if ($env:MODE -eq 'before' -and (Get-FileHash package/nxmd.exe).Hash -ne '764258f802667ad2ef4a70d6b964ef1404b3a1b89aeb671ac8188f53e88750ee') {throw 'Unexpected baseline observer'}
+          if ($env:MODE -in 'rapid','acknowledged') {
+            ./scripts/audit/diagnostic/decision-native.ps1 $env:MODE
+          } elseif ($env:MODE -eq 'text') {
+            ../scripts/audit/dispatch/text.ps1
+          } else {
+            if ($env:MODE -eq 'before') {
+              try { ./scripts/audit/queue-packet/collect.ps1; throw 'Missing baseline failure' }
+              catch { if ($_.Exception.Message -notlike '*15 s watchdog: original exact q oracle*') { throw } }
+            } else {
+              ./scripts/audit/queue-packet/collect.ps1
+            }
+            Pop-Location
+            python scripts/audit/dispatch/verify.py $env:MODE
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dispatch-${{ matrix.mode }}
+          path: witness/evidence
