@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        path: [cold, settled]
+        path: [cold, settled, distinct]
     env:
       F4_CHECK_CHECKOUT_PACKAGE: '1'
     steps:
@@ -60,6 +60,8 @@ jobs:
         run: |
           if ('${{ matrix.path }}' -eq 'cold') {
             ./scripts/audit/f4-large.ps1 -Replicate 1 -Size 4096 -Style formatted
+          } elseif ('${{ matrix.path }}' -eq 'distinct') {
+            ./scripts/audit/f4-large.ps1 -Replicate 1 -Size 4096 -Style distinct -Samples 5
           } else {
             ./scripts/audit/f4-response-check.ps1 -Replicate 2 -KiB 4096
           }
@@ -69,7 +71,7 @@ jobs:
           name: RS01-${{ matrix.path }}-${{ github.run_attempt }}
           path: evidence
   scaling:
-    needs: package
+    needs: [package, reproduce]
     runs-on: windows-latest
     timeout-minutes: 55
     strategy:

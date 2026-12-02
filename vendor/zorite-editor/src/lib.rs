@@ -1280,6 +1280,8 @@ impl EditorState {
     /// Builder: start with the given text (caret at the start).
     pub fn with_text(mut self, text: impl Into<String>) -> Self {
         self.table_scroll_x.clear();
+        self.shape_caches.region_cols.get_mut().take();
+        *self.shape_caches.table_metrics.get_mut() = TableMeasurements::default();
         self.invalidate_content();
         self.content = normalize_loaded(text.into());
         let caret = caret_off_marker_line(&self.content, 0);
@@ -6983,7 +6985,7 @@ struct ProjectedCell {
 }
 
 #[derive(Clone)]
-struct TableRow {
+struct TableRowData {
     projected: std::rc::Rc<Vec<ProjectedCell>>,
     projection_key: u64,
     /// Byte range of each cell's trimmed content within its source line — for
@@ -7007,6 +7009,38 @@ struct TableRow {
     /// The table reads right-to-left (#66) — from its region's
     /// [`markdown_syntax::TableRegion::rtl`], so every row of one table agrees.
     rtl: bool,
+}
+
+/// A painted row owns either a freshly projected row or a position in an
+/// immutable complete grid. All source ranges in a grid are cell/line local.
+#[derive(Clone)]
+enum TableRow {
+    Local(Box<TableRowData>),
+    Shared(std::rc::Rc<GridBlock>, usize),
+}
+
+impl std::ops::Deref for TableRow {
+    type Target = TableRowData;
+
+    fn deref(&self) -> &TableRowData {
+        match self {
+            Self::Local(row) => row,
+            Self::Shared(block, i) => &block.rows[*i].table,
+        }
+    }
+}
+
+struct GridBlock {
+    caret: Option<usize>,
+    rows: Vec<GridLayoutRow>,
+    outgoing_rtl: Option<bool>,
+}
+
+struct GridLayoutRow {
+    table: TableRowData,
+    glyphs: std::rc::Rc<WrappedLine>,
+    height: Pixels,
+    wraps: usize,
 }
 
 /// A per-line "gutter" decoration: a left-margin treatment that hides its source
@@ -7481,15 +7515,49 @@ struct CachedLineRuns {
 type RowKeys = (Option<u64>, Vec<Option<u64>>);
 
 /// The measured table column widths cache: one keyed entry for the doc.
-type RegionCols = Option<(u64, std::rc::Rc<Vec<tables::TableColumns>>)>;
+#[derive(PartialEq)]
+struct RegionWidthsKey {
+    generation: u64,
+    width: Option<Pixels>,
+    drag: Option<TableColResize>,
+    captured: Option<Vec<f32>>,
+}
+
+type RegionCols = Option<(RegionWidthsKey, std::rc::Rc<Vec<std::rc::Rc<AllocatedGrid>>>)>;
 
 type CellProjection = (std::rc::Rc<[Range<usize>]>, std::rc::Rc<Vec<ProjectedCell>>);
 
 /// Each entry is keyed by the exact table source, including its separator.
 #[derive(Default)]
 struct TableMeasurements {
-    font_key: Option<u64>,
-    entries: std::collections::HashMap<Box<str>, (u64, tables::TableMetrics)>,
+    format: Option<GridFormat>,
+    entries: std::collections::HashMap<Box<str>, MeasuredGrid>,
+}
+
+#[derive(PartialEq)]
+struct GridFormat {
+    font: Font,
+    size: Pixels,
+    color: Hsla,
+    scale: f32,
+    presentation: u64,
+    window: gpui::AnyWindowHandle,
+}
+
+struct MeasuredGrid {
+    generation: u64,
+    metrics: tables::TableMetrics,
+    allocated: Option<std::rc::Rc<AllocatedGrid>>,
+}
+
+/// Owned by this editor's exact-source measurement entry. Only published or
+/// in-flight rows keep the layout block alive.
+struct AllocatedGrid {
+    columns: tables::TableColumns,
+    available: Option<Pixels>,
+    fixed: Option<Vec<f32>>,
+    style: markdown_syntax::TableStyle,
+    block: std::cell::RefCell<std::rc::Weak<GridBlock>>,
 }
 
 /// The editor-owned caches `shape_document` reads and writes (interior-
@@ -7500,6 +7568,8 @@ struct TableMeasurements {
 /// - `cell_rows`: per table row, how many wrap rows its tallest cell needs.
 #[derive(Default)]
 struct ShapeCaches {
+    #[cfg(test)]
+    force_eager: std::cell::Cell<bool>,
     line_runs: std::cell::RefCell<std::collections::HashMap<u64, CachedLineRuns>>,
     region_cols: std::cell::RefCell<RegionCols>,
     table_metrics: std::cell::RefCell<TableMeasurements>,

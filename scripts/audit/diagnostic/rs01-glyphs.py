@@ -10,7 +10,7 @@ import zipfile
 
 PROBES = Path(__file__).resolve().parent
 REPO = PROBES.parents[2]
-BASELINE = "e7e37df4c736d3034f68d9fceba2255bd0516f2f"
+BASELINE = "a19029a12aee6ec1cb555490b50f0fb41e3868fe"
 CANDIDATE = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
 RESULTS = Path(sys.argv[1]).resolve()
 RESULTS.mkdir(parents=True, exist_ok=True)
@@ -59,16 +59,26 @@ def measure(root, rev, notes):
     with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
         bundle.extractall(root)
     src = root / "vendor/zorite-editor/src"
-    counts = "out.wrapped.len()" if rev == BASELINE else (
-        "out.wrapped.iter().map(std::rc::Rc::as_ptr).collect::<std::collections::HashSet<_>>().len()"
-    )
-    inject(src / "element.rs", "let mut out = ShapedDoc::default();",
-           "let clock = std::time::Instant::now(); let mut out = ShapedDoc::default();")
-    inject(src / "element.rs", "out.position_rows(base_font_size * LINE_HEIGHT_RATIO)",
+    element = src / "element.rs"
+    counts = "out.wrapped.iter().map(std::rc::Rc::as_ptr).collect::<std::collections::HashSet<_>>().len()"
+    inject(element, "let mut out = ShapedDoc::default();",
+           "let clock = std::time::Instant::now(); let mut work = [0usize; 5]; let mut out = ShapedDoc::default();")
+    for marker, counter in [("let widths = measure_table_columns(", 0),
+                            ("let line = shape_runs(window, &shaped_text", 2)]:
+        inject(element, marker, f"work[{counter}] += 1; " + marker)
+    if rev == BASELINE:
+        inject(element, "m.allocate(available,", "work[1] += 1; m.allocate(available,")
+    else:
+        for marker, counter in [("let columns = entry.metrics.allocate(", 1),
+                                ("out.append_grid(&block,", 3),
+                                ("*region_cols[table_index].block.borrow_mut()", 4)]:
+            inject(element, marker, f"work[{counter}] += 1; " + marker)
+    inject(element, "out.position_rows(base_font_size * LINE_HEIGHT_RATIO)",
            "let out = out.position_rows(base_font_size * LINE_HEIGHT_RATIO);\n"
            "let micros = clock.elapsed().as_micros();\n"
-           'eprintln!("GLYPHS us={} rows={} allocated={} grid={}", micros,out.wrapped.len(),'
-           + counts + ",out.tables.iter().flatten().count());out")
+           'eprintln!("GLYPHS us={} rows={} allocated={} grid={} intrinsic={} allocations={} raw={} block_hits={} built={}", '
+           "micros,out.wrapped.len()," + counts + ",out.tables.iter().flatten().count(),"
+           "work[0],work[1],work[2],work[3],work[4]);out")
     append(src / "responsive_span_tests.rs", (PROBES / "rs01-glyphs.rs").read_text(encoding="utf-8"))
     for note in notes:
         run(root, ["--config", "profile.test.package.zorite-editor.opt-level=3",
@@ -80,7 +90,11 @@ impl EditorState {
     pub fn rs01_glyph_released(&self) -> impl Fn() -> bool + use<> {
         let row = self.layout.table_rows.iter().position(Option::is_some).unwrap();
         let weak = std::rc::Rc::downgrade(&self.layout.wrapped[row]);
-        move || weak.upgrade().is_none()
+        let Some(TableRow::Shared(block, _)) = &self.layout.table_rows[row] else {
+            panic!("expected published immutable table block");
+        };
+        let block = std::rc::Rc::downgrade(block);
+        move || weak.upgrade().is_none() && block.upgrade().is_none()
     }
 }
 """)

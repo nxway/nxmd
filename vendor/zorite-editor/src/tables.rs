@@ -1718,7 +1718,7 @@ pub(crate) fn paint_table_pill(
 /// An in-progress table column-border drag (issue #16): identifies the column
 /// by its table's header line + index, and carries the live width the shaping
 /// applies each frame; release writes it into the marker's `cols=` list.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub(crate) struct TableColResize {
     pub(crate) header_row: usize,
     pub(crate) col: usize,

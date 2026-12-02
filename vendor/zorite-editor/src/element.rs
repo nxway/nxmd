@@ -2872,39 +2872,38 @@ fn shape_document(
     // Keep intrinsic shaping separate from width allocation. Resizing a
     // window or dragging a column only needs the measured text widths.
     let region_cols = {
-        use std::hash::{Hash, Hasher};
-        let mut h = std::collections::hash_map::DefaultHasher::new();
-        f32::from(base_font_size).to_bits().hash(&mut h);
-        run_epoch.hash(&mut h);
-        let font_key = h.finish();
-        scan.generation.hash(&mut h);
-        wrap_width.map(|w| f32::from(w).to_bits()).hash(&mut h);
-        if let Some(r) = col_resize {
-            r.header_row.hash(&mut h);
-            r.col.hash(&mut h);
-            r.width.to_bits().hash(&mut h);
+        let format = GridFormat {
+            font: base_font.clone(),
+            size: base_font_size,
+            color: base_color,
+            scale: scale_factor,
+            presentation: editor.presentation_revision,
+            window: window.window_handle(),
+        };
+        let mut metrics = caches.table_metrics.borrow_mut();
+        if metrics.format.as_ref() != Some(&format) {
+            metrics.format = Some(format);
+            metrics.entries.clear();
+            caches.region_cols.borrow_mut().take();
         }
         // A captured divider owns its siblings' painted widths. Use the same
         // basis for the preview and the eventual cols= edit on button-up.
         let captured = match editor.horizontal_drag.as_ref().map(|drag| &drag.target) {
             Some(DragTarget::Column { widths, .. }) if col_resize.is_some() => {
-                for width in widths {
-                    width.to_bits().hash(&mut h);
-                }
                 Some(widths.as_slice())
             }
             _ => None,
         };
-        let cols_key = h.finish();
+        let cols_key = RegionWidthsKey {
+            generation: scan.generation,
+            width: wrap_width,
+            drag: col_resize,
+            captured: captured.map(<[f32]>::to_vec),
+        };
         let mut allocated = caches.region_cols.borrow_mut();
         if let Some((_, cols)) = allocated.as_ref().filter(|(k, _)| *k == cols_key) {
             cols.clone()
         } else {
-            let mut metrics = caches.table_metrics.borrow_mut();
-            if metrics.font_key != Some(font_key) {
-                metrics.entries.clear();
-                metrics.font_key = Some(font_key);
-            }
             let available = wrap_width.map(|w| (w - px(TABLE_GUTTER * 2.)).max(px(0.)));
             let cols = std::rc::Rc::new(
                 regions
@@ -2918,13 +2917,24 @@ fn shape_document(
                             let widths = measure_table_columns(
                                 editor, r, window, base_font, base_font_size, base_color, md,
                             );
-                            metrics.entries.entry(source.into()).or_insert((scan.generation, widths))
+                            metrics.entries.entry(source.into()).or_insert(MeasuredGrid {
+                                generation: scan.generation,
+                                metrics: widths,
+                                allocated: None,
+                            })
                         };
-                        entry.0 = scan.generation;
-                        let m = &entry.1;
-                        let header = r.lines.start;
-                        m.allocate(available, |col| {
-                            if let Some(drag) = col_resize.filter(|d| d.header_row == header) {
+                        entry.generation = scan.generation;
+                        let dragging = col_resize.filter(|drag| drag.header_row == r.lines.start);
+                        if dragging.is_none()
+                            && let Some(previous) = &entry.allocated
+                            && previous.available == available
+                            && previous.fixed == r.col_widths_attr
+                            && previous.style == r.style
+                        {
+                            return previous.clone();
+                        }
+                        let columns = entry.metrics.allocate(available, |col| {
+                            if let Some(drag) = dragging {
                                 if drag.col == col {
                                     return Some(drag.width);
                                 }
@@ -2933,11 +2943,22 @@ fn shape_document(
                                 }
                             }
                             r.col_widths_attr.as_ref()?.get(col).copied()
-                        })
+                        });
+                        let allocation = std::rc::Rc::new(AllocatedGrid {
+                            columns,
+                            available,
+                            fixed: r.col_widths_attr.clone(),
+                            style: r.style,
+                            block: Default::default(),
+                        });
+                        if dragging.is_none() {
+                            entry.allocated = Some(allocation.clone());
+                        }
+                        allocation
                     })
                     .collect::<Vec<_>>(),
             );
-            metrics.entries.retain(|_, (generation, _)| *generation == scan.generation);
+            metrics.entries.retain(|_, entry| entry.generation == scan.generation);
             *allocated = Some((cols_key, cols.clone()));
             cols
         }
@@ -3006,7 +3027,13 @@ fn shape_document(
     let mut alert_run: Option<Hsla> = None;
     let mut y_acc = px(0.);
     let mut table_index = 0;
-    for (idx, &line_start) in starts.iter().enumerate() {
+    let independent_grids = diagnostics.is_empty() && editing_math.is_none()
+        && mermaid.is_empty() && math.is_empty() && props.is_empty() && alert_folds.is_empty();
+    #[cfg(test)]
+    let independent_grids = independent_grids && !caches.force_eager.get();
+    let mut recording = None;
+    let mut source_rows = starts.iter().copied().enumerate();
+    while let Some((idx, line_start)) = source_rows.next() {
         // Both the source rows and the nonoverlapping table regions are ordered.
         // The next region also owns its optional marker just above the header.
         while regions.get(table_index).is_some_and(|r| r.lines.end <= idx) {
@@ -3020,6 +3047,35 @@ fn shape_document(
         if idx > 0 {
             let (tp, bp) = line_pads(out.backgrounds[idx - 1], out.tables[idx - 1].as_ref());
             y_acc += tp + bp + out.heights[idx - 1] * out.wrap_rows[idx - 1] as f32;
+        }
+
+        // A complete table has row-local projections. Its source
+        // (including the separator), width policy and format selected the
+        // allocation above. A fence, reveal, fold or child layout takes the
+        // ordinary path. Do not borrow geometry from a prior screen position.
+        if independent_grids && !in_fence && code_block.is_empty()
+            && let Some(grid) = region.filter(|r| r.lines.start == idx)
+            && caret_row != Some(idx + 1)
+            && !sel_hits(&grid.lines)
+            && !col_resize.is_some_and(|drag| drag.header_row == idx)
+            && out.wrapped.len() == idx
+        {
+            let caret = caret_row.filter(|row| grid.lines.contains(row))
+                .map(|_| selection.0 - line_start);
+            if let Some(block) = region_cols[table_index].block.borrow().upgrade()
+                .filter(|previous| previous.caret == caret)
+            {
+                let count = block.rows.len();
+                out.append_grid(&block, &mut y_acc);
+                if let Some(rtl) = block.outgoing_rtl {
+                    last_strong_rtl = rtl;
+                }
+                alert_run = None;
+                list_bodies.clear();
+                source_rows.nth(count - 2); // header already consumed; every grid has a separator
+                continue;
+            }
+            recording = Some((grid.lines.clone(), caret));
         }
 
         // A ready mermaid block renders as its diagram (on the first line) with the
@@ -3323,13 +3379,13 @@ fn shape_document(
                         .insert(projection_key, (line.to_owned(), projection.clone()));
                     projection
                 });
-                TableRow {
+                TableRow::Local(Box::new(TableRowData {
                     projected,
                     projection_key,
                     cell_ranges: ranges,
                     aligns: r.aligns.clone(),
-                    col_widths: region_cols[table_index].widths.clone(),
-                    pad: region_cols[table_index].pad,
+                    col_widths: region_cols[table_index].columns.widths.clone(),
+                    pad: region_cols[table_index].columns.pad,
                     is_header: idx == r.lines.start,
                     is_separator: idx == r.lines.start + 1,
                     is_last: idx + 1 == r.lines.end,
@@ -3339,7 +3395,7 @@ fn shape_document(
                     border: md.map_or(base_color, |m| m.marker),
                     shade: md.map_or(hsla(0., 0., 0., 0.), |m| m.code_bg),
                     rtl: r.rtl,
-                }
+                }))
             });
 
         // A line shows full source while a non-empty selection touches it (so the
@@ -4052,6 +4108,12 @@ fn shape_document(
                 code_w = code_w.max(line_w);
             }
         }
+        if recording.as_ref().is_some_and(|(rows, _)| rows.end == idx + 1) {
+            let (rows, caret) = recording.take().unwrap();
+            if let Some(block) = out.seal_grid(editor, rows, caret) {
+                *region_cols[table_index].block.borrow_mut() = std::rc::Rc::downgrade(&block);
+            }
+        }
     }
     // A code block running to the end of the document: size its box + mark its
     // last line (round the box bottom + pad).
@@ -4091,6 +4153,75 @@ fn shape_document(
 }
 
 impl ShapedDoc {
+    /// Reuse only the grid representation whose independent fields we can
+    /// prove. If a widget or another decoration participates, keep the full
+    /// eager result. Prefix heights are accumulated in original row order.
+    fn seal_grid(
+        &mut self,
+        editor: &EditorState,
+        rows: Range<usize>,
+        caret: Option<usize>,
+    ) -> Option<std::rc::Rc<GridBlock>> {
+        if self.wrapped.len() != rows.end
+            || !rows.clone().all(|i| {
+                matches!(self.tables[i], Some(TableRow::Local(_)))
+                    && self.widgets[i].is_none()
+                    && self.backgrounds[i].is_none()
+                    && self.maps[i].is_none()
+                    && self.marks[i].is_none()
+                    && self.inline_maths[i].is_empty()
+                    && self.rtl_rows[i].is_none()
+            })
+        {
+            return None;
+        }
+        let outgoing_rtl = rows.clone().rev().find_map(|i| {
+            zorite_markdown::syntax::content_direction_opt(editor.line_str(i)).map(|d| d.is_rtl())
+        });
+        let data = rows
+            .clone()
+            .map(|i| {
+                let Some(TableRow::Local(table)) = self.tables[i].take() else {
+                    unreachable!()
+                };
+                GridLayoutRow {
+                    table: *table,
+                    glyphs: self.wrapped[i].clone(),
+                    height: self.heights[i],
+                    wraps: self.wrap_rows[i],
+                }
+            })
+            .collect();
+        let block = std::rc::Rc::new(GridBlock {
+            rows: data,
+            outgoing_rtl,
+            caret,
+        });
+        for (local, i) in rows.enumerate() {
+            self.tables[i] = Some(TableRow::Shared(block.clone(), local));
+        }
+        Some(block)
+    }
+
+    fn append_grid(&mut self, block: &std::rc::Rc<GridBlock>, y: &mut Pixels) {
+        for (i, row) in block.rows.iter().enumerate() {
+            let table = TableRow::Shared(block.clone(), i);
+            if i + 1 < block.rows.len() {
+                let (top, bottom) = line_pads(None, Some(&table));
+                *y += top + bottom + row.height * row.wraps as f32;
+            }
+            self.tables.push(Some(table));
+            self.wrapped.push(row.glyphs.clone());
+            self.heights.push(row.height);
+            self.wrap_rows.push(row.wraps);
+            self.maps.push(None);
+            self.marks.push(None);
+            self.rtl_rows.push(None);
+            self.widgets.push(None);
+            self.backgrounds.push(None);
+            self.inline_maths.push(Vec::new());
+        }
+    }
     /// Resolve final row positions once, after code-block end caps and table
     /// pads are known. Measure, scroll anchoring, prepaint and input all share
     /// these offsets; the measure memo transfers the vector without copying.

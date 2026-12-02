@@ -508,3 +508,144 @@ fn grid_glyphs_follow_actual_runs_and_retire_with_publication(cx: &mut gpui::Tes
     cx.run_until_parked();
     assert!(last.upgrade().is_none());
 }
+
+fn published_grid(e: &EditorState, row: usize) -> std::rc::Weak<GridBlock> {
+    let Some(TableRow::Shared(block, _)) = &e.layout.table_rows[row] else {
+        panic!("expected immutable grid at row {row}");
+    };
+    std::rc::Rc::downgrade(block)
+}
+
+#[gpui::test]
+fn unchanged_grids_survive_offset_shifts_and_release_superseded_owners(
+    cx: &mut gpui::TestAppContext,
+) {
+    let source = "intro\r\n| Left | X |\r\n|---|---|\r\n| 東京 | one |\r\n\n| Right | Y |\n|---|---|\n| אב | two |\nend";
+    let view = editor(source, 370., cx);
+    draw(view, cx);
+    let (a, b) = view
+        .update(cx, |e, _, cx| {
+            let owners = (published_grid(e, 1), published_grid(e, 5));
+            e.replace_range(0..0, "🧩\n", cx);
+            owners
+        })
+        .unwrap();
+    draw(view, cx);
+    view.update(cx, |e, _, cx| {
+        assert!(a.ptr_eq(&published_grid(e, 2)));
+        assert!(b.ptr_eq(&published_grid(e, 6)));
+        e.move_to(e.text().find("東京").unwrap(), cx);
+    })
+    .unwrap();
+    draw(view, cx);
+    assert!(a.upgrade().is_none());
+    let rebuilt = view
+        .update(cx, |e, _, cx| {
+            assert!(b.ptr_eq(&published_grid(e, 6)));
+            let reviewed = published_grid(e, 2);
+            let at = e.text().find("東京").unwrap();
+            e.replace_range(at..at + "東京".len(), "wide wrapped body cell", cx);
+            reviewed
+        })
+        .unwrap();
+    draw(view, cx);
+    assert!(rebuilt.upgrade().is_none());
+    view.update(cx, |e, _, cx| {
+        assert!(b.ptr_eq(&published_grid(e, 6)));
+        e.set_text("reset", cx);
+    })
+    .unwrap();
+    draw(view, cx);
+    assert!(b.upgrade().is_none());
+}
+
+/// Snapshot the actual published row readers and window-space cell hits.
+/// Geometry is rebuilt in this same window so focus, font and bounds agree.
+fn layout_observations(e: &EditorState, w: &mut Window) -> String {
+    use std::fmt::Write;
+    let layout = &e.layout;
+    let bounds = layout.last_bounds.unwrap();
+    let mut result = format!(
+        "{:?} {:?} {:?} {:?} {:?} {:?} {:?}",
+        e.line_starts(),
+        layout.line_tops,
+        layout.line_heights,
+        layout.wrap_rows,
+        layout.offset_maps,
+        layout.caret,
+        layout.table_col_resize_rects.len()
+    );
+    for (i, glyphs) in layout.wrapped.iter().enumerate() {
+        write!(result, " {:?} {:?}", glyphs.text, glyphs.width()).unwrap();
+        if let Some(t) = &layout.table_rows[i] {
+            write!(
+                result,
+                " {:?} {:?} {:?} {:?} {}",
+                t.col_widths, t.pad, t.cell_ranges, t.style, t.rtl
+            )
+            .unwrap();
+            for cell in t.projected.iter() {
+                write!(result, " {:?} {:?} {:?}", cell.text, cell.map, cell.runs).unwrap();
+            }
+            for x in [15., 50., 110., 180., 240.] {
+                let hit = e.table_offset_at(
+                    point(
+                        bounds.left() + px(x),
+                        bounds.top() + layout.line_tops[i] + px(8.),
+                    ),
+                    w,
+                );
+                write!(result, " {hit:?}").unwrap();
+            }
+        }
+    }
+    result
+}
+
+#[gpui::test]
+fn reused_blocks_match_eager_publication_through_structural_context_changes(
+    cx: &mut gpui::TestAppContext,
+) {
+    let source = "\u{feff}title\r\n<!-- table:striped cols=80,90 -->\r\n| אב | B |\r\n|---|---|\r\n| **é** | 東京 long wrap inside cell |\r\n\n| A | B |\n|---|---|\n| e\u{301}🧩 | mixed |\nafter";
+    let view = editor(source, 390., cx);
+    for step in 0..10 {
+        view.update(cx, |e, w, cx| match step {
+            1 => e.move_to(e.text().find("é").unwrap(), cx),
+            2 => e.select_all(&SelectAll, w, cx),
+            3 => e.move_to(e.text().find("|---|").unwrap(), cx),
+            4 => e.replace_range(0..0, "```\r\n", cx),
+            5 => e.undo(&Undo, w, cx),
+            6 => {
+                let at = e.text().find("inside").unwrap();
+                let end = e.text().find("| A |").unwrap();
+                e.replace_range(at..end, "change |\n", cx)
+            }
+            7 => e.undo(&Undo, w, cx),
+            8 => e.redo(&Redo, w, cx),
+            _ => {}
+        })
+        .unwrap();
+        if step == 9 {
+            cx.simulate_window_resize(view.into(), size(px(260.), px(720.)));
+        }
+        draw(view, cx);
+        let expected = view
+            .update(cx, |e, w, _| {
+                let actual = layout_observations(e, w);
+                // Drop weak lookups and all measurement caches. Disable within-pass
+                // block reuse as well to exercise the original eager row builder.
+                e.shape_caches = ShapeCaches::default();
+                e.shape_caches.force_eager.set(true);
+                e.shape_memo.get_mut().take();
+                actual
+            })
+            .unwrap();
+        draw(view, cx);
+        view.update(cx, |e, w, _| {
+            assert_eq!(expected, layout_observations(e, w), "step {step}");
+            e.shape_caches.force_eager.set(false);
+        })
+        .unwrap();
+        draw(view, cx); // seed the next edit with a reusable publication
+    }
+}

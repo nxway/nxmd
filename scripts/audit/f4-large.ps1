@@ -55,6 +55,18 @@ try{
  Close-Tab
  if($Samples -ge 100){Neutral-State 'after'}
  Close-App
+ if($Samples -ge 100){
+  # Open without reseeding session.json to verify the retained checkpoint.
+  $script:app=Start-Process $exe -WorkingDirectory $root -PassThru
+  Wait-Until {$app.Refresh(); $app.MainWindowHandle -ne 0} 'restart window'
+  [void][F4Window]::SetForegroundWindow($app.MainWindowHandle)
+  Wait-Until {[F4Window]::GetForegroundWindow() -eq $app.MainWindowHandle} 'restart focus'
+  Copy-All 'neutral'
+  $restored=Current
+  if(@($restored.tabs).Count -ne 1 -or $restored.tabs[0] -ne '00.md' -or $restored.active -ne 0){throw 'Unexpected restored session'}
+  Event 'restart-verified' @{tabs=$restored.tabs;active=$restored.active;copied='neutral'}
+  Close-App
+ }
 }catch{
  Save-FailureEvidence $path $Style $_.Exception.Message
  throw
