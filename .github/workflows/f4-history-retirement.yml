@@ -1,0 +1,60 @@
+name: F4 4 MiB post-close confirmation and same-PID retention
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-history-retirement.yml']
+permissions: {contents: read, actions: read}
+env:
+  F4_RESUMED_AUDIT: '1'
+jobs:
+  frozen:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-history.ps1 -Replicate ${{ matrix.rep }} -Sizes 4096
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: W3-4096-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
+  retirement:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2]
+        style: [formatted, plain]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46821829163
+          artifact-ids: 15576221234
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        run: |
+          ./scripts/audit/f4-stress-retirement.ps1 -Replicate ${{ matrix.rep }} -Style ${{ matrix.style }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stress-close-${{ matrix.style }}-${{ matrix.rep }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 90
