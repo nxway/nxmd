@@ -65,15 +65,37 @@ function Recent-Vaults([string]$a,[string]$b){
  if($paths.Count -ne 2 -or $paths[0] -cne $a -or $paths[1] -cne $b){throw "Wrong portable recent order: $paths"}
  Event 'portable-recent-vaults' $paths
 }
+# Calibrate the observation on a separate, unique fixture in this disposable SID.
+# This is an explicit test-driver write, recorded after the product observations.
+function Check-Observer {
+ $marker=Join-Path $root "observer-$nonce.txt"
+ [IO.File]::WriteAllText($marker,'shell observer positive control')
+ Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class AuditRecentMarker {
+ [DllImport("shell32.dll",CharSet=CharSet.Unicode)]
+ public static extern void SHAddToRecentDocs(uint flag, [MarshalAs(UnmanagedType.LPWStr)] string path);
+}
+'@
+ [AuditRecentMarker]::SHAddToRecentDocs(3,$marker)
+ Start-Sleep -Seconds 3
+ $obs=Shell-History
+ $seen=@($obs.links|Where-Object {$_.target -ieq $marker})
+ Event 'recent-observer-positive' @{marker=$marker;links=$obs.links;matching=$seen.Count}
+}
 try{
  $initial=Shell-History; Event 'recent-before' $initial
  if($initial.hits.Count -or $initial.folderHits.Count){throw 'Test paths already in shell history'}
  Open-App $first @('00.md')
  Switch-Vault $second;Switch-Vault $first;Recent-Vaults $first $second
+ Event 'recent-after-two-confirmations' (Shell-History)
  Switch-Vault $second -cancel;Recent-Vaults $first $second
+ Start-Sleep -Milliseconds 500
  Click-Row 0 '00.md';Close-App
  Start-RetainedSession $first @('00.md') 0 'first' 0
  Switch-Vault $second;Recent-Vaults $second $first
+ Start-Sleep -Milliseconds 500
  Click-Row 0 '00.md';Close-App
  Start-RetainedSession $second @('00.md') 0 'second' 0
  Recent-Vaults $second $first;Close-App
@@ -81,4 +103,9 @@ try{
  $final=Shell-History; Event 'recent-after' $final
  if(!$prior -and ($final.hits.Count -or $final.folderHits.Count -or $final.destinationHits.Count)){throw 'Corrected Open Vault was registered in shell Recent Documents'}
  if($prior -and !($final.hits.Count -or $final.folderHits.Count -or $final.destinationHits.Count)){throw 'Prior shell history registration was not independently observable'}
-} finally {Capture-Lab}
+ } finally {
+ try {
+  Event 'recent-at-exit' (Shell-History)
+  Check-Observer
+ } finally {Capture-Lab}
+}
