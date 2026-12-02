@@ -4,7 +4,7 @@ function Invoke-MonitorCommand($Tool,[string]$Arguments,[int]$Seconds) {
     if (!$cmd.WaitForExit($Seconds*1000)) { $cmd.Kill(); throw "Process Monitor command timed out: $Arguments" }
     if ($cmd.ExitCode -ne 0) {throw "Process Monitor exited with $($cmd.ExitCode): $Arguments"}
 }
-function Start-PortableMonitor($Scratch,$Result) {
+function Start-PortableMonitor($Scratch,$Result,[string]$Config) {
     if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or (Get-Process 'Procmon*' -ErrorAction SilentlyContinue)) {
         'Supplemental capture skipped outside an idle hosted runner.' | Set-Content (Join-Path $Result 'monitor-status.txt')
         return
@@ -19,7 +19,8 @@ function Start-PortableMonitor($Scratch,$Result) {
         }
         $signature=Get-AuthenticodeSignature $tool
         if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {throw 'Expected valid Microsoft signature'}
-        $launcher=Start-Process $tool -ArgumentList "/AcceptEula /Quiet /Minimized /BackingFile `"$pml`"" -PassThru
+        $captureOptions = if ($Config) { '/LoadConfig "' + (Resolve-Path $Config).Path + '"' } else { '' }
+        $launcher=Start-Process $tool -ArgumentList "/AcceptEula /Quiet /Minimized $captureOptions /BackingFile `"$pml`"" -PassThru
         $owned=$true
         Invoke-MonitorCommand $tool '/WaitForIdle' 30
         if ($launcher.HasExited -and !(Test-Path $pml)) {throw 'No backing capture file'}

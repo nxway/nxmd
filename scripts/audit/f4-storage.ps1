@@ -34,7 +34,10 @@ function Trace-Poll([string]$name,[int]$count,[int]$kib){
  Pause-Audit 120
  $scratch=(New-Item -ItemType Directory (Join-Path $root "$name-trace")).FullName
  $tr=(New-Item -ItemType Directory (Join-Path $results $name)).FullName
- $tool=Start-PortableMonitor $scratch $tr
+ # Drop unrelated host processes at collection; keep every nxmd path, result and operation.
+ $config = if ($env:F4_RESUMED_AUDIT) { Join-Path $PSScriptRoot 'f4-process-name.pmc' }
+ $tool=Start-PortableMonitor $scratch $tr $config
+ if (!$tool) {throw 'Required polling path attribution unavailable'}
  $sam=Sample "$name-idle" 125
  $start=[DateTime]::Now
  try{
