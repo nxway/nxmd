@@ -351,7 +351,10 @@ try {
     if (!$labels.Contains('Cannot open the selected vault') -or !$labels.Contains("Choose a vault separate from nxmd's portable data directory")) {
         throw "Missing vault containment explanation: $labels"
     }
-    Invoke-DialogButton 'OK'
+    # TaskDialog places its OK button inside a child container. Dismiss the
+    # focused default button as a user would after verifying both labels.
+    Wait-SmokeForeground ([IntPtr]$warning.Current.NativeWindowHandle)
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
     Wait-DialogClosed
     if (!$acceptedSession -or (Read-SmokeSnapshot $sessionPath -Hash) -cne $acceptedSession) { throw 'Rejected vault changed the persisted workspace' }
     $labels | Set-Content (Join-Path $resultDir 'vault-restriction.txt')
