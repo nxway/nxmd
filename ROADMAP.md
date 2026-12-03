@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 51
+Updated: 2026-12-03 · Revision 52
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | ACCEPTANCE · owner accepted CONDITIONAL PASS / main integration validation pending | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -131,6 +131,9 @@ A diagnostic Open Vault observer now waits for the directory rename before readi
 **Full-session observer independently qualified for hosted W6 · PASS.** On audit driver `1561e2aa4fa32613df9a4443c697cb6dea263fc2`, the complete session was accepted. All eight mismatched, incomplete or unrelated-rename controls expired under the unchanged 15-second deadline. Both accounts completed eight restore cycles, 16 verified switches, 88 row opens and an unseeded restart. Each denied control preserved the old session, notes, draft and original deadline. The 32 writable switch intervals had zero PowerShell destination read opens between address confirmation and replacement. The previous qualification failure remains on record. The unchanged shipping package now qualifies for the remaining hosted run under the owner decision in revision 48. [Fresh independent qualification](https://github.com/nxway/nxmd/actions/runs/47064652783)
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**DONE · owner accepted CONDITIONAL PASS.** Main fast-forwarded from `08a4182de24df0bf46e21bf09e2decec8b00b8a2` to the owner-acceptance record `d33f638a3a860c8c4fbf0a916270c740256ee54d`. The production tree, assets, Cargo manifests and lockfile, packaging script and standard validation workflows match the audited candidate. Both required Windows workflows passed on integrated main, including 268 locked Rust test executions and native Japanese IME. The downloaded x64 executable hashes to `0fc763243793d6414e879cf0f92f99c09dcf04ab7108d18e5a813fdb54a4db79`, and the native dialog job recorded that same hash and commit. The two W6 receipts apply to the separately hashed audited executable identified below. F5 remains PLANNED pending the owner's release decision. [Main Windows release](https://github.com/nxway/nxmd/actions/runs/47111361383) · [Main package](https://github.com/nxway/nxmd/actions/runs/47111361383/artifacts/15722676930) · [Native dialog validation](https://github.com/nxway/nxmd/actions/runs/47114012845)
+
 
 **Owner acceptance · CONDITIONAL PASS.** The owner accepted both uninterrupted four-hour soaks on production commit `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e`, nxmd.exe SHA-256 `74793c81e808b9c5b210d3af247eb68dfac699d521558478671df0d4f3df023f`. F4-RS-01, F4-IN-01, F4-LC-01, the original F4-LC-02 and the Open Vault Section correction retain their independent acceptances. The complete W0–W6 ledger, earlier failures and raw receipts remain part of the decision. [Consolidated audit at revision 50](https://github.com/nxway/nxmd/blob/822df5f00b7222ee76d5c40e076901d6001abca2/docs/f4-hosted-completion.md) · [Audited package](https://github.com/nxway/nxmd/actions/runs/46942505461/artifacts/15638193453) · [Hosted soak](https://github.com/nxway/nxmd/actions/runs/47065195955/artifacts/15716834657) · [Standard-account soak](https://github.com/nxway/nxmd/actions/runs/46961398966/artifacts/15669762846)
 
@@ -277,6 +280,7 @@ The roadmap is the single planning authority; it is not an exhaustive bug tracke
 | B06 | Prior manual visual feedback (heading spacing, bullets, table controls, paragraph drag, dropdowns) | Reproduce on current build; prioritize later UX unless blocking |
 | B07 | Clean-machine requirements, third-party notices, broader DPI/IME/OS coverage | F5 release gate and documented limits |
 | B08 | P2 on `a19029a`. Denying replacement of portable session.json lets a tab close in memory while its old session survives restart. Applies to F4 lifecycle checkpoints. [Close and restart evidence](https://github.com/nxway/nxmd/actions/runs/46777441547/artifacts/15554194191) | Confirmed on `9c473f5` under transient and persistent reader denial, including unseeded restart and orderly exit. Open P2 limitation accepted for this F4 audit. Keep the latest unpublished session, safely retry where justified and provide an explicit orderly-close decision as follow-up. The original observer failed qualification. The corrected full-session predicate passed independently in revision 49. [Diagnosis](docs/f4-b08-diagnosis.md). |
+| B09 | P3 · Build the vendored editor demo with `cargo test --locked --no-run -p zorite-editor --example demo` on Linux. Both `08a4182` and `d33f638` fail with unresolved import `os_spellcheck` at `vendor/zorite-editor/examples/demo.rs:16`. | Upstream example build debt. The application and editor library, binary and integration targets passed all 263 locked Linux tests. A future demo fix should pass that exact command. |
 
 For each new issue, record ID, observed behavior, severity, reproduction/evidence, affected SHA, impacted milestone, decision and acceptance test. Do not mark an old finding fixed merely because code changed. Reverify current code before scheduling.
 
@@ -368,3 +372,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 49 | Independently qualified the corrected observer and released the outstanding hosted W6 on the existing shipping package. |
 | 2026-12-03 | 50 | Recorded the second uninterrupted four-hour run, exact hosted restart bytes and recurring first-use deviations. Submitted the consolidated CONDITIONAL PASS recommendation to the owner. |
 | 2026-12-03 | 51 | Owner accepted F4 as CONDITIONAL PASS on the audited executable and both soaks. Preserved bounded dispositions, monitoring triggers and debt. Authorized main integration and exact-SHA validation. |
+| 2026-12-03 | 52 | Closed F4 with the owner’s CONDITIONAL PASS after exact-SHA Windows release and dialog validation on integrated main. Preserved distinct executable provenance, accepted limitations and the F5 authorization gate. |
