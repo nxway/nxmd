@@ -541,3 +541,96 @@ fn check_responsive_drag(cx: &mut gpui::TestAppContext, ending: &str) {
     })
     .unwrap();
 }
+
+#[gpui::test]
+fn desktop_price_cell_stays_inside_grid_during_live_resize(cx: &mut gpui::TestAppContext) {
+    let source = "| Название | Количество | Цена |\n| --- | --- | --- |\n| Первый | 10 | 500 |\n| Второй | 20 | 1000 |\n| Третий | 30 | 1500 |";
+    let at = source.find("1500").unwrap() + 4;
+    let v = cx.open_window(size(px(760.), px(360.)), |w, cx| {
+        let mut e = EditorState::new(w, cx).with_text(source);
+        e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        e.focus(w, cx);
+        e.set_cursor(at, cx);
+        e
+    });
+    let draw = |cx: &mut gpui::TestAppContext| {
+        cx.update_window(v.into(), |_, w, cx| {
+            w.refresh();
+            w.draw(cx).clear(cx);
+        })
+        .unwrap()
+    };
+    draw(cx);
+    let zone = v
+        .update(cx, |e, _, _| e.layout.table_hover_zones[0].0.center())
+        .unwrap();
+    cx.update_window(v.into(), |_, w, cx| {
+        w.dispatch_event(
+            gpui::PlatformInput::MouseMove(MouseMoveEvent {
+                position: zone,
+                pressed_button: None,
+                modifiers: Default::default(),
+            }),
+            cx,
+        )
+    })
+    .unwrap();
+    draw(cx);
+    let original = v
+        .update(cx, |e, w, cx| {
+            let (grip, _, _, width) = *e
+                .layout
+                .table_col_resize_rects
+                .iter()
+                .find(|(_, _, col, _)| *col == 2)
+                .unwrap();
+            let grab = grip.center();
+            e.on_mouse_down(&press(grab), w, cx);
+            e.on_mouse_move(
+                &MouseMoveEvent {
+                    position: grab + point(px(703. - width), px(0.)),
+                    pressed_button: Some(MouseButton::Left),
+                    modifiers: Default::default(),
+                },
+                w,
+                cx,
+            );
+            grab
+        })
+        .unwrap();
+    draw(cx);
+    v.update(cx, |e, w, cx| {
+        assert_eq!(e.text(), source);
+        assert!(e.undo_stack.is_empty());
+        assert_eq!(e.layout.table_thumbs.len(), 1);
+        let b = e.layout.last_bounds.unwrap();
+        let (_, right) = table_visible_band(b.left(), b.size.width);
+        let mut accent = e.markdown_style.as_ref().unwrap().link;
+        accent.a *= 0.55;
+        let q = w
+            .painted_quads()
+            .into_iter()
+            .find(|q| q.border_color == accent)
+            .unwrap();
+        assert!(q.bounds.right().0 > f32::from(right) * w.scale_factor() + 20.);
+        assert!(q.content_mask.bounds.right().0 <= f32::from(right) * w.scale_factor() + 0.5);
+        let caret = e.bounds_for_offset(at).unwrap();
+        assert_eq!(e.table_offset_at(caret.center(), w), Some(at));
+        assert_eq!(
+            e.table_offset_at(point(right + px(12.), caret.center().y), w),
+            None
+        );
+        assert!(
+            !e.layout
+                .table_col_resize_rects
+                .iter()
+                .any(|(_, _, c, _)| *c == 2)
+        );
+        e.on_mouse_up(&release(original), w, cx);
+        assert_eq!(e.text(), source);
+    })
+    .unwrap();
+    draw(cx);
+    v.update(cx, |e, _, _| assert!(e.layout.table_thumbs.is_empty()))
+        .unwrap();
+}

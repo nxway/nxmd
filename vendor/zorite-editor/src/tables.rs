@@ -58,7 +58,7 @@ impl EditorState {
     ) -> Option<RevealResult> {
         let table = self.layout.table_rows.get(row)?.as_ref()?;
         let bounds = self.layout.last_bounds?;
-        let (left, right) = table_visible_band(bounds.left(), bounds.size.width, table.rtl);
+        let (left, right) = table_visible_band(bounds.left(), bounds.size.width);
         let overflow = x - x.clamp(left, right);
         if grid.within(overflow) {
             return None;
@@ -193,6 +193,10 @@ impl EditorState {
         if t.col_widths.is_empty() {
             return None;
         }
+        let (visible_left, visible_right) = table_visible_band(bounds.left(), bounds.size.width);
+        if pos.x < visible_left || pos.x > visible_right {
+            return None;
+        }
         let table_left = self.table_left(t, row, bounds);
         let table_w: Pixels = t.col_widths.iter().copied().sum();
         if pos.x >= table_left + table_w {
@@ -252,6 +256,10 @@ impl EditorState {
         let row = self.row_at_y(rel.y);
         let t = self.layout.table_rows.get(row).and_then(Option::as_ref)?;
         if t.is_separator || t.col_widths.is_empty() {
+            return None;
+        }
+        let (left, right) = table_visible_band(bounds.left(), bounds.size.width);
+        if position.x < left || position.x > right {
             return None;
         }
         // A scrolled wide table: the pointer maps to content shifted left.
@@ -1344,14 +1352,20 @@ pub(crate) fn table_left_x(
     }
 }
 
-/// The x band a table is visible in: the note column less its gutter, on the
-/// side [`table_left_x`] put the gutter. Clamps the scroll thumb's track and a
-/// wide table's selection highlight.
-pub(crate) fn table_visible_band(origin: Pixels, width: Pixels, _rtl: bool) -> (Pixels, Pixels) {
+/// The same physical viewport clips LTR and RTL grids. Direction determines
+/// where the content starts within it and how the scroll offset is applied.
+pub(crate) fn table_visible_band(origin: Pixels, width: Pixels) -> (Pixels, Pixels) {
     (
         origin + px(TABLE_GUTTER),
         origin + (width - px(TABLE_GUTTER)).max(px(TABLE_GUTTER)),
     )
+}
+
+pub(crate) fn table_content_mask(bounds: Bounds<Pixels>) -> gpui::ContentMask<Pixels> {
+    let (left, right) = table_visible_band(bounds.left(), bounds.size.width);
+    gpui::ContentMask {
+        bounds: Bounds::from_corners(point(left, bounds.top()), point(right, bounds.bottom())),
+    }
 }
 
 /// The header row of the table that `t` (the grid row at line `row`) belongs

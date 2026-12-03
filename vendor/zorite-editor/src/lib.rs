@@ -8180,19 +8180,10 @@ mod tests {
     #[test]
     fn the_visible_band_is_the_column_less_its_gutter() {
         let g = TABLE_GUTTER;
-        assert_eq!(
-            table_visible_band(px(O), px(W), false),
-            (px(O + g), px(O + W - g))
-        );
-        assert_eq!(
-            table_visible_band(px(O), px(W), true),
-            (px(O + g), px(O + W - g))
-        );
-        // Both bands are the `avail` width the scroll clamp assumes.
-        for rtl in [false, true] {
-            let (l, r) = table_visible_band(px(O), px(W), rtl);
-            assert_eq!(r - l, px(W - 2. * g));
-        }
+        let (left, right) = table_visible_band(px(O), px(W));
+        assert_eq!((left, right), (px(O + g), px(O + W - g)));
+        assert_eq!(right - left, px(W - 2. * g));
+        assert_eq!(table_visible_band(px(O), px(g)), (px(O + g), px(O + g)));
     }
 }
 

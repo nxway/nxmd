@@ -118,11 +118,16 @@ if ($TableFixture -eq 'desktop-overflow') {
             }
         }
         if (!$edge) {throw 'Cannot locate right clipping boundary from a painted horizontal grid line'}
+        $accent=[Drawing.Color]::FromArgb(138,158,130).ToArgb()
+        $inside=@(for ($y=120; $y -lt 410; $y++) {
+            if ($frame.GetPixel(($edge-18),$y).ToArgb() -eq $accent) { $y }
+        })
+        if ($inside.Count -lt 2) {throw 'Expected both horizontal edges of the active cell inside the grid'}
         $leaked=@(for ($y=120; $y -lt 410; $y++) {
             $c=$frame.GetPixel(($edge+12),$y)
             if ($c.G -gt 60 -and $c.G -gt $c.R -and $c.R -gt $c.B) { $y }
         })
-        @{rails=$rails.x;gridRight=$edge;outsideX=$edge+12;outsideInkRows=$leaked} | ConvertTo-Json | Set-Content (Join-Path $ResultDirectory 'active-outline.json')
+        @{rails=$rails.x;gridRight=$edge;insideOutlineRows=$inside;outsideX=$edge+12;outsideInkRows=$leaked} | ConvertTo-Json | Set-Content (Join-Path $ResultDirectory 'active-outline.json')
         if ($leaked.Count) {throw "Active price-cell outline painted beyond the grid at x=$($edge+12), y=$($leaked -join ',')"}
     } finally { $frame.Dispose() }
     if ((Get-FileHash $note).Hash -ne $before) {throw 'Inspecting overflow modified source'}

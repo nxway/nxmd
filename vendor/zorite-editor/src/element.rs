@@ -900,6 +900,7 @@ impl Element for EditorElement {
                 let top = tbl_top.unwrap_or(bounds.origin.y + line_tops[i]);
                 let bottom = bounds.origin.y + line_tops[i] + line_heights[i];
                 let width: Pixels = t.col_widths.iter().copied().sum();
+                let (visible_l, visible_r) = table_visible_band(bounds.left(), bounds.size.width);
                 // A scrolled wide table shifts every affordance with its content.
                 let left = editor.table_left(t, i, &bounds);
                 let accent = editor.markdown_style.as_ref().map_or(t.border, |s| s.link);
@@ -928,7 +929,7 @@ impl Element for EditorElement {
                     // scrolled content edge and would drift the thumb. An RTL
                     // table's band sits on the other side and its scroll runs
                     // the other way, so the thumb starts at the track's right.
-                    let (track, _) = table_visible_band(bounds.origin.x, bounds.size.width, t.rtl);
+                    let (track, _) = table_visible_band(bounds.origin.x, bounds.size.width);
                     let frac = f32::from(sx) / range;
                     let frac = if t.rtl { 1. - frac } else { frac };
                     let th_x = track + (avail - th_w) * frac;
@@ -985,8 +986,10 @@ impl Element for EditorElement {
                         // last body cell may span several of those columns.
                         let cx = left + col_offset(&t.col_widths, t.col_widths.len(), col, t.rtl);
                         let xacc = if t.rtl { cx } else { cx + cw };
-                        let band =
-                            Bounds::new(point(xacc - px(3.), top), size(px(6.), bottom - top));
+                        if xacc < visible_l || xacc > visible_r {
+                            continue;
+                        }
+                        let band = Bounds::new(point(xacc - px(3.), top), size(px(6.), bottom - top));
                         col_resize_grips.push(ColResizeGrip {
                             band,
                             hit: window.insert_hitbox(band, HitboxBehavior::Normal),
@@ -1015,7 +1018,7 @@ impl Element for EditorElement {
                         }
                         let rtop = bounds.origin.y + line_tops[line];
                         let rh = line_heights[line];
-                        if mouse.y >= rtop && mouse.y < rtop + rh {
+                        if mouse.y >= rtop && mouse.y < rtop + rh && pill_x >= visible_l && pill_x <= visible_r {
                             let ph = px(PILL_ALONG).min(rh - px(2.));
                             let py0 = rtop + (rh - ph) / 2.;
                             let pill = Bounds::new(point(pill_x - g / 2., py0), size(g, ph));
@@ -1049,6 +1052,9 @@ impl Element for EditorElement {
                             {
                                 let pw = px(PILL_ALONG).min(cw - px(2.));
                                 let px0 = colx + (cw - pw) / 2.;
+                                if px0 < visible_l || px0 + pw > visible_r {
+                                    break;
+                                }
                                 let pill = Bounds::new(point(px0, top - g / 2.), size(pw, g));
                                 let plus = Bounds::new(pill.origin, size(pw / 2., g));
                                 let minus = Bounds::new(
@@ -1134,7 +1140,7 @@ impl Element for EditorElement {
                 if let Some(t) = tables.get(row).and_then(Option::as_ref) {
                     let left = editor.table_left(t, row, &bounds);
                     let (vis_l, vis_r) =
-                        table_visible_band(bounds.left(), bounds.size.width, t.rtl);
+                        table_visible_band(bounds.left(), bounds.size.width);
                     let pad = t.pad;
                     for (cell, range) in t.cell_ranges.iter().enumerate() {
                         let start = a.max(range.start);
@@ -1544,18 +1550,9 @@ impl Element for EditorElement {
                     }
                 }
                 if origin.y + total_h >= px(0.) && origin.y <= viewport_h {
-                    let g = px(TABLE_GUTTER);
-                    let avail = bounds.size.width - g * 2.;
-                    let (tleft, _) = table_visible_band(origin.x, bounds.size.width, t.rtl);
                     let content_left = self.editor.read(cx).table_left(t, i, &bounds);
                     let table_w: Pixels = t.col_widths.iter().copied().sum();
-                    let border_mask = gpui::ContentMask {
-                        bounds: Bounds::new(
-                            point(tleft, origin.y - g),
-                            size(avail, total_h + g * 2.),
-                        ),
-                    };
-                    window.with_content_mask(Some(border_mask), |window| {
+                    window.with_content_mask(Some(table_content_mask(bounds)), |window| {
                         window.paint_quad(PaintQuad {
                             bounds: Bounds::new(
                                 point(content_left, origin.y),
@@ -1856,15 +1853,8 @@ impl Element for EditorElement {
             if let Some(t) = prepaint.tables.get(i).and_then(Option::as_ref) {
                 // A wide table keeps natural columns, scrolled by sx and
                 // clipped to the viewport — rows paint shifted under a mask.
-                let avail = bounds.size.width - px(TABLE_GUTTER * 2.);
-                // The clip band, on the side this table's gutter ISN'T (#66).
-                let (tleft, _) = table_visible_band(origin.x, bounds.size.width, t.rtl);
                 let content_left = self.editor.read(cx).table_left(t, i, &bounds);
-                let g = px(TABLE_GUTTER);
-                let mask = gpui::ContentMask {
-                    bounds: Bounds::new(point(tleft, origin.y - g), size(avail, *lh + g * 2.)),
-                };
-                window.with_content_mask(Some(mask), |window| {
+                window.with_content_mask(Some(table_content_mask(bounds)), |window| {
                     paint_table_row(
                         t,
                         point(content_left, origin.y),
@@ -2045,7 +2035,15 @@ impl Element for EditorElement {
         if focus.is_focused(window)
             && let Some(cursor) = prepaint.cursor.take()
         {
-            window.paint_quad(cursor);
+            let editor = self.editor.read(cx);
+            let row = editor.row_col(editor.cursor_offset()).0;
+            if prepaint.tables.get(row).is_some_and(Option::is_some) {
+                window.with_content_mask(Some(table_content_mask(bounds)), |window| {
+                    window.paint_quad(cursor);
+                });
+            } else {
+                window.paint_quad(cursor);
+            }
         }
 
         // Table "+" affordances (issue #16): while the pointer is over a table's
@@ -2063,16 +2061,21 @@ impl Element for EditorElement {
         let mut table_row_del = None;
         let mut table_col_del = None;
         // The caret's cell: a quiet accent outline (under the hover outlines).
+        let draw_outline = |rect, color, window: &mut Window| {
+            window.with_content_mask(Some(table_content_mask(bounds)), |window| {
+                paint_table_outline(rect, color, window);
+            });
+        };
         if let Some((rect, accent)) = prepaint.caret_cell {
             let mut c = accent;
             c.a *= 0.55;
-            paint_table_outline(rect, c, window);
+            draw_outline(rect, c, window);
         }
         // Hovered row/column: accent outline + a border pill with "+" / "−"
         // (Cditor-style — no fill highlight). Rects are committed for
         // on_mouse_down's hit-tests.
         if let Some(a) = &prepaint.row_aff {
-            paint_table_outline(a.outline, a.accent, window);
+            draw_outline(a.outline, a.accent, window);
             paint_table_pill(a, false, mouse, window);
             window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
             window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
@@ -2080,7 +2083,7 @@ impl Element for EditorElement {
             table_row_del = Some((a.minus, a.row));
         }
         if let Some(a) = &prepaint.col_aff {
-            paint_table_outline(a.outline, a.accent, window);
+            draw_outline(a.outline, a.accent, window);
             paint_table_pill(a, true, mouse, window);
             window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
             window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);

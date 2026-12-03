@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 57
+Updated: 2026-12-03 · Revision 58
 
 **Your notes. Your files. Your machine.**
 
@@ -393,3 +393,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 55 | Recorded exact F5 candidate and package hashes, verified license inventory, locked tests and both Windows receipts. Returned the release decision to the owner for manual acceptance. |
 | 2026-12-03 | 56 | Recorded the withheld desktop acceptance and eight authorized F5 stabilization items before implementation. |
 | 2026-12-03 | 57 | Submitted the desktop stabilization changes for locked and native validation. F5 remains in ACCEPTANCE. The accepted F4 limitations and the owner desktop release gate still apply. The original packaged Cyrillic fixture rendered four grid borders at 800 and 1000 px in [the native reproduction](https://github.com/nxway/nxmd/actions/runs/47169991182). The reported physical-display discrepancy remains open. |
+| 2026-12-03 | 58 | Owner supplied the final-cell screenshot and confirmed the exact unmarked Markdown. The original executable reproduced ink outside the grid in a separate genuinely overflowing control. Opening and pasting the unmarked five rows both fit on hosted Windows. Submitted a shared clip for table painting and interaction, with a retained framebuffer assertion. The unexpected intrinsic width on the physical desktop still requires retest. [Original exact-package frames](https://github.com/nxway/nxmd/actions/runs/47174752146) |
