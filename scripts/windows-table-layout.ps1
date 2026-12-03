@@ -55,9 +55,9 @@ Wait-SmokeForeground $mainWindow
 [void][TableViewport]::SetCursorPos(15,15)
 # Detect the vertical grid lines in the short acceptance fixtures. The frame
 # can highlight a divider when reopening; move the pointer away before capture.
-function Get-GridRails($Frame, [int]$Right) {
+function Get-GridRails($Frame, [int]$Right, [int]$Left=303) {
     $border=[Drawing.Color]::FromArgb(87,97,90).ToArgb()
-    for ($x=303; $x -lt $Right; $x++) {
+    for ($x=$Left; $x -lt $Right; $x++) {
         $ys=@(for ($y=120; $y -lt 500; $y++) {
             if ($Frame.GetPixel($x,$y).ToArgb() -eq $border) { $y }
         })
@@ -77,6 +77,55 @@ if ($TableFixture -eq 'desktop') {
         } finally {$frame.Dispose()}
     }
     if ((Get-FileHash $note).Hash -ne $before) {throw 'Automatic table reflow changed source'}
+    # Repeat the exact five rows via the native clipboard into an empty note.
+    # This also exercises a sidebar-hidden, centered, max-width editor.
+    [System.Windows.Forms.SendKeys]::SendWait('^+l')
+    [void][TableViewport]::MoveWindow($mainWindow,0,0,1000,730,$true)
+    [System.Windows.Forms.SendKeys]::SendWait('^a')
+    [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}')
+    Wait-SavedText $note '' 'Empty note before paste'
+    [System.Windows.Forms.Clipboard]::SetText($text)
+    [System.Windows.Forms.SendKeys]::SendWait('^v')
+    Wait-SavedText $note $text 'Exact five-row paste'
+    [System.Windows.Forms.SendKeys]::SendWait('^{END}')
+    Save-TableFrame 'short-table-pasted-final-cell'
+    $frame=Capture-Images ''
+    try {
+        $rails=@(Get-GridRails $frame 980 45)
+        if ($rails.Count -ne 4 -or ($rails[3].x-$rails[2].x) -gt ($rails[2].x-$rails[1].x)) {
+            throw "Incorrect pasted table at final cell: $($rails.x -join ',')"
+        }
+    } finally { $frame.Dispose() }
+    return
+}
+if ($TableFixture -eq 'desktop-overflow') {
+    # Positive overflow control, separate from the owner's unmarked source.
+    [System.Windows.Forms.SendKeys]::SendWait('^+l')
+    [void][TableViewport]::MoveWindow($mainWindow,0,0,1000,730,$true)
+    [System.Windows.Forms.SendKeys]::SendWait('^{END}')
+    Save-TableFrame 'active-final-price'
+    $frame=Capture-Images ''
+    try {
+        $rails=@(Get-GridRails $frame 980 45)
+        if ($rails.Count -ne 3) {throw "Expected three on-screen rails for manual widths; found $($rails.x -join ',')"}
+        $border=[Drawing.Color]::FromArgb(87,97,90).ToArgb()
+        $start=$rails[2].x+25
+        $edge=0
+        for ($y=120; $y -lt 410 -and !$edge; $y++) {
+            if ($frame.GetPixel($start,$y).ToArgb() -eq $border) {
+                for ($x=$start; $x -lt 970 -and $frame.GetPixel($x,$y).ToArgb() -eq $border; $x++) {}
+                if ($x-$start -gt 100) {$edge=$x}
+            }
+        }
+        if (!$edge) {throw 'Cannot locate right clipping boundary from a painted horizontal grid line'}
+        $leaked=@(for ($y=120; $y -lt 410; $y++) {
+            $c=$frame.GetPixel(($edge+12),$y)
+            if ($c.G -gt 60 -and $c.G -gt $c.R -and $c.R -gt $c.B) { $y }
+        })
+        @{rails=$rails.x;gridRight=$edge;outsideX=$edge+12;outsideInkRows=$leaked} | ConvertTo-Json | Set-Content (Join-Path $ResultDirectory 'active-outline.json')
+        if ($leaked.Count) {throw "Active price-cell outline painted beyond the grid at x=$($edge+12), y=$($leaked -join ',')"}
+    } finally { $frame.Dispose() }
+    if ((Get-FileHash $note).Hash -ne $before) {throw 'Inspecting overflow modified source'}
     return
 }
 if ($TableFixture -in 'span-control','span') {

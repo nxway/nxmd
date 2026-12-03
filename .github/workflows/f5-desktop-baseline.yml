@@ -6,6 +6,9 @@ on:
 permissions: {actions: read, contents: read}
 jobs:
   reproduce:
+    strategy:
+      fail-fast: false
+      matrix: {fixture: [desktop, desktop-overflow]}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +22,9 @@ jobs:
       - shell: pwsh
         run: |
           if ((Get-FileHash candidate/nxmd.exe).Hash -ne '1cf990ab92410c759fcd742f4ea6c9acc17d7c3809d9cd872bff7d50743450dd') {throw 'Wrong executable'}
-          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -TableFixture desktop -ResultDirectory smoke-results
+          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -TableFixture ${{ matrix.fixture }} -ResultDirectory smoke-results
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: original-table-frames, path: smoke-results}
+        with:
+          name: original-table-frames-${{ matrix.fixture }}
+          path: smoke-results
