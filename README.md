@@ -39,7 +39,7 @@ The vault argument is optional; the previous session is restored otherwise. Ctrl
 * Reused live Markdown editor: heading styles, inline emphasis/code, lists, tasks, quotes, rules, links and tables with caret-aware source reveal. Windows smoke coverage includes typing, selection, undo/redo and source preservation.
 * Debounced autosave, explicit save, UTF-8 loading, source-text persistence, external-change conflict detection and close prevention on failed dirty saves.
 * Recent vault history and tab paths persisted outside the vault; previous vault/tabs restore.
-* Local image provider, PNG/JPEG/GIF/WebP import, image-clipboard handler and file-drop handler. Images are copied to `attachments`; names use exclusive creation. GIF/WebP rendering currently decodes the first frame. Path resolution supports note-relative paths and vault-root fallback. Supported image files also appear in the explorer and open in read-only image tabs. Native vault watching refreshes the tree automatically; F5 forces a refresh.
+* Local image provider, PNG/JPEG/GIF/WebP import, image-clipboard handler and file-drop handler. Images are copied beside the receiving note under collision-safe names such as `image-1.png`. GIF/WebP rendering currently decodes the first frame. Path resolution supports note-relative paths and vault-root fallback. Supported image files also appear in the explorer and open in read-only image tabs. Native vault watching refreshes the tree automatically; F5 forces a refresh.
 * Folder creation, sidebar toggle and safe tab closing.
 * Non-overwriting note move/rename; note deletion retains a recovery copy in `.nxmd-trash`.
 

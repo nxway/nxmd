@@ -23,11 +23,12 @@ fn image_import_does_not_overwrite() -> anyhow::Result<()> {
     let v = Vault::open(dir.path())?;
     let mut data = std::io::Cursor::new(Vec::new());
     image::DynamicImage::new_rgba8(1, 1).write_to(&mut data, image::ImageFormat::Png)?;
+    fs::create_dir(dir.path().join("nested"))?;
     let a = attachments::import(&v, Path::new("nested/n.md"), data.get_ref())?;
     let b = attachments::import(&v, Path::new("nested/n.md"), data.get_ref())?;
     assert_ne!(a, b);
-    assert!(a.contains("../attachments/"));
-    assert_eq!(fs::read_dir(dir.path().join("attachments"))?.count(), 2);
+    assert_eq!(a, "![](image-1.png)");
+    assert_eq!(fs::read_dir(dir.path().join("nested"))?.count(), 2);
     Ok(())
 }
 #[test]

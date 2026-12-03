@@ -109,15 +109,15 @@ fn import_collision_nested_reference_and_failure_are_atomic() -> anyhow::Result<
     let original = b"unchanged note";
     fs::write(d.path().join(note), original)?;
     assert!(attachments::import(&v, note, b"\x89PNG\r\n\x1a\ntruncated").is_err());
-    assert!(!d.path().join("attachments").exists());
+    assert_eq!(fs::read_dir(d.path().join(note.parent().unwrap()))?.count(), 1);
     let a = attachments::import(&v, note, &png())?;
     let b = attachments::import(&v, note, &png())?;
-    assert_eq!(a, "![](../../../attachments/image-1.png)");
-    assert_eq!(b, "![](../../../attachments/image-2.png)");
-    let path = attachments::resolve(&v, note, "../../../attachments/image-1.png")?;
+    assert_eq!(a, "![](image-1.png)");
+    assert_eq!(b, "![](image-2.png)");
+    let path = attachments::resolve(&v, note, "image-1.png")?;
     assert_eq!(fs::read(path)?, png());
     assert_eq!(fs::read(d.path().join(note))?, original);
-    assert_eq!(fs::read_dir(d.path().join("attachments"))?.count(), 2);
+    assert_eq!(fs::read_dir(d.path().join(note.parent().unwrap()))?.count(), 3);
     assert!(attachments::import(&v, Path::new("../escape.md"), &png()).is_err());
     Ok(())
 }
@@ -203,7 +203,7 @@ fn watcher_tracks_import_create_rename_delete_and_content_changes() -> anyhow::R
             .get(Path::new(""))
             .unwrap()
             .iter()
-            .any(|e| e.path == Path::new("attachments"))
+            .any(|e| e.path == Path::new("image-1.png"))
     );
     fs::create_dir(d.path().join("External"))?;
     fs::write(d.path().join("External/a.png"), png())?;
@@ -299,7 +299,7 @@ fn linked_images_and_directories_cannot_escape() -> anyhow::Result<()> {
     assert!(attachments::resolve(&v, Path::new("n.md"), "link/a.png").is_err());
     assert!(attachments::resolve(&v, Path::new("n.md"), "alias.png").is_err());
     std::os::unix::fs::symlink(outside.path(), d.path().join("attachments"))?;
-    assert!(attachments::import(&v, Path::new("n.md"), &png()).is_err());
+    assert!(attachments::import(&v, Path::new("attachments/n.md"), &png()).is_err());
     assert!(!outside.path().join("image-1.png").exists());
     assert!(v.entries(Path::new("")).is_ok_and(|e| e.is_empty()));
     let c = Catalog::new(v);
@@ -343,7 +343,7 @@ fn junction_images_are_neither_indexed_nor_resolved_outside() -> anyhow::Result<
     assert!(result.status.success());
     assert!(v.entries(Path::new(""))?.is_empty());
     assert!(attachments::resolve(&v, Path::new("n.md"), "attachments/secret.png").is_err());
-    assert!(attachments::import(&v, Path::new("n.md"), &png()).is_err());
+    assert!(attachments::import(&v, Path::new("attachments/n.md"), &png()).is_err());
     assert!(!outside.path().join("image-1.png").exists());
     let c = Catalog::new(v);
     assert!(wait(&c, |_| true).images.is_empty());
@@ -372,10 +372,10 @@ fn native_bitmap_clipboard_converts_to_png_without_resizing() {
     let v = nxmd::vault::Vault::open(d.path()).unwrap();
     assert_eq!(
         nxmd::attachments::import(&v, std::path::Path::new("Note.md"), &png).unwrap(),
-        "![](attachments/image-1.png)"
+        "![](image-1.png)"
     );
     assert_eq!(
-        std::fs::read(d.path().join("attachments/image-1.png")).unwrap(),
+        std::fs::read(d.path().join("image-1.png")).unwrap(),
         png
     );
     assert!(nxmd::images::clipboard_bytes(b"BMbroken").is_err());

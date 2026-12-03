@@ -396,3 +396,69 @@ fn table_alignment_after_a_rewrite_uses_current_cell_ranges(cx: &mut gpui::TestA
     })
     .unwrap();
 }
+
+#[gpui::test]
+fn desktop_blank_lines_color_and_insert_table(cx: &mut gpui::TestAppContext) {
+    let source = "\r\nЖ東京\r\n\r\n<b>blue</b>🙂\n";
+    let view = cx.open_window(size(px(400.), px(320.)), |w, cx| {
+        let mut e = EditorState::new(w, cx).with_text(source);
+        e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        e.focus(w, cx);
+        e
+    });
+    paint(view, cx);
+    view.update(cx, |_, w, _| {
+        assert_eq!(
+            w.painted_quads()
+                .iter()
+                .filter(|q| q.background.as_solid().is_some_and(|c| c.a == 0.035))
+                .count(),
+            1
+        );
+    })
+    .unwrap();
+    for reversed in [false, true] {
+        view.update(cx, |e, _, cx| {
+            e.selected_range = 0..source.len();
+            e.selection_reversed = reversed;
+            cx.notify();
+        })
+        .unwrap();
+        paint(view, cx);
+        view.update(cx, |e, w, _| {
+            let count = w
+                .painted_quads()
+                .iter()
+                .filter(|q| q.bounds.size.width.0 == 4. * w.scale_factor())
+                .count();
+            assert!(
+                !w.painted_quads()
+                    .iter()
+                    .any(|q| q.background.as_solid().is_some_and(|c| c.a == 0.035))
+            );
+            assert_eq!(count, 4, "one marker per actual selected line ending");
+            assert_eq!(&e.content[e.selected_range.clone()], source);
+        })
+        .unwrap();
+    }
+    view.update(cx, |e,w,cx| {
+        e.color_selection(ColorKind::Text,Some(0x8e4ec6ff),cx);
+        let colored = "\r\n<span style=\"color:#8e4ec6\">Ж東京</span>\r\n\r\n<span style=\"color:#8e4ec6\"><b>blue</b>🙂</span>\n";
+        assert_eq!(e.text(),colored);
+        assert!(e.selection_reversed);
+        assert_eq!(e.undo_stack.len(),1);
+        e.undo(&Undo,w,cx);
+        assert_eq!(e.text(),source);
+        e.redo(&Redo,w,cx);
+        assert_eq!(e.text(),colored);
+        e.selected_range = 0..colored.len();
+        e.color_selection(ColorKind::Text,None,cx);
+        assert_eq!(e.text(),source);
+        e.set_cursor(0,cx);
+        e.insert_table(cx);
+        assert!(e.text().starts_with("| Column 1 | Column 2 |\r\n| --- | --- |\r\n|   |   |\r\nЖ"));
+        assert!(e.caret_in_table());
+        e.undo(&Undo,w,cx);
+        assert_eq!(e.text(),source);
+    }).unwrap();
+}

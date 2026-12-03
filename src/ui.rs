@@ -777,7 +777,25 @@ impl Workspace {
                                     this.refresh();
                                     this.persist();
                                 }
-                                Err(e) => this.status = e.to_string(),
+                                Err(e) => {
+                                    this.status = e.to_string();
+                                    let notice = window.prompt(
+                                        PromptLevel::Warning,
+                                        "Cannot open the selected vault",
+                                        Some(&this.status),
+                                        &[PromptButton::ok("OK")],
+                                        cx,
+                                    );
+                                    this.dialog_busy = true;
+                                    cx.spawn_in(window, async move |this, cx| {
+                                        let _ = notice.await;
+                                        let _ = this.update(cx, |this, cx| {
+                                            this.dialog_busy = false;
+                                            cx.notify();
+                                        });
+                                    })
+                                    .detach();
+                                }
                             }
                         }
                     }
@@ -1056,6 +1074,19 @@ impl Workspace {
                                 !this.tabs.iter().any(|t| t.path == rel),
                                 "Destination already has an open tab"
                             );
+                            if tab.path.parent() != rel.parent() && text.contains("![") {
+                                let index = this.catalog.as_ref().context("Vault catalog unavailable")?.snapshot();
+                                for src in editor.read(cx).image_references() {
+                                    if let Ok(original) = nxmd::attachments::resolve_indexed(
+                                        &vault, &tab.path, src, &index.images,
+                                    ) {
+                                        anyhow::ensure!(
+                                            nxmd::attachments::resolve_indexed(&vault, &rel, src, &index.images).ok().as_ref() == Some(&original),
+                                            "Moving this note would change the image reference {src}. Use a vault-relative image path before moving."
+                                        );
+                                    }
+                                }
+                            }
                             vault.move_document(doc, file, &rel)?;
                             this.retarget_moved_note(i, rel, window, cx)?;
                         }

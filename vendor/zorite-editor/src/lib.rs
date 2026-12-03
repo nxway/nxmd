@@ -325,6 +325,7 @@ enum CommitPolicy {
 enum EditPlacement {
     Caret(usize),
     PreserveSelection,
+    Select(Range<usize>, bool),
 }
 
 impl From<usize> for EditPlacement {
@@ -938,6 +939,8 @@ pub struct EditorState {
     grip_inset: Pixels,
     layout: PublishedLayout,
     viewport_scroll: Option<ScrollHandle>,
+    // Armed by an edit or deliberate caret movement, consumed after publication.
+    follow_caret: Option<RevealProgress>,
     presentation_revision: u64,
     /// Bumped on every content mutation — cheap staleness key for caches
     /// (the UTF-16 conversion anchor below; a shape cache later).
@@ -1256,6 +1259,7 @@ impl EditorState {
             scroll_compensator: None,
             layout: PublishedLayout::default(),
             viewport_scroll: None,
+            follow_caret: None,
             presentation_revision: 0,
             shape_caches: ShapeCaches::default(),
             shape_band: std::cell::Cell::new(None),
@@ -1416,6 +1420,9 @@ impl EditorState {
                 let caret = self.caret_boundary(byte);
                 (caret..caret, false)
             }
+            EditPlacement::Select(selection, reversed) => {
+                (self.caret_boundary(selection.start)..self.caret_boundary(selection.end), reversed)
+            }
             EditPlacement::PreserveSelection => {
                 let remap = |byte: usize| {
                     self.caret_boundary(if byte >= range.end {
@@ -1435,6 +1442,7 @@ impl EditorState {
         self.marked_range = None;
         self.goal_x = None;
         if changed {
+            self.follow_caret = Some(RevealProgress::default());
             if typing && word_boundary_input(text) {
                 self.apply_auto_replace(range.start);
             }
@@ -1448,6 +1456,7 @@ impl EditorState {
     /// Replace the whole document; resets the caret to the start.
     pub fn set_text(&mut self, text: impl Into<String>, cx: &mut Context<Self>) {
         self.composition = None;
+        self.follow_caret = None;
         self.table_scroll_x.clear();
         self.invalidate_content();
         self.content = normalize_loaded(text.into());
@@ -2240,6 +2249,27 @@ impl EditorState {
         )
     }
 
+    /// Local image references that a byte-preserving move must keep resolvable.
+    pub fn image_references(&self) -> Vec<&str> {
+        let scan = self.scan_data();
+        let mut images = Vec::new();
+        for (row, line) in self.content.lines().enumerate() {
+            if scan.fence_odd.get(row).copied().unwrap_or(false) || !line.contains("![") {
+                continue;
+            }
+            if let Some((src, _, _)) = markdown_syntax::image_row(line) {
+                images.push(src);
+            } else {
+                images.extend(
+                    markdown_syntax::inline_image_spans(line)
+                        .into_iter()
+                        .map(|(_, src)| &line[src]),
+                );
+            }
+        }
+        images
+    }
+
     /// The document text as an owned [`SharedString`]; use [`Self::text`] for a
     /// borrowed `&str`.
     pub fn value(&self) -> SharedString {
@@ -2428,6 +2458,7 @@ impl EditorState {
         }
         // Set the caret directly (not via `move_to`) to keep the goal column.
         self.selected_range = off..off;
+        self.follow_caret = Some(RevealProgress::default());
         self.last_edit = EditKind::Other;
         cx.emit(EditorEvent::SelectionChanged);
         cx.notify();
@@ -2471,6 +2502,7 @@ impl EditorState {
             return;
         }
         self.selected_range = off..off;
+        self.follow_caret = Some(RevealProgress::default());
         self.last_edit = EditKind::Other;
         cx.emit(EditorEvent::SelectionChanged);
         cx.notify();
@@ -2479,32 +2511,33 @@ impl EditorState {
     fn select_left(&mut self, _: &SelectLeft, window: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
         let off = self.horizontal_step(false, window);
-        self.select_to(off, cx);
+        self.extend_keyboard_selection(off, cx);
     }
 
     fn select_right(&mut self, _: &SelectRight, window: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
         let off = self.horizontal_step(true, window);
-        self.select_to(off, cx);
+        self.extend_keyboard_selection(off, cx);
     }
 
     fn select_up(&mut self, _: &SelectUp, window: &mut Window, cx: &mut Context<Self>) {
         let off = self
             .table_move_visual(-1, window)
             .unwrap_or_else(|| self.move_vertical(-1, window));
-        self.select_to(off, cx);
+        self.extend_keyboard_selection(off, cx);
     }
 
     fn select_down(&mut self, _: &SelectDown, window: &mut Window, cx: &mut Context<Self>) {
         let off = self
             .table_move_visual(1, window)
             .unwrap_or_else(|| self.move_vertical(1, window));
-        self.select_to(off, cx);
+        self.extend_keyboard_selection(off, cx);
     }
 
     fn select_all(&mut self, _: &SelectAll, _: &mut Window, cx: &mut Context<Self>) {
         self.move_to(0, cx);
         self.select_to(self.content.len(), cx);
+        self.follow_caret = None;
     }
 
     fn home(&mut self, _: &Home, _: &mut Window, cx: &mut Context<Self>) {
@@ -2513,7 +2546,7 @@ impl EditorState {
 
     fn select_home(&mut self, _: &SelectHome, _: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
-        self.select_to(self.home_target(), cx);
+        self.extend_keyboard_selection(self.home_target(), cx);
     }
 
     fn home_target(&self) -> usize {
@@ -2557,7 +2590,7 @@ impl EditorState {
     fn select_end(&mut self, _: &SelectEnd, _: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
         let (row, _) = self.row_col(self.cursor_offset());
-        self.select_to(self.line_end(row), cx);
+        self.extend_keyboard_selection(self.line_end(row), cx);
     }
 
     fn doc_start(&mut self, _: &DocStart, _: &mut Window, cx: &mut Context<Self>) {
@@ -2570,12 +2603,12 @@ impl EditorState {
 
     fn select_doc_start(&mut self, _: &SelectDocStart, _: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
-        self.select_to(0, cx);
+        self.extend_keyboard_selection(0, cx);
     }
 
     fn select_doc_end(&mut self, _: &SelectDocEnd, _: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
-        self.select_to(self.content.len(), cx);
+        self.extend_keyboard_selection(self.content.len(), cx);
     }
 
     // --- Editing -------------------------------------------------------------
@@ -2874,6 +2907,10 @@ impl EditorState {
         if self.selected_range.is_empty() {
             return;
         }
+        if self.content[self.selected_range.clone()].contains('\n') {
+            self.color_lines(kind, rgba, cx);
+            return;
+        }
         let stripped = self.strip_color(kind);
         if kind == ColorKind::Highlight && self.wrapped_by("==", "==") {
             self.toggle_wrap_pair("==", "==", cx);
@@ -2895,6 +2932,78 @@ impl EditorState {
             }
             None => {}
         }
+    }
+
+    /// Inline HTML is projected one logical line at a time. Emit complete
+    /// spans per selected line, leaving the actual delimiters outside the tags.
+    fn color_lines(&mut self, kind: ColorKind, rgba: Option<u32>, cx: &mut Context<Self>) {
+        let selection = self.selected_range.clone();
+        let reversed = self.selection_reversed;
+        let (prefix, close) = match kind {
+            ColorKind::Text => ("<span style=\"color:", "</span>"),
+            ColorKind::Highlight => ("<mark style=\"background:", "</mark>"),
+        };
+        let open =
+            rgba.map(|color| format!("{prefix}{}\">", zorite_markdown::syntax::hex_color(color)));
+        let mut replacement = String::new();
+        for piece in self.content[selection.clone()].split_inclusive('\n') {
+            let line = piece
+                .strip_suffix("\r\n")
+                .or_else(|| piece.strip_suffix('\n'))
+                .unwrap_or(piece);
+            // Only unwrap the precise markup produced by this command.
+            let body = line
+                .strip_prefix(prefix)
+                .and_then(|tail| {
+                    let (hex, rest) = tail.split_once("\">")?;
+                    let digits = hex.strip_prefix('#')?;
+                    if !matches!(digits.len(), 6 | 8)
+                        || !digits.bytes().all(|c| c.is_ascii_hexdigit())
+                    {
+                        return None;
+                    }
+                    rest.strip_suffix(close)
+                        .filter(|body| !body.contains(close))
+                })
+                .unwrap_or(line);
+            if let Some(open) = &open
+                && !body.is_empty()
+            {
+                replacement.push_str(open);
+                replacement.push_str(body);
+                replacement.push_str(close);
+            } else {
+                replacement.push_str(body);
+            }
+            replacement.push_str(&piece[line.len()..]);
+        }
+        let start = selection.start;
+        self.commit_replacement(
+            selection,
+            &replacement,
+            CommitPolicy::Command,
+            |_, end| EditPlacement::Select(start..end, reversed),
+            cx,
+        );
+    }
+
+    fn insert_table(&mut self, cx: &mut Context<Self>) {
+        let (row, _) = self.row_col(self.cursor_offset());
+        let at = self.line_end(row);
+        let eol = self.insertion_eol(row);
+        let prefix = if at == self.line_starts()[row] {
+            ""
+        } else {
+            eol
+        };
+        let table = format!("{prefix}| Column 1 | Column 2 |{eol}| --- | --- |{eol}|   |   |");
+        self.commit_replacement(
+            at..at,
+            &table,
+            CommitPolicy::Command,
+            |_, _| at + prefix.len() + 2,
+            cx,
+        );
     }
 
     /// ⌘⇧H: toggle the plain `==…==` highlight on the selection. A colored
@@ -3241,6 +3350,7 @@ impl EditorState {
         if let Some(prev) = self.undo_stack.pop() {
             self.redo_stack.push(self.snapshot());
             self.restore(prev);
+            self.follow_caret = Some(RevealProgress::default());
             self.last_edit = EditKind::Other;
             cx.emit(EditorEvent::Changed);
             cx.notify();
@@ -3255,6 +3365,7 @@ impl EditorState {
         if let Some(next) = self.redo_stack.pop() {
             self.undo_stack.push(self.selection_snapshot());
             self.restore(next);
+            self.follow_caret = Some(RevealProgress::default());
             self.last_edit = EditKind::Other;
             cx.emit(EditorEvent::Changed);
             cx.notify();
@@ -4790,6 +4901,7 @@ impl EditorState {
     // --- Selection helpers ---------------------------------------------------
 
     fn move_to(&mut self, offset: usize, cx: &mut Context<Self>) {
+        self.follow_caret = Some(RevealProgress::default());
         let offset = self.caret_boundary(offset);
         self.selected_range = offset..offset;
         // A deliberate caret move ends the current typing/deleting run and the
@@ -4852,6 +4964,11 @@ impl EditorState {
         } else {
             self.selected_range.end
         }
+    }
+
+    fn extend_keyboard_selection(&mut self, offset: usize, cx: &mut Context<Self>) {
+        self.follow_caret = Some(RevealProgress::default());
+        self.select_to(offset, cx);
     }
 
     fn select_to(&mut self, offset: usize, cx: &mut Context<Self>) {
@@ -5143,12 +5260,12 @@ impl EditorState {
 
     fn select_word_left(&mut self, _: &SelectWordLeft, _: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
-        self.select_to(self.prev_word(self.cursor_offset()), cx);
+        self.extend_keyboard_selection(self.prev_word(self.cursor_offset()), cx);
     }
 
     fn select_word_right(&mut self, _: &SelectWordRight, _: &mut Window, cx: &mut Context<Self>) {
         self.goal_x = None;
-        self.select_to(self.next_word(self.cursor_offset()), cx);
+        self.extend_keyboard_selection(self.next_word(self.cursor_offset()), cx);
     }
 
     /// Delete back to the previous word start (or the selection, if any).
@@ -6056,6 +6173,17 @@ impl Render for EditorState {
                             cx.stop_propagation();
                             editor.menu = None;
                             editor.paste(&Paste, window, cx);
+                        }),
+                    ),
+                );
+
+                let clipboard = clipboard.child(
+                    clip_item("menu-insert-table", "Insert Table".into()).on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|editor, _: &MouseDownEvent, _, cx| {
+                            cx.stop_propagation();
+                            editor.menu = None;
+                            editor.insert_table(cx);
                         }),
                     ),
                 );

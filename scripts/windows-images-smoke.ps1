@@ -54,20 +54,18 @@ $clip=[Drawing.Bitmap]::new(72,48);$g=[Drawing.Graphics]::FromImage($clip)
 $g.Clear([Drawing.Color]::Lime);$g.Dispose();[System.Windows.Forms.Clipboard]::SetImage($clip);$clip.Dispose()
 $importWatch=[Diagnostics.Stopwatch]::StartNew()
 [System.Windows.Forms.SendKeys]::SendWait('^v')
-$imported=Join-Path $imagesVault 'attachments/image-1.png'
-Wait-ImageCondition { (Test-Path $imported) -and ([string](Read-SmokeSnapshot $imageNote)).Contains('![](attachments/image-1.png)') } 'Native clipboard image did not import and autosave'
+$imported=Join-Path $imagesVault 'image-1.png'
+Wait-ImageCondition { (Test-Path $imported) -and ([string](Read-SmokeSnapshot $imageNote)).Contains('![](image-1.png)') } 'Native clipboard image did not import and autosave'
 # Public EditorState::replace_range is the only edit in this import. Verify
 # the host saves it without Ctrl+S, preserving the BOM and mixed terminators.
-$insertedSource = $imageSource + "`n![](attachments/image-1.png)`n"
+$insertedSource = $imageSource + "`n![](image-1.png)`n"
 $insertedWithBom = [string][char]0xfeff + $insertedSource
 $expectedHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($insertedWithBom)))
 Wait-ImageCondition { (Read-SmokeSnapshot $imageNote -Hash) -ceq $expectedHash } 'Image autosave changed surrounding bytes'
 $importHash=(Get-FileHash $imported).Hash
-# attachments must have appeared automatically as the first folder; expand and open.
-[NativeSmoke]::Click($mainWindow,100,119)
-Start-Sleep -Milliseconds 200
-[NativeSmoke]::Click($mainWindow,100,149)
-Wait-ImageCondition { (Active-ImagePath) -eq 'attachments/image-1.png' -and (Color-Pixels 0 255 0) -gt 250 } 'Imported image was not visible/openable in explorer'
+# Root entries are More, Pictures, image-1.png, ImageNote.md.
+[NativeSmoke]::Click($mainWindow,100,179)
+Wait-ImageCondition { (Active-ImagePath) -eq 'image-1.png' -and (Color-Pixels 0 255 0) -gt 250 } 'Imported image was not visible/openable in explorer'
 $importToViewerMs=$importWatch.Elapsed.TotalMilliseconds
 [System.Windows.Forms.SendKeys]::SendWait('^s')
 if ((Get-FileHash $imported).Hash -ne $importHash) { throw 'Saving an image tab modified binary bytes' }
@@ -83,43 +81,43 @@ Wait-ImageCondition { (Read-SmokeSnapshot $imageNote -Hash) -ceq $expectedHash }
 $external=Join-Path $imagesVault '0 External.webp'
 Copy-Item (Join-Path $PSScriptRoot '../tests/fixtures/sample.webp') $external
 Start-Sleep -Milliseconds 700
-[NativeSmoke]::Click($mainWindow,100,239)
+[NativeSmoke]::Click($mainWindow,100,179)
 Wait-ImageCondition { (Active-ImagePath) -eq '0 External.webp' } 'Externally created image was not shown'
 Wait-ImageCondition { (Color-Pixels 240 130 20) -gt 70 } 'WebP viewer did not display its first frame'
 Rename-Item $external '0 Renamed.webp'
 Start-Sleep -Milliseconds 700
-[NativeSmoke]::Click($mainWindow,100,239)
+[NativeSmoke]::Click($mainWindow,100,179)
 Wait-ImageCondition { (Active-ImagePath) -eq '0 Renamed.webp' } 'Externally renamed image was not shown'
 Remove-Item (Join-Path $imagesVault '0 Renamed.webp')
 Start-Sleep -Milliseconds 700
-[NativeSmoke]::Click($mainWindow,100,239)
+[NativeSmoke]::Click($mainWindow,100,209)
 Wait-ImageCondition { (Active-ImagePath) -eq 'ImageNote.md' } 'Deleted image row remained in explorer'
 # A corrupt image opens an error tab without modifying the file or crashing.
 $broken=Join-Path $imagesVault '0 Broken.png'
 [IO.File]::WriteAllText($broken,'invalid image fixture')
 $brokenHash=(Get-FileHash $broken).Hash
 Start-Sleep -Milliseconds 700
-[NativeSmoke]::Click($mainWindow,100,239)
+[NativeSmoke]::Click($mainWindow,100,179)
 Wait-ImageCondition { (Active-ImagePath) -eq '0 Broken.png' -and (Image-Logs).Contains('Unrecognized image data') } 'Corrupt image viewer did not report a useful error'
 [System.Windows.Forms.SendKeys]::SendWait('^s')
 if ((Get-FileHash $broken).Hash -ne $brokenHash) { throw 'Corrupt image viewer changed the file' }
 Remove-Item $broken
 # Restore a real image tab through a process restart, without a vault argument.
 [NativeSmoke]::Click($mainWindow,550,22)
-Wait-ImageCondition { (Active-ImagePath) -eq 'attachments/image-1.png' } 'Cannot activate imported image before restart'
+Wait-ImageCondition { (Active-ImagePath) -eq 'image-1.png' } 'Cannot activate imported image before restart'
 if (!$process.CloseMainWindow() -or !$process.WaitForExit(15000) -or $process.ExitCode -ne 0) { throw 'Image-session close failed' }
 $process=Start-Process -FilePath $exe -PassThru -RedirectStandardOutput (Join-Path $resultDir 'images-restart-stdout.txt') -RedirectStandardError (Join-Path $resultDir 'images-restart-stderr.txt')
 Wait-ImageCondition { $process.Refresh(); $process.MainWindowHandle -ne 0 } 'Image session did not reopen'
 $mainWindow=$process.MainWindowHandle
 [void][NativeSmoke]::SetForegroundWindow($mainWindow)
-Wait-ImageCondition { (Active-ImagePath) -eq 'attachments/image-1.png' -and (Color-Pixels 0 255 0) -gt 250 } 'Restored image tab did not render or persist its active selection'
+Wait-ImageCondition { (Active-ImagePath) -eq 'image-1.png' -and (Color-Pixels 0 255 0) -gt 250 } 'Restored image tab did not render or persist its active selection'
 if ((Get-FileHash $imported).Hash -ne $importHash) { throw 'Image changed across restart' }
 [NativeSmoke]::Click($mainWindow,370,22)
 Wait-ImageCondition { (Active-ImagePath) -eq 'ImageNote.md' } 'Restored Markdown tab did not activate'
 [System.Windows.Forms.Clipboard]::SetText([Guid]::NewGuid().ToString())
 Assert-EditorText $insertedWithBom
 [NativeSmoke]::Click($mainWindow,550,22)
-Wait-ImageCondition { (Active-ImagePath) -eq 'attachments/image-1.png' } 'Could not return to the imported image'
+Wait-ImageCondition { (Active-ImagePath) -eq 'image-1.png' } 'Could not return to the imported image'
 # Many files: no thumbnail decoding on enumeration, and bounded lazy viewing.
 $process.Refresh();$beforeImages=@{workingSetBytes=$process.WorkingSet64;privateBytes=$process.PrivateMemorySize64}
 $big=New-Item -ItemType Directory -Force (Join-Path $imagesVault 'Big')
@@ -127,12 +125,12 @@ Write-TestImage (Join-Path $big 'img-0001.png') 1024 1024 ([Drawing.Color]::Gold
 for($i=2;$i -le 1500;$i++) { Copy-Item (Join-Path $big 'img-0001.png') (Join-Path $big ('img-{0:D4}.png' -f $i)) }
 Start-Sleep -Seconds 2
 if ((Image-Logs) -match 'image decoded: Big[/\\]') { throw 'Explorer eagerly decoded images' }
-# Collapsed folders after restart: attachments row 0, Big row 1.
-[NativeSmoke]::Click($mainWindow,100,149)
+# Big is the first collapsed directory after restart.
+[NativeSmoke]::Click($mainWindow,100,119)
 Start-Sleep -Milliseconds 300
 $loadWatch=[Diagnostics.Stopwatch]::StartNew()
 for($i=1;$i -le 12;$i++) {
-    [NativeSmoke]::Click($mainWindow,100,(179+30*($i-1)))
+    [NativeSmoke]::Click($mainWindow,100,(149+30*($i-1)))
     $expected='Big/img-{0:D4}.png' -f $i
     Wait-ImageCondition { (Active-ImagePath) -eq $expected -and ((Image-Logs).Replace('\','/').Contains("image decoded: $expected ")) } "Image viewer did not load $expected"
 }

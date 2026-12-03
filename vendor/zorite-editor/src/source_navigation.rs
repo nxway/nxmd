@@ -126,6 +126,8 @@ impl EditorState {
             return false;
         }
         self.move_to(offset, cx);
+        // The host tracks this jump and owns its visibility receipt.
+        self.follow_caret = None;
         true
     }
 
@@ -138,7 +140,20 @@ impl EditorState {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> RevealResult {
-        if self.selected_range != (offset..offset) || !self.focus_handle.is_focused(window) {
+        if self.selected_range != (offset..offset) {
+            return RevealResult::Interrupted;
+        }
+        self.reveal_active_endpoint(progress, window, cx)
+    }
+
+    pub(super) fn reveal_active_endpoint(
+        &mut self,
+        progress: &mut RevealProgress,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> RevealResult {
+        let offset = self.cursor_offset();
+        if !self.focus_handle.is_focused(window) {
             return RevealResult::Interrupted;
         }
         if !self.layout_current(window) {

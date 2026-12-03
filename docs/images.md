@@ -8,12 +8,14 @@ their editor entities and undo history. Ctrl+S never writes an image tab.
 
 Paste a Windows bitmap into a Markdown tab, or drop up to 16 image files. Imports
 run off the UI thread, validate data before publishing, allocate collision-safe
-`attachments/image-N.ext` files without overwrite, and insert portable relative
+`image-N.ext` files beside the receiving Markdown note, and insert note-relative
 Markdown references. Invalid batch entries report errors; successful entries still
 insert. Imports into a closed note remain real files and report that insertion was
 skipped. Pasting while another batch is running reports that it is busy. Image paste
 currently inserts at the caret (it does not replace selected text). No remote images
 are fetched, and vault metadata is excluded from discovery and attachment resolution.
+
+Existing attachments stay at their original paths. A cross-directory note move checks currently resolved images before moving the file. If an image would become ambiguous, missing or point to another file, update its Markdown link before retrying. nxmd never moves the images as part of a note rename. Other Markdown tools may require an explicit relative path after a move when nxmd uses a unique vault basename.
 
 ## Synchronization and lookup
 

@@ -90,6 +90,7 @@ pub(crate) struct PrepaintState {
     /// `(band, hitbox, header row, column, current width, border x, table top,
     /// table bottom, accent)`.
     col_resize_grips: Vec<ColResizeGrip>,
+    active_line: Option<PaintQuad>,
     cursor: Option<PaintQuad>,
     selections: Vec<PaintQuad>,
     /// Find-match highlight quads, painted beneath the selection.
@@ -1094,7 +1095,7 @@ impl Element for EditorElement {
         // Quads covering source range `s..e`, one per wrap row — the
         // selection's multi-row geometry, shared with the find-match
         // highlights (which paint the same shapes in other colors).
-        let range_quads = |s: usize, e: usize, color: Hsla, window: &mut Window| -> Vec<PaintQuad> {
+        let range_quads = |s: usize, e: usize, color: Hsla, show_breaks: bool, window: &mut Window| -> Vec<PaintQuad> {
             let starts = editor.line_starts();
             let (s_row, _) = editor.row_col(s);
             let (e_row, _) = editor.row_col(e);
@@ -1117,7 +1118,16 @@ impl Element for EditorElement {
                 }
                 let line_start = starts[row];
                 let a = s.max(line_start) - line_start;
-                let b = e.min(editor.line_end(row)) - line_start;
+                let end = editor.line_end(row);
+                let b = e.min(end) - line_start;
+                if show_breaks && s <= end && starts.get(row + 1).is_some_and(|next| e >= *next)
+                    && tables[row].is_none() && widgets[row].is_none()
+                    && let Some(mut mark) = projected_caret_bounds(line, bidi(row),
+                        disp_col(row, end - line_start), to_screen(top, point(row_x(row), px(0.))), lh)
+                {
+                    mark.size.width = px(4.);
+                    sels.push(fill(mark, color));
+                }
                 if b <= a {
                     continue;
                 }
@@ -1223,7 +1233,7 @@ impl Element for EditorElement {
                 } else {
                     rgba(0xFFD60055).into()
                 };
-                search.extend(range_quads(r.start, r.end, color, window));
+                search.extend(range_quads(r.start, r.end, color, false, window));
             }
         }
 
@@ -1234,7 +1244,7 @@ impl Element for EditorElement {
             .marked_range
             .as_ref()
             .map(|m| {
-                range_quads(m.start, m.end, text_color, window)
+                range_quads(m.start, m.end, text_color, false, window)
                     .into_iter()
                     .map(|q| {
                         let b = q.bounds;
@@ -1329,12 +1339,23 @@ impl Element for EditorElement {
                     editor.selected_range.start,
                     editor.selected_range.end,
                     color,
+                    true,
                     window,
                 ),
             )
         };
 
+        let row = editor.row_col(editor.cursor_offset()).0;
+        let active_line = cursor.as_ref().filter(|_| editor.focus_handle.is_focused(window)
+            && tables.get(row).is_none_or(Option::is_none)
+            && widgets.get(row).is_none_or(Option::is_none)).map(|caret| {
+                let mut tint = text_color;
+                tint.a = 0.035;
+                fill(Bounds::new(point(bounds.left(), caret.bounds.top()),
+                    size(bounds.size.width, caret.bounds.size.height)), tint)
+            });
         PrepaintState {
+            active_line,
             stamp: editor.layout_stamp(window),
             line_insets,
             wrapped,
@@ -1397,6 +1418,7 @@ impl Element for EditorElement {
             cx,
         );
 
+        if let Some(line) = prepaint.active_line.take() { window.paint_quad(line); }
         for quad in prepaint.search.drain(..) {
             window.paint_quad(quad);
         }
@@ -2312,7 +2334,7 @@ impl Element for EditorElement {
         for hb in &prepaint.inline_image_grips {
             window.set_cursor_style(CursorStyle::PointingHand, hb);
         }
-        self.editor.update(cx, |editor, _| {
+        self.editor.update(cx, |editor, cx| {
             editor.compensated.set(false);
             let available = bounds.size.width - px(2. * TABLE_GUTTER);
             editor.table_scroll_x.retain(|header, sx| {
@@ -2363,6 +2385,12 @@ impl Element for EditorElement {
                 font_size,
                 paint_font: Some(font.clone()),
             };
+            if let Some(mut progress) = editor.follow_caret.take()
+                && editor.reveal_active_endpoint(&mut progress, window, cx)
+                    == RevealResult::AwaitPaint
+            {
+                editor.follow_caret = Some(progress);
+            }
         });
     }
 }

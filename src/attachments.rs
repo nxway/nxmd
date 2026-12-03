@@ -3,7 +3,7 @@ use anyhow::{Context, Result, bail};
 use std::{
     collections::BTreeMap,
     io::Write,
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
 };
 pub type ImageIndex = BTreeMap<String, Vec<PathBuf>>;
 
@@ -19,17 +19,20 @@ pub fn import(vault: &Vault, note: &Path, bytes: &[u8]) -> Result<String> {
         image::ImageFormat::WebP => "webp",
         _ => bail!("Unsupported image format"),
     };
-    let dir = vault.resolve(Path::new("attachments"))?;
-    std::fs::create_dir_all(&dir)?;
-    let meta = std::fs::symlink_metadata(&dir)?;
-    if meta.file_type().is_symlink() {
-        bail!("Attachments directory must not be a symbolic link");
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        if meta.file_attributes() & 0x400 != 0 {
-            bail!("Attachments directory must not be a junction or reparse point");
+    let parent = note.parent().context("Missing note directory")?;
+    let dir = vault.resolve(parent)?;
+    // Reject links at every level, including aliases into this same vault.
+    for path in dir.ancestors().take_while(|p| *p != vault.root) {
+        let metadata = std::fs::symlink_metadata(path)?;
+        if metadata.file_type().is_symlink() {
+            bail!("Note directory must not be a symbolic link");
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            if metadata.file_attributes() & 0x400 != 0 {
+                bail!("Note directory must not be a junction or reparse point");
+            }
         }
     }
     let mut temp = tempfile::NamedTempFile::new_in(&dir)?;
@@ -37,17 +40,9 @@ pub fn import(vault: &Vault, note: &Path, bytes: &[u8]) -> Result<String> {
     temp.as_file().sync_all()?;
     for n in 1..100000 {
         let name = format!("image-{n}.{ext}");
-        let target = vault.resolve(&Path::new("attachments").join(&name))?;
+        let target = dir.join(&name);
         match temp.persist_noclobber(&target) {
-            Ok(_) => {
-                let depth = note
-                    .parent()
-                    .unwrap_or(Path::new(""))
-                    .components()
-                    .filter(|c| matches!(c, Component::Normal(_)))
-                    .count();
-                return Ok(format!("![]({}attachments/{name})", "../".repeat(depth)));
-            }
+            Ok(_) => return Ok(format!("![]({name})")),
             Err(e) if e.error.kind() == std::io::ErrorKind::AlreadyExists => temp = e.file,
             Err(e) => return Err(e.error.into()),
         }

@@ -487,3 +487,142 @@ fn revisit_offscreen_wrapped_paragraph(cx: &mut TestAppContext) {
 
 #[path = "navigation_acceptance_tests.rs"]
 pub(super) mod acceptance;
+
+#[gpui::test]
+fn desktop_edits_follow_caret_and_leave_manual_scroll_alone(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let editor = f
+        .view
+        .update(cx, |s, w, cx| {
+            let tab = s
+                .navigate(s.document("left/A.md".into()), w, cx)
+                .unwrap()
+                .tab;
+            s.tabs[tab].editor().unwrap().clone()
+        })
+        .unwrap();
+    let paste = "\r\n東京 test ".repeat(100);
+    f.view
+        .update(cx, |_, w, cx| {
+            editor.update(cx, |e, cx| {
+                e.focus(w, cx);
+                e.set_cursor(e.text().len(), cx);
+                e.replace_text_in_range(None, &paste, w, cx);
+            })
+        })
+        .unwrap();
+    let draw = |cx: &mut TestAppContext| {
+        for _ in 0..3 {
+            cx.update_window(f.view.into(), |_, w, cx| {
+                w.refresh();
+                w.draw(cx).clear(cx);
+            })
+            .unwrap();
+        }
+    };
+    draw(cx);
+    f.view
+        .update(cx, |s, _, cx| {
+            let e = editor.read(cx);
+            let caret = e.bounds_for_offset(e.cursor()).unwrap();
+            assert!(
+                s.document_scroll.bounds().contains(&caret.center()),
+                "{caret:?}, {:?}",
+                s.document_scroll.bounds()
+            );
+            assert!(s.document_scroll.offset().y < px(-300.));
+            s.document_scroll.set_offset(point(px(0.), px(0.)));
+        })
+        .unwrap();
+    draw(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            assert_eq!(s.document_scroll.offset().y, px(0.));
+            w.dispatch_action(Box::new(zorite_editor::Undo), cx);
+        })
+        .unwrap();
+    draw(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            assert_eq!(editor.read(cx).text(), "one\r\n**東京**\ne\u{301} 👩‍💻");
+            assert_eq!(s.document_scroll.offset().y, px(0.));
+            w.dispatch_action(Box::new(zorite_editor::Redo), cx);
+        })
+        .unwrap();
+    draw(cx);
+    f.view
+        .update(cx, |s, _, cx| {
+            let e = editor.read(cx);
+            assert!(e.text().ends_with(&paste));
+            assert!(
+                s.document_scroll
+                    .bounds()
+                    .contains(&e.bounds_for_offset(e.cursor()).unwrap().center())
+            );
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn desktop_disallowed_vault_displays_reason(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    f.view
+        .update(cx, |s, w, cx| s.open_vault(&OpenVault, w, cx))
+        .unwrap();
+    cx.simulate_path_prompt_response(|_| Some(vec![f.dir.path().to_path_buf()]));
+    cx.run_until_parked();
+    let (title, message) = cx.pending_prompt().expect("visible rejection");
+    assert!(title.contains("Cannot open"));
+    assert!(message.contains("separate") && message.contains("portable"));
+    cx.simulate_prompt_answer("OK");
+    cx.run_until_parked();
+    f.view
+        .update(cx, |s, _, _| {
+            assert!(!s.dialog_busy);
+            assert_eq!(
+                s.vault.as_ref().unwrap().root,
+                dunce::canonicalize(f.dir.path().join("vault")).unwrap()
+            );
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn desktop_move_protects_note_adjacent_image_identity(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let root = f.dir.path().join("vault");
+    let source = "![](image-1.png)\r\n";
+    fs::write(root.join("left/A.md"), source).unwrap();
+    fs::copy(root.join("pic.png"), root.join("left/image-1.png")).unwrap();
+    fs::write(root.join("right/image-1.png"), b"different").unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+            s.move_note(w, cx);
+        })
+        .unwrap();
+    cx.simulate_new_path_selection(|_| Some(root.join("right/moved.md")));
+    cx.run_until_parked();
+    f.view
+        .update(cx, |s, w, cx| {
+            assert!(s.status.contains("image-1.png"), "{}", s.status);
+            assert_eq!(fs::read(root.join("left/A.md")).unwrap(), source.as_bytes());
+            assert!(!root.join("right/moved.md").exists());
+            s.move_note(w, cx);
+        })
+        .unwrap();
+    cx.simulate_new_path_selection(|_| Some(root.join("left/renamed.md")));
+    cx.run_until_parked();
+    assert_eq!(
+        fs::read(root.join("left/renamed.md")).unwrap(),
+        source.as_bytes()
+    );
+    assert_eq!(
+        fs::read(root.join("right/image-1.png")).unwrap(),
+        b"different"
+    );
+    assert_eq!(
+        fs::read(root.join("left/image-1.png")).unwrap(),
+        fs::read(root.join("pic.png")).unwrap()
+    );
+}
