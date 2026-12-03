@@ -112,7 +112,14 @@ foreach ($direction in 'down','up') {
             $i=$check.row
             $y=$check.y
             $band=[PlainSelection]::TintBounds($frame,[Drawing.Rectangle]::new($area.Left,$y-2,$area.Width,5))
-            if ($fixtureRows[$i].Length -eq 0 -and !$band.IsEmpty) { $errors+="Selected pixels on empty row $i ($direction): $band" }
+            if ($fixtureRows[$i].Length -eq 0) {
+                # A selected LF or CRLF paints one four-DIP marker at the logical
+                # start of this empty line. Long whitespace bands are still errors.
+                if ($band.IsEmpty -or [Math]::Abs($band.Width-4*$scale) -gt 1 -or
+                    [Math]::Abs($band.Left-$rows[0].Left) -gt 3*$scale) {
+                    $errors+="Incorrect selected line-break marker at row $i ($direction): $band"
+                }
+            }
             if ($fixtureRows[$i].Length -gt 0 -and $band.IsEmpty) { $errors+="Missing selection on text row $i ($direction)" }
             # One trailing word-separator space at a wrap can extend beyond
             # its last letter. List bullets occupy a separate, unselected gutter.
