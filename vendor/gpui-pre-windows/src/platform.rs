@@ -1,3 +1,4 @@
+// Modified by nxmd contributors for persistent picker apartment ownership.
 use std::{
     cell::{Cell, RefCell},
     ffi::{OsStr, OsString},

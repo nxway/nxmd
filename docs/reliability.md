@@ -8,6 +8,12 @@ An external change pauses autosave for that tab. Inspect the disk text, save the
 
 Windows saves compare the actual disk bytes to the loaded baseline and skip replacement when all three versions match. A changed save flushes a temporary file and calls ReplaceFileW with a displaced-file backup. It checks both the displaced contents and the installed contents before acknowledging success. A detected race or ambiguous OS result leaves a transaction directory beside the note. Its target.json identifies the intended destination, editor is the staged version if still present, and displaced is the original if Windows moved it. The error identifies the directory. Preserve these files, the note, and the profile draft before resolving the conflict. The app blocks further saves through that target while the transaction is present. Independent programs can change a file again after a completed verification.
 
+## Session restoration in the alpha
+
+The workspace saves session metadata separately from committed note bytes and recovery generations. If session publication fails, nxmd reports the error and the visible workspace can differ from the last saved session. A restart can restore older tabs or an older vault. The current version has no automatic session retry. Note and recovery bytes survived the tested denials. Keep the portable profile when investigating a session error. B08 remains open at P2.
+
+Undo retains up to 256 whole-source snapshots without a total byte budget (B01). External verification periodically rereads eligible note bytes (B02). Both costs were measured in F4. The upstream demo build issue B09 is separate from application and editor-library validation. [Measured limits and follow-up](../ROADMAP.md)
+
 ## Regression fixtures
 
 | Reproduction | Cause | Fix and coverage |

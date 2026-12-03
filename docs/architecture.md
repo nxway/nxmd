@@ -1,4 +1,6 @@
-# Foundation decision — 2026-11-11
+# Foundation architecture
+
+## Initial technology decision · 2026-11-11
 
 Inspected current upstream sources before implementing the editor integration:
 
@@ -10,7 +12,7 @@ Inspected current upstream sources before implementing the editor integration:
 ## Boundaries
 
 `vault`: filesystem containment, UTF-8 document baseline and atomic replacement.
-`config`: session JSON in the user's configuration directory, outside the vault.
+`config`: session JSON under the executable-relative portable data root.
 `attachments`: collision-safe imports and vault-local path resolution.
 `images`: bounded first-frame decoding and bitmap clipboard conversion.
 `catalog`: background directory snapshots, basename index and native notifications.
@@ -23,6 +25,12 @@ Inspected current upstream sources before implementing the editor integration:
 Markdown remains the editor's source text. We do not parse and serialize it through an AST on save. Each tab retains its own editor and undo history. The host does not reparse Markdown on edits; parsing/projection belongs to the reused engine. This engine uses a String, not a rope, and its auto-growing layout is not yet a verified large-document solution. Do not claim incremental or bounded-cost editing without profiling it.
 
 No HTTP client is initialized and no remote image loader is installed by nxmd. Framework dependencies may contain networking support; nxmd does not use it.
+
+## Accepted editor and Windows contracts
+
+The editor owns committed replacements, history, caret restoration and durable change notification. Provisional IME display stays outside the host save pipeline. Visual interaction consumes compatible published geometry. Document navigation binds source locations to their vault, document and source snapshot. Tables separate intrinsic span measurement from width allocation. Immutable layout blocks can share shaped data for compatible inputs while keeping row and source mapping exact. The pinned Windows backend preserves translated keyboard ordering, revokes registered OLE drop targets on native teardown and uses persistent picker apartments.
+
+The F4 runtime audit received a candidate-specific **CONDITIONAL PASS**. Reinvestigate progressive growth at matched live state, per-operation accumulation, nonretiring owners, correctness regressions or relevant Windows backend changes. The frozen handle, USER and GDI investigation thresholds still apply. Physical display timing, GPU residency and bounds beyond four hours remain unverified. [Consolidated audit](f4-hosted-completion.md) · [Owner acceptance and backlog](../ROADMAP.md)
 
 ## Safety limits
 

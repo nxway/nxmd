@@ -23,6 +23,26 @@ Copy-Item LICENSE artifacts/LICENSE.txt
 Copy-Item THIRD_PARTY.md artifacts/THIRD_PARTY.md
 Copy-Item docs/windows-release.md artifacts/README-WINDOWS.md
 Copy-Item docs/portable.md artifacts/PORTABLE.md
+Copy-Item licenses/embedded-notices.txt artifacts/EMBEDDED-NOTICES.txt
+Copy-Item docs/foundation-alpha.md artifacts/RELEASE-NOTES.md
+python scripts/windows-notices.py artifacts
+if ($LASTEXITCODE -ne 0) { throw 'Windows dependency notices could not be collected' }
+
+$metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Cannot read application version' }
+$version = ($metadata.packages | Where-Object name -eq 'nxmd').version
+if (!$version) { throw 'Missing nxmd package version' }
+$signature = (Get-AuthenticodeSignature artifacts/nxmd.exe).Status.ToString()
+if ($signature -ne 'NotSigned') { throw "Unexpected Authenticode status for this alpha: $signature" }
+@{
+    product = 'nxmd'
+    version = $version
+    target = 'x86_64-pc-windows-msvc'
+    commit = (git rev-parse HEAD).Trim()
+    executable_sha256 = (Get-FileHash artifacts/nxmd.exe).Hash.ToLowerInvariant()
+    authenticode = $signature
+} | ConvertTo-Json | Set-Content artifacts/package.json
+if ($env:GITHUB_OUTPUT) { "version=$version" >> $env:GITHUB_OUTPUT }
 Get-FileHash artifacts/nxmd.exe -Algorithm SHA256 | Format-List | Out-String | Set-Content artifacts/SHA256.txt
 $report = @(
     'x64 PE headers: verified',

@@ -1,3 +1,4 @@
+// Modified by nxmd contributors for picker worker module registration.
 #![cfg(target_os = "windows")]
 
 mod clipboard;

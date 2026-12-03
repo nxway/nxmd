@@ -1,3 +1,4 @@
+// Modified by nxmd contributors for shell dialog cancellation and Open Vault history policy.
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,

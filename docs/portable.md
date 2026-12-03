@@ -14,6 +14,10 @@ The directory containing the running executable determines the root. Future appl
 
 One editor or migration owns an installation at a time. The OS releases its file lock on process exit or death. The empty lock file can survive a clean shutdown. Leave it in place. A second editor using a separate installation has its own profile. Ordinary vault conflict checks still apply if both edit the same notes. The diagnostic panic probe only owns a log and cannot open an editor. Use a local filesystem with working file locks and same-volume rename. Close nxmd before moving files, disconnecting media or changing directory permissions.
 
+## Upgrading a portable installation
+
+Close nxmd and back up the entire installation, including pending recovery records in `data`. Back up your vault separately. Extract the new ZIP into a **new writable folder**. Before launching it, copy the old portable `data` directory into that folder. Keep the old extraction intact for rollback. Launch the new executable, verify the expected vault, tabs and recent history, and review pending drafts with Ctrl+Shift+R. Use one installation at a time with the same vault. A rollback to a backup restores that session snapshot. Preserve newer drafts and note edits before rolling back.
+
 ## Importing an existing Windows profile
 
 1. Close **all** old nxmd processes and keep the original vault and profile. Use a fresh extraction of the new binary, before its first ordinary launch. A populated portable profile can be preserved by choosing another extraction.

@@ -29,6 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-docs
       - name: Record runner and compiler
         shell: pwsh
         run: |
@@ -46,12 +48,13 @@ jobs:
       - name: Test Markdown projection and source mapping
         run: cargo test --locked --release --test editor_projection
       - name: Inspect native dependencies and package executable
+        id: package
         shell: pwsh
         run: ./scripts/windows-package.ps1
       - name: Upload Windows executable
         uses: actions/upload-artifact@v4
         with:
-          name: nxmd-windows-x64-${{ github.sha }}
+          name: nxmd-windows-x64-v${{ steps.package.outputs.version }}-${{ github.sha }}
           path: artifacts/
           if-no-files-found: error
           retention-days: 30

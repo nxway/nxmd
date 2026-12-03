@@ -1,5 +1,9 @@
 # Validation record
 
+Foundation v0.3.0-alpha retains the accepted F1–F3 regressions and the F4 conditional runtime disposition. The release workflow tests the locked sources and portable executable. The dialog workflow downloads the exact artifact, starts it from an unrelated directory with a system-only child PATH and checks runtime version, fresh profile and native dialogs. Hosted images have development tools installed. Physical desktop acceptance is a separate owner gate. [Foundation audit](f4-hosted-completion.md) · [Release procedure](windows-release.md) · [Manual checklist](foundation-alpha.md)
+
+## Historical observations
+
 2026-11-11, Linux x86_64 managed environment, Rust 1.99.1, debug build.
 
 * `cargo build --locked`: passed (GPUI/Zorite deprecation warnings).

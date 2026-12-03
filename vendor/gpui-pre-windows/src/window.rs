@@ -1,3 +1,4 @@
+// Modified by nxmd contributors for native input ordering and OLE drop-target retirement.
 #![deny(unsafe_op_in_unsafe_fn)]
 
 use std::{

@@ -4,6 +4,21 @@ Native Rust Markdown editor using GPUI and zorite-editor. Local Markdown files a
 
 See the [project roadmap](ROADMAP.md) for the active milestone, acceptance gates and backlog.
 
+## v0.3.0-alpha portable candidate
+
+Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. Press Ctrl+O to choose a local vault. Keep the executable and its adjacent `data` directory together. The unsigned alpha targets Windows 10/11 x64 desktops. The automated Windows environment is Server 2025 x64. See the runtime guide for the Microsoft VC++ x64 runtime requirement and the manual checklist for desktop acceptance. [Release notes and desktop checklist](docs/foundation-alpha.md) · [Runtime and verification](docs/windows-release.md) · [Upgrading an existing installation](docs/portable.md)
+
+| Shortcut | Action |
+|---|---|
+| Ctrl+O / Ctrl+N | Open a vault / create a note |
+| Ctrl+S / Ctrl+W | Save / close the active tab |
+| Ctrl+Shift+R / F5 | Review recovery drafts / refresh the explorer |
+| Ctrl+Shift+L | Show or hide the sidebar |
+| Ctrl+A / Ctrl+C / Ctrl+X / Ctrl+V | Select all / copy / cut / paste |
+| Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y | Undo / redo |
+| Ctrl+B / Ctrl+I / Ctrl+E | Bold / italic / inline code |
+| Ctrl+Home / Ctrl+End | Move to the start / end of the document. Add Shift to select. |
+
 ## Windows build
 
 Install Rust stable with the `x86_64-pc-windows-msvc` toolchain, Visual Studio 2022 C++ Build Tools and Windows SDK. From this directory:
@@ -34,9 +49,9 @@ See [image behavior, safety limits and validation](docs/images.md) for Obsidian 
 
 ## Still incomplete
 
-Comprehensive IME and clipboard testing; folder rename/move/delete controls; tab reordering; recent-vault picker; settings UI and configurable attachments location; follow-link actions; virtualized large-document rendering. Image paste inserts at the caret rather than replacing a selection. Basic external-file-drop semantics need native OS testing.
+Broader IME, clipboard and physical-display coverage; folder rename/move/delete controls; tab reordering; recent-vault picker; settings UI and configurable attachments location; follow-link actions; virtualized large-document rendering. Image paste inserts at the caret rather than replacing a selection. Basic external-file-drop semantics need native OS testing.
 
-This is an initial implementation, not a completed production release. See [foundation and safety decisions](docs/architecture.md). The Windows workflow records comparable process measurements; methodology and limitations are in the validation record.
+Foundation engineering is accepted. The runtime audit received a **CONDITIONAL PASS** for the measured package and workloads. Owner desktop acceptance and a separate publication decision remain release gates. See [foundation and safety decisions](docs/architecture.md). The Windows workflow records comparable process measurements; methodology and limitations are in the validation record.
 
 ## Tests
 

@@ -41,6 +41,9 @@ jobs:
           if ($actual -cne $expected) {
             throw "Executable commit mismatch: source run $env:SOURCE_RUN_ID contains $actual, but these tests are from $expected. Select a successful Windows release run built from $expected."
           }
+      - name: Launch the fresh extracted package from an unrelated directory
+        shell: pwsh
+        run: ./scripts/windows-package-smoke.ps1 -Package ./release-under-test
       - name: Exercise native dialogs
         shell: pwsh
         run: ./scripts/windows-smoke.ps1 -Executable ./release-under-test/nxmd.exe

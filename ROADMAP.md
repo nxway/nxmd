@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 53
+Updated: 2026-12-03 · Revision 54
 
 **Your notes. Your files. Your machine.**
 
@@ -242,6 +242,9 @@ Exit: evidence-based audit accepted; blockers resolved; documented limits and re
 
 ### F5 — Foundation release v0.3.0-alpha
 
+**Candidate prepared for validation.** The application version and versioned Windows package identify `0.3.0-alpha`. Packaging collects the locked Windows redistribution texts, modified-fork and embedded notices, records unsigned status and names the exact source SHA. The desktop checklist covers a disposable vault and the real display. Candidate CI, fresh extraction, owner acceptance and separate publication approval are release gates. [Release notes and checklist](docs/foundation-alpha.md) · [Runtime and verification](docs/windows-release.md)
+
+
 **Owner authorization.** Prepare an unsigned Windows x64 portable candidate from accepted main `f98865b300c3723eff0d041eab3dec53155e61d4`. Verify redistribution, runtime requirements, exact-package CI and owner manual acceptance. Merge, tag and publication require separate approval.
 
 Build from accepted main, not the historical release branch. Verify exact SHA, locked build, Windows release + dialogs, package executable hash, license and transitive redistribution notices, runtime requirements, unsigned status, fresh portable directory and clean-machine smoke where available. Owner manual acceptance uses a disposable copy of a vault. Publish only after explicit approval. Update README, architecture, reliability, release and validation docs to match actual behavior (including recovery, move, portable profile and supported limitations). Record release tag, exact SHA, artifact and evidence.
@@ -376,3 +379,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 51 | Owner accepted F4 as CONDITIONAL PASS on the audited executable and both soaks. Preserved bounded dispositions, monitoring triggers and debt. Authorized main integration and exact-SHA validation. |
 | 2026-12-03 | 52 | Closed F4 with the owner’s CONDITIONAL PASS after exact-SHA Windows release and dialog validation on integrated main. Preserved distinct executable provenance, accepted limitations and the F5 authorization gate. |
 | 2026-12-03 | 53 | Owner authorized F5 candidate preparation from the accepted F4 closure. S4 remains planned. |
+| 2026-12-03 | 54 | Prepared the versioned portable candidate, expanded redistribution notices and added the extracted-package startup check and owner checklist. |
