@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 46
+Updated: 2026-12-03 · Revision 47
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · conditional W2 P2 disposition approved / W6 1 of 2 complete / B08 independent disposition pending | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · conditional W2 P2 disposition approved / W6 1 of 2 complete / B08 observer qualification failed | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -123,6 +123,8 @@ The owner authorizes bounded B08 diagnosis and a demonstrated observer correctio
 A diagnostic Open Vault observer now waits for the directory rename before reading and validating the published session, with the original 15-second deadline. It retained the denied-write negative controls. Standard-account W6 restoration qualification completed all eight short cycles and restart. Hosted qualification completed seven before the native picker field acquired an extra leading letter. Keep this failure and the separate row-click observations. Independent review of the observer and the B08 disposition is pending. No new four-hour run was started. [B08 decision, exact byte evidence and remaining gates](docs/f4-b08-diagnosis.md) · [Windows restoration comparison](https://github.com/nxway/nxmd/actions/runs/47057825719)
 
 **Owner authorization · independent B08 observer qualification.** Independently test the submitted observer on the unchanged shipping package with full persisted session checks, writable and denied controls, original deadlines and unseeded restart on hosted and standard NTFS installations. Assess the proposed scoped disposition of the confirmed P2. Retain the old failure receipts and the proposed pending-session and explicit-close follow-up. If both gates pass, run only the outstanding hosted four-hour W6 under the frozen plan. Keep the existing standard-account soak. Final F4 acceptance remains with the owner.
+
+**B08 independent decision · 2026-12-03.** Accepted the scoped product limitation as an open P2 for the current audit on `9c473f5`. Independent observer qualification **FAIL**. Both native restoration controls completed eight cycles and unseeded restart with exact session payloads. Both denied controls retained the deadline, stale restart and exact note/draft bytes. The submitted receipt also accepted the correct vault with stale tabs or stale recents in two controlled Windows publications. Require a full expected-session comparison at the receipt and fresh qualification. Keep the completed standard-account W6. The outstanding hosted four-hour run remains withheld. [Independent evidence and minimum retest](docs/f4-b08-independent.md)
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
 
@@ -261,7 +263,7 @@ The roadmap is the single planning authority; it is not an exhaustive bug tracke
 | B05 | Folder rename/move/delete, tab reordering, recent-vault picker | Product backlog; schedule after core workflow |
 | B06 | Prior manual visual feedback (heading spacing, bullets, table controls, paragraph drag, dropdowns) | Reproduce on current build; prioritize later UX unless blocking |
 | B07 | Clean-machine requirements, third-party notices, broader DPI/IME/OS coverage | F5 release gate and documented limits |
-| B08 | P2 on `a19029a`. Denying replacement of portable session.json lets a tab close in memory while its old session survives restart. Applies to F4 lifecycle checkpoints. [Close and restart evidence](https://github.com/nxway/nxmd/actions/runs/46777441547/artifacts/15554194191) | Confirmed on `9c473f5` under transient and persistent reader denial, including unseeded restart and orderly exit. Owner decision on retaining the latest pending session and an explicit close policy; independent observer qualification pending. [Diagnosis](docs/f4-b08-diagnosis.md). |
+| B08 | P2 on `a19029a`. Denying replacement of portable session.json lets a tab close in memory while its old session survives restart. Applies to F4 lifecycle checkpoints. [Close and restart evidence](https://github.com/nxway/nxmd/actions/runs/46777441547/artifacts/15554194191) | Confirmed on `9c473f5` under transient and persistent reader denial, including unseeded restart and orderly exit. Open P2 limitation accepted for this F4 audit. Keep the latest unpublished session, safely retry where justified and provide an explicit orderly-close decision as follow-up. Observer qualification failed separately. [Diagnosis](docs/f4-b08-diagnosis.md). |
 
 For each new issue, record ID, observed behavior, severity, reproduction/evidence, affected SHA, impacted milestone, decision and acceptance test. Do not mark an old finding fixed merely because code changed. Reverify current code before scheduling.
 
@@ -348,3 +350,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 44 | Recorded the scoped W2 decision, retained the completed standard-account W6 run and authorized B08 diagnosis before execution. |
 | 2026-12-03 | 45 | Recorded B08 rename attribution, actual stale restart, observer qualification and its hosted limitation. Held the remaining hosted W6 pending independent disposition. |
 | 2026-12-03 | 46 | Recorded independent observer qualification, bounded B08 assessment and conditional hosted W6 authorization before execution. |
+| 2026-12-03 | 47 | Accepted the bounded open B08 product disposition. Recorded independent observer false positives, complete native controls and withheld hosted W6. |
