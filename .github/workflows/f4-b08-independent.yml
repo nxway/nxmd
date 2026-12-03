@@ -1,4 +1,4 @@
-name: F4 independent B08 observer qualification
+name: F4 independent full-session observer qualification
 on:
   push:
     branches: [foundation/f4-runtime-audit]

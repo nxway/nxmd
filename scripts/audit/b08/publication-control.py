@@ -8,23 +8,28 @@ end = source.index("function Save-Exact(", begin)
 switch = source[begin:end]
 before = " Key '^o'"
 assert switch.count(before) == 1
-# Cancel still has no publication requirement. The timed oracle below still
-# parses the real session, including its canonical path, after a rename.
-switch = switch.replace(before, """ $publication = if(!$cancel){[B08Publication]::new($session)}
+# Freeze the expectation before the gesture. Arm the directory watch immediately
+# before the native confirmation which can publish, excluding earlier dialog activity.
+switch = switch.replace(before, """ $publication = $null
+ if(!$cancel){
+  $priorJson=Read-SmokeSnapshot $session
+  $expectedJson=Get-ExpectedSwitchJson $priorJson ([NativeSmoke]::LongPath($vault))
+ }
  try {
 """ + before)
+confirm = "  [void][NativeSmoke]::SendMessage($btn,0xF5,"
+assert switch.count(confirm) == 1
+switch = switch.replace(confirm, "  $publication=[B08Publication]::new($session)\n" + confirm)
 pred = "Wait-Until {(Current).vault -eq [NativeSmoke]::LongPath($vault)} 'switch persisted'"
 assert switch.count(pred) == 1
-switch = switch.replace(pred, pred.replace("{(Current)", "{$publication.Consume() -and (Current)"))
-# Standard-account diagnostic telemetry also opened the target after confirmation.
-# Timestamp the last stable receipt before the gesture and label its provenance.
+switch = switch.replace(pred, "Wait-Until {$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)} 'switch persisted'")
 if "stored=(Current).vault" in switch:
-    switch = switch.replace(" $publication =", " $priorVault=(Current).vault\n $publication =")
-    switch = switch.replace("stored=(Current).vault", "storedBeforeGesture=$priorVault")
+    switch = switch.replace("stored=(Current).vault", "storedBeforeGesture=if(!$cancel){($priorJson|ConvertFrom-Json).vault}")
 assert switch.endswith("}\n")
 switch = switch[:-2] + " }finally{if($publication){$publication.Dispose()}}\n}\n"
 source = source[:begin] + switch + source[end:]
-definition = r"""Add-Type -TypeDefinition @'
+definition = r""". "$PSScriptRoot/b08/session-expectation.ps1"
+Add-Type -TypeDefinition @'
 using System;
 using System.IO;
 using System.Threading;
