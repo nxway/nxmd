@@ -54,8 +54,11 @@ jobs:
             else{./scripts/audit/b08/session.ps1 -Mode ${{ matrix.mode }} -SwitchCase:('${{ matrix.action }}' -eq 'switch')}
           } finally {
             Invoke-MonitorCommand $tool '/Terminate' 30
-            Invoke-MonitorCommand $tool "/Quiet /OpenLog `"$scratch/fixture.pml`" /SaveAs `"$scratch/fixture.csv`"" 90
-            $rows=@(Import-Csv "$scratch/fixture.csv" | Where-Object {$_.Path -like '*\install\data\profile\*'})
+            $pml=Join-Path $scratch 'fixture.pml'
+            $csv=Join-Path $scratch 'fixture.csv'
+            Copy-Item $pml evidence/profile.pml
+            Invoke-MonitorCommand $tool "/Quiet /OpenLog `"$pml`" /SaveAs `"$csv`"" 90
+            $rows=@(Import-Csv "$csv" | Where-Object {$_.Path -like '*\install\data\profile\*'})
             $rows | Export-Csv evidence/profile.csv -NoTypeInformation
             if(!($rows | Where-Object {$_.'Process Name' -eq 'nxmd.exe' -and $_.Operation -match 'Rename'})){throw 'No application rename events'}
           }

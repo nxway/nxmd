@@ -11,13 +11,14 @@ $slot=(New-Item -Type Directory (Join-Path $profile 'recovery-v1/doc-b08') -Forc
 $draft='untouched recovery Ω'
 $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($draft))).ToLowerInvariant()
 @{draft=@{version=1;vault=$v;note='00.md';generation=17;baseline=(Get-FileHash "$v/00.md").Hash.ToLowerInvariant();text=$draft;updated=@{secs_since_epoch=1796000000;nanos_since_epoch=0}};text_sha256=$hash} | ConvertTo-Json -Depth 6 | Set-Content "$slot/draft.json" -Encoding utf8NoBOM
-$files=@("$v/00.md","$v/01.md","$newVault/00.md","$slot/draft.json","$slot/lease")
+$files=@("$v/00.md","$v/01.md","$newVault/00.md","$slot/draft.json")
 function Manifest { ($files | ForEach-Object {(Get-FileHash -LiteralPath $_).Hash}) -join '/' }
 function Snapshot([string]$tag) {
  # Quiescent evidence copy outside the action, never used to poll an in-flight write.
  [IO.File]::WriteAllBytes("$results/$tag.json",[IO.File]::ReadAllBytes($session))
  Event $tag @{bytes=(Get-Item "$results/$tag.json").Length;hash=(Get-FileHash "$results/$tag.json").Hash;manifest=(Manifest)}
 }
+$leaseHash=(Get-FileHash "$slot/lease").Hash
 $initial=Manifest
 $held=$null
 try{
@@ -67,6 +68,7 @@ try{
   Snapshot writable_again
  }
  Close-App
+ if((Get-FileHash "$slot/lease").Hash -ne $leaseHash){throw 'Retired fixture lease bytes changed'}
  if((Manifest) -cne $initial){throw 'Note, lease or draft changed'}
  Event 'complete' @{manifest=$initial;old=$stale}
 }finally{
