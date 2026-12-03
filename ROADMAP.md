@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 55
+Updated: 2026-12-03 · Revision 56
 
 **Your notes. Your files. Your machine.**
 
@@ -42,7 +42,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
-| F5 | Foundation release v0.3.0-alpha | ACCEPTANCE · owner desktop review pending | F4 |
+| F5 | Foundation release v0.3.0-alpha | ACCEPTANCE · desktop stabilization and owner retest pending | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
@@ -242,6 +242,9 @@ Exit: evidence-based audit accepted; blockers resolved; documented limits and re
 
 ### F5 — Foundation release v0.3.0-alpha
 
+**Owner desktop feedback · publication withheld.** On `f62a1a9ea618b18c076e5bc38a3769a1d5ed29fb` the owner reported an offscreen editing caret and inconsistent Cyrillic table geometry (P2), multiline color markup (provisional P2), and missing empty-line selection and vault rejection feedback (P3). The owner authorized these corrections, note-adjacent attachment imports, an Insert Table action and a restrained active-line indication. Preserve existing source, recovery, storage and responsive-layout contracts. F4 retains its conditional acceptance. Require exact-candidate Windows validation and owner desktop retest before publication.
+
+
 **Release candidate ready for owner desktop acceptance.** Tested commit `f62a1a9ea618b18c076e5bc38a3769a1d5ed29fb` on `foundation/f5-v0.3.0-alpha`, based on accepted main `f98865b300c3723eff0d041eab3dec53155e61d4`. Proposed tag `v0.3.0-alpha` remains reserved for a separate publication decision. The unsigned x64 executable SHA-256 is `1cf990ab92410c759fcd742f4ea6c9acc17d7c3809d9cd872bff7d50743450dd`. The downloaded artifact ZIP SHA-256 is `3b273188ebb8f0ad3cfc84929ebeb8087e82003f153a585f3a46f0aa1ad66a5e`. [Exact Windows package](https://github.com/nxway/nxmd/actions/runs/47154376020/artifacts/15749499327) · [Release notes and owner checklist](docs/foundation-alpha.md)
 
 The clean Linux build passed 262 locked application, editor and integration tests. Windows passed 268 locked test executions and existing native regressions, including Japanese IME, recovery and responsive tables. The independent dialog job verified the same executable hash, extracted runtime version, unrelated working directory, new portable session, recovery root and native dialogs. Its child PATH contained only Windows system directories. The hosted Server 2025 x64 image contains development tools. Clean Windows 10/11 desktop execution, monitor and GPU observations and manual sign-off remain outstanding. [Windows release validation](https://github.com/nxway/nxmd/actions/runs/47154376020) · [Extracted-package and native dialog validation](https://github.com/nxway/nxmd/actions/runs/47157746626)
@@ -388,3 +391,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 53 | Owner authorized F5 candidate preparation from the accepted F4 closure. S4 remains planned. |
 | 2026-12-03 | 54 | Prepared the versioned portable candidate, expanded redistribution notices and added the extracted-package startup check and owner checklist. |
 | 2026-12-03 | 55 | Recorded exact F5 candidate and package hashes, verified license inventory, locked tests and both Windows receipts. Returned the release decision to the owner for manual acceptance. |
+| 2026-12-03 | 56 | Recorded the withheld desktop acceptance and eight authorized F5 stabilization items before implementation. |
