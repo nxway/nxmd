@@ -253,7 +253,23 @@ Open-EditorFixture 4 '05 Mixed.md'
 [System.Windows.Forms.SendKeys]::SendWait('^a')
 [System.Windows.Forms.SendKeys]::SendWait('^c')
 Wait-ImageCondition { [System.Windows.Forms.Clipboard]::GetText() -ceq $mixedBlocks } 'Mixed Markdown selection source mismatch'
-$shot=Capture-Images 'qa-selection-mixed.png'
+# A clipboard receipt can precede the desktop compositor's first presented
+# editor frame. Keep the first frame with painted workspace chrome and run
+# the original selection assertions on that same bitmap.
+$chrome=[NativeSmoke]::ScreenPoint($mainWindow,20,400)
+$presented=@{frame=$null}
+Wait-ImageCondition {
+    $frame=Capture-Images ''
+    $pixel=$frame.GetPixel($chrome[0],$chrome[1])
+    if ($pixel.R -eq 20 -and $pixel.G -eq 24 -and $pixel.B -eq 21) {
+        $presented.frame=$frame
+        return $true
+    }
+    $frame.Dispose()
+    return $false
+} 'Workspace did not present after switching to mixed Markdown'
+$shot=$presented.frame
+$shot.Save((Join-Path $resultDir.FullName 'qa-selection-mixed.png'))
 try {
     $mixedBands=[SelectionQA]::Bands($shot,$mainWindow,1100,$true)
     if ($mixedBands[3] -lt 7) {throw 'Heading, quote, list, nested item, ordinal, task or paragraph has no visible selection'}

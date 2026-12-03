@@ -261,13 +261,16 @@ function Invoke-DialogButton([string]$name) {
     [void][NativeSmoke]::SendMessage($button,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)
 
 }
+function Submit-FolderPath([string]$path) {
+    [System.Windows.Forms.SendKeys]::SendWait('^l')
+    [System.Windows.Forms.SendKeys]::SendWait($path)
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    Start-Sleep -Milliseconds 800
+    Invoke-DialogButton 'Open vault'
+}
 function Select-Path([string]$path, [bool]$folder=$false) {
     if ($folder) {
-        [System.Windows.Forms.SendKeys]::SendWait('^l')
-        [System.Windows.Forms.SendKeys]::SendWait($path)
-        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-        Start-Sleep -Milliseconds 800
-        Invoke-DialogButton 'Open vault'
+        Submit-FolderPath $path
     } else {
         [System.Windows.Forms.SendKeys]::SendWait('%n')
         [System.Windows.Forms.SendKeys]::SendWait('^a')
@@ -331,6 +334,27 @@ try {
     [void][NativeSmoke]::SetForegroundWindow($dialog)
     Cancel-Dialog
     Open-Dialog '^o'; Select-Path $vault.FullName $true
+    # Selecting the installation's parent must visibly explain the refusal and
+    # preserve the session that was just published for the valid vault.
+    $sessionPath=Join-Path $config 'session.json'
+    $acceptedSession=Read-SmokeSnapshot $sessionPath -Hash
+    Open-Dialog '^o'; Submit-FolderPath $root
+    Wait-ImageCondition {
+        $h=[NativeSmoke]::Dialog($process.Id)
+        if ($h -eq [IntPtr]::Zero) { return $false }
+        $label=[Text.StringBuilder]::new(64)
+        [void][NativeSmoke]::GetWindowText($h,$label,64)
+        return $label.ToString() -ceq 'Warning'
+    } 'Missing modal warning for rejected vault'
+    $warning=[Windows.Automation.AutomationElement]::FromHandle((Wait-Dialog))
+    $labels=($warning.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ' '
+    if (!$labels.Contains('Cannot open the selected vault') -or !$labels.Contains("Choose a vault separate from nxmd's portable data directory")) {
+        throw "Missing vault containment explanation: $labels"
+    }
+    Invoke-DialogButton 'OK'
+    Wait-DialogClosed
+    if (!$acceptedSession -or (Read-SmokeSnapshot $sessionPath -Hash) -cne $acceptedSession) { throw 'Rejected vault changed the persisted workspace' }
+    $labels | Set-Content (Join-Path $resultDir 'vault-restriction.txt')
     Open-Dialog '^n'; Cancel-Dialog
     [void][NativeSmoke]::SetForegroundWindow($mainWindow)
     [NativeSmoke]::Click($mainWindow,196,84)
