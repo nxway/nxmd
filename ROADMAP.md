@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 48
+Updated: 2026-12-03 · Revision 49
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · conditional W2 P2 disposition approved / W6 1 of 2 complete / B08 observer qualification failed | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · conditional W2 P2 disposition approved / W6 1 of 2 complete / hosted run authorized after observer PASS | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -127,6 +127,8 @@ A diagnostic Open Vault observer now waits for the directory rename before readi
 **B08 independent decision · 2026-12-03.** Accepted the scoped product limitation as an open P2 for the current audit on `9c473f5`. Independent observer qualification **FAIL**. Both native restoration controls completed eight cycles and unseeded restart with exact session payloads. Both denied controls retained the deadline, stale restart and exact note/draft bytes. The submitted receipt also accepted the correct vault with stale tabs or stale recents in two controlled Windows publications. Require a full expected-session comparison at the receipt and fresh qualification. Keep the completed standard-account W6. The outstanding hosted four-hour run remains withheld. [Independent evidence and minimum retest](docs/f4-b08-independent.md)
 
 **Owner authorization · full session receipt.** Correct only the audit observer, deriving all six expected fields before the gesture and verifying a complete published snapshot after a target rename under the existing deadline. Run fresh independent predicate, writable, denial and restart controls. On independent PASS, execute only the outstanding uninterrupted hosted W6 on the accepted shipping executable. Preserve the standard-account soak, the open B08 disposition, frozen budgets and prior failures. Final F4 acceptance remains with the owner.
+
+**Full-session observer independently qualified for hosted W6 · PASS.** On audit driver `1561e2aa4fa32613df9a4443c697cb6dea263fc2`, the complete session was accepted. All eight mismatched, incomplete or unrelated-rename controls expired under the unchanged 15-second deadline. Both accounts completed eight restore cycles, 16 verified switches, 88 row opens and an unseeded restart. Each denied control preserved the old session, notes, draft and original deadline. The 32 writable switch intervals had zero PowerShell destination read opens between address confirmation and replacement. The previous qualification failure remains on record. The unchanged shipping package now qualifies for the remaining hosted run under the owner decision in revision 48. [Fresh independent qualification](https://github.com/nxway/nxmd/actions/runs/47064652783)
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
 
@@ -354,3 +356,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 46 | Recorded independent observer qualification, bounded B08 assessment and conditional hosted W6 authorization before execution. |
 | 2026-12-03 | 47 | Accepted the bounded open B08 product disposition. Recorded independent observer false positives, complete native controls and withheld hosted W6. |
 | 2026-12-03 | 48 | Authorized the full-session audit predicate, independent retest and conditional hosted soak before execution. |
+| 2026-12-03 | 49 | Independently qualified the corrected observer and released the outstanding hosted W6 on the existing shipping package. |

@@ -1,0 +1,65 @@
+name: F4 outstanding hosted four-hour soak
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-hosted-completion.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  audit:
+    runs-on: windows-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {rep: 1, account: hosted}
+    env:
+      F4_RESUMED_AUDIT: '1'
+      F4_LC_PACKAGE_SHA: 9c473f5f63c2b1ca4a824c40fbd91e57a16d188e
+      F4_LC_PACKAGE_HASH: 74793c81e808b9c5b210d3af247eb68dfac699d521558478671df0d4f3df023f
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Confirm accepted source and recorded W6 decision
+        shell: bash
+        run: |
+          git merge-base --is-ancestor "$F4_LC_PACKAGE_SHA" HEAD
+          git diff --exit-code "$F4_LC_PACKAGE_SHA"..HEAD -- src vendor Cargo.toml Cargo.lock
+          grep -F 'Full-session observer independently qualified for hosted W6' ROADMAP.md
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46942505461
+          artifact-ids: 15638193453
+          merge-multiple: true
+          path: package
+      - uses: ilammy/msvc-dev-cmd@v1
+      - shell: pwsh
+        run: |
+          if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Shipping package mismatch'}
+          python scripts/audit/lc02-correction/field-control.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/b08/publication-control.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/vault-independent/prepare-soak.py '${{ matrix.account }}'
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          cl /nologo /EHsc /std:c++17 scripts/audit/vault-independent/etw-type.cpp /link /out:etw-type.exe advapi32.lib ole32.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          ./etw-type.exe | Set-Content evidence/etw-calibration.txt
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          # Preserve the actual durable session around the existing unseeded restart.
+          $driver=(Resolve-Path scripts/audit/f4-soak.ps1).Path
+          $s=[IO.File]::ReadAllText($driver)
+          $marker=" Start-RetainedSession `$v `$tabs 9 'soak-final-restart'"
+          if($s.Split($marker,[StringSplitOptions]::None).Length -ne 2){throw 'Final restart integration point changed'}
+          $s=$s.Replace($marker,(' [IO.File]::Copy($session,(Join-Path $results "before-unseeded.json"))'+"`n"+$marker+"`n"+' [IO.File]::Copy($session,(Join-Path $results "after-unseeded.json"))'))
+          [IO.File]::WriteAllText($driver,$s)
+          ./scripts/audit/f4-soak.ps1 -Replicate 1
+          python scripts/audit/b08-independent/verify-final.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'diagnostic-w6-${{ matrix.account }}-${{ github.run_attempt }}', path: evidence/, retention-days: 90}
