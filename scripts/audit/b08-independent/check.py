@@ -6,7 +6,9 @@ events=[json.loads(line) for line in (root/"events.jsonl").read_text(encoding="u
 by=lambda kind:[e['data'] for e in events if e['kind']==kind]
 states=by("independent-session")
 for s in states:
-    old=json.loads(s["before"])
+    # Open-App seeds the legacy three-field session. Session::load supplies the
+    # documented defaults. A newly published snapshot must contain every field.
+    old={"recent":[],"sidebar_width":256.0,"sidebar_visible":True,**json.loads(s["before"])}
     expected=dict(old,vault=s["wanted"],tabs=[],active=0,
                   recent=([s["wanted"]]+[v for v in old["recent"] if v != s["wanted"]])[:10])
     assert json.dumps(json.loads(s["after"]),sort_keys=True)==json.dumps(expected,sort_keys=True),s
