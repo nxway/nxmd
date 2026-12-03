@@ -673,3 +673,21 @@ fn presentation_refresh_preserves_intrinsic_widths_and_retires_grid(cx: &mut gpu
     })
     .unwrap();
 }
+
+#[gpui::test]
+fn desktop_short_cyrillic_table_uses_only_three_content_columns(cx: &mut gpui::TestAppContext) {
+    let source = "| Название | Количество | Цена |\n| --- | --- | --- |\n| Первый | 10 | 500 |\n| Второй | 20 | 1000 |\n| Третий | 30 | 1500 |";
+    let view = editor(source, 720., cx);
+    draw(view, cx);
+    view.update(cx, |e, w, _| {
+        let row = e.layout.table_rows[0].as_ref().unwrap();
+        let bounds = e.layout.last_bounds.unwrap();
+        eprintln!("short table bounds={bounds:?} widths={:?}, cells={:?}, thumb count={}", row.col_widths, row.cell_ranges, e.layout.table_thumbs.len());
+        assert_eq!(row.col_widths.len(), 3);
+        assert!(row.col_widths[2] <= row.col_widths[1]);
+        assert!(e.layout.table_thumbs.is_empty());
+        let x = e.table_left(row, 0, &bounds) + col_offset(&row.col_widths, 3, 2, false) + row.pad;
+        let y = bounds.top() + e.layout.line_tops[0] + px(8.);
+        assert_eq!(e.table_offset_at(point(x, y), w), Some(source.find("Цена").unwrap()));
+    }).unwrap();
+}

@@ -64,6 +64,21 @@ function Get-GridRails($Frame, [int]$Right) {
         if ($ys.Count -ge 28) { [pscustomobject]@{x=$x; y=$ys[[int]($ys.Count/2)]} }
     }
 }
+if ($TableFixture -eq 'desktop') {
+    foreach ($width in 800,1000,800) {
+        [void][TableViewport]::MoveWindow($mainWindow,0,0,$width,730,$true)
+        Save-TableFrame "short-table-$width"
+        $frame=Capture-Images ''
+        try {
+            $rails=@(Get-GridRails $frame ($width-20))
+            $rails | ConvertTo-Json | Set-Content (Join-Path $ResultDirectory "short-rails-$width.json")
+            if ($rails.Count -ne 4) {throw "Expected four grid boundaries at width $width, found $($rails.Count)"}
+            if (($rails[3].x-$rails[2].x) -gt ($rails[2].x-$rails[1].x)) {throw 'Price column unexpectedly wider than Quantity'}
+        } finally {$frame.Dispose()}
+    }
+    if ((Get-FileHash $note).Hash -ne $before) {throw 'Automatic table reflow changed source'}
+    return
+}
 if ($TableFixture -in 'span-control','span') {
     foreach ($width in 790,860,960) {
         [void][TableViewport]::MoveWindow($mainWindow,0,0,$width,730,$true)

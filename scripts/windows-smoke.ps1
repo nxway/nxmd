@@ -4,7 +4,7 @@ param(
     [switch]$SpaceControl,
     [switch]$TypedBreak,
     [switch]$ImeProbe,
-    [ValidateSet("exercise","oversized","span-control","span","rtl")][string]$TableFixture,
+    [ValidateSet("exercise","oversized","span-control","span","rtl","desktop")][string]$TableFixture,
     [switch]$WrappedMarkdown,
     [string]$ResultDirectory = "smoke-results"
 )
@@ -26,6 +26,8 @@ if ($TableFixture -eq 'exercise') {
     $word = 'W' * 24
     $last = if ($TableFixture -eq 'span') { $word } else { 'x' }
     $text = "| A | B | C | D |`r`n| --- | --- | --- | --- |`r`n| a | b | $word | d |`r`n| z | $last |"
+} elseif ($TableFixture -eq 'desktop') {
+    $text = @('| Название | Количество | Цена |','| --- | --- | --- |','| Первый | 10 | 500 |','| Второй | 20 | 1000 |','| Третий | 30 | 1500 |') -join "`r`n"
 } elseif ($TableFixture -eq 'rtl') {
     $text = "<!-- table:grid cols=160,140 -->`r`n| שם | פריט |`r`n| --- | --- |`r`n| שלום | 東京 |"
 } elseif ($TableFixture -eq 'oversized') {

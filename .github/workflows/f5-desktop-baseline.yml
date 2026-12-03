@@ -1,0 +1,25 @@
+name: F5 desktop table baseline
+on:
+  push:
+    branches: [foundation/f5-v0.3.0-alpha]
+    paths: ['.github/workflows/f5-desktop-baseline.yml']
+permissions: {actions: read, contents: read}
+jobs:
+  reproduce:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47154376020
+          artifact-ids: 15749499327
+          path: candidate
+          merge-multiple: true
+      - shell: pwsh
+        run: |
+          if ((Get-FileHash candidate/nxmd.exe).Hash -ne '1cf990ab92410c759fcd742f4ea6c9acc17d7c3809d9cd872bff7d50743450dd') {throw 'Wrong executable'}
+          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -TableFixture desktop -ResultDirectory smoke-results
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: original-table-frames, path: smoke-results}
