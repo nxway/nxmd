@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 58
+Updated: 2026-12-03 · Revision 59
 
 **Your notes. Your files. Your machine.**
 
@@ -242,6 +242,12 @@ Exit: evidence-based audit accepted; blockers resolved; documented limits and re
 
 ### F5 — Foundation release v0.3.0-alpha
 
+**Desktop stabilization candidate · ACCEPTANCE.** Submit `5718e2fca9ba88a8e6fefe1c1227112b4ea768b6` for owner desktop retest. The Windows x64 executable SHA-256 is `7aef78eaa1f4e52d4c917e3e66b9d48282d105fdd534672e3fa6056b2f5bc1cd`. The ZIP SHA-256 is `ba54cb4c4a83a0a218409a8f97d6d12f3f8127eb3947f7e4983df17a2fb0552b`. Linux passed 270 locked tests. Windows passed 276 locked test executions, seven native table fixtures, image import, selection and clipboard, the vault restriction warning, recovery and Japanese IME. The separate dialog replay verified the same packaged executable and an unseeded portable extraction. [Package](https://github.com/nxway/nxmd/actions/runs/47183302468/artifacts/15764447304) · [Windows release](https://github.com/nxway/nxmd/actions/runs/47183302468) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/47185094481)
+
+The unmarked Russian price table fit on hosted Windows after both opening and pasting. In the separate overflow control the selected cell originally painted at x=870 beyond the x=858 grid edge. The corrected executable retained both inside edges and painted zero outside edges. The trigger for the unexpectedly wide final column on the owner's physical display remains open. Desktop approval must include the five unmarked rows, physical file drop, caret visibility, color and active-line contrast. [Original framebuffer evidence](https://github.com/nxway/nxmd/actions/runs/47174752146) · [Corrected framebuffer evidence](https://github.com/nxway/nxmd/actions/runs/47183302468/artifacts/15764952269)
+
+Retained failed observations include a restart clipboard sentinel, a pre-presentation white screenshot, and a test that could read the vault warning but could not dismiss its nested OK button. On the final package a separate picker attempt showed Documents after the fixture requested a disposable vault. Its original cause remains unverified. The release run and subsequent same-package dialog run passed the path and persistence assertions. F4 and the existing backlog retain their accepted dispositions. [Restart observation](https://github.com/nxway/nxmd/actions/runs/47175497348) · [First selection capture](https://github.com/nxway/nxmd/actions/runs/47177854539) · [Warning capture](https://github.com/nxway/nxmd/actions/runs/47182961369) · [Picker observation](https://github.com/nxway/nxmd/actions/runs/47184645199)
+
 **Owner desktop feedback · publication withheld.** On `f62a1a9ea618b18c076e5bc38a3769a1d5ed29fb` the owner reported an offscreen editing caret and inconsistent Cyrillic table geometry (P2), multiline color markup (provisional P2), and missing empty-line selection and vault rejection feedback (P3). The owner authorized these corrections, note-adjacent attachment imports, an Insert Table action and a restrained active-line indication. Preserve existing source, recovery, storage and responsive-layout contracts. F4 retains its conditional acceptance. Require exact-candidate Windows validation and owner desktop retest before publication.
 
 
@@ -394,3 +400,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 56 | Recorded the withheld desktop acceptance and eight authorized F5 stabilization items before implementation. |
 | 2026-12-03 | 57 | Submitted the desktop stabilization changes for locked and native validation. F5 remains in ACCEPTANCE. The accepted F4 limitations and the owner desktop release gate still apply. The original packaged Cyrillic fixture rendered four grid borders at 800 and 1000 px in [the native reproduction](https://github.com/nxway/nxmd/actions/runs/47169991182). The reported physical-display discrepancy remains open. |
 | 2026-12-03 | 58 | Owner supplied the final-cell screenshot and confirmed the exact unmarked Markdown. The original executable reproduced ink outside the grid in a separate genuinely overflowing control. Opening and pasting the unmarked five rows both fit on hosted Windows. Submitted a shared clip for table painting and interaction, with a retained framebuffer assertion. The unexpected intrinsic width on the physical desktop still requires retest. [Original exact-package frames](https://github.com/nxway/nxmd/actions/runs/47174752146) |
+| 2026-12-03 | 59 | Recorded the stabilized v0.3.0-alpha package, locked and native results, prior failed observations and the remaining physical table-width retest. F5 awaits owner desktop acceptance. |
