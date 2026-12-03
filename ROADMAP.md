@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-02 · Revision 42
+Updated: 2026-12-03 · Revision 43
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · W2 total-handle gate / independent corrective review | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · W2 handle disposition pending / W6 1 of 2 complete / B08 | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -111,6 +111,8 @@ Use the accepted main as the base. Inspect the existing table branch and port on
 Exit: independent scoped acceptance, native Windows validation and authorized merge; no unrelated UI overhaul.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**Independent disposition · Open Vault PASS · W6 1 of 2 complete · F4 BLOCKED.** Exact shipping candidate `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e` eliminated the confirmed Section staircase and retained portable history. The standard-account four-hour PID completed eight matched blocks and a verified restart. Gross handles stayed within 743–752 after first use and ended +401.5 versus the prescribed warm baseline. Private slope was −0.11 MiB/hour. The hosted soak stopped at 51.01 minutes on B08: the visible vault was correct, session persistence reported access denied, and the saved vault was stale. The +8 trigger, all gross counts, P2 B08 and the second four-hour requirement remain in force. Owner decisions requested on the bounded W2 handle proposal and on B08 diagnosis before a fresh hosted retest. [Independent measurements and proposal](docs/f4-vault-independent.md) · [Both original W6 receipts](https://github.com/nxway/nxmd/actions/runs/46961398966)
 
 **Diagnostic W6 authorized on 9c473f5 under the owner's execution-order exception.** Open Vault independently passed. In both 100-cycle controls, gross medians plateaued. A standard-account control completed nine matched blocks, with no progressive growth and +17 ETW registrations that persisted from block one. It stopped at block ten on a B08 session write denial, with the correct visible vault and retained draft. No tenth matched endpoint or new P0/P1 was established. Run two independent four-hour PIDs with the original eight blocks, thresholds and stop rules. W2 remains unresolved and F4 incomplete. [Independent evidence and gate assessment](docs/f4-vault-independent.md)
 
@@ -328,3 +330,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 40 | Submitted the folder-only shell history correction, verified portable recents and recorded the frozen mixed W2 handle failure. F4 remains BLOCKED for independent review. |
 | 2026-12-02 | 41 | Independently accepted the Open Vault Section correction and recorded the conditional W6 execution-order authorization. W2 remains under investigation. |
 | 2026-12-02 | 42 | Recorded the satisfied prerequisites and owner-authorized execution-order exception before starting diagnostic W6. Preserved the incomplete standard-account control and B08 observation. |
+| 2026-12-03 | 43 | Recorded independent Open Vault PASS, the bounded W2 proposal, one complete four-hour standard-account soak and the hosted B08 interruption. F4 remains BLOCKED for owner decision. |
