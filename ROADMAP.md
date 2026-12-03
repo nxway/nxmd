@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 47
+Updated: 2026-12-03 · Revision 48
 
 **Your notes. Your files. Your machine.**
 
@@ -125,6 +125,8 @@ A diagnostic Open Vault observer now waits for the directory rename before readi
 **Owner authorization · independent B08 observer qualification.** Independently test the submitted observer on the unchanged shipping package with full persisted session checks, writable and denied controls, original deadlines and unseeded restart on hosted and standard NTFS installations. Assess the proposed scoped disposition of the confirmed P2. Retain the old failure receipts and the proposed pending-session and explicit-close follow-up. If both gates pass, run only the outstanding hosted four-hour W6 under the frozen plan. Keep the existing standard-account soak. Final F4 acceptance remains with the owner.
 
 **B08 independent decision · 2026-12-03.** Accepted the scoped product limitation as an open P2 for the current audit on `9c473f5`. Independent observer qualification **FAIL**. Both native restoration controls completed eight cycles and unseeded restart with exact session payloads. Both denied controls retained the deadline, stale restart and exact note/draft bytes. The submitted receipt also accepted the correct vault with stale tabs or stale recents in two controlled Windows publications. Require a full expected-session comparison at the receipt and fresh qualification. Keep the completed standard-account W6. The outstanding hosted four-hour run remains withheld. [Independent evidence and minimum retest](docs/f4-b08-independent.md)
+
+**Owner authorization · full session receipt.** Correct only the audit observer, deriving all six expected fields before the gesture and verifying a complete published snapshot after a target rename under the existing deadline. Run fresh independent predicate, writable, denial and restart controls. On independent PASS, execute only the outstanding uninterrupted hosted W6 on the accepted shipping executable. Preserve the standard-account soak, the open B08 disposition, frozen budgets and prior failures. Final F4 acceptance remains with the owner.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
 
@@ -351,3 +353,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 45 | Recorded B08 rename attribution, actual stale restart, observer qualification and its hosted limitation. Held the remaining hosted W6 pending independent disposition. |
 | 2026-12-03 | 46 | Recorded independent observer qualification, bounded B08 assessment and conditional hosted W6 authorization before execution. |
 | 2026-12-03 | 47 | Accepted the bounded open B08 product disposition. Recorded independent observer false positives, complete native controls and withheld hosted W6. |
+| 2026-12-03 | 48 | Authorized the full-session audit predicate, independent retest and conditional hosted soak before execution. |
