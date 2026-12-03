@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 54
+Updated: 2026-12-03 · Revision 55
 
 **Your notes. Your files. Your machine.**
 
@@ -42,7 +42,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
-| F5 | Foundation release v0.3.0-alpha | ACTIVE | F4 |
+| F5 | Foundation release v0.3.0-alpha | ACCEPTANCE · owner desktop review pending | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
@@ -242,6 +242,13 @@ Exit: evidence-based audit accepted; blockers resolved; documented limits and re
 
 ### F5 — Foundation release v0.3.0-alpha
 
+**Release candidate ready for owner desktop acceptance.** Tested commit `f62a1a9ea618b18c076e5bc38a3769a1d5ed29fb` on `foundation/f5-v0.3.0-alpha`, based on accepted main `f98865b300c3723eff0d041eab3dec53155e61d4`. Proposed tag `v0.3.0-alpha` remains reserved for a separate publication decision. The unsigned x64 executable SHA-256 is `1cf990ab92410c759fcd742f4ea6c9acc17d7c3809d9cd872bff7d50743450dd`. The downloaded artifact ZIP SHA-256 is `3b273188ebb8f0ad3cfc84929ebeb8087e82003f153a585f3a46f0aa1ad66a5e`. [Exact Windows package](https://github.com/nxway/nxmd/actions/runs/47154376020/artifacts/15749499327) · [Release notes and owner checklist](docs/foundation-alpha.md)
+
+The clean Linux build passed 262 locked application, editor and integration tests. Windows passed 268 locked test executions and existing native regressions, including Japanese IME, recovery and responsive tables. The independent dialog job verified the same executable hash, extracted runtime version, unrelated working directory, new portable session, recovery root and native dialogs. Its child PATH contained only Windows system directories. The hosted Server 2025 x64 image contains development tools. Clean Windows 10/11 desktop execution, monitor and GPU observations and manual sign-off remain outstanding. [Windows release validation](https://github.com/nxway/nxmd/actions/runs/47154376020) · [Extracted-package and native dialog validation](https://github.com/nxway/nxmd/actions/runs/47157746626)
+
+The package index accounts for all 279 third-party crate names and versions in the locked Windows normal graph, with 173 distinct referenced notice texts. It includes the modified GPUI backend, Zorite, embedded-component notices, application license and the build toolchain’s standard-library copyright file. The binary imports Windows graphics, text and shell APIs, Universal CRT APIs and VCRUNTIME140.dll. F4 retains its CONDITIONAL PASS on the measured binary. B01, B02, B08 and B09 keep their recorded dispositions. Owner desktop acceptance on this exact ZIP precedes the separate merge and release decisions.
+
+
 **Candidate prepared for validation.** The application version and versioned Windows package identify `0.3.0-alpha`. Packaging collects the locked Windows redistribution texts, modified-fork and embedded notices, records unsigned status and names the exact source SHA. The desktop checklist covers a disposable vault and the real display. Candidate CI, fresh extraction, owner acceptance and separate publication approval are release gates. [Release notes and checklist](docs/foundation-alpha.md) · [Runtime and verification](docs/windows-release.md)
 
 
@@ -380,3 +387,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 52 | Closed F4 with the owner’s CONDITIONAL PASS after exact-SHA Windows release and dialog validation on integrated main. Preserved distinct executable provenance, accepted limitations and the F5 authorization gate. |
 | 2026-12-03 | 53 | Owner authorized F5 candidate preparation from the accepted F4 closure. S4 remains planned. |
 | 2026-12-03 | 54 | Prepared the versioned portable candidate, expanded redistribution notices and added the extracted-package startup check and owner checklist. |
+| 2026-12-03 | 55 | Recorded exact F5 candidate and package hashes, verified license inventory, locked tests and both Windows receipts. Returned the release decision to the owner for manual acceptance. |
