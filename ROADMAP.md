@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 43
+Updated: 2026-12-03 · Revision 44
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · W2 handle disposition pending / W6 1 of 2 complete / B08 | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · conditional W2 P2 disposition approved / W6 1 of 2 complete / B08 diagnosis | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -109,6 +109,14 @@ Use the accepted main as the base. Inspect the existing table branch and port on
 - Compare behavior and performance to accepted main. Document any conflict resolution and retained legacy behavior.
 
 Exit: independent scoped acceptance, native Windows validation and authorized merge; no unrelated UI overhaul.
+
+### Owner decision on W2 and W6 · 2026-12-03
+
+The owner accepts the Open Vault Section correction and the W2 gross-handle deviation as P2 solely for production `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e` and the measured workloads in [the independent record](docs/f4-vault-independent.md). The frozen +8 investigation threshold still applies. Retain all gross series and failed attempts, including the first-use step and incomplete attribution of individual ETW providers, semaphores and events. Reassess upon progressive growth, a nonretiring owner, a new per-operation pattern or a changed Windows backend. This is a conditional disposition.
+
+The completed standard-account run counts as one mandatory four-hour W6 launch on that executable. Keep its eight-block ledger, private slope, gross counts, conflict and byte controls and unseeded restart. Track the USER +14 and GDI +26 first-use deviations separately; only one complete soak establishes their subsequent plateaus.
+
+The owner authorizes bounded B08 diagnosis and a demonstrated observer correction. Production changes require separate approval. F4 remains BLOCKED. Release the outstanding hosted soak only after independent acceptance of the cause and relevant correction or disposition. A different production executable requires an owner-approved retest scope.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
 
@@ -331,3 +339,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-02 | 41 | Independently accepted the Open Vault Section correction and recorded the conditional W6 execution-order authorization. W2 remains under investigation. |
 | 2026-12-02 | 42 | Recorded the satisfied prerequisites and owner-authorized execution-order exception before starting diagnostic W6. Preserved the incomplete standard-account control and B08 observation. |
 | 2026-12-03 | 43 | Recorded independent Open Vault PASS, the bounded W2 proposal, one complete four-hour standard-account soak and the hosted B08 interruption. F4 remains BLOCKED for owner decision. |
+| 2026-12-03 | 44 | Recorded the scoped W2 decision, retained the completed standard-account W6 run and authorized B08 diagnosis before execution. |
