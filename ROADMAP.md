@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 49
+Updated: 2026-12-03 · Revision 50
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | BLOCKED · conditional W2 P2 disposition approved / W6 1 of 2 complete / hosted run authorized after observer PASS | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | AWAITING OWNER ACCEPTANCE · W6 2 of 2 complete / conditional W2 P2 disposition retained / audit recommendation CONDITIONAL PASS | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -131,6 +131,8 @@ A diagnostic Open Vault observer now waits for the directory rename before readi
 **Full-session observer independently qualified for hosted W6 · PASS.** On audit driver `1561e2aa4fa32613df9a4443c697cb6dea263fc2`, the complete session was accepted. All eight mismatched, incomplete or unrelated-rename controls expired under the unchanged 15-second deadline. Both accounts completed eight restore cycles, 16 verified switches, 88 row opens and an unseeded restart. Each denied control preserved the old session, notes, draft and original deadline. The 32 writable switch intervals had zero PowerShell destination read opens between address confirmation and replacement. The previous qualification failure remains on record. The unchanged shipping package now qualifies for the remaining hosted run under the owner decision in revision 48. [Fresh independent qualification](https://github.com/nxway/nxmd/actions/runs/47064652783)
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**Consolidated audit · CONDITIONAL PASS recommended, pending owner acceptance.** Both uninterrupted four-hour processes completed eight matched blocks on unchanged shipping candidate `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e`. Hosted and standard private slopes were +0.25 and −0.11 MiB/hour against the 4 MiB/hour limit. Hosted final session bytes matched before and after the unseeded restart and at final close. Both processes ended +14 USER and +26 GDI versus warm, with 29–30 USER and 72 GDI at every post-first-use checkpoint. Gross handle deltas were +370 and +401.5. Hosted rose a further 11 handles between blocks one and eight. Preserve the +8 investigation threshold, incomplete attribution, all earlier failures, the owner's conditional W2 decision and open B08 at P2. The W6 deviations and hardware coverage limitations are submitted for owner disposition. [Complete W0–W6 ledger](docs/f4-hosted-completion.md) · [Hosted Windows evidence](https://github.com/nxway/nxmd/actions/runs/47065195955/artifacts/15716834657) · [Retained standard-account evidence](https://github.com/nxway/nxmd/actions/runs/46961398966/artifacts/15669762846)
 
 **Independent disposition · Open Vault PASS · W6 1 of 2 complete · F4 BLOCKED.** Exact shipping candidate `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e` eliminated the confirmed Section staircase and retained portable history. The standard-account four-hour PID completed eight matched blocks and a verified restart. Gross handles stayed within 743–752 after first use and ended +401.5 versus the prescribed warm baseline. Private slope was −0.11 MiB/hour. The hosted soak stopped at 51.01 minutes on B08: the visible vault was correct, session persistence reported access denied, and the saved vault was stale. The +8 trigger, all gross counts, P2 B08 and the second four-hour requirement remain in force. Owner decisions requested on the bounded W2 handle proposal and on B08 diagnosis before a fresh hosted retest. [Independent measurements and proposal](docs/f4-vault-independent.md) · [Both original W6 receipts](https://github.com/nxway/nxmd/actions/runs/46961398966)
 
@@ -267,7 +269,7 @@ The roadmap is the single planning authority; it is not an exhaustive bug tracke
 | B05 | Folder rename/move/delete, tab reordering, recent-vault picker | Product backlog; schedule after core workflow |
 | B06 | Prior manual visual feedback (heading spacing, bullets, table controls, paragraph drag, dropdowns) | Reproduce on current build; prioritize later UX unless blocking |
 | B07 | Clean-machine requirements, third-party notices, broader DPI/IME/OS coverage | F5 release gate and documented limits |
-| B08 | P2 on `a19029a`. Denying replacement of portable session.json lets a tab close in memory while its old session survives restart. Applies to F4 lifecycle checkpoints. [Close and restart evidence](https://github.com/nxway/nxmd/actions/runs/46777441547/artifacts/15554194191) | Confirmed on `9c473f5` under transient and persistent reader denial, including unseeded restart and orderly exit. Open P2 limitation accepted for this F4 audit. Keep the latest unpublished session, safely retry where justified and provide an explicit orderly-close decision as follow-up. Observer qualification failed separately. [Diagnosis](docs/f4-b08-diagnosis.md). |
+| B08 | P2 on `a19029a`. Denying replacement of portable session.json lets a tab close in memory while its old session survives restart. Applies to F4 lifecycle checkpoints. [Close and restart evidence](https://github.com/nxway/nxmd/actions/runs/46777441547/artifacts/15554194191) | Confirmed on `9c473f5` under transient and persistent reader denial, including unseeded restart and orderly exit. Open P2 limitation accepted for this F4 audit. Keep the latest unpublished session, safely retry where justified and provide an explicit orderly-close decision as follow-up. The original observer failed qualification. The corrected full-session predicate passed independently in revision 49. [Diagnosis](docs/f4-b08-diagnosis.md). |
 
 For each new issue, record ID, observed behavior, severity, reproduction/evidence, affected SHA, impacted milestone, decision and acceptance test. Do not mark an old finding fixed merely because code changed. Reverify current code before scheduling.
 
@@ -357,3 +359,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 47 | Accepted the bounded open B08 product disposition. Recorded independent observer false positives, complete native controls and withheld hosted W6. |
 | 2026-12-03 | 48 | Authorized the full-session audit predicate, independent retest and conditional hosted soak before execution. |
 | 2026-12-03 | 49 | Independently qualified the corrected observer and released the outstanding hosted W6 on the existing shipping package. |
+| 2026-12-03 | 50 | Recorded the second uninterrupted four-hour run, exact hosted restart bytes and recurring first-use deviations. Submitted the consolidated CONDITIONAL PASS recommendation to the owner. |
