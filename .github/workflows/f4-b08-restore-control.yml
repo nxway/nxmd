@@ -1,0 +1,66 @@
+name: F4 B08 original W6 vault restoration control
+on:
+  push:
+    branches: [foundation/f4-runtime-audit]
+    paths: ['.github/workflows/f4-b08-restore-control.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        account: [hosted, standard]
+        observer: [original, publication]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46942505461
+          artifact-ids: 15638193453
+          merge-multiple: true
+          path: package
+      - shell: pwsh
+        env:
+          F4_LC_PACKAGE_SHA: 9c473f5f63c2b1ca4a824c40fbd91e57a16d188e
+          F4_LC_PACKAGE_HASH: 74793c81e808b9c5b210d3af247eb68dfac699d521558478671df0d4f3df023f
+        run: |
+          New-Item -Type Directory -Force evidence,trace | Out-Null
+          if('${{ matrix.account }}' -eq 'standard'){
+            python scripts/audit/lc02/observe-focus.py
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+          }
+          python scripts/audit/lc02-correction/field-control.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/lc02-correction/standard-profile.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          if('${{ matrix.observer }}' -eq 'publication'){
+            python scripts/audit/b08/publication-control.py
+            if($LASTEXITCODE){exit $LASTEXITCODE}
+          }
+          python scripts/audit/b08/prepare.py 0
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          python scripts/audit/b08-qualification/restore.py
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+          . ./scripts/windows-portable-procmon.ps1
+          $scratch=(Resolve-Path trace).Path
+          $tool=Start-PortableMonitor $scratch (Resolve-Path evidence).Path 'scripts/audit/b08/profile.pmc'
+          if(!$tool){throw 'Required filesystem tracer unavailable'}
+          try {
+            if('${{ matrix.account }}' -eq 'standard'){./scripts/audit/f4-standard-lifecycle.ps1 -Replicate 1}
+            else{./scripts/audit/f4-b08-restore.ps1}
+          } finally {
+            Invoke-MonitorCommand $tool '/Terminate' 30
+            $pml=Join-Path $scratch 'fixture.pml'
+            $csv=Join-Path $scratch 'fixture.csv'
+            Copy-Item $pml evidence/profile.pml
+            Invoke-MonitorCommand $tool "/Quiet /OpenLog `"$pml`" /SaveAs `"$csv`"" 90
+            $rows=@(Import-Csv "$csv" | Where-Object {$_.Path -like '*\install\data\profile\*'})
+            $rows | Export-Csv evidence/profile.csv -NoTypeInformation
+            if(!($rows | Where-Object {$_.'Process Name' -eq 'nxmd.exe' -and $_.Operation -match 'Rename'})){throw 'No application rename events'}
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'w6-restore-${{ matrix.account }}-${{ matrix.observer }}-${{ github.run_attempt }}', path: evidence/, retention-days: 90}
