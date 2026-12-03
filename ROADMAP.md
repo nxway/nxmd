@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 50
+Updated: 2026-12-03 · Revision 51
 
 **Your notes. Your files. Your machine.**
 
@@ -41,7 +41,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F1 | Finish architecture consolidation | DONE | Stage 1 and 2 merged |
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
-| F4 | Runtime Safety & Resource Lifecycle Audit | AWAITING OWNER ACCEPTANCE · W6 2 of 2 complete / conditional W2 P2 disposition retained / audit recommendation CONDITIONAL PASS | F3 |
+| F4 | Runtime Safety & Resource Lifecycle Audit | ACCEPTANCE · owner accepted CONDITIONAL PASS / main integration validation pending | F3 |
 | F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
@@ -131,6 +131,13 @@ A diagnostic Open Vault observer now waits for the directory rename before readi
 **Full-session observer independently qualified for hosted W6 · PASS.** On audit driver `1561e2aa4fa32613df9a4443c697cb6dea263fc2`, the complete session was accepted. All eight mismatched, incomplete or unrelated-rename controls expired under the unchanged 15-second deadline. Both accounts completed eight restore cycles, 16 verified switches, 88 row opens and an unseeded restart. Each denied control preserved the old session, notes, draft and original deadline. The 32 writable switch intervals had zero PowerShell destination read opens between address confirmation and replacement. The previous qualification failure remains on record. The unchanged shipping package now qualifies for the remaining hosted run under the owner decision in revision 48. [Fresh independent qualification](https://github.com/nxway/nxmd/actions/runs/47064652783)
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
+
+**Owner acceptance · CONDITIONAL PASS.** The owner accepted both uninterrupted four-hour soaks on production commit `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e`, nxmd.exe SHA-256 `74793c81e808b9c5b210d3af247eb68dfac699d521558478671df0d4f3df023f`. F4-RS-01, F4-IN-01, F4-LC-01, the original F4-LC-02 and the Open Vault Section correction retain their independent acceptances. The complete W0–W6 ledger, earlier failures and raw receipts remain part of the decision. [Consolidated audit at revision 50](https://github.com/nxway/nxmd/blob/822df5f00b7222ee76d5c40e076901d6001abca2/docs/f4-hosted-completion.md) · [Audited package](https://github.com/nxway/nxmd/actions/runs/46942505461/artifacts/15638193453) · [Hosted soak](https://github.com/nxway/nxmd/actions/runs/47065195955/artifacts/15716834657) · [Standard-account soak](https://github.com/nxway/nxmd/actions/runs/46961398966/artifacts/15669762846)
+
+- The W2 handle disposition applies to this candidate and workload. W6 ended +370 hosted and +401.5 standard gross handles from warm, including another 11 hosted handles from block one to eight. Both runs ended +14 USER and +26 GDI. After first use USER ranged from 29 to 30 and GDI held at 72. Attribution of individual events, semaphores and ETW providers is incomplete. Bounds beyond the measured four hours remain unverified.
+- Retain the frozen investigation thresholds of +8 process handles, +2 threads, +4 USER and +4 GDI, together with all memory and safety budgets. Reinvestigate progressive growth at the same live state, repeated per-operation accumulation, nonretiring owners, correctness regressions or relevant Windows backend changes. [Frozen methodology](https://github.com/nxway/nxmd/blob/7294c4b9a26c724764819fb044babde851d9dc84/docs/f4-runtime-audit.md)
+- Physical-display timing and GPU residency remain unverified. The historical clipboard sentinel, picker focus and timeout observations, unexpected picker character, row-selection failures and identities of the original session-denying handles retain their unresolved causes. B01 and B02 remain measured technical debt. B08 stays open at P2. Failed session publication reports an error, schedules no automatic retry and can restore stale tabs or a stale vault. Tested note and recovery bytes survived. The follow-up is to retain the latest unpublished session, retry safely where justified and provide an explicit orderly-close decision if persistence remains unavailable.
+
 
 **Consolidated audit · CONDITIONAL PASS recommended, pending owner acceptance.** Both uninterrupted four-hour processes completed eight matched blocks on unchanged shipping candidate `9c473f5f63c2b1ca4a824c40fbd91e57a16d188e`. Hosted and standard private slopes were +0.25 and −0.11 MiB/hour against the 4 MiB/hour limit. Hosted final session bytes matched before and after the unseeded restart and at final close. Both processes ended +14 USER and +26 GDI versus warm, with 29–30 USER and 72 GDI at every post-first-use checkpoint. Gross handle deltas were +370 and +401.5. Hosted rose a further 11 handles between blocks one and eight. Preserve the +8 investigation threshold, incomplete attribution, all earlier failures, the owner's conditional W2 decision and open B08 at P2. The W6 deviations and hardware coverage limitations are submitted for owner disposition. [Complete W0–W6 ledger](docs/f4-hosted-completion.md) · [Hosted Windows evidence](https://github.com/nxway/nxmd/actions/runs/47065195955/artifacts/15716834657) · [Retained standard-account evidence](https://github.com/nxway/nxmd/actions/runs/46961398966/artifacts/15669762846)
 
@@ -360,3 +367,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 48 | Authorized the full-session audit predicate, independent retest and conditional hosted soak before execution. |
 | 2026-12-03 | 49 | Independently qualified the corrected observer and released the outstanding hosted W6 on the existing shipping package. |
 | 2026-12-03 | 50 | Recorded the second uninterrupted four-hour run, exact hosted restart bytes and recurring first-use deviations. Submitted the consolidated CONDITIONAL PASS recommendation to the owner. |
+| 2026-12-03 | 51 | Owner accepted F4 as CONDITIONAL PASS on the audited executable and both soaks. Preserved bounded dispositions, monitoring triggers and debt. Authorized main integration and exact-SHA validation. |
