@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 45
+Updated: 2026-12-03 · Revision 46
 
 **Your notes. Your files. Your machine.**
 
@@ -121,6 +121,8 @@ The owner authorizes bounded B08 diagnosis and a demonstrated observer correctio
 **B08 diagnostic result · P2 · 2026-12-03.** On the accepted shipping binary, the session temp file was created, written and flushed. Windows denied the replacement rename while an external read handle remained open, including one using the actual observer’s Read/Write/Delete sharing. After release the stale session survived 16 idle seconds and reopened without reseeding. Persistent denial through normal close also reopened the earlier tab. The controlled notes and recovery generation retained their original bytes. The two historical interruptions lack the trace needed to identify their individual denying handles.
 
 A diagnostic Open Vault observer now waits for the directory rename before reading and validating the published session, with the original 15-second deadline. It retained the denied-write negative controls. Standard-account W6 restoration qualification completed all eight short cycles and restart. Hosted qualification completed seven before the native picker field acquired an extra leading letter. Keep this failure and the separate row-click observations. Independent review of the observer and the B08 disposition is pending. No new four-hour run was started. [B08 decision, exact byte evidence and remaining gates](docs/f4-b08-diagnosis.md) · [Windows restoration comparison](https://github.com/nxway/nxmd/actions/runs/47057825719)
+
+**Owner authorization · independent B08 observer qualification.** Independently test the submitted observer on the unchanged shipping package with full persisted session checks, writable and denied controls, original deadlines and unseeded restart on hosted and standard NTFS installations. Assess the proposed scoped disposition of the confirmed P2. Retain the old failure receipts and the proposed pending-session and explicit-close follow-up. If both gates pass, run only the outstanding hosted four-hour W6 under the frozen plan. Keep the existing standard-account soak. Final F4 acceptance remains with the owner.
 
 ### F4 — Runtime Safety & Resource Lifecycle Audit
 
@@ -345,3 +347,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 43 | Recorded independent Open Vault PASS, the bounded W2 proposal, one complete four-hour standard-account soak and the hosted B08 interruption. F4 remains BLOCKED for owner decision. |
 | 2026-12-03 | 44 | Recorded the scoped W2 decision, retained the completed standard-account W6 run and authorized B08 diagnosis before execution. |
 | 2026-12-03 | 45 | Recorded B08 rename attribution, actual stale restart, observer qualification and its hosted limitation. Held the remaining hosted W6 pending independent disposition. |
+| 2026-12-03 | 46 | Recorded independent observer qualification, bounded B08 assessment and conditional hosted W6 authorization before execution. |
