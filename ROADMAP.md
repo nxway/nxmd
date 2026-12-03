@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-03 · Revision 52
+Updated: 2026-12-03 · Revision 53
 
 **Your notes. Your files. Your machine.**
 
@@ -42,7 +42,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
-| F5 | Foundation release v0.3.0-alpha (proposed version) | PLANNED | F4 |
+| F5 | Foundation release v0.3.0-alpha | ACTIVE | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
@@ -240,7 +240,9 @@ Audit outcome: PASS / CONDITIONAL PASS / FAIL. Confirmed data loss, crashes, inf
 
 Exit: evidence-based audit accepted; blockers resolved; documented limits and remaining debt. No endless audit loop: reopen only for demonstrated new risk or changed relevant code.
 
-### F5 — Foundation release (proposed v0.3.0-alpha)
+### F5 — Foundation release v0.3.0-alpha
+
+**Owner authorization.** Prepare an unsigned Windows x64 portable candidate from accepted main `f98865b300c3723eff0d041eab3dec53155e61d4`. Verify redistribution, runtime requirements, exact-package CI and owner manual acceptance. Merge, tag and publication require separate approval.
 
 Build from accepted main, not the historical release branch. Verify exact SHA, locked build, Windows release + dialogs, package executable hash, license and transitive redistribution notices, runtime requirements, unsigned status, fresh portable directory and clean-machine smoke where available. Owner manual acceptance uses a disposable copy of a vault. Publish only after explicit approval. Update README, architecture, reliability, release and validation docs to match actual behavior (including recovery, move, portable profile and supported limitations). Record release tag, exact SHA, artifact and evidence.
 
@@ -373,3 +375,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 50 | Recorded the second uninterrupted four-hour run, exact hosted restart bytes and recurring first-use deviations. Submitted the consolidated CONDITIONAL PASS recommendation to the owner. |
 | 2026-12-03 | 51 | Owner accepted F4 as CONDITIONAL PASS on the audited executable and both soaks. Preserved bounded dispositions, monitoring triggers and debt. Authorized main integration and exact-SHA validation. |
 | 2026-12-03 | 52 | Closed F4 with the owner’s CONDITIONAL PASS after exact-SHA Windows release and dialog validation on integrated main. Preserved distinct executable provenance, accepted limitations and the F5 authorization gate. |
+| 2026-12-03 | 53 | Owner authorized F5 candidate preparation from the accepted F4 closure. S4 remains planned. |
