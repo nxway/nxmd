@@ -25,7 +25,7 @@ Record the package commit and SHA-256 from package.json, Windows edition/build, 
 
 - Hold Enter until the text scrolls, paste a wrapped paragraph, then use Up, Down, Backspace, Undo and Redo. Scroll away while idle and check that the viewport stays there.
 - Right-click ordinary text and choose **Insert Table**. Type in the header, tab to another cell, undo, save and reopen. Repeat the three-column Russian price table at your normal display scale. Check the right edge, last-column hit target and active outline with the sidebar both open and hidden.
-- Select across an empty line in both directions. Check the visible break marker and copy the selection. Apply a text color, click elsewhere, and undo. Compare the original Unicode content and line breaks.
+- Select across an empty line in both directions. Check the visible break marker and copy the selection. Apply a text color, click elsewhere, and undo. A selected range can reveal its Markdown delimiters. After leaving the range, each colored line should show styled text. Compare the original Unicode content and line breaks.
 - Hide the sidebar and check the active line in a wrapped paragraph, then select text and enter a table. Try opening a folder containing the portable data directory. Verify the explanation and dismiss it.
 - Paste and drop images into a nested note. Confirm sibling files, unique names, portable Markdown and unchanged older references. Rename the note, then try moving it to another folder with a conflicting image name.
 

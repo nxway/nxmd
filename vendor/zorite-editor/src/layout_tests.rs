@@ -447,6 +447,14 @@ fn desktop_blank_lines_color_and_insert_table(cx: &mut gpui::TestAppContext) {
         assert_eq!(e.text(),colored);
         assert!(e.selection_reversed);
         assert_eq!(e.undo_stack.len(),1);
+        // A selected source range deliberately shows its markers. Inspect Live Preview after leaving it.
+        e.set_cursor(0,cx);
+    }).unwrap();
+    paint(view, cx);
+    view.update(cx, |e,w,cx| {
+        assert_eq!(e.layout.wrapped[1].text.as_ref(), "Ж東京");
+        assert_eq!(e.layout.wrapped[3].text.as_ref(), "<b>blue</b>🙂");
+        let colored = e.text().to_owned();
         e.undo(&Undo,w,cx);
         assert_eq!(e.text(),source);
         e.redo(&Redo,w,cx);

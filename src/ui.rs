@@ -1074,7 +1074,7 @@ impl Workspace {
                                 !this.tabs.iter().any(|t| t.path == rel),
                                 "Destination already has an open tab"
                             );
-                            if tab.path.parent() != rel.parent() && text.contains("![") {
+                            if tab.path.parent() != rel.parent() && editor.read(cx).text().contains("![") {
                                 let index = this.catalog.as_ref().context("Vault catalog unavailable")?.snapshot();
                                 for src in editor.read(cx).image_references() {
                                     if let Ok(original) = nxmd::attachments::resolve_indexed(
