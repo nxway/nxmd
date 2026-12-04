@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-04 · Revision 61
+Updated: 2026-12-04 · Revision 62
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
+| S4 | Sprint 4 — Search & Navigation | ACTIVE · S4.1 Quick Open only | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.1 ACTIVE.** Owner authorized Ctrl+P Quick Open from Foundation closure `1ad77a6`. Use the live vault catalog and Stage 3 document navigation. Acceptance requires native keyboard and mouse controls, vault lifetime safety, catalog-scale measurements, Windows validation and independent review. Later slices require separate authorization.
+
 Deliver in small independently accepted slices, with shared Stage 3 open/focus/navigation contract rather than a second document model or position mapper:
 
 1. Quick Open (`Ctrl+P`): filter existing catalog snapshot, duplicate basenames show paths, open/focus safely.
@@ -413,3 +415,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 59 | Recorded the stabilized v0.3.0-alpha package, locked and native results, prior failed observations and the remaining physical table-width retest. F5 awaits owner desktop acceptance. |
 | 2026-12-04 | 60 | Recorded owner desktop PASS with minor limitations on the exact stabilized package and authorization for integration and prerelease publication. Added B10 and B11. |
 | 2026-12-04 | 61 | Closed F5 and the Foundation phase after both integration workflows passed and the public prerelease assets were downloaded and verified. S4 remains PLANNED. |
+| 2026-12-04 | 62 | Owner authorized S4.1 Quick Open only after Foundation closure. |
