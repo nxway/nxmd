@@ -4,6 +4,7 @@ param(
     [switch]$SpaceControl,
     [switch]$TypedBreak,
     [switch]$ImeProbe,
+    [ValidateSet(250,1000,10000)][int]$QuickOpenFiles,
     [ValidateSet("exercise","oversized","span-control","span","rtl","desktop","desktop-overflow")][string]$TableFixture,
     [switch]$WrappedMarkdown,
     [string]$ResultDirectory = "smoke-results"
@@ -43,6 +44,18 @@ if ($SelectionEnding) {
     if ($WrappedMarkdown) { $fixtureRows[2] = '- **МММ** ' + ('ММММ ' * 16) + 'конец' }
     if ($SpaceControl) { $fixtureRows[3] = '  ' }
     $text = if ($TypedBreak) { $fixtureRows[0..2] -join $break } else { $fixtureRows -join $break }
+}
+if ($QuickOpenFiles) {
+    # Two matching basenames, mixed scripts and repeated nested paths.
+    foreach ($dir in 'Left 東京','Right café') {
+        $base=[IO.Directory]::CreateDirectory((Join-Path $vault "$dir/Notes"))
+        [IO.File]::WriteAllText((Join-Path $base.FullName 'План.md'), $dir)
+    }
+    for ($i=0; $i -lt $QuickOpenFiles-3; $i++) {
+        $dir=[IO.Directory]::CreateDirectory((Join-Path $vault ('Group {0:D2}/東京' -f ($i%50))))
+        $path=Join-Path $dir.FullName ('Meeting {0:D4}.md' -f [int][Math]::Floor($i/50))
+        [IO.File]::WriteAllText($path,'disposable')
+    }
 }
 [IO.File]::WriteAllText($note, $text, [Text.UTF8Encoding]::new($false))
 $before = (Get-FileHash $note -Algorithm SHA256).Hash
@@ -315,6 +328,10 @@ try {
     if (!$process.Responding) { throw 'Native window is not responding to Windows messages' }
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
+    if ($QuickOpenFiles) {
+        . "$PSScriptRoot/windows-quick-open.ps1"
+        return
+    }
     if ($TableFixture) {
         . "$PSScriptRoot/windows-table-layout.ps1"
         return

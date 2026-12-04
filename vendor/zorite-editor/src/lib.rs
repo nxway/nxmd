@@ -33,6 +33,7 @@
 use std::ops::Range;
 use std::sync::Arc;
 
+use gpui::prelude::FluentBuilder as _;
 use gpui::{
     App, AvailableSpace, BorderStyle, Bounds, Context, Corners, CursorStyle, Edges,
     Element, ElementId, ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle,
@@ -115,56 +116,57 @@ actions!(
 /// the editor's key context, so they don't shadow the host's shortcuts.
 pub fn bind_keys(cx: &mut App) {
     let ctx = Some(CONTEXT);
+    let text = Some("Editor || SingleLineInput");
     cx.bind_keys([
-        KeyBinding::new("backspace", Backspace, ctx),
-        KeyBinding::new("delete", Delete, ctx),
-        KeyBinding::new("left", Left, ctx),
-        KeyBinding::new("right", Right, ctx),
+        KeyBinding::new("backspace", Backspace, text),
+        KeyBinding::new("delete", Delete, text),
+        KeyBinding::new("left", Left, text),
+        KeyBinding::new("right", Right, text),
         KeyBinding::new("up", Up, ctx),
         KeyBinding::new("down", Down, ctx),
-        KeyBinding::new("home", Home, ctx),
-        KeyBinding::new("end", End, ctx),
-        KeyBinding::new("shift-left", SelectLeft, ctx),
-        KeyBinding::new("shift-right", SelectRight, ctx),
+        KeyBinding::new("home", Home, text),
+        KeyBinding::new("end", End, text),
+        KeyBinding::new("shift-left", SelectLeft, text),
+        KeyBinding::new("shift-right", SelectRight, text),
         KeyBinding::new("shift-up", SelectUp, ctx),
         KeyBinding::new("shift-down", SelectDown, ctx),
         KeyBinding::new("enter", Newline, ctx),
         KeyBinding::new("shift-enter", HardBreak, ctx),
         KeyBinding::new("tab", Indent, ctx),
         KeyBinding::new("shift-tab", Outdent, ctx),
-        KeyBinding::new("cmd-a", SelectAll, ctx),
-        KeyBinding::new("ctrl-a", SelectAll, ctx),
-        KeyBinding::new("cmd-c", Copy, ctx),
-        KeyBinding::new("ctrl-c", Copy, ctx),
-        KeyBinding::new("cmd-v", Paste, ctx),
-        KeyBinding::new("ctrl-v", Paste, ctx),
-        KeyBinding::new("cmd-x", Cut, ctx),
-        KeyBinding::new("ctrl-x", Cut, ctx),
-        KeyBinding::new("ctrl-cmd-space", ShowCharacterPalette, ctx),
-        KeyBinding::new("cmd-z", Undo, ctx),
-        KeyBinding::new("ctrl-z", Undo, ctx),
-        KeyBinding::new("cmd-shift-z", Redo, ctx),
-        KeyBinding::new("ctrl-shift-z", Redo, ctx),
-        KeyBinding::new("ctrl-y", Redo, ctx),
-        KeyBinding::new("alt-left", WordLeft, ctx),
-        KeyBinding::new("alt-right", WordRight, ctx),
-        KeyBinding::new("alt-shift-left", SelectWordLeft, ctx),
-        KeyBinding::new("alt-shift-right", SelectWordRight, ctx),
+        KeyBinding::new("cmd-a", SelectAll, text),
+        KeyBinding::new("ctrl-a", SelectAll, text),
+        KeyBinding::new("cmd-c", Copy, text),
+        KeyBinding::new("ctrl-c", Copy, text),
+        KeyBinding::new("cmd-v", Paste, text),
+        KeyBinding::new("ctrl-v", Paste, text),
+        KeyBinding::new("cmd-x", Cut, text),
+        KeyBinding::new("ctrl-x", Cut, text),
+        KeyBinding::new("ctrl-cmd-space", ShowCharacterPalette, text),
+        KeyBinding::new("cmd-z", Undo, text),
+        KeyBinding::new("ctrl-z", Undo, text),
+        KeyBinding::new("cmd-shift-z", Redo, text),
+        KeyBinding::new("ctrl-shift-z", Redo, text),
+        KeyBinding::new("ctrl-y", Redo, text),
+        KeyBinding::new("alt-left", WordLeft, text),
+        KeyBinding::new("alt-right", WordRight, text),
+        KeyBinding::new("alt-shift-left", SelectWordLeft, text),
+        KeyBinding::new("alt-shift-right", SelectWordRight, text),
         // Windows / Linux word motion and editing (Ctrl, where macOS uses ⌥).
-        KeyBinding::new("ctrl-left", WordLeft, ctx),
-        KeyBinding::new("ctrl-right", WordRight, ctx),
-        KeyBinding::new("ctrl-shift-left", SelectWordLeft, ctx),
-        KeyBinding::new("ctrl-shift-right", SelectWordRight, ctx),
-        KeyBinding::new("alt-backspace", DeleteWordLeft, ctx),
-        KeyBinding::new("ctrl-backspace", DeleteWordLeft, ctx),
-        KeyBinding::new("alt-delete", DeleteWordRight, ctx),
-        KeyBinding::new("ctrl-delete", DeleteWordRight, ctx),
-        KeyBinding::new("shift-home", SelectHome, ctx),
-        KeyBinding::new("shift-end", SelectEnd, ctx),
-        KeyBinding::new("ctrl-home", DocStart, ctx),
-        KeyBinding::new("ctrl-end", DocEnd, ctx),
-        KeyBinding::new("ctrl-shift-home", SelectDocStart, ctx),
-        KeyBinding::new("ctrl-shift-end", SelectDocEnd, ctx),
+        KeyBinding::new("ctrl-left", WordLeft, text),
+        KeyBinding::new("ctrl-right", WordRight, text),
+        KeyBinding::new("ctrl-shift-left", SelectWordLeft, text),
+        KeyBinding::new("ctrl-shift-right", SelectWordRight, text),
+        KeyBinding::new("alt-backspace", DeleteWordLeft, text),
+        KeyBinding::new("ctrl-backspace", DeleteWordLeft, text),
+        KeyBinding::new("alt-delete", DeleteWordRight, text),
+        KeyBinding::new("ctrl-delete", DeleteWordRight, text),
+        KeyBinding::new("shift-home", SelectHome, text),
+        KeyBinding::new("shift-end", SelectEnd, text),
+        KeyBinding::new("ctrl-home", DocStart, text),
+        KeyBinding::new("ctrl-end", DocEnd, text),
+        KeyBinding::new("ctrl-shift-home", SelectDocStart, text),
+        KeyBinding::new("ctrl-shift-end", SelectDocEnd, text),
         KeyBinding::new("cmd-b", Bold, ctx),
         KeyBinding::new("ctrl-b", Bold, ctx),
         KeyBinding::new("cmd-i", Italic, ctx),
@@ -803,6 +805,7 @@ impl Default for Labels {
 }
 
 pub struct EditorState {
+    single_line: bool,
     focus_handle: FocusHandle,
     /// The whole document, newline-separated. Byte offsets index into this.
     content: String,
@@ -1213,6 +1216,7 @@ impl EditorState {
         .detach();
         Self {
             focus_handle,
+            single_line: false,
             content: String::new(),
             placeholder: SharedString::default(),
             selected_range: 0..0,
@@ -1278,6 +1282,15 @@ impl EditorState {
             prop_hover_row: None,
             folded_headings: std::collections::HashSet::new(),
             heading_hover_row: None,
+        }
+    }
+
+    /// Plain input with native selection, clipboard and composition. The host
+    /// handles result navigation and dismissal via the SingleLineInput context.
+    pub fn single_line(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            single_line: true,
+            ..Self::new(window, cx)
         }
     }
 
@@ -5831,6 +5844,13 @@ impl EntityInputHandler for EditorState {
             cx.notify();
             return;
         }
+        let flattened;
+        let new_text = if self.single_line && new_text.contains(['\r', '\n']) {
+            flattened = new_text.replace("\r\n", " ").replace(['\r', '\n'], " ");
+            &flattened
+        } else {
+            new_text
+        };
         self.commit_replacement(range, new_text, CommitPolicy::NativeInput, |_, end| end, cx);
     }
 
@@ -5974,6 +5994,8 @@ impl Render for EditorState {
                     || self.editing_inline.is_some()
                 {
                     ""
+                } else if self.single_line {
+                    "SingleLineInput"
                 } else {
                     CONTEXT
                 },
@@ -6023,7 +6045,9 @@ impl Render for EditorState {
             .on_action(cx.listener(Self::redo))
             .on_action(cx.listener(Self::dismiss))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
-            .on_mouse_down(MouseButton::Right, cx.listener(Self::on_right_mouse_down))
+            .when(!self.single_line, |el| {
+                el.on_mouse_down(MouseButton::Right, cx.listener(Self::on_right_mouse_down))
+            })
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_move(cx.listener(Self::on_mouse_move))

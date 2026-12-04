@@ -75,6 +75,7 @@ fn run() -> Result<()> {
         .with_assets(design::Assets)
         .run(move |cx| {
             zorite_editor::bind_keys(cx);
+            ui::bind_quick_open_keys(cx);
             cx.bind_keys([
                 KeyBinding::new("f5", ui::RefreshExplorer, None),
                 KeyBinding::new("ctrl-shift-r", ui::Recover, None),

@@ -19,7 +19,7 @@ jobs:
       - name: Exercise the vendored editor input and projection paths
         run: cargo test --locked -p zorite-editor --lib
       - name: Exercise workspace navigation in GPUI windows
-        run: cargo test --locked --features navigation-tests --bin nxmd navigation_tests
+        run: cargo test --locked --features navigation-tests --bin nxmd
   build:
     runs-on: windows-latest
     timeout-minutes: 90
@@ -72,6 +72,14 @@ jobs:
         run: |
           foreach ($fixture in 'exercise','oversized','span-control','span','rtl','desktop','desktop-overflow') {
             ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/table-layout/$fixture"
+          }
+      - name: Measure catalog filtering in the release build
+        run: cargo test --locked --release --bin nxmd catalog_query_timings -- --ignored --nocapture
+      - name: Exercise packaged Quick Open and measure presented results
+        shell: pwsh
+        run: |
+          foreach ($count in 250,1000,10000) {
+            ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -QuickOpenFiles $count -ResultDirectory "smoke-results/quick-open/$count"
           }
       - name: Native window smoke test
         shell: pwsh

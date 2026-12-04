@@ -1,7 +1,9 @@
 mod navigation;
+mod quick_open;
 use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
 use gpui::*;
+use gpui::prelude::FluentBuilder;
 pub use navigation::{
     DocumentRequest, FileSnapshot, JumpReceipt, JumpStatus, LiveDocument, NavigationError, Opened,
     SnapshotReader,
@@ -11,6 +13,7 @@ use nxmd::{
     config::Session,
     vault::{Document, Entry, Vault},
 };
+pub(crate) use quick_open::bind_keys as bind_quick_open_keys;
 use std::{cell::RefCell, rc::Rc};
 use std::{
     collections::HashSet,
@@ -28,7 +31,12 @@ actions!(
         CloseTab,
         ToggleSidebar,
         DismissMenu,
-        RefreshExplorer
+        RefreshExplorer,
+        QuickOpen,
+        QuickPrevious,
+        QuickNext,
+        QuickAccept,
+        QuickCancel
     ]
 );
 enum TabContent {
@@ -65,6 +73,7 @@ enum NewPath {
     Move,
 }
 pub struct Workspace {
+    quick_open: Option<quick_open::Picker>,
     catalog: Option<nxmd::catalog::Catalog>,
     catalog_revision: u64,
     image_revision: u64,
@@ -152,6 +161,7 @@ impl Workspace {
         let active = session.active;
         let catalog = vault.clone().map(nxmd::catalog::Catalog::new);
         let mut app = Self {
+            quick_open: None,
             catalog,
             catalog_revision: 0,
             image_revision: 0,
@@ -646,6 +656,9 @@ impl Workspace {
         let snapshot = catalog.snapshot();
         if snapshot.revision != self.catalog_revision {
             self.catalog_revision = snapshot.revision;
+            if let Some(picker) = &mut self.quick_open {
+                picker.refresh(&snapshot, cx, false);
+            }
             if snapshot.image_revision != self.image_revision {
                 self.image_revision = snapshot.image_revision;
                 self.images.borrow_mut().invalidate();
@@ -741,6 +754,10 @@ impl Workspace {
     fn open_vault(&mut self, _: &OpenVault, window: &mut Window, cx: &mut Context<Self>) {
         if self.dialog_busy {
             return;
+        }
+        if self.quick_open.take().is_some() {
+            self.focus_active(window, cx);
+            cx.notify();
         }
         for i in 0..self.tabs.len() {
             if self.tabs[i].dirty.is_some() && !self.save_tab(i, cx) {
@@ -1664,25 +1681,28 @@ impl Render for Workspace {
             .text_color(rgb(TEXT))
             .font_family("Segoe UI")
             .text_size(px(13.))
-            .on_action(cx.listener(Self::refresh_explorer))
-            .on_action(cx.listener(Self::close_tab))
-            .on_action(cx.listener(Self::toggle_sidebar))
-            .on_action(cx.listener(Self::dismiss_menu))
-            .on_action(cx.listener(Self::paste_image))
-            .on_action(cx.listener(Self::save))
-            .on_action(cx.listener(Self::recover))
+            .on_action(cx.listener(Self::show_quick_open))
             .on_action(cx.listener(Self::open_vault))
-            .on_action(cx.listener(Self::new_note))
-            .on_drop(cx.listener(|s, paths: &ExternalPaths, _, cx| {
-                s.insert_images(
-                    paths
-                        .paths()
-                        .iter()
-                        .map(|p| (Vec::new(), Some(p.clone())))
-                        .collect(),
-                    cx,
-                );
-            }))
+            .when(self.quick_open.is_none(), |root| {
+                root.on_action(cx.listener(Self::refresh_explorer))
+                    .on_action(cx.listener(Self::close_tab))
+                    .on_action(cx.listener(Self::toggle_sidebar))
+                    .on_action(cx.listener(Self::dismiss_menu))
+                    .on_action(cx.listener(Self::paste_image))
+                    .on_action(cx.listener(Self::save))
+                    .on_action(cx.listener(Self::recover))
+                    .on_action(cx.listener(Self::new_note))
+                    .on_drop(cx.listener(|s, paths: &ExternalPaths, _, cx| {
+                        s.insert_images(
+                            paths
+                                .paths()
+                                .iter()
+                                .map(|p| (Vec::new(), Some(p.clone())))
+                                .collect(),
+                            cx,
+                        );
+                    }))
+            })
             .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| {
                 if s.resizing && e.pressed_button != Some(MouseButton::Left) {
                     s.resizing = false;
@@ -1908,5 +1928,6 @@ impl Render for Workspace {
                     })),
             )
             .children(menu)
+            .children(self.quick_open_panel(window, cx))
     }
 }

@@ -179,6 +179,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         self.navigation.take();
+        self.quick_open.take();
         self.vault_id = VaultId::new();
         self.catalog = Some(nxmd::catalog::Catalog::new(vault.clone()));
         self.catalog_revision = 0;
