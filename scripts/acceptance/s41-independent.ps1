@@ -102,6 +102,28 @@ switch -Wildcard ($env:ACCEPT_MODE){
     Copy-Exact 'Left 東京'
     Log @{stage='interactions';tabs=$s.tabs;active=$s.active;external=(Read-SmokeSnapshot $left);initialNoteHash=(Get-FileHash $note).Hash}
  }
+ 'files' {
+    $target=Join-Path $vault 'Left 東京/Notes/План.md'
+    $stream=[IO.File]::Open($target,'Open','ReadWrite','None')
+    try {
+      Keys '^p';$null=Await-Frame $true $true
+      Paste-Query 'Left 東京/notes/План.md';$null=Await-Frame $true $true $true
+      Keys '{ENTER}';$null=Await-Frame $false $false;Active 'Smoke.md'
+      Copy-Exact $text
+      $snap=Capture-Images 'denied-target.png';$snap.Dispose()
+    } finally {$stream.Dispose()}
+    Keys '^p';$null=Await-Frame $true $true
+    Paste-Query 'Left 東京/notes/План.md';$null=Await-Frame $true $true $true
+    [IO.File]::Move($target,(Join-Path $vault 'renamed 東京.md'))
+    $null=Await-Frame $true $false
+    Keys '{ENTER}';$null=Await-Frame $true $false
+    Paste-Query 'renamed 東京';$null=Await-Frame $true $true $true
+    Keys '{ENTER}';Active 'renamed 東京.md';Copy-Exact 'Left 東京'
+    if ((Get-FileHash $note).Hash -cne $before){throw 'Source changed during failed navigation'}
+    $s=Read-SmokeSnapshot (Join-Path $config 'session.json') | ConvertFrom-Json
+    if($s.tabs.Count -ne 2){throw 'Stale or denied path opened a tab'}
+    Log @{stage='denied-and-moved';tabs=$s.tabs;active=$s.active;bytes=(Read-SmokeSnapshot (Join-Path $vault 'renamed 東京.md'));sourceHash=(Get-FileHash $note).Hash}
+ }
  'lifetime*' {
     $ref=[Independent]::ReferenceWorker()
     $nativeDll=$process.Modules | Where-Object ModuleName -eq 'ntdll.dll' | Select-Object -First 1
