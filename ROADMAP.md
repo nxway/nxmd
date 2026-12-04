@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-04 · Revision 63
+Updated: 2026-12-04 · Revision 64
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | ACTIVE · S4.1 in ACCEPTANCE | F5 |
+| S4 | Sprint 4 — Search & Navigation | ACTIVE · S4.1 independent PASS, owner desktop acceptance pending | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -279,7 +279,9 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 **S4.1 authorization.** Owner authorized Ctrl+P Quick Open from Foundation closure `1ad77a6`. Use the live vault catalog and Stage 3 document navigation. Acceptance requires native keyboard and mouse controls, vault lifetime safety, catalog-scale measurements, Windows validation and independent review. Later slices require separate authorization.
 
-**S4.1 ACCEPTANCE.** Candidate `685ee7310b03a650550d838226896bd1c0202c32` passed the locked Linux suite and both Windows workflows. At 10,000 files, query-to-visible-result latency was 85.79 ms median and 102.09 ms p95 on hosted Windows. Independent acceptance and owner merge authorization are pending. [Candidate evidence and manual checklist](docs/s4-quick-open.md)
+**S4.1 ACCEPTANCE.** Candidate `685ee7310b03a650550d838226896bd1c0202c32` passed the locked Linux suite and both Windows workflows. At 10,000 files, query-to-visible-result latency was 85.79 ms median and 102.09 ms p95 on hosted Windows. At submission, independent acceptance and owner merge authorization were pending. [Candidate evidence and manual checklist](docs/s4-quick-open.md)
+
+**Independent PASS · S4.1.** Exact candidate `685ee7310b03a650550d838226896bd1c0202c32` passed fresh keyboard, mouse, IME, dirty-tab, live-rename and sharing-denial controls. Repeated picker use plateaued over 80 cycles per process. A separate native thread-pool positive control identified the added worker in that run. Owner desktop acceptance and integration authorization are pending. [Independent evidence, limitations and checklist](docs/s4-quick-open-independent.md)
 
 Deliver in small independently accepted slices, with shared Stage 3 open/focus/navigation contract rather than a second document model or position mapper:
 
@@ -419,3 +421,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-04 | 61 | Closed F5 and the Foundation phase after both integration workflows passed and the public prerelease assets were downloaded and verified. S4 remains PLANNED. |
 | 2026-12-04 | 62 | Owner authorized S4.1 Quick Open only after Foundation closure. |
 | 2026-12-04 | 63 | Submitted the Quick Open candidate for independent acceptance, with packaged Windows interaction, IME, catalog latency and resource measurements. |
+| 2026-12-04 | 64 | Recorded independent S4.1 PASS for the packaged candidate, including the original failed observer receipts and native resource controls. Returned the desktop and integration decisions to the owner. |

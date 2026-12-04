@@ -1,0 +1,43 @@
+# S4.1 independent acceptance
+
+Reviewed application commit `685ee7310b03a650550d838226896bd1c0202c32`. Accepted Foundation main `1ad77a654a3bb5c2cf89dce70332efcfb53f27ce` is its ancestor. Submission record `efb3e85dd61cc6120c635803b12509bdc6ddf91c` is its direct child and changes only ROADMAP.md and the submission report. Acceptance runners used disposable vaults and the original x64 ZIP. The separate probe branch contains test and workflow changes only.
+
+## Package and architecture
+
+The ZIP digest matched GitHub's artifact digest, `8a73033300136855c7489cc78958c00c81ade58345d7a9e679797d2952ef97d5`. Each native job checked the embedded commit and recomputed the executable SHA-256, `9e749c493f365ba353270346c567013a781d1f701140529fd746c6ba461e40a7`. Cargo.lock adds unicase 2.10.0. The archive identifies Sean McArthur and includes both MIT and Apache-2.0 texts, checked against the locked crate. [Source workflow](https://github.com/nxway/nxmd/actions/runs/47392701816) · [Test package](https://github.com/nxway/nxmd/actions/runs/47392701816/artifacts/15872057194)
+
+The matcher borrows filenames from the existing background catalog. It folds the query, checks exact filename, prefix, filename substring and normalized-separator relative-path substring, in that order. Native relative path breaks ties. The heap retains 64 results and the native list renders up to eight rows. The filtering path has no traversal, note-body reads, worker creation or persistent index. Unicode default case folding handles expansions and sigma. Canonical Unicode normalization and accent removal are outside the matching contract. [Matcher and overlay](https://github.com/nxway/nxmd/blob/685ee7310b03a650550d838226896bd1c0202c32/src/ui/quick_open.rs)
+
+The workspace refreshes on catalog revision and preserves the selected path across reorder. Row activation checks field identity, vault lifetime, composition state and current membership. Document activation uses Stage 3 canonical containment and existing-tab reuse. The picker holds its change subscription, field, bounded results and scroll handles. Installation of another vault or dismissal drops them. The field owns its focus, blur and bounds subscriptions. Ordinary editor instances retain their Markdown context and multiline replacement behavior. [Workspace](https://github.com/nxway/nxmd/blob/685ee7310b03a650550d838226896bd1c0202c32/src/ui.rs) · [Navigation](https://github.com/nxway/nxmd/blob/685ee7310b03a650550d838226896bd1c0202c32/src/ui/navigation.rs) · [Editor](https://github.com/nxway/nxmd/blob/685ee7310b03a650550d838226896bd1c0202c32/vendor/zorite-editor/src/lib.rs)
+
+## Fresh correctness checks
+
+- The locked Linux workspace library, binary and integration suites passed 275 tests. They included stale-vault callbacks for an identical relative path, missing and malformed files, alias containment, full case folding and release of 24 successive query entities. Two additional GPUI probes passed. Refresh inserted a preceding filename and kept the selected dirty tab. Undo restored its original bytes. Mixed CRLF/LF Unicode clipboard text flattened only in the query and remained byte-exact in Markdown. [Independent GPUI probes](https://github.com/nxway/nxmd/blob/16676a1/src/ui/quick_open_tests.rs)
+- Twelve native SendInput packets each delivered Ctrl+P and the letters q and x without a paint wait. Every query copied exactly `qx`; after Escape the original Markdown bytes were intact. Fresh Microsoft Japanese IME input committed and copied `か` in the field. The selected note and its recovery state survived preedit, commit and dismissal. The existing note-level native cancellation and recovery controls also passed. [Rapid input, IME and lifetime jobs](https://github.com/nxway/nxmd/actions/runs/47397754723)
+- In a 440 × 575 window, Down then Up and Enter opened the intended duplicate. A path containing Japanese and `STRASSE` matched `Straße`; clicking opened the exact nested 90 × 60 image. Returning to the dirty conflicted note reused its tab. Copy returned `Left 東京u`, Undo restored `Left 東京`, and the on-disk competitor remained `external-file`. Escape from an empty result restored focus. The first interaction probe expected only `u` after the clipboard helper moved the caret to the end of the note. The retained failure screenshot shows the complete appended value; the rerun asserted the full original and edited strings. [Corrected independent control](https://github.com/nxway/nxmd/actions/runs/47398082818)
+- Holding a note open with Windows delete/read/write sharing denied prevented activation and restored focus to the prior note. After unlocking and moving the file, the open picker removed the stale result, ignored Enter on the empty selection and opened the new name with the original content. Session state contained only the expected two tabs. [Sharing and live rename](https://github.com/nxway/nxmd/actions/runs/47398577359)
+- The original submission's screenshot-helper compilation failure remains in its own receipt. It occurred before native Quick Open assertions ran. [Original failure](https://github.com/nxway/nxmd/actions/runs/47390713845)
+
+## Latency and resource observations
+
+Recalculation from the submission's 20 raw Windows samples per size reproduced the reported median / p95 query-to-visible-result times of 84.74 / 102.50 ms at 250 paths, 84.69 / 100.75 ms at 1,000, and 85.79 / 102.09 ms at 10,000. The largest matcher-only p95 at 10,000 was 8.19 ms. The following fresh runs measured input delivery through detection of the filtered two-row frame, with two warmups and 80 open/filter/dismiss cycles per process. p95 uses nearest rank. Desktop capture and polling are included.
+
+| Files | Median | p95 | Maximum | Gross handles throughout | Threads throughout |
+| ---: | ---: | ---: | ---: | --- | --- |
+| 250 | 85.10 ms | 101.33 ms | 117.18 ms | 579, 583, 585, 585, 585, 585, 581, 582 | 16, 17, 18, 18, 16, 16, 15, 15 |
+| 10,000 | 85.99 ms | 116.98 ms | 118.16 ms | 577, 577, 579, 581, 581, 581, 577, 577 | 14, 14, 15, 16, 14, 14, 13, 13 |
+
+Sampling points were 0, 10, 20, 40, 60 and 80 measured cycles with the picker closed, then 30 and 75 seconds idle. At 250 files, USER objects went from 19 to 22 and GDI held at 46. At 10,000, USER went from 18 to 20 and GDI held at 46. Private memory fell from 54.4 to 38.9 MiB and from 55.3 to 40.5 MiB respectively. The original 250-file run included a +3 thread step. The +8 handle, +2 thread, +4 USER and +4 GDI investigation thresholds still apply. The original run omitted thread start addresses, so its individual thread identities cannot be recovered.
+
+Two new thread IDs in each primary run used the same ntdll start address within their process and then plateaued. A third, independently launched 250-file process supplied a positive control. A Windows CreateThreadpoolWork callback in the observer reported the identical mapped DLL and thread start address as the new nxmd thread, with identical ntdll bases in the two processes. In that run, gross handles were 577, 577, 577, 579, 579, 579, 575, 575 and gross threads were 14, 14, 14, 15, 13, 13, 12, 12. USER rose from 18 to 19 and GDI held at 46. This identifies the added worker in that control as a Windows pool worker. Together with the field-drop tests and settled counts, the observations support transient pool growth during the measured workload. Specific callbacks serviced by those workers and indefinite process bounds remain unmeasured. [Native worker comparison](https://github.com/nxway/nxmd/actions/runs/47398431953)
+
+## Decision
+
+**Independent PASS** on the exact packaged candidate. S4.1 awaits owner desktop acceptance and integration authorization. The measurements cover hosted Windows x64, up to 10,000 catalog paths and 80 cycles per independent process. Physical desktop latency, other display scales and much longer paths near OS limits remain unverified. F4 retains its accepted conditions.
+
+## Owner desktop check
+
+1. In a disposable vault, place two same-named Markdown files in separate directories and an image under a long Unicode path. Press Ctrl+P and type immediately. Use Up, Down and Enter to open each duplicate.
+2. Narrow the window and activate the image with the mouse. Check that the selected folder and image are the intended ones.
+3. Edit a note, reopen it via Quick Open and verify that Undo still works. Paste or compose a query with an IME, dismiss with Escape and check that typing resumes in the note.
+4. Rename a file externally while the picker is open, then switch vaults. Check that the new name appears and that the previous vault's results disappear.
