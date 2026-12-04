@@ -4,7 +4,9 @@ Native Rust Markdown editor using GPUI and zorite-editor. Local Markdown files a
 
 See the [project roadmap](ROADMAP.md) for the active milestone, acceptance gates and backlog.
 
-## v0.3.0-alpha portable candidate
+## v0.3.0-alpha portable prerelease
+
+[Download for Windows x64](https://github.com/nxway/nxmd/releases/download/v0.3.0-alpha/nxmd-v0.3.0-alpha-windows-x64.zip) · [Release notes and checksums](https://github.com/nxway/nxmd/releases/tag/v0.3.0-alpha)
 
 Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. Press Ctrl+O to choose a local vault. Keep the executable and its adjacent `data` directory together. The unsigned alpha targets Windows 10/11 x64 desktops. The automated Windows environment is Server 2025 x64. See the runtime guide for the Microsoft VC++ x64 runtime requirement and the manual checklist for desktop acceptance. [Release notes and desktop checklist](docs/foundation-alpha.md) · [Runtime and verification](docs/windows-release.md) · [Upgrading an existing installation](docs/portable.md)
 

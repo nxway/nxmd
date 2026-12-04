@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-04 · Revision 60
+Updated: 2026-12-04 · Revision 61
 
 **Your notes. Your files. Your machine.**
 
@@ -12,11 +12,11 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 Repository: https://github.com/nxway/nxmd
 
-Verified remote state on 2026-11-30:
+Foundation checkpoint, updated after publication on 2026-12-04:
 
 | Item | Status | Reference |
 | --- | --- | --- |
-| Latest published release | Published pre-release | [v0.2.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.2.0-alpha) |
+| Latest published release | Foundation prerelease | [v0.3.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.3.0-alpha) · [Earlier v0.2.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.2.0-alpha) |
 | Sprint 1 — Images & Explorer | Delivered foundation | `sprint-1-images` |
 | Sprint 2 — Live Preview & Selection | Delivered foundation | `sprint-2-live-preview` |
 | Sprint 3 — Reliability | Delivered foundation; residual risks tracked | `sprint-3-reliability`, `remediation/p0-p1-editor-storage` |
@@ -42,7 +42,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F2 | Portable by Design | DONE | F1 |
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
-| F5 | Foundation release v0.3.0-alpha | ACCEPTANCE · owner desktop PASS, integration validation and prerelease publication authorized | F4 |
+| F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
 | S4 | Sprint 4 — Search & Navigation | PLANNED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
@@ -242,6 +242,10 @@ Exit: evidence-based audit accepted; blockers resolved; documented limits and re
 
 ### F5 — Foundation release v0.3.0-alpha
 
+**DONE · Foundation complete.** The owner accepted the desktop stabilization with minor limitations. The annotated tag `v0.3.0-alpha` points to the manually tested source `5718e2fca9ba88a8e6fefe1c1227112b4ea768b6`. The two public assets were downloaded after publication. The ZIP and checksum file matched the staged originals byte for byte. The archive passed its integrity check, and the extracted executable matched the accepted SHA-256. The prior v0.2.0-alpha prerelease remains available. S4 is PLANNED and requires separate owner authorization. [Prerelease](https://github.com/nxway/nxmd/releases/tag/v0.3.0-alpha) · [Windows x64 ZIP](https://github.com/nxway/nxmd/releases/download/v0.3.0-alpha/nxmd-v0.3.0-alpha-windows-x64.zip) · [SHA-256 checksums](https://github.com/nxway/nxmd/releases/download/v0.3.0-alpha/SHA256SUMS.txt)
+
+**Integration and provenance.** Main fast-forwarded from `f98865b300c3723eff0d041eab3dec53155e61d4` to the owner acceptance record `646f3ae1889303fcd7df09145a55f4ef02311c75`. All files other than ROADMAP.md matched the tagged source at that integration. The integrated SHA passed 270 locked Linux tests and 276 locked Windows test executions, Windows release validation and an independent native dialog run. The latter verified fresh extraction and restart on the integrated executable. Its rebuild SHA-256 is `b227e3e3e2cb2d04edf3874e9ac8093ffd7ae6848981fea3c3bd43ff4eac2769` (ZIP `d6a7e660f8b096d3ede021f0dd4bbac015408658742200c8d82f060c2455b4aa`). The published asset comes from the earlier owner-tested run, with the hashes recorded below. [Post-integration Windows release](https://github.com/nxway/nxmd/actions/runs/47378939732) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/47380409659) · [Accepted archive upload](https://github.com/nxway/nxmd/actions/runs/47382058250)
+
 **Owner manual stabilization verdict · PASS with documented minor limitations.** On a physical Windows desktop the owner tested the packaged executable from `5718e2fca9ba88a8e6fefe1c1227112b4ea768b6` documented at `561c4926f1d1417a626cc3897dcf41278f161625`. The Cyrillic price table's final column and active-cell outline were correct. Continuous Enter followed the caret, empty-line selection and multiline color rendered correctly, and images were placed beside the receiving note. Insert Table, the active-line indication and the prohibited-vault warning passed. An earlier suspected Backspace failure was viewport movement during deletion. Prior desktop checks covered startup, opening a valid vault, autosave and session restoration. Physical Explorer file drop, clean-machine runtime compatibility and comprehensive physical GPU measurements remain unverified.
 
 The owner authorized integration, exact-main validation and publication of the previously tested ZIP under the prerelease tag at the tested source commit. The validation rebuild has separate provenance. F4 retains its CONDITIONAL PASS, resource investigation thresholds and monitoring triggers. B01, B02, B08 and B09 retain their dispositions. S4 requires separate authorization.
@@ -408,3 +412,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-03 | 58 | Owner supplied the final-cell screenshot and confirmed the exact unmarked Markdown. The original executable reproduced ink outside the grid in a separate genuinely overflowing control. Opening and pasting the unmarked five rows both fit on hosted Windows. Submitted a shared clip for table painting and interaction, with a retained framebuffer assertion. The unexpected intrinsic width on the physical desktop still requires retest. [Original exact-package frames](https://github.com/nxway/nxmd/actions/runs/47174752146) |
 | 2026-12-03 | 59 | Recorded the stabilized v0.3.0-alpha package, locked and native results, prior failed observations and the remaining physical table-width retest. F5 awaits owner desktop acceptance. |
 | 2026-12-04 | 60 | Recorded owner desktop PASS with minor limitations on the exact stabilized package and authorization for integration and prerelease publication. Added B10 and B11. |
+| 2026-12-04 | 61 | Closed F5 and the Foundation phase after both integration workflows passed and the public prerelease assets were downloaded and verified. S4 remains PLANNED. |
