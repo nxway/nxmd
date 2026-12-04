@@ -294,3 +294,57 @@ fn composition_commit_and_unreadable_note_leave_source_intact(cx: &mut TestAppCo
         .unwrap();
     assert_eq!(fs::read(f.root.join("東京.md")).unwrap(), [0xff]);
 }
+
+#[gpui::test]
+fn independent_selected_path_survives_reorder_and_source_undo(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let ed = f.view.update(cx, |s,w,cx| {
+        let i=s.navigate(s.document("right/A.md".into()),w,cx).unwrap().tab;
+        let ed=s.tabs[i].editor().unwrap().clone();
+        ed.update(cx, |e,cx| e.replace_range(0..0,"changed\r\n東京 ",cx));
+        ed
+    }).unwrap();
+    f.keys(cx,"ctrl-p");
+    f.keys(cx,"down");
+    fs::write(f.root.join("00.md"),"another").unwrap();
+    f.view.update(cx,|s,_,_|s.catalog.as_ref().unwrap().refresh()).unwrap();
+    f.until(cx,|s|s.quick_open.as_ref().unwrap().results.total==3);
+    f.view.update(cx,|s,_,_|{
+        let p=s.quick_open.as_ref().unwrap();
+        assert_eq!(p.results.paths[p.selected],Path::new("right/A.md"));
+        assert_eq!(p.selected,2);
+    }).unwrap();
+    f.keys(cx,"enter");
+    f.view.update(cx,|s,w,cx|{
+        assert_eq!(s.tabs.len(),1);
+        assert!(ed.read(cx).focus_handle(cx).is_focused(w));
+        assert_eq!(ed.read(cx).text(),"changed\r\n東京 right");
+    }).unwrap();
+    f.keys(cx,"ctrl-z");
+    f.view.update(cx,|_,_,cx|assert_eq!(ed.read(cx).text(),"right")).unwrap();
+}
+
+#[gpui::test]
+fn independent_multiline_clipboard_routes_by_focused_entity(cx: &mut TestAppContext) {
+    let f=Fixture::new(cx);
+    let ed=f.view.update(cx,|s,w,cx|{
+        let i=s.navigate(s.document("left/A.md".into()),w,cx).unwrap().tab;
+        s.tabs[i].editor().unwrap().clone()
+    }).unwrap();
+    let clip="Ö\r\nя\n東京";
+    f.keys(cx,"ctrl-p");
+    f.view.update(cx,|_,_,cx|cx.write_to_clipboard(ClipboardItem::new_string(clip.into()))).unwrap();
+    f.keys(cx,"ctrl-v");
+    f.view.update(cx,|s,_,cx|{
+        let p=s.quick_open.as_ref().unwrap();
+        assert_eq!(p.field.read(cx).text(),"Ö я 東京");
+        assert_eq!(ed.read(cx).text(),"left");
+        assert_eq!(s.tabs[0].generation,0);
+    }).unwrap();
+    f.keys(cx,"escape");
+    f.keys(cx,"ctrl-v");
+    f.view.update(cx,|s,_,cx|{
+        assert_eq!(ed.read(cx).text(),format!("{clip}left"));
+        assert_eq!(s.tabs[0].generation,1);
+    }).unwrap();
+}

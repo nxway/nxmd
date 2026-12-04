@@ -69,7 +69,7 @@ switch -Wildcard ($env:ACCEPT_MODE){
     $left=Join-Path $vault 'Left 東京/Notes/План.md'
     [IO.File]::WriteAllText($left,'external-file')
     Keys 'u'
-    Wait-ImageCondition {@(Get-ChildItem (Join-Path $config 'recovery-v1') -Filter draft.json -Recurse | ForEach-Object {(Get-Content $_ -Raw|ConvertFrom-Json).draft.text}) -ccontains 'u'} 'Dirty draft was not checkpointed'
+    Wait-ImageCondition {@(Get-ChildItem (Join-Path $config 'recovery-v1') -Filter draft.json -Recurse | ForEach-Object {(Get-Content $_ -Raw|ConvertFrom-Json).draft.text}) -ccontains 'Left 東京u'} 'Dirty draft was not checkpointed'
     $imagePath="$segment/Photos/素材/$imgName"
     Keys '^p';$null=Await-Frame $true $true
     Paste-Query 'photos/素材/long blue image STRASSE';$row=Await-Frame $true $true $true
@@ -77,7 +77,7 @@ switch -Wildcard ($env:ACCEPT_MODE){
     [NativeSmoke]::Click($mainWindow,$row[2],$row[1]);Active $imagePath
     Start-Sleep -Milliseconds 600
     $cap=Capture-Images 'opened-image.png';$cap.Dispose()
-    Pick 'left 東京/notes/план.md' 'Left 東京/Notes/План.md';Copy-Exact 'u'
+    Pick 'left 東京/notes/план.md' 'Left 東京/Notes/План.md';Copy-Exact 'Left 東京u'
     Keys '^z';Copy-Exact 'Left 東京'
     if ((Read-SmokeSnapshot $left) -cne 'external-file'){throw 'Conflict bytes changed'}
     $s=Read-SmokeSnapshot (Join-Path $config 'session.json') | ConvertFrom-Json
