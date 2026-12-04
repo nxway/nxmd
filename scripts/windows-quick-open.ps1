@@ -10,18 +10,16 @@ public static class QuickFrame {
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
     // Inspect the left edge of the centered card. Its two-pixel accent rail
     // identifies the selected row even if it contains entirely non-Latin text.
-    public static int[] Inspect(IntPtr h,int x0,int y0) {
+    public static int[] Inspect(Bitmap img,IntPtr h,int x0,int y0) {
         GetClientRect(h,out var r); double scale=GetDpiForWindow(h)/96.0;
         int left=(int)Math.Round(r.r/2.0-240*scale);
         int start=(int)Math.Round(r.b/2.0-190*scale),height=(int)Math.Round(380*scale);
-        using var img=new Bitmap(24,height);
-        using(var g=Graphics.FromImage(img))g.CopyFromScreen(x0+left-3,y0+start,0,0,img.Size);
         int best=0,mid=-1,edge=0;
 
         for(int x=0;x<11;x++){
             int length=0,border=0;
             for(int y=0;y<height;y++){
-                int color=img.GetPixel(x,y).ToArgb()&0xffffff;
+                int color=img.GetPixel(x0+left-3+x,y0+start+y).ToArgb()&0xffffff;
                 border=color==0x2c352e?border+1:0;edge=Math.Max(edge,border);
                 if(color==0xb3cfa2){
                     length++;
@@ -37,7 +35,19 @@ public static class QuickFrame {
 Wait-SmokeForeground $mainWindow
 $origin=[NativeSmoke]::ScreenPoint($mainWindow,0,0)
 function Keys([string]$value) { [Windows.Forms.SendKeys]::SendWait($value) }
-function Frame { return ,([QuickFrame]::Inspect($mainWindow,$origin[0],$origin[1])) }
+function Frame {
+    $bmp=Capture-Images ''
+    try { return ,([QuickFrame]::Inspect($bmp,$mainWindow,$origin[0],$origin[1])) }
+    finally { $bmp.Dispose() }
+}
+function Active-QuickPath {
+    $json=Read-SmokeSnapshot (Join-Path $config 'session.json')
+    if ($json) {
+        $session=$json | ConvertFrom-Json
+        if ($session.tabs.Count) {return $session.tabs[$session.active].Replace('\','/')}
+    }
+    return ''
+}
 function Await-Frame([bool]$panel,[bool]$selected,[bool]$compact=$false,[int]$seconds=15) {
     $timer=[Diagnostics.Stopwatch]::StartNew()
     do {
@@ -66,14 +76,14 @@ $null=Await-Frame $true $true $true 60
 # alone cannot prove that the rendered candidate was navigable.
 Keys '{DOWN}'
 Keys '{ENTER}'
-Wait-ImageCondition { (Active-ImagePath) -ceq 'Right café/Notes/План.md' } 'Quick Open failed to navigate to second duplicate'
+Wait-ImageCondition { (Active-QuickPath) -ceq 'Right café/Notes/План.md' } 'Quick Open failed to navigate to second duplicate'
 Keys '^p'
 $null=Await-Frame $true $true
 Paste-Query $needle
 $position=Await-Frame $true $true $true
 $shot=Capture-Images 'duplicate-results.png';$shot.Dispose()
 [NativeSmoke]::Click($mainWindow,$position[2],$position[1])
-Wait-ImageCondition { (Active-ImagePath) -ceq 'Left 東京/Notes/План.md' } 'Mouse did not open the first duplicate'
+Wait-ImageCondition { (Active-QuickPath) -ceq 'Left 東京/Notes/План.md' } 'Mouse did not open the first duplicate'
 $latencies=@()
 $cycles=@()
 $resources=@()
