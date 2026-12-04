@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-04 · Revision 64
+Updated: 2026-12-04 · Revision 65
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | ACTIVE · S4.1 independent PASS, owner desktop acceptance pending | F5 |
+| S4 | Sprint 4 — Search & Navigation | ACTIVE · S4.1 accepted, integration validation pending | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -281,7 +281,9 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 **S4.1 ACCEPTANCE.** Candidate `685ee7310b03a650550d838226896bd1c0202c32` passed the locked Linux suite and both Windows workflows. At 10,000 files, query-to-visible-result latency was 85.79 ms median and 102.09 ms p95 on hosted Windows. At submission, independent acceptance and owner merge authorization were pending. [Candidate evidence and manual checklist](docs/s4-quick-open.md)
 
-**Independent PASS · S4.1.** Exact candidate `685ee7310b03a650550d838226896bd1c0202c32` passed fresh keyboard, mouse, IME, dirty-tab, live-rename and sharing-denial controls. Repeated picker use plateaued over 80 cycles per process. A separate native thread-pool positive control identified the added worker in that run. Owner desktop acceptance and integration authorization are pending. [Independent evidence, limitations and checklist](docs/s4-quick-open-independent.md)
+**Independent PASS · S4.1.** Exact candidate `685ee7310b03a650550d838226896bd1c0202c32` passed fresh keyboard, mouse, IME, dirty-tab, live-rename and sharing-denial controls. Repeated picker use plateaued over 80 cycles per process. A separate native thread-pool positive control identified the added worker in that run. At independent review, owner desktop acceptance and integration authorization were pending. [Independent evidence, limitations and checklist](docs/s4-quick-open-independent.md)
+
+**Owner desktop acceptance · S4.1.** The owner accepted candidate `685ee7310b03a650550d838226896bd1c0202c32` after desktop testing and reported that the interface and observed search behavior were satisfactory. The owner authorized integration of the independently accepted history through `9b910dbbc96fc28d4859300f743ec414109dc134` into main. Closure requires the post-integration locked tests and both Windows workflows. S4.2 In-note Find requires separate authorization.
 
 Deliver in small independently accepted slices, with shared Stage 3 open/focus/navigation contract rather than a second document model or position mapper:
 
@@ -422,3 +424,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-04 | 62 | Owner authorized S4.1 Quick Open only after Foundation closure. |
 | 2026-12-04 | 63 | Submitted the Quick Open candidate for independent acceptance, with packaged Windows interaction, IME, catalog latency and resource measurements. |
 | 2026-12-04 | 64 | Recorded independent S4.1 PASS for the packaged candidate, including the original failed observer receipts and native resource controls. Returned the desktop and integration decisions to the owner. |
+| 2026-12-04 | 65 | Recorded owner desktop acceptance of the Quick Open interface and observed search behavior, and authorization to integrate S4.1. |
