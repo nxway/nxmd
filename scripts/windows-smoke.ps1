@@ -51,6 +51,15 @@ if ($QuickOpenFiles) {
         $base=[IO.Directory]::CreateDirectory((Join-Path $vault "$dir/Notes"))
         [IO.File]::WriteAllText((Join-Path $base.FullName 'План.md'), $dir)
     }
+    if ($env:ACCEPT_MODE -eq 'interactions') {
+        $segment='Long Unicode directory 東京 München '+('nested-'*3)
+        $imgDir=[IO.Directory]::CreateDirectory((Join-Path $vault "$segment/Photos/素材"))
+        $imgName='Long blue image Straße.png'
+        Add-Type -AssemblyName System.Drawing
+        $bmp=[Drawing.Bitmap]::new(90,60)
+        $g=[Drawing.Graphics]::FromImage($bmp)
+        try {$g.Clear([Drawing.Color]::Blue);$bmp.Save((Join-Path $imgDir.FullName $imgName),[Drawing.Imaging.ImageFormat]::Png)} finally {$g.Dispose();$bmp.Dispose()}
+    }
     for ($i=0; $i -lt $QuickOpenFiles-3; $i++) {
         $dir=[IO.Directory]::CreateDirectory((Join-Path $vault ('Group {0:D2}/東京' -f ($i%50))))
         $path=Join-Path $dir.FullName ('Meeting {0:D4}.md' -f [int][Math]::Floor($i/50))

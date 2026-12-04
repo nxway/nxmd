@@ -12,7 +12,7 @@ public static class QuickFrame {
     // identifies the selected row even if it contains entirely non-Latin text.
     public static int[] Inspect(Bitmap img,IntPtr h,int x0,int y0) {
         GetClientRect(h,out var r); double scale=GetDpiForWindow(h)/96.0;
-        int left=(int)Math.Round(r.r/2.0-240*scale);
+        int left=(int)Math.Round(r.r/2.0-Math.Min(480*scale,r.r-24*scale)/2);
         int start=(int)Math.Round(r.b/2.0-190*scale),height=(int)Math.Round(380*scale);
         int best=0,mid=-1,edge=0;
 
@@ -66,6 +66,10 @@ function Paste-Query([string]$query) {
 function Resources([int]$cycle) {
     $process.Refresh()
     [pscustomobject]@{cycle=$cycle; handles=$process.HandleCount;threads=$process.Threads.Count;private=$process.PrivateMemorySize64;working=$process.WorkingSet64}
+}
+if ($env:ACCEPT_MODE) {
+    . "$PSScriptRoot/acceptance/s41-independent.ps1"
+    return
 }
 $needle='пЛАн.md'
 Keys '^p'
