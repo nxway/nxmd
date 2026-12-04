@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-04 · Revision 65
+Updated: 2026-12-04 · Revision 66
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | ACTIVE · S4.1 accepted, integration validation pending | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 PLANNED, pending owner authorization | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -283,7 +283,11 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 **Independent PASS · S4.1.** Exact candidate `685ee7310b03a650550d838226896bd1c0202c32` passed fresh keyboard, mouse, IME, dirty-tab, live-rename and sharing-denial controls. Repeated picker use plateaued over 80 cycles per process. A separate native thread-pool positive control identified the added worker in that run. At independent review, owner desktop acceptance and integration authorization were pending. [Independent evidence, limitations and checklist](docs/s4-quick-open-independent.md)
 
-**Owner desktop acceptance · S4.1.** The owner accepted candidate `685ee7310b03a650550d838226896bd1c0202c32` after desktop testing and reported that the interface and observed search behavior were satisfactory. The owner authorized integration of the independently accepted history through `9b910dbbc96fc28d4859300f743ec414109dc134` into main. Closure requires the post-integration locked tests and both Windows workflows. S4.2 In-note Find requires separate authorization.
+**Owner desktop acceptance · S4.1.** The owner accepted candidate `685ee7310b03a650550d838226896bd1c0202c32` after desktop testing and reported that the interface and observed search behavior were satisfactory. The owner authorized integration of the independently accepted history through `9b910dbbc96fc28d4859300f743ec414109dc134` into main. The owner required post-integration locked tests and both Windows workflows before closure. S4.2 In-note Find requires separate authorization.
+
+**S4.1 DONE · 2026-12-04.** Main fast-forwarded from `1ad77a654a3bb5c2cf89dce70332efcfb53f27ce` to integration commit `dc93b5a8b6c0050ddfafb3bc55648f32abd5354b`. Its production sources, lockfile, tests and workflows match the accepted candidate. All 275 locked Linux tests passed. Windows x64 packaged Quick Open passed at 250, 1,000 and 10,000 files, and native Japanese IME passed. The separate dialog run verified the same integration SHA and executable SHA-256 `03668273fe98bbf99397bd8df9f005fbd8062c0696c20f93c7508fa991635580`. The desktop-tested candidate's executable has its own hash in the independent record. [Windows release validation](https://github.com/nxway/nxmd/actions/runs/47400111389/attempts/2) · [Native dialog validation](https://github.com/nxway/nxmd/actions/runs/47401688898) · [Integrated x64 artifact](https://github.com/nxway/nxmd/actions/runs/47400111389/artifacts/15877711627)
+
+On Windows attempt one, `acceptance_decode_then_revisit_same_position` failed at its pending image-decode task assertion. This assertion has a recorded pre-S4.1 failure. The focused Linux replay and unmodified Windows editor job passed on the integration SHA. The specific timing of the failed observation remains unresolved. [First Windows job](https://github.com/nxway/nxmd/actions/runs/47400111389/job/145275958913) · [Successful editor rerun](https://github.com/nxway/nxmd/actions/runs/47400111389/job/145286102962)
 
 Deliver in small independently accepted slices, with shared Stage 3 open/focus/navigation contract rather than a second document model or position mapper:
 
@@ -425,3 +429,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-04 | 63 | Submitted the Quick Open candidate for independent acceptance, with packaged Windows interaction, IME, catalog latency and resource measurements. |
 | 2026-12-04 | 64 | Recorded independent S4.1 PASS for the packaged candidate, including the original failed observer receipts and native resource controls. Returned the desktop and integration decisions to the owner. |
 | 2026-12-04 | 65 | Recorded owner desktop acceptance of the Quick Open interface and observed search behavior, and authorization to integrate S4.1. |
+| 2026-12-04 | 66 | Closed S4.1 after verified main integration, 275 locked Linux tests and both Windows workflows. Retained the initial failed image-task observation. S4.2 In-note Find remains PLANNED pending separate owner authorization. |
