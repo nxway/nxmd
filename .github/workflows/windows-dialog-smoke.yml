@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [interactions]
+        mode: [lifetimePool]
     runs-on: windows-latest
     timeout-minutes: 12
     steps:

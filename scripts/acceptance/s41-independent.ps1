@@ -32,6 +32,21 @@ public static class Independent {
  [DllImport("ntdll.dll")] static extern int NtQueryInformationThread(IntPtr t,int cls,out IntPtr addr,int len,IntPtr returned);
  [DllImport("psapi.dll",CharSet=CharSet.Unicode)] static extern uint GetMappedFileName(IntPtr process,IntPtr addr,StringBuilder file,uint sz);
  [DllImport("user32.dll")] public static extern uint GetGuiResources(IntPtr h,uint flag);
+ [UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate void Callback(IntPtr instance,IntPtr ctx,IntPtr work);
+ [DllImport("kernel32.dll")] static extern IntPtr CreateThreadpoolWork(Callback fn,IntPtr ctx,IntPtr env);
+ [DllImport("kernel32.dll")] static extern void SubmitThreadpoolWork(IntPtr work);
+ [DllImport("kernel32.dll")] static extern void WaitForThreadpoolWorkCallbacks(IntPtr work,bool cancel);
+ [DllImport("kernel32.dll")] static extern void CloseThreadpoolWork(IntPtr work);
+ [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+ [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+ public static string ReferenceWorker(){
+    string result=null;
+    Callback fn=(i,c,w)=>{result=Start(GetCurrentProcess(),GetCurrentThreadId());};
+    var work=CreateThreadpoolWork(fn,IntPtr.Zero,IntPtr.Zero);
+    if(work==IntPtr.Zero)throw new Exception("CreateThreadpoolWork failed");
+    try {SubmitThreadpoolWork(work);WaitForThreadpoolWorkCallbacks(work,false);}finally{CloseThreadpoolWork(work);GC.KeepAlive(fn);}
+    return result;
+ }
  public static string Start(IntPtr p,uint tid) {
     var t=OpenThread(0x40,false,tid); if(t==IntPtr.Zero)return "unavailable";
     try {IntPtr a; if(NtQueryInformationThread(t,9,out a,IntPtr.Size,IntPtr.Zero)!=0)return "unavailable";
@@ -88,6 +103,9 @@ switch -Wildcard ($env:ACCEPT_MODE){
     Log @{stage='interactions';tabs=$s.tabs;active=$s.active;external=(Read-SmokeSnapshot $left);initialNoteHash=(Get-FileHash $note).Hash}
  }
  'lifetime*' {
+    $ref=[Independent]::ReferenceWorker()
+    $nativeDll=$process.Modules | Where-Object ModuleName -eq 'ntdll.dll' | Select-Object -First 1
+    Log @{stage='reference';worker=$ref;nativeBase=$nativeDll.BaseAddress.ToInt64();version=$nativeDll.FileVersionInfo.FileVersion;driverBase=([Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object ModuleName -eq 'ntdll.dll' | Select-Object -First 1).BaseAddress.ToInt64()}
     $q='пЛАн.md';$timings=@()
     for($i=-2;$i -lt 80;$i++){
       Keys '^p';$null=Await-Frame $true $true
