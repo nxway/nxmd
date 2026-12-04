@@ -805,6 +805,9 @@ impl Default for Labels {
 }
 
 pub struct EditorState {
+    // Temporary inputs can be opened repeatedly without another window resize.
+    // Retire their registered window listeners with the input entity.
+    _window_subscriptions: [gpui::Subscription; 3],
     single_line: bool,
     focus_handle: FocusHandle,
     /// The whole document, newline-separated. Byte offsets index into this.
@@ -1197,24 +1200,22 @@ impl EditorState {
 
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
-        cx.observe_window_bounds(window, |editor, _, cx| editor.refresh_layout(cx))
-            .detach();
-        cx.on_focus(&focus_handle, window, |editor, window, cx| {
+        let bounds = cx.observe_window_bounds(window, |editor, _, cx| editor.refresh_layout(cx));
+        let focus = cx.on_focus(&focus_handle, window, |editor, window, cx| {
             if !editor.layout_current(window) {
                 editor.refresh_layout(cx);
             }
-        })
-        .detach();
-        cx.on_blur(&focus_handle, window, |editor, window, cx| {
+        });
+        let blur = cx.on_blur(&focus_handle, window, |editor, window, cx| {
             if !editor.layout_current(window) {
                 editor.refresh_layout(cx);
             }
             if editor.cancel_composition() {
                 cx.notify();
             }
-        })
-        .detach();
+        });
         Self {
+            _window_subscriptions: [bounds, focus, blur],
             focus_handle,
             single_line: false,
             content: String::new(),

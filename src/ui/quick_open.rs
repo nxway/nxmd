@@ -24,8 +24,12 @@ struct Matches {
     total: usize,
 }
 
+fn folded(text: &str) -> String {
+    unicase::UniCase::new(text).to_folded_case()
+}
+
 fn matches(snapshot: &Snapshot, query: &str) -> Matches {
-    let query = query.replace('\\', "/").to_lowercase();
+    let query = folded(&query.replace('\\', "/"));
     let mut best = BinaryHeap::with_capacity(LIMIT);
     let mut total = 0;
     for entry in snapshot
@@ -37,24 +41,20 @@ fn matches(snapshot: &Snapshot, query: &str) -> Matches {
         let rank = if query.is_empty() {
             0
         } else {
-            let name = entry
-                .path
-                .file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .to_lowercase();
+            let name = folded(&entry.path.file_name().unwrap_or_default().to_string_lossy());
             if name == query {
                 0
             } else if name.starts_with(&query) {
                 1
             } else if name.contains(&query) {
                 2
-            } else if entry
-                .path
-                .to_string_lossy()
-                .replace(std::path::MAIN_SEPARATOR, "/")
-                .to_lowercase()
-                .contains(&query)
+            } else if folded(
+                &entry
+                    .path
+                    .to_string_lossy()
+                    .replace(std::path::MAIN_SEPARATOR, "/"),
+            )
+            .contains(&query)
             {
                 3
             } else {

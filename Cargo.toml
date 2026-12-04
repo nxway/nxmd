@@ -12,9 +12,10 @@ license = "MIT"
 [features]
 navigation-tests = ["desktop", "gpui/test-support"]
 default = ["desktop"]
-desktop = ["dep:gpui", "dep:gpui_platform", "dep:zorite-editor"]
+desktop = ["dep:unicase", "dep:gpui", "dep:gpui_platform", "dep:zorite-editor"]
 
 [dependencies]
+unicase = { version = "2.9", optional = true }
 anyhow = "1"
 sha2 = "0.10"
 dunce = "1"

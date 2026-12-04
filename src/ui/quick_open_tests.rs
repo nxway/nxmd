@@ -52,6 +52,21 @@ fn ranking_is_bounded_and_independent_of_entry_order() {
     assert_eq!(matches(&snapshot, "").total, 105);
 }
 
+#[test]
+fn folds_expanded_and_contextual_unicode_forms() {
+    let mut snapshot = Snapshot::default();
+    snapshot.directories.insert(
+        PathBuf::new(),
+        Arc::new(vec![Entry {
+            directory: false,
+            path: "Straße/ΟΣ.md".into(),
+        }]),
+    );
+    for q in ["STRASSE/οσ", "ΟΣ", "ος", "οσ"] {
+        assert_eq!(matches(&snapshot, q).total, 1, "{q}");
+    }
+}
+
 struct Fixture {
     _temp: tempfile::TempDir,
     root: PathBuf,
@@ -216,6 +231,18 @@ fn catalog_updates_missing_targets_and_stale_vault_clicks(cx: &mut TestAppContex
             fs::write(other.join("renamed.md"), "unrelated").unwrap();
             s.install_vault(Vault::open(other).unwrap(), w, cx);
             s.show_quick_open(&QuickOpen, w, cx);
+        })
+        .unwrap();
+    f.until(cx, |s| {
+        s.quick_open
+            .as_ref()
+            .unwrap()
+            .results
+            .paths
+            .contains(&PathBuf::from("renamed.md"))
+    });
+    f.view
+        .update(cx, |s, w, cx| {
             s.accept_picker(old, "renamed.md".into(), w, cx);
             assert!(s.tabs.is_empty());
             assert!(s.quick_open.is_some());

@@ -107,6 +107,19 @@ Start-Sleep -Milliseconds 200
 Start-Sleep -Milliseconds 1200
 Check-ImeDisk $text 'cancelled'
 Assert-ImeSelection $text
+# The focused Quick Open field uses the same native composition service. Keep
+# the selected note as a sentinel and verify which input actually received か.
+[System.Windows.Forms.SendKeys]::SendWait('^p')
+Start-Sleep -Milliseconds 400
+Type-Ka
+Check-ImeDisk $text 'quickOpenPreedit'
+[ImeProbe]::Key(0x0d)
+Start-Sleep -Milliseconds 400
+Select-ImeFixture 'か'
+Check-ImeDisk $text 'quickOpenCommit'
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+Start-Sleep -Milliseconds 300
+Assert-ImeSelection $text
 # Exercise the race between the accepted close, the final IME result, and
 # the workspace checkpoint timer on several independently opened windows.
 foreach ($round in 1..6) {

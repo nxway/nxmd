@@ -13,7 +13,7 @@ Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. 
 | Shortcut | Action |
 |---|---|
 | Ctrl+O / Ctrl+N | Open a vault / create a note |
-| Ctrl+P | Quick Open a note or image by name or relative path |
+| Ctrl+P | Quick Open a note or image by name or relative path (S4.1 test build) |
 | Ctrl+S / Ctrl+W | Save / close the active tab |
 | Ctrl+Shift+R / F5 | Review recovery drafts / refresh the explorer |
 | Ctrl+Shift+L | Show or hide the sidebar |
