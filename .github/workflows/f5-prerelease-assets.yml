@@ -1,0 +1,30 @@
+name: Stage the accepted F5 prerelease assets
+on:
+  push:
+    branches: [operations/f5-prerelease-assets]
+    paths: ['.github/workflows/f5-prerelease-assets.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the tested archive and attach it to the authorized draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: nxway/nxmd
+        run: |
+          set -euo pipefail
+          archive=nxmd-v0.3.0-alpha-windows-x64.zip
+          draft=repos/nxway/nxmd/releases/469456533
+          gh api "$draft" | jq -e '.draft and .prerelease and .tag_name == "v0.3.0-alpha" and (.assets | length == 0)'
+          gh api repos/nxway/nxmd/actions/artifacts/15764447304/zip > "$archive"
+          echo "ba54cb4c4a83a0a218409a8f97d6d12f3f8127eb3947f7e4983df17a2fb0552b  $archive" > SHA256SUMS.txt
+          echo "7aef78eaa1f4e52d4c917e3e66b9d48282d105fdd534672e3fa6056b2f5bc1cd  nxmd.exe" >> SHA256SUMS.txt
+          unzip -p "$archive" nxmd.exe > nxmd.exe
+          sha256sum --check SHA256SUMS.txt
+          test "$(unzip -p "$archive" commit.txt | tr -d '\r\n')" = 5718e2fca9ba88a8e6fefe1c1227112b4ea768b6
+          gh release upload v0.3.0-alpha "$archive" SHA256SUMS.txt --repo nxway/nxmd
+          gh api "$draft" --jq '{draft,prerelease,assets:[.assets[]|{name,size,digest}]}'
