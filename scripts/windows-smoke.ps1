@@ -59,6 +59,17 @@ if ($FindKiB) {
     if($padding -gt 0){[void]$body.Append(('ordinary words. ' * [Math]::Ceiling($padding/16)).Substring(0,$padding))}
     $text=$intro+$body.ToString()+$end
 }
+if ($env:FIND_IA_CELL -in 'edge','narrow') {
+    $text = "Sentinel selection target.
+" + ("wrapped **ordinary** text. " * 120) + "**FindAlpha**
+" +
+        "<!-- table:grid cols=300,300,300 -->
+| left | middle | right |
+| --- | --- | --- |
+| one | two | FindAlpha |
+"
+    $text=$text.Replace("`n","`r`n").Replace("`r`r`n","`r`n")
+}
 if ($QuickOpenFiles) {
     # Two matching basenames, mixed scripts and repeated nested paths.
     foreach ($dir in 'Left 東京','Right café') {
