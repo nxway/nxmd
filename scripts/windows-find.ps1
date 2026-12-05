@@ -50,7 +50,7 @@ function Click-Control([int]$inset){
     [NativeSmoke]::Click($mainWindow,$p[0],$p[1])
 }
 function Res([int]$i){$process.Refresh();@{cycle=$i;handles=$process.HandleCount;threads=$process.Threads.Count;private=$process.PrivateMemorySize64;working=$process.WorkingSet64}}
-if($env:FIND_IA_CELL -in 'idle','cycles','edge','narrow','range','conflict','lifetime'){
+if($env:FIND_IA_CELL -in 'idle','cycles','edge','narrow','range','conflict','lifetime','marker'){
     . "$PSScriptRoot/s42-ia.ps1"
     return
 }

@@ -25,6 +25,13 @@ function Copy-Equals([string]$expected){
     [Windows.Forms.Clipboard]::SetText('sentinel-ia');Key '^c'
     Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq $expected } 'wrong focus, selection or clipboard bytes'
 }
+if($mode -eq 'marker'){
+    Key '^{HOME}';Key '^f';PasteFind '**';Start-Sleep -Milliseconds 500;Shot 'hidden'
+    [NativeSmoke]::Click($mainWindow,337,157);Key '^{HOME}';Key '{DOWN}';Key '{HOME}'
+    Start-Sleep -Milliseconds 500;Shot 'revealed'
+    if((Get-FileHash $note).Hash -cne $before){throw 'Source changed during projection switch'}
+    return
+}
 if($mode -in 'range','conflict','lifetime'){
     function Receipt([string]$m){$m | Add-Content (Join-Path $resultDir 'checks.txt')}
     function ActivePath {
@@ -47,7 +54,17 @@ if($mode -in 'range','conflict','lifetime'){
         Switch-Note 'Other.md';Key '^a';Copy-Equals 'Different tab.'
         Switch-Note 'Smoke.md';Key '^f';PasteFind 'FindAlpha';Ink 'any';Switch-Note 'Pic.png'
         Key '^f';Start-Sleep -Milliseconds 300;Shot 'image'
-        Switch-Note 'Smoke.md';Key '^a';Copy-Equals $text
+        Switch-Note 'Smoke.md';Key '^a';Copy-Equals $text;Key '^{HOME}'
+        Key '^f';PasteFind 'FindAlpha';Ink 'any'
+        [NativeSmoke]::RightClick($mainWindow,80,179)
+        Start-Sleep -Milliseconds 250;[NativeSmoke]::Click($mainWindow,120,232)
+        $dlg=Wait-Dialog;Wait-SmokeForeground $dlg
+        Wait-ImageCondition { [NativeSmoke]::GetDlgItem($dlg,1) -ne [IntPtr]::Zero } 'Missing move picker'
+        $moved=Join-Path $vault.FullName 'Moved.md';Select-Path $moved
+        Wait-ImageCondition { (ActivePath) -ceq 'Moved.md' -and (Test-Path $moved) } 'Move target was not installed'
+        if ((Test-Path $note) -or (Get-FileHash $moved).Hash -cne $before){throw 'Move changed bytes or left old path'}
+        $note=$moved
+        Key '^a';Copy-Equals $text;Key '^{HOME}';Receipt 'Actual move, exact source and focused editor clipboard'
         Key '^f';PasteFind 'FindAlpha';Ink 'any'
         $other=New-Item -ItemType Directory -Path (Join-Path $root 'OtherVault')
         [IO.File]::WriteAllText((Join-Path $other.FullName 'Other.md'),'New vault note')

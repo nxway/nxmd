@@ -77,6 +77,7 @@ if ($env:FIND_IA_CELL -in 'range','conflict','lifetime') {
     $img=[Drawing.Bitmap]::new(8,8)
     try { $img.Save((Join-Path $vault.FullName 'Pic.png'),[Drawing.Imaging.ImageFormat]::Png) } finally { $img.Dispose() }
 }
+if ($env:FIND_IA_CELL -eq 'marker') { $text="start`r`n**Formatted**`r`nend" }
 if ($QuickOpenFiles) {
     # Two matching basenames, mixed scripts and repeated nested paths.
     foreach ($dir in 'Left 東京','Right café') {
