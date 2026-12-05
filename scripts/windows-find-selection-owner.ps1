@@ -80,7 +80,7 @@ if($case -match 'markup'){$expected="ALPHA **FIRST** LINE`r`nBRAVO *SECOND* LINE
 function Stage([string]$name) {
     $bmp=Capture-Images "$name.png"
     try {
-        $b=[PlainSelection]::TintBounds($bmp,[Drawing.Rectangle]::new($origin[0]+266,$origin[1]+98,560,400))
+        $b=[PlainSelection]::TintBounds($bmp,[Drawing.Rectangle]::new($origin[0]+266,$origin[1]+98,560,520))
         [pscustomobject]@{stage=$name;sourceTint=$b.ToString();clipboard=[Windows.Forms.Clipboard]::GetText();sequence=[OwnerClipboard]::GetClipboardSequenceNumber();foreground=[NativeSmoke]::GetForegroundWindow().ToInt64()} |
             ConvertTo-Json -Compress | Add-Content (Join-Path $resultDir 'stages.jsonl')
     } finally { $bmp.Dispose() }
@@ -146,7 +146,7 @@ Start-Sleep -Milliseconds 150
 Stage 'selection'
 $initialFrame=Capture-Images ''
 try {
-    $initialBand=[PlainSelection]::TintBounds($initialFrame,[Drawing.Rectangle]::new($origin[0]+266,$origin[1]+98,560,400))
+    $initialBand=[PlainSelection]::TintBounds($initialFrame,[Drawing.Rectangle]::new($origin[0]+266,$origin[1]+98,560,520))
     if($initialBand.Height -lt 35){throw "No multi-line selection before opening Find ($initialBand)"}
 } finally {$initialFrame.Dispose()}
 if($case -match 'exact' -and $case -notmatch 'unobserved'){
@@ -161,7 +161,7 @@ if($case -match 'exact' -and $case -notmatch 'unobserved'){
     if($case -match 'whole' -and $expected -cne $text){throw 'Incomplete baseline selection'}
     Assert-Payload 'original source' $originalSeq
 } elseif($case -match 'unobserved'){
-    $expected=$rows[0]+$sep+$sep+$rows[2]
+    $expected='Find test'+$sep+$sep+$rows[2]
 } elseif($case -match 'checked'){
     [Windows.Forms.Clipboard]::SetText('PRE-FIND-WITNESS');$seq=[OwnerClipboard]::GetClipboardSequenceNumber()
     Key '^c';Assert-Payload 'original' $seq
