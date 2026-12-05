@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-05 · Revision 72
+Updated: 2026-12-05 · Revision 73
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 independent PASS, owner desktop testing pending | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 BLOCKED on S4.2-UA-01 after owner desktop testing | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,10 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.2 owner desktop acceptance · BLOCKED.** On physical Windows, candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` passed ordinary search, table visibility and scrolling, current source-only status, and editing with Find open and Undo. The earlier independent acceptance is recorded at `5d1b9ba838b58d771b86683a99e3b2f6980ef7f9`. IA-01 and IA-02 are closed.
+
+**S4.2-UA-01 · provisional P2 · OPEN, required before owner acceptance.** Select multiple lines, open Ctrl+F, search for `FindAlpha`, press Escape and immediately copy to Notepad. The owner observed the panel close, the selection disappear and the query paste. Source selection, keyboard focus and the previous clipboard contents on that desktop were unobserved. The authorized investigation compares forward and backward mouse and keyboard selections, typed and pasted queries, match navigation, focused input routing and exact clipboard bytes on the packaged candidate.
+
 **S4.2 final independent acceptance · PASS.** Corrected production candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` is ready for owner desktop testing and separate integration authorization. The owner accepted the independent IA-01 evidence and clarified the IA-02 closure contract after retest record `d678121ebd33b4457ddfc1b2fdfc119fbc48c180`. The two findings are closed. Earlier blocked and withheld entries below record prior decisions. [Final verdict, retained historical assertion and focused verification](docs/s4-in-note-find-corrective-retest.md)
 
 - **S4.2-IA-01 · CLOSED.** The independently tested Windows package painted all 80 pixels of the fitting final-column match with both Enter and Shift+Enter. The fully readable control also measured 80 pixels. [Windows retest](https://github.com/nxway/nxmd/actions/runs/47539452901)
@@ -342,6 +346,7 @@ The roadmap is the single planning authority; it is not an exhaustive bug tracke
 | B09 | P3 · Build the vendored editor demo with `cargo test --locked --no-run -p zorite-editor --example demo` on Linux. Both `08a4182` and `d33f638` fail with unresolved import `os_spellcheck` at `vendor/zorite-editor/examples/demo.rs:16`. | Upstream example build debt. The application and editor library, binary and integration targets passed all 263 locked Linux tests. A future demo fix should pass that exact command. |
 | B10 | P3 · On the accepted Windows package from `5718e2f`, sustained rapid input can briefly move the caret beyond the following viewport before it catches up. | Nonblocking owner observation. Monitor on physical desktops. |
 | B11 | Enhancement · Open Vault rejects any ancestor of the portable data directory, including its drive root when applicable. | Evaluate protected-subtree exclusion only after separate design and containment validation. The current safety rule stays in force. |
+| B12 | Enhancement · Temporarily reveal the active hidden Markdown delimiter when stepping through Find results. | Future UX design. Current source-only behavior passed owner testing. |
 
 For each new issue, record ID, observed behavior, severity, reproduction/evidence, affected SHA, impacted milestone, decision and acceptance test. Do not mark an old finding fixed merely because code changed. Reverify current code before scheduling.
 
@@ -454,3 +459,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-05 | 70 | Recorded targeted correction authorization and exact-package verification for both S4.2 findings. S4.2 remains BLOCKED pending fresh independent acceptance. |
 | 2026-12-05 | 71 | Recorded the independent corrective retest and its historical receipt assertion discrepancy. Both findings remain open for owner disposition. |
 | 2026-12-05 | 72 | Recorded the owner’s historical-assertion disposition and final S4.2 independent PASS. Both findings closed. Desktop acceptance and integration authorization remain pending. |
+| 2026-12-05 | 73 | Recorded the physical Windows desktop acceptance failure on S4.2-UA-01 and the hidden-delimiter UX backlog request. S4.2 is blocked pending focused investigation and owner acceptance. |
