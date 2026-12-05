@@ -86,10 +86,16 @@ function Stage([string]$name) {
     } finally { $bmp.Dispose() }
 }
 function Assert-Payload([string]$stage,[uint32]$seq) {
-    $seen=[Windows.Forms.Clipboard]::GetText()
     $until=[DateTime]::UtcNow.AddSeconds(3)
-    while([OwnerClipboard]::GetClipboardSequenceNumber() -eq $seq -and [DateTime]::UtcNow -lt $until){Start-Sleep -Milliseconds 20}
-    $seen=[Windows.Forms.Clipboard]::GetText()
+    $seen=$null
+    do {
+        if([OwnerClipboard]::GetClipboardSequenceNumber() -ne $seq){
+            try { $seen=[Windows.Forms.Clipboard]::GetText(); break }
+            catch { $_.Exception.Message | Add-Content (Join-Path $resultDir 'clipboard-observer.txt') }
+        }
+        Start-Sleep -Milliseconds 20
+    } while([DateTime]::UtcNow -lt $until)
+    if($null -eq $seen){$seen=[Windows.Forms.Clipboard]::GetText()}
     $bytes=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($seen))
     "stage=$stage from=$seq to=$([OwnerClipboard]::GetClipboardSequenceNumber()) utf16le=$bytes" | Add-Content (Join-Path $resultDir 'copies.txt')
     if($seen -cne $expected -or [OwnerClipboard]::GetClipboardSequenceNumber() -eq $seq){throw "$stage expected new exact clipboard [$expected] got [$seen]"}
@@ -191,8 +197,8 @@ if($case -match 'packet'){
     if($case -match 'checked|exact' -and $case -notmatch 'unobserved|original'){Stage 'escaped'}
     Key '^c'
 }
-Stage 'copied'
 Assert-Payload 'after Escape' $seq
+Stage 'copied'
 if((Get-FileHash $note).Hash -cne $before){throw 'Search changed source bytes'}
 if($case -match 'notepad'){Observe-Notepad}
 "PASS $case; source SHA256=$before" | Set-Content (Join-Path $resultDir 'pass.txt')
