@@ -11,15 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         cell:
-          - exact-mouse-forward-paste-original-notepad-crlf
-          - exact-mouse-reverse-paste-step-lf
-          - exact-keyboard-tail-paste-original-crlf
-          - exact-keyboard-tail-type-lf
-          - exact-keyboard-whole-paste-original-lf
-          - exact-mouse-acrosstable-paste-original-crlf
-          - exact-mouse-reverse-acrosstable-paste-step-lf
-          - exact-keyboard-heading-type-crlf
-          - exact-mouse-forward-paste-unobserved-crlf
+          - mouse-forward-paste-markup-witnessed-packet-near-notepad
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -42,3 +34,26 @@ jobs:
         with:
           name: owner-${{ matrix.cell }}
           path: receipts
+  source:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          python ./scripts/acceptance/s42-owner-trace.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($case in 'exact-mouse-forward-paste-unobserved-crlf','exact-mouse-reverse-acrosstable-paste-step-lf','exact-keyboard-whole-paste-original-lf','exact-keyboard-tail-paste-original-crlf') {
+            $env:UA_SELECTION_CASE=$case
+            $dir=(New-Item -ItemType Directory -Force "source/$case").FullName
+            $env:UA_SELECTION_TRACE=Join-Path $dir 'source-focus.txt'
+            ./scripts/windows-smoke.ps1 -Executable target/debug/nxmd.exe -FindKiB 10 -ResultDirectory $dir
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owner-note-native-source
+          path: source

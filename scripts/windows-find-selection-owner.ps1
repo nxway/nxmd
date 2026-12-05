@@ -149,7 +149,16 @@ try {
     $initialBand=[PlainSelection]::TintBounds($initialFrame,[Drawing.Rectangle]::new($origin[0]+266,$origin[1]+98,560,520))
     if($initialBand.Height -lt 35){throw "No multi-line selection before opening Find ($initialBand)"}
 } finally {$initialFrame.Dispose()}
-if($case -match 'exact' -and $case -notmatch 'unobserved'){
+if($case -match 'witnessed'){
+    [Windows.Forms.Clipboard]::SetText('SOURCE SELECTION WITNESS')
+    $baselineSeq=[OwnerClipboard]::GetClipboardSequenceNumber()
+    Key '^c'
+    Wait-ImageCondition { [OwnerClipboard]::GetClipboardSequenceNumber() -ne $baselineSeq } 'Initial formatted drag did not copy'
+    $actual=[Windows.Forms.Clipboard]::GetText()
+    if ($actual -cne $expected.Substring(0,$expected.Length-1)){throw "Prior one-character endpoint discrepancy not reproduced: [$actual]"}
+    $expected=$actual
+    Assert-Payload 'initial formatted drag' $baselineSeq
+} elseif($case -match 'exact' -and $case -notmatch 'unobserved'){
     [Windows.Forms.Clipboard]::SetText('SOURCE SELECTION WITNESS')
     $originalSeq=[OwnerClipboard]::GetClipboardSequenceNumber()
     Key '^c'
