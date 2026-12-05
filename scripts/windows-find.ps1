@@ -50,6 +50,10 @@ function Click-Control([int]$inset){
     [NativeSmoke]::Click($mainWindow,$p[0],$p[1])
 }
 function Res([int]$i){$process.Refresh();@{cycle=$i;handles=$process.HandleCount;threads=$process.Threads.Count;private=$process.PrivateMemorySize64;working=$process.WorkingSet64}}
+if ($env:UA_SELECTION_CASE) {
+    . "$PSScriptRoot/windows-find-selection-owner.ps1"
+    return
+}
 if ($FindReveal) {
     . "$PSScriptRoot/windows-find-reveal.ps1"
     return

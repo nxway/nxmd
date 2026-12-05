@@ -60,6 +60,11 @@ if ($FindKiB) {
     if($padding -gt 0){[void]$body.Append(('ordinary words. ' * [Math]::Ceiling($padding/16)).Substring(0,$padding))}
     $text=$intro+$body.ToString()+$end
 }
+if ($env:UA_SELECTION_CASE) {
+    $rows = @('ALPHA FIRST LINE','BRAVO SECOND LINE','CHARLIE THIRD LINE')
+    if ($env:UA_SELECTION_CASE -match 'far') { $rows += @(1..85 | ForEach-Object { "ordinary paragraph $_" }) }
+    $text = ($rows + @('FindAlpha near one','separate line','FindAlpha again','last unselected line')) -join "`r`n"
+}
 if ($FindReveal -eq 'table') {
     $text=@('First FindAlpha here.', '', '<!-- table:grid cols=300,300,300 -->', '| left | middle | right |', '| --- | --- | --- |', '| one | two | FindAlpha |', '') -join "`r`n"
 } elseif ($FindReveal -eq 'marker') {
