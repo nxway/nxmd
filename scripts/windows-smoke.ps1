@@ -66,6 +66,14 @@ if ($env:UA_SELECTION_CASE) {
     if ($env:UA_SELECTION_CASE -match 'far') { $rows += @(1..85 | ForEach-Object { "ordinary paragraph $_" }) }
     $text = ($rows + @('FindAlpha near one','separate line','FindAlpha again','last unselected line')) -join "`r`n"
 }
+if ($env:UA_SELECTION_CASE -match 'exact') {
+    $rows=@('# Find test','','First FindAlpha here.','','<!-- table:grid cols=300,300,300 -->',
+        '| left | middle | right |','| --- | --- | --- |','| one | two | FindAlpha |',
+        '','start','','**Formatted**','','end','','Straße STRASSE strasse','','Привет, мир!',
+        ('ПРИВЕТ, МИР!' + '  '),'','**')
+    $sep=if($env:UA_SELECTION_CASE -match '-crlf'){"`r`n"}else{"`n"}
+    $text=$rows -join $sep
+}
 if ($FindReveal -eq 'table') {
     $text=@('First FindAlpha here.', '', '<!-- table:grid cols=300,300,300 -->', '| left | middle | right |', '| --- | --- | --- |', '| one | two | FindAlpha |', '') -join "`r`n"
 } elseif ($FindReveal -eq 'marker') {

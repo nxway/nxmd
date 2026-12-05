@@ -1,4 +1,4 @@
-name: Adjacent Escape and Copy with formatted multiline selection
+name: Replay physical desktop Find note and its multiline source ranges
 on: push
 permissions:
   contents: read
@@ -11,10 +11,15 @@ jobs:
       fail-fast: false
       matrix:
         cell:
-          - mouse-forward-paste-original-near-packet-markup-notepad
-          - keyboard-reverse-type-original-far-packet-markup
-          - mouse-reverse-type-original-near-packet-markup
-          - keyboard-forward-paste-original-far-packet-markup
+          - exact-mouse-forward-paste-original-notepad-crlf
+          - exact-mouse-reverse-paste-step-lf
+          - exact-keyboard-tail-paste-original-crlf
+          - exact-keyboard-tail-type-lf
+          - exact-keyboard-whole-paste-original-lf
+          - exact-mouse-acrosstable-paste-original-crlf
+          - exact-mouse-reverse-acrosstable-paste-step-lf
+          - exact-keyboard-heading-type-crlf
+          - exact-mouse-forward-paste-unobserved-crlf
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

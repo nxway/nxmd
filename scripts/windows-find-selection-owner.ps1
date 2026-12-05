@@ -108,7 +108,26 @@ function Observe-Notepad {
     } finally { if(!$np.HasExited){$null=$np.CloseMainWindow()} }
 }
 Key '^{HOME}';Start-Sleep -Milliseconds 220
-if($case -match 'mouse'){
+if($case -match 'exact'){
+    if($case -match 'mouse'){
+        $bmp=Capture-Images 'before-drag.png'
+        try {
+            $lines=[PlainSelection]::Ink($bmp,[Drawing.Rectangle]::new($origin[0]+300,$origin[1]+100,245,485))
+        } finally {$bmp.Dispose()}
+        $lines | Out-String | Set-Content (Join-Path $resultDir 'rows.txt')
+        $last=if($case -match 'acrosstable'){$lines.Count-1}else{1}
+        $a=[Drawing.Point]::new($lines[0].Left+3,$lines[0].Top+[int]($lines[0].Height/2))
+        $b=[Drawing.Point]::new($lines[$last].Right+4,$lines[$last].Top+[int]($lines[$last].Height/2))
+        "rows=$($lines.Count) from=$a to=$b" | Set-Content (Join-Path $resultDir 'endpoints.txt')
+        if($inverse){[PlainSelection]::Drag($b,$a)}else{[PlainSelection]::Drag($a,$b)}
+    } elseif($case -match 'tail'){
+        Key '^{END}';Key '+{UP 4}';Key '+{HOME}'
+    } elseif($case -match 'whole'){
+        Key '^+{END}'
+    } else {
+        Key '+{DOWN 2}';Key '+{END}'
+    }
+} elseif($case -match 'mouse'){
     $bmp=Capture-Images 'before-drag.png'
     try {
         $rows=[PlainSelection]::Ink($bmp,[Drawing.Rectangle]::new($origin[0]+267,$origin[1]+100,545,260))
@@ -130,7 +149,20 @@ try {
     $initialBand=[PlainSelection]::TintBounds($initialFrame,[Drawing.Rectangle]::new($origin[0]+266,$origin[1]+98,560,400))
     if($initialBand.Height -lt 35){throw "No multi-line selection before opening Find ($initialBand)"}
 } finally {$initialFrame.Dispose()}
-if($case -match 'checked'){
+if($case -match 'exact' -and $case -notmatch 'unobserved'){
+    [Windows.Forms.Clipboard]::SetText('SOURCE SELECTION WITNESS')
+    $originalSeq=[OwnerClipboard]::GetClipboardSequenceNumber()
+    Key '^c'
+    Wait-ImageCondition { [OwnerClipboard]::GetClipboardSequenceNumber() -ne $originalSeq } 'Initial source selection did not copy'
+    $expected=[Windows.Forms.Clipboard]::GetText()
+    if (!$expected.Contains("`n") -or !$text.Contains($expected) -or $expected -ceq $text -and $case -notmatch 'whole'){throw "Initial copy was not a contiguous intended multiline source slice [$expected]"}
+    if($case -match 'acrosstable' -and !$expected.Contains('| --- | --- | --- |')){throw 'Selection did not cross the table'}
+    if($case -match 'tail' -and !$expected.Contains('Привет')){throw 'Missing Cyrillic in baseline selection'}
+    if($case -match 'whole' -and $expected -cne $text){throw 'Incomplete baseline selection'}
+    Assert-Payload 'original source' $originalSeq
+} elseif($case -match 'unobserved'){
+    $expected=$rows[0]+$sep+$sep+$rows[2]
+} elseif($case -match 'checked'){
     [Windows.Forms.Clipboard]::SetText('PRE-FIND-WITNESS');$seq=[OwnerClipboard]::GetClipboardSequenceNumber()
     Key '^c';Assert-Payload 'original' $seq
 }
@@ -147,7 +179,7 @@ if($case -match 'packet'){
     [OwnerKeys]::EscapeCopy()
 } else {
     Key '{ESC}'
-    if($case -match 'checked'){Stage 'escaped'}
+    if($case -match 'checked|exact' -and $case -notmatch 'unobserved|original'){Stage 'escaped'}
     Key '^c'
 }
 Stage 'copied'
