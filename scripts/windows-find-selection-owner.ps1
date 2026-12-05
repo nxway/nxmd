@@ -97,8 +97,9 @@ if($case -match 'mouse'){
         $rows=[PlainSelection]::Ink($bmp,[Drawing.Rectangle]::new($origin[0]+267,$origin[1]+100,545,260))
     } finally {$bmp.Dispose()}
     if($rows.Count -lt 3){throw "Missing selectable rows: $rows"}
-    $a=[Drawing.Point]::new($rows[0].Left-1,$rows[0].Top+[int]($rows[0].Height/2))
+    $a=[Drawing.Point]::new($rows[0].Left+2,$rows[0].Top+[int]($rows[0].Height/2))
     $b=[Drawing.Point]::new($rows[1].Right+4,$rows[1].Top+[int]($rows[1].Height/2))
+    "first=$($rows[0]) second=$($rows[1]) from=$a to=$b" | Set-Content (Join-Path $resultDir 'endpoints.txt')
     if($inverse){[PlainSelection]::Drag($b,$a)}else{[PlainSelection]::Drag($a,$b)}
 } elseif($inverse) {
     Key '{DOWN}';Key '{END}';Key '^+{HOME}'
@@ -107,6 +108,11 @@ if($case -match 'mouse'){
 }
 Start-Sleep -Milliseconds 150
 Stage 'selection'
+$initialFrame=Capture-Images ''
+try {
+    $initialBand=[PlainSelection]::TintBounds($initialFrame,[Drawing.Rectangle]::new($origin[0]+266,$origin[1]+98,560,400))
+    if($initialBand.Height -lt 35){throw "No multi-line selection before opening Find ($initialBand)"}
+} finally {$initialFrame.Dispose()}
 if($case -match 'checked'){
     [Windows.Forms.Clipboard]::SetText('PRE-FIND-WITNESS');$seq=[OwnerClipboard]::GetClipboardSequenceNumber()
     Key '^c';Assert-Payload 'original' $seq
