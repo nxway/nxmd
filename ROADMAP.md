@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-05 · Revision 69
+Updated: 2026-12-05 · Revision 70
 
 **Your notes. Your files. Your machine.**
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.2 BLOCKED · correction submitted for fresh independent retest.** The owner authorized correction of S4.2-IA-01 and S4.2-IA-02 only. Both failures reproduced on the rejected package before implementation. Corrected candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` passed 287 locked Linux tests, Windows release validation and separate native dialogs. In the packaged 900 × 680 fixture, forward and reverse Find painted all 80 px of the final-column word. The hidden → visible → hidden sequence updated both label and ink without editing the note. Both findings stay open for independent retest. The prior 100 KiB plateau, unattributed +8 step, F4 threshold and unresolved historical image observation remain recorded. [Correction, hashes, screenshots and owner checklist](docs/s4-in-note-find.md#correction-submission--s42-ia-01-and-s42-ia-02) · [Windows](https://github.com/nxway/nxmd/actions/runs/47535078918) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/47535879622)
+
 **S4.2 BLOCKED · independent FAIL · 2026-12-05.** Candidate `f89c4feff06779b5c3097eb23c5cafec40d33ae6`, submission record `a015255f333347dd0ce0057309984cc45952ee91`. Fitting ordinary table matches can remain unreadable after a successful reveal. The source-only label can also contradict current painted markup. Both reproduced in GPUI and the exact shipping-candidate Windows executable. The locked suite passed 283 tests. Correction and fresh independent retest precede desktop acceptance and integration. [Independent evidence, measurements and retest checklist](docs/s4-in-note-find-independent.md)
 
 - **S4.2-IA-01 · P1 · OPEN.** In a three-column table with 300 px columns, navigate to the last-column `FindAlpha`. The panel shows 2 / 2 with one painted pixel across, versus 80 across for the readable word. Verify the fitting match's painted extent with forward and reverse navigation. [Original Windows frames](https://github.com/nxway/nxmd/actions/runs/47527379993/artifacts/15935418148)
@@ -442,3 +444,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-05 | 67 | Recorded S4.2 In-note Find authorization from accepted main `5cf243c` before implementation. |
 | 2026-12-05 | 68 | Submitted In-note Find `f89c4fef` for independent acceptance. Recorded exact-package native controls, quantitative results, the first Escape failure and its regression. S4.1 remains DONE and S4.3 awaits separate authorization. |
 | 2026-12-05 | 69 | Recorded S4.2 independent FAIL on the exact packaged candidate. Opened S4.2-IA-01 and S4.2-IA-02 and retained the control results, resource assessment and historical failed receipts. |
+| 2026-12-05 | 70 | Recorded targeted correction authorization and exact-package verification for both S4.2 findings. S4.2 remains BLOCKED pending fresh independent acceptance. |
