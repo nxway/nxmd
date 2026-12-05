@@ -1,0 +1,11 @@
+[package]
+name="find-measurement"
+version="0.0.0"
+edition="2024"
+[dependencies]
+unicode-segmentation="=1.13.3"
+unicase="=2.10.0"
+[lib]
+path="bench.rs"
+
+[workspace]

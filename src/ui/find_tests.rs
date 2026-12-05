@@ -461,3 +461,153 @@ fn query_preedit_cancel_reload_and_image_tab(cx: &mut TestAppContext) {
         disk.as_bytes()
     );
 }
+
+fn ia_bands(f: &Fixture, cx: &mut TestAppContext) -> Vec<(f64, f64, f64, f64)> {
+    f.view
+        .update(cx, |s, w, _| {
+            let color = gpui::Background::from(rgba(0xd8ad5ba8));
+            let viewport = s.document_scroll.bounds().scale(w.scale_factor());
+            w.painted_quads()
+                .iter()
+                .filter(|q| q.background == color && q.bounds.intersects(&viewport))
+                .map(|q| {
+                    (
+                        q.bounds.left().into(),
+                        q.bounds.top().into(),
+                        q.bounds.size.width.into(),
+                        q.bounds.size.height.into(),
+                    )
+                })
+                .collect()
+        })
+        .unwrap()
+}
+#[gpui::test]
+fn ia_horizontal_readability(cx: &mut TestAppContext) {
+    let source = "start\n<!-- table:grid cols=300,300,300 -->\n| left | middle | right |\n| --- | --- | --- |\n| one | two | FindAlpha |\n";
+    let f = Fixture::new(cx, source);
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "FindAlpha");
+    let status = f.settled(cx);
+    let bands = ia_bands(&f, cx);
+    println!("far column status={status:?}, highlight bounds={bands:?}");
+    assert_eq!(status, JumpStatus::Visible);
+    // Compare with the identical word in the first column. Both fit easily in the viewport.
+    f.view
+        .update(cx, |_, _, cx| {
+            f.doc.update(cx, |e, cx| {
+                e.set_text(
+                    source.replace("| one | two | FindAlpha |", "| FindAlpha | two | one |"),
+                    cx,
+                )
+            })
+        })
+        .unwrap();
+    f.keys(cx, "enter");
+    let near = f.settled(cx);
+    let left = ia_bands(&f, cx);
+    println!("near column status={near:?}, bounds={left:?}");
+    let w = |bs: &Vec<(f64, f64, f64, f64)>| bs.iter().map(|b| b.2).sum::<f64>();
+    assert!(
+        w(&left) > 20. && w(&bands) >= w(&left) - 1.,
+        "a reachable word should be readable after navigation"
+    );
+}
+#[gpui::test]
+fn ia_hidden_widget_and_ordinary_rows(cx: &mut TestAppContext) {
+    let f = Fixture::new(
+        cx,
+        "start\n![](hidden-image-address.png)\n\n**Formatted**\nend",
+    );
+    f.keys(cx, "ctrl-f");
+    for q in ["Formatted", "**", "hidden-image-address.png"] {
+        f.paste(cx, q);
+        let status = f.settled(cx);
+        let bands = ia_bands(&f, cx);
+        println!("query={q} status={status:?} bands={bands:?}");
+    }
+}
+#[gpui::test]
+fn ia_far_plain_and_wrapped(cx: &mut TestAppContext) {
+    let src = format!(
+        "Top IA\n{}\n{}Deep IA\n{}\nBottom IA",
+        "paragraph for vertical travel\n".repeat(900),
+        "a wrapped phrase ".repeat(600),
+        "more paragraphs\n".repeat(800)
+    );
+    let f = Fixture::new(cx, &src);
+    f.keys(cx, "ctrl-f");
+    for q in ["Bottom IA", "Top IA", "Deep IA", "Bottom IA", "Deep IA"] {
+        f.paste(cx, q);
+        let status = f.settled(cx);
+        let bands = ia_bands(&f, cx);
+        println!("travel q={q} status={status:?} bands={bands:?}");
+        assert_eq!(status, JumpStatus::Visible);
+        assert!(!bands.is_empty());
+    }
+}
+#[gpui::test]
+fn ia_change_marker_projection(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx, "start\n**Formatted**\nend");
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "**");
+    assert_eq!(f.settled(cx), JumpStatus::Unavailable);
+    for off in [6, 7, 8, 9, 16, 17] {
+        f.view
+            .update(cx, |_, w, cx| {
+                f.doc.update(cx, |e, cx| {
+                    e.focus(w, cx);
+                    assert!(e.place_source_caret(off, cx));
+                })
+            })
+            .unwrap();
+        f.draw(cx);
+        f.draw(cx);
+        let b = ia_bands(&f, cx);
+        let r = f.settled(cx);
+        println!("after caret {off} status={r:?} painted={b:?}");
+        assert!(
+            b.is_empty() || r != JumpStatus::Unavailable,
+            "A painted active range is labeled source only"
+        );
+    }
+}
+#[gpui::test]
+fn ia_cancel_lifetimes(cx: &mut TestAppContext) {
+    use std::sync::{Arc, atomic::Ordering};
+    let text = "Longish 東京 line for background scans.\n".repeat(2200);
+    let f = Fixture::new(cx, &text);
+    f.keys(cx, "ctrl-f");
+    let (a, b, field, snap, new_snap) = f
+        .view
+        .update(cx, |s, w, cx| {
+            let query = s.find.as_ref().unwrap().field.clone();
+            query.update(cx, |q, cx| q.replace_range(0..0, "東京", cx));
+            s.sync_find(cx);
+            let p = s.find.as_ref().unwrap();
+            let a = p.scan.as_ref().unwrap().cancelled.clone();
+            let snap = Arc::downgrade(&p.snapshot.as_ref().unwrap().1);
+            f.doc.update(cx, |e, cx| e.replace_range(0..0, "A", cx));
+            s.sync_find(cx);
+            assert!(a.load(Ordering::Relaxed));
+            let p = s.find.as_ref().unwrap();
+            let b = p.scan.as_ref().unwrap().cancelled.clone();
+            let new_snap = Arc::downgrade(&p.snapshot.as_ref().unwrap().1);
+            let field = query.downgrade();
+            s.close_find(w, cx);
+            assert!(b.load(Ordering::Relaxed));
+            (a, b, field, snap, new_snap)
+        })
+        .unwrap();
+    cx.run_until_parked();
+    f.draw(cx);
+    assert!(a.load(Ordering::Relaxed) && b.load(Ordering::Relaxed));
+    assert!(field.upgrade().is_none() && snap.upgrade().is_none() && new_snap.upgrade().is_none());
+    f.view
+        .update(cx, |s, _, cx| {
+            assert!(s.navigation.is_none() && s.find.is_none());
+            assert_eq!(f.doc.read(cx).committed_text(), format!("A{text}"));
+            assert_eq!(s.tabs[s.active].generation, 1);
+        })
+        .unwrap();
+}
