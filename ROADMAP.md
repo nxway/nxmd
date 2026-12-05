@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-05 · Revision 73
+Updated: 2026-12-05 · Revision 74
 
 **Your notes. Your files. Your machine.**
 
@@ -281,6 +281,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 **S4.2-UA-01 · provisional P2 · OPEN, required before owner acceptance.** Select multiple lines, open Ctrl+F, search for `FindAlpha`, press Escape and immediately copy to Notepad. The owner observed the panel close, the selection disappear and the query paste. Source selection, keyboard focus and the previous clipboard contents on that desktop were unobserved. The authorized investigation compares forward and backward mouse and keyboard selections, typed and pasted queries, match navigation, focused input routing and exact clipboard bytes on the packaged candidate.
 
+**UA-01 investigation · NOT REPRODUCED with an established selection.** On the exact `f3b778d` package, all nine supplied-note replays and eight plain controls copied the original source after Escape. On the supplied excerpt, Notepad saved the exact multiline CRLF selection. A separate native trace retained the range, direction and revision and showed Copy reaching the refocused note. One earlier boundary drag had already failed to select text before Find and left the pasted query unchanged on the clipboard. The cause on the physical desktop is unresolved. S4.2-UA-01 remains OPEN pending owner disposition. [Investigation and failed controls](docs/s4-find-owner-selection.md) · [Exact-package owner fixture](https://github.com/nxway/nxmd/actions/runs/47548841018)
+
 **S4.2 final independent acceptance · PASS.** Corrected production candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` is ready for owner desktop testing and separate integration authorization. The owner accepted the independent IA-01 evidence and clarified the IA-02 closure contract after retest record `d678121ebd33b4457ddfc1b2fdfc119fbc48c180`. The two findings are closed. Earlier blocked and withheld entries below record prior decisions. [Final verdict, retained historical assertion and focused verification](docs/s4-in-note-find-corrective-retest.md)
 
 - **S4.2-IA-01 · CLOSED.** The independently tested Windows package painted all 80 pixels of the fitting final-column match with both Enter and Shift+Enter. The fully readable control also measured 80 pixels. [Windows retest](https://github.com/nxway/nxmd/actions/runs/47539452901)
@@ -460,3 +462,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-05 | 71 | Recorded the independent corrective retest and its historical receipt assertion discrepancy. Both findings remain open for owner disposition. |
 | 2026-12-05 | 72 | Recorded the owner’s historical-assertion disposition and final S4.2 independent PASS. Both findings closed. Desktop acceptance and integration authorization remain pending. |
 | 2026-12-05 | 73 | Recorded the physical Windows desktop acceptance failure on S4.2-UA-01 and the hidden-delimiter UX backlog request. S4.2 is blocked pending focused investigation and owner acceptance. |
+| 2026-12-05 | 74 | Recorded the supplied-note Windows replays, native source/focus traces and separate pre-Find drag failure. S4.2-UA-01 remains open at provisional P2 and owner acceptance stays blocked. |
