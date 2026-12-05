@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-05 · Revision 68
+Updated: 2026-12-05 · Revision 69
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 ACTIVE | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 BLOCKED | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,7 +277,12 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
-**S4.2 ACTIVE · submitted for independent acceptance.** Candidate `f89c4feff06779b5c3097eb23c5cafec40d33ae6` passed 283 locked Linux tests, Windows release validation, four native Find measurement jobs and the separate native dialog workflow. The first candidate’s Escape failure was reproduced with the full workspace keymap and corrected. The historical pending-image-decode assertion remains recorded below. Owner desktop acceptance and integration approval are pending. [Implementation, receipts, measurements and desktop checklist](docs/s4-in-note-find.md) · [Windows](https://github.com/nxway/nxmd/actions/runs/47524264814) · [Dialogs](https://github.com/nxway/nxmd/actions/runs/47524929657)
+**S4.2 BLOCKED · independent FAIL · 2026-12-05.** Candidate `f89c4feff06779b5c3097eb23c5cafec40d33ae6`, submission record `a015255f333347dd0ce0057309984cc45952ee91`. Fitting ordinary table matches can remain unreadable after a successful reveal. The source-only label can also contradict current painted markup. Both reproduced in GPUI and the exact shipping-candidate Windows executable. The locked suite passed 283 tests. Correction and fresh independent retest precede desktop acceptance and integration. [Independent evidence, measurements and retest checklist](docs/s4-in-note-find-independent.md)
+
+- **S4.2-IA-01 · P1 · OPEN.** In a three-column table with 300 px columns, navigate to the last-column `FindAlpha`. The panel shows 2 / 2 with one painted pixel across, versus 80 across for the readable word. Verify the fitting match's painted extent with forward and reverse navigation. [Original Windows frames](https://github.com/nxway/nxmd/actions/runs/47527379993/artifacts/15935418148)
+- **S4.2-IA-02 · P2 · OPEN; required for S4.2 acceptance.** Search for `**` from outside a formatted line, then move the caret into that line. The amber delimiters appear while the panel still says “source only”. Verify the label against current projected ink through both transitions. [Original Windows frames](https://github.com/nxway/nxmd/actions/runs/47527601808/artifacts/15936400070)
+
+**S4.2 submission history · revision 68.** Candidate `f89c4feff06779b5c3097eb23c5cafec40d33ae6` passed 283 locked Linux tests, Windows release validation, four native Find measurement jobs and the separate native dialog workflow. The first candidate’s Escape failure was reproduced with the full workspace keymap and corrected. The historical pending-image-decode assertion remains recorded below. Owner desktop acceptance and integration approval are pending. [Implementation, receipts, measurements and desktop checklist](docs/s4-in-note-find.md) · [Windows](https://github.com/nxway/nxmd/actions/runs/47524264814) · [Dialogs](https://github.com/nxway/nxmd/actions/runs/47524929657)
 
 **S4.2 authorization.** Owner authorized In-note Find on the active committed Markdown document, with revision-bound literal Unicode matches, transient projected highlights, native controls, performance measurements and independent acceptance. S4.3 requires separate authorization.
 
@@ -436,3 +441,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-04 | 66 | Closed S4.1 after verified main integration, 275 locked Linux tests and both Windows workflows. Retained the initial failed image-task observation. S4.2 In-note Find remains PLANNED pending separate owner authorization. |
 | 2026-12-05 | 67 | Recorded S4.2 In-note Find authorization from accepted main `5cf243c` before implementation. |
 | 2026-12-05 | 68 | Submitted In-note Find `f89c4fef` for independent acceptance. Recorded exact-package native controls, quantitative results, the first Escape failure and its regression. S4.1 remains DONE and S4.3 awaits separate authorization. |
+| 2026-12-05 | 69 | Recorded S4.2 independent FAIL on the exact packaged candidate. Opened S4.2-IA-01 and S4.2-IA-02 and retained the control results, resource assessment and historical failed receipts. |
