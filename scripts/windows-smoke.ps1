@@ -4,7 +4,6 @@ param(
     [switch]$SpaceControl,
     [switch]$TypedBreak,
     [switch]$ImeProbe,
-    [ValidateSet("table","marker")][string]$FindReveal,
     [ValidateSet(10,100,1024,4096)][int]$FindKiB,
     [ValidateSet(250,1000,10000)][int]$QuickOpenFiles,
     [ValidateSet("exercise","oversized","span-control","span","rtl","desktop","desktop-overflow")][string]$TableFixture,
@@ -60,11 +59,25 @@ if ($FindKiB) {
     if($padding -gt 0){[void]$body.Append(('ordinary words. ' * [Math]::Ceiling($padding/16)).Substring(0,$padding))}
     $text=$intro+$body.ToString()+$end
 }
-if ($FindReveal -eq 'table') {
-    $text=@('First FindAlpha here.', '', '<!-- table:grid cols=300,300,300 -->', '| left | middle | right |', '| --- | --- | --- |', '| one | two | FindAlpha |', '') -join "`r`n"
-} elseif ($FindReveal -eq 'marker') {
-    $text="start`r`n**Formatted**`r`nend"
+if ($env:FIND_IA_CELL -in 'edge','narrow') {
+    $text = "Sentinel selection target.
+" + ("wrapped **ordinary** text. " * 120) + "**FindAlpha**
+" +
+        "<!-- table:grid cols=300,300,300 -->
+| left | middle | right |
+| --- | --- | --- |
+| one | two | FindAlpha |
+"
+    $text=$text.Replace("`n","`r`n").Replace("`r`r`n","`r`n")
 }
+if ($env:FIND_IA_CELL -in 'range','conflict','lifetime') {
+    $text="First FindAlpha here.`r`n`r`n<!-- table:grid cols=300,300,300 -->`r`n| left | middle | right |`r`n| --- | --- | --- |`r`n| one | two | FindAlpha |`r`n"
+    [IO.File]::WriteAllText((Join-Path $vault.FullName 'Other.md'),'Different tab.')
+    Add-Type -AssemblyName System.Drawing
+    $img=[Drawing.Bitmap]::new(8,8)
+    try { $img.Save((Join-Path $vault.FullName 'Pic.png'),[Drawing.Imaging.ImageFormat]::Png) } finally { $img.Dispose() }
+}
+if ($env:FIND_IA_CELL -eq 'marker') { $text="start`r`n**Formatted**`r`nend" }
 if ($QuickOpenFiles) {
     # Two matching basenames, mixed scripts and repeated nested paths.
     foreach ($dir in 'Left 東京','Right café') {
@@ -348,7 +361,7 @@ try {
     if (!$process.Responding) { throw 'Native window is not responding to Windows messages' }
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
-    if ($FindKiB -or $FindReveal) {
+    if ($FindKiB) {
         . "$PSScriptRoot/windows-find.ps1"
         return
     }
