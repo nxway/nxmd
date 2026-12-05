@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-05 · Revision 67
+Updated: 2026-12-05 · Revision 68
 
 **Your notes. Your files. Your machine.**
 
@@ -277,7 +277,9 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
-**S4.2 ACTIVE.** Owner authorized In-note Find on the active committed Markdown document, with revision-bound literal Unicode matches, transient projected highlights, native controls, performance measurements and independent acceptance. S4.3 requires separate authorization.
+**S4.2 ACTIVE · submitted for independent acceptance.** Candidate `f89c4feff06779b5c3097eb23c5cafec40d33ae6` passed 283 locked Linux tests, Windows release validation, four native Find measurement jobs and the separate native dialog workflow. The first candidate’s Escape failure was reproduced with the full workspace keymap and corrected. The historical pending-image-decode assertion remains recorded below. Owner desktop acceptance and integration approval are pending. [Implementation, receipts, measurements and desktop checklist](docs/s4-in-note-find.md) · [Windows](https://github.com/nxway/nxmd/actions/runs/47524264814) · [Dialogs](https://github.com/nxway/nxmd/actions/runs/47524929657)
+
+**S4.2 authorization.** Owner authorized In-note Find on the active committed Markdown document, with revision-bound literal Unicode matches, transient projected highlights, native controls, performance measurements and independent acceptance. S4.3 requires separate authorization.
 
 **S4.1 authorization.** Owner authorized Ctrl+P Quick Open from Foundation closure `1ad77a6`. Use the live vault catalog and Stage 3 document navigation. Acceptance requires native keyboard and mouse controls, vault lifetime safety, catalog-scale measurements, Windows validation and independent review. Later slices require separate authorization.
 
@@ -433,3 +435,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-04 | 65 | Recorded owner desktop acceptance of the Quick Open interface and observed search behavior, and authorization to integrate S4.1. |
 | 2026-12-04 | 66 | Closed S4.1 after verified main integration, 275 locked Linux tests and both Windows workflows. Retained the initial failed image-task observation. S4.2 In-note Find remains PLANNED pending separate owner authorization. |
 | 2026-12-05 | 67 | Recorded S4.2 In-note Find authorization from accepted main `5cf243c` before implementation. |
+| 2026-12-05 | 68 | Submitted In-note Find `f89c4fef` for independent acceptance. Recorded exact-package native controls, quantitative results, the first Escape failure and its regression. S4.1 remains DONE and S4.3 awaits separate authorization. |
