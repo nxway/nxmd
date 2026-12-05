@@ -16,15 +16,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47524264814
+          run-id: 47535078918
           pattern: nxmd-windows-x64-*
           merge-multiple: true
           path: candidate
       - shell: pwsh
         run: |
           $p=Get-Content candidate/package.json -Raw | ConvertFrom-Json
-          if ($p.commit -cne 'f89c4feff06779b5c3097eb23c5cafec40d33ae6' -or
-              (Get-FileHash candidate/nxmd.exe).Hash -ine 'dc8f5999c41e52a1e7829255a3777f6e8e6cec4554119a28726db90fd00ec812') {throw 'Incompatible binary'}
+          if ($p.commit -cne 'f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3' -or
+              (Get-FileHash candidate/nxmd.exe).Hash -ine '11f80af5f1a976e110f253789e0dfcf012157df25180db0a8897ae20fe1c116a') {throw 'Incompatible binary'}
       - name: Install Japanese basic typing on the disposable Windows runner
         if: matrix.cell == 'ime'
         shell: pwsh
