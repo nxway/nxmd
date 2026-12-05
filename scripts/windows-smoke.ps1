@@ -70,6 +70,13 @@ if ($env:FIND_IA_CELL -in 'edge','narrow') {
 "
     $text=$text.Replace("`n","`r`n").Replace("`r`r`n","`r`n")
 }
+if ($env:FIND_IA_CELL -in 'range','conflict','lifetime') {
+    $text="First FindAlpha here.`r`n`r`n<!-- table:grid cols=300,300,300 -->`r`n| left | middle | right |`r`n| --- | --- | --- |`r`n| one | two | FindAlpha |`r`n"
+    [IO.File]::WriteAllText((Join-Path $vault.FullName 'Other.md'),'Different tab.')
+    Add-Type -AssemblyName System.Drawing
+    $img=[Drawing.Bitmap]::new(8,8)
+    try { $img.Save((Join-Path $vault.FullName 'Pic.png'),[Drawing.Imaging.ImageFormat]::Png) } finally { $img.Dispose() }
+}
 if ($QuickOpenFiles) {
     # Two matching basenames, mixed scripts and repeated nested paths.
     foreach ($dir in 'Left 東京','Right café') {

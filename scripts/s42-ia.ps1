@@ -25,6 +25,58 @@ function Copy-Equals([string]$expected){
     [Windows.Forms.Clipboard]::SetText('sentinel-ia');Key '^c'
     Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq $expected } 'wrong focus, selection or clipboard bytes'
 }
+if($mode -in 'range','conflict','lifetime'){
+    function Receipt([string]$m){$m | Add-Content (Join-Path $resultDir 'checks.txt')}
+    function ActivePath {
+        $raw=Read-SmokeSnapshot (Join-Path $config 'session.json')
+        if($raw){$s=$raw|ConvertFrom-Json;if($s.tabs.Count){return $s.tabs[$s.active]}}
+        return ''
+    }
+    function Switch-Note([string]$path){
+        Key '^p';PasteFind $path;Start-Sleep -Milliseconds 400;Key '{ENTER}'
+        Wait-ImageCondition { (ActivePath) -ceq $path } "Failed to activate $path"
+        Receipt "Session active=$path"
+    }
+    Key '^{HOME}';Key '^f';PasteFind 'FindAlpha';Ink 'any';Shot 'ordinary'
+    if($mode -eq 'range'){
+        Key '{ENTER}';Start-Sleep -Milliseconds 800;Shot 'far'
+        Key '+{ENTER}';Ink 'any';Shot 'reverse'
+        if((Get-FileHash $note).Hash -cne $before){throw 'Source changed after reveal'}
+        Receipt 'Frames captured with initially collapsed selection. Review painted glyphs for actual visibility.'
+    }elseif($mode -eq 'lifetime'){
+        Switch-Note 'Other.md';Key '^a';Copy-Equals 'Different tab.'
+        Switch-Note 'Smoke.md';Key '^f';PasteFind 'FindAlpha';Ink 'any';Switch-Note 'Pic.png'
+        Key '^f';Start-Sleep -Milliseconds 300;Shot 'image'
+        Switch-Note 'Smoke.md';Key '^a';Copy-Equals $text
+        Key '^f';PasteFind 'FindAlpha';Ink 'any'
+        $other=New-Item -ItemType Directory -Path (Join-Path $root 'OtherVault')
+        [IO.File]::WriteAllText((Join-Path $other.FullName 'Other.md'),'New vault note')
+        Open-Dialog '^o';Select-Path $other.FullName $true
+        Switch-Note 'Other.md';Key '^a';Copy-Equals 'New vault note'
+        if((Get-FileHash $note).Hash -cne $before){throw 'Source changed during lifetime transitions'}
+        Receipt 'Exact source, focused clipboard, vault replacement and new note verified'
+    }else{
+        Key '{ESC}';Key '^{END}';Key 'x'
+        Wait-SavedText $note ($text+'x') 'edit'
+        Key '^f';PasteFind 'FindAlpha';Ink 'any'
+        [NativeSmoke]::Click($mainWindow,345,135)
+        Key '^z';Wait-SavedText $note $text 'undo with Find open'
+        Key '^y';Wait-SavedText $note ($text+'x') 'redo with Find open'
+        Key '{ESC}';Key '^{END}'
+        $external='External 版本'
+        [IO.File]::WriteAllText($note,$external,[Text.UTF8Encoding]::new($false))
+        [Windows.Forms.Clipboard]::SetText('UniqueLive');Key '^v'
+        $dirty=$text+'xUniqueLive'
+        function Drafts { @(Get-ChildItem (Join-Path $config 'recovery-v1') -Filter draft.json -Recurse | ForEach-Object { if((Get-Content $_ -Raw | ConvertFrom-Json).draft.text -ceq $dirty){$_} }) }
+        Wait-ImageCondition { @(Drafts).Count -eq 1 } 'Exact conflicted live bytes unavailable'
+        $d=@(Drafts)[0];$dh=(Get-FileHash $d.FullName).Hash
+        Key '^f';PasteFind 'UniqueLive';Ink 'any'
+        PasteFind $external;Ink 'empty';Key '{ESC}';Key '^a';Copy-Equals $dirty
+        if([IO.File]::ReadAllText($note) -cne $external -or (Get-FileHash $d.FullName).Hash -cne $dh){throw 'Find changed conflict or recovery'}
+        Receipt "Undo/Redo saved bytes, committed dirty search, disk-only exclusion, exact editor clipboard and checkpoint hash $dh"
+    }
+    return
+}
 Key '^a';Copy-Equals $text
 if($mode -eq 'narrow'){[void][FindFrame]::MoveWindow($mainWindow,0,0,640,520,$true)}
 Key '^f';Key 'FindAlpha'
