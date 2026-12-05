@@ -21,6 +21,8 @@ jobs:
       - name: Exercise workspace navigation in GPUI windows
         run: cargo test --locked --features navigation-tests --bin nxmd
   build:
+    outputs:
+      package: ${{ steps.release_archive.outputs.artifact-id }}
     runs-on: windows-latest
     timeout-minutes: 90
     env:
@@ -52,6 +54,7 @@ jobs:
         shell: pwsh
         run: ./scripts/windows-package.ps1
       - name: Upload Windows executable
+        id: release_archive
         uses: actions/upload-artifact@v4
         with:
           name: nxmd-windows-x64-v${{ steps.package.outputs.version }}-${{ github.sha }}
@@ -149,6 +152,7 @@ jobs:
 
   find-native:
     needs: build
+    if: ${{ !cancelled() && needs.build.outputs.package != '' }}
     runs-on: windows-latest
     timeout-minutes: 18
     strategy:

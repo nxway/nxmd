@@ -141,7 +141,7 @@ impl Workspace {
             return;
         }
         let source = f.editor.read(cx).committed_text();
-        if source.len() <= 64 * 1024 {
+        if source.len().max(query.len()) <= 64 * 1024 {
             let result = LiteralMatches::scan(source, query, || false).unwrap();
             self.publish_find(result, query_changed, cx);
             return;

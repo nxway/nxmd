@@ -6,16 +6,11 @@ on:
         description: Successful Windows release run built from this workflow ref's exact commit
         required: true
         type: string
-      find_replay:
-        description: Run independent Find frame and IME diagnostics on the recorded package
-        type: boolean
-        default: false
 permissions:
   contents: read
   actions: read
 jobs:
   dialogs:
-    if: ${{ !inputs.find_replay }}
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -58,65 +53,3 @@ jobs:
           name: windows-dialog-regression-${{ github.run_id }}
           path: smoke-results/
           if-no-files-found: error
-
-  find-replay:
-    if: inputs.find_replay
-    strategy:
-      fail-fast: false
-      matrix:
-        cell: ['10','4096','ime']
-    runs-on: windows-latest
-    timeout-minutes: 18
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.source_run_id }}
-          pattern: nxmd-windows-x64-*
-          merge-multiple: true
-          path: candidate
-      - name: Verify the original Find executable
-        shell: pwsh
-        run: |
-          $p = Get-Content candidate/package.json -Raw | ConvertFrom-Json
-          if ($p.commit -cne '8cd73fed231da17eac68fd8d70e88930392ae40c' -or
-              (Get-FileHash candidate/nxmd.exe).Hash -ine '751a9cf983464fbd3b792a7bcf84f197932c3af6e10d8627401b9589fc7e1c56') {throw 'Wrong executable'}
-      - name: Install Japanese basic typing on the disposable Windows runner
-        if: matrix.cell == 'ime'
-        shell: pwsh
-        timeout-minutes: 4
-        continue-on-error: true
-        run: |
-          $language = 'Language.Basic~~~ja-JP~0.0.1.0'
-          # A registered Microsoft Japanese TIP can already compose on the hosted image.
-          if (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{03B5835F-F03C-411B-9CE2-AA23E1171E36}\LanguageProfile\0x00000411') { return }
-          try {
-            if ((Get-WindowsCapability -Online -Name $language).State -ne 'Installed') {
-              Add-WindowsCapability -Online -Name $language -ErrorAction Stop | Format-List
-            }
-          } catch { Write-Warning $_ }
-      - name: Activate the Japanese input profile for the probe
-        if: matrix.cell == 'ime'
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          $languages = Get-WinUserLanguageList
-          if (!($languages | Where-Object { $_.LanguageTag -match '^ja(-|$)' })) { $languages.Add('ja-JP') }
-          Set-WinUserLanguageList -LanguageList $languages -Force
-          $profile = (Get-WinUserLanguageList | Where-Object { $_.LanguageTag -match '^ja(-|$)' }).InputMethodTips | Select-Object -First 1
-          if ($profile) { Set-WinDefaultInputMethodOverride -InputTip $profile }
-          Get-WinUserLanguageList | Format-List LanguageTag, InputMethodTips
-          Start-Process ctfmon.exe
-      - shell: pwsh
-        run: |
-          if ('${{ matrix.cell }}' -eq 'ime') {
-            ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -ImeProbe -ResultDirectory find-replay
-          } else {
-            ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -FindKiB ${{ matrix.cell == 'ime' && '10' || matrix.cell }} -ResultDirectory find-replay
-          }
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: s42-find-replay-${{ matrix.cell }}-${{ github.run_id }}
-          path: find-replay

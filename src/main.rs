@@ -75,17 +75,7 @@ fn run() -> Result<()> {
         .with_assets(design::Assets)
         .run(move |cx| {
             zorite_editor::bind_keys(cx);
-            ui::bind_search_keys(cx);
-            cx.bind_keys([
-                KeyBinding::new("f5", ui::RefreshExplorer, None),
-                KeyBinding::new("ctrl-shift-r", ui::Recover, None),
-                KeyBinding::new("escape", ui::DismissMenu, None),
-                KeyBinding::new("ctrl-s", ui::Save, None),
-                KeyBinding::new("ctrl-w", ui::CloseTab, None),
-                KeyBinding::new("ctrl-shift-l", ui::ToggleSidebar, None),
-                KeyBinding::new("ctrl-o", ui::OpenVault, None),
-                KeyBinding::new("ctrl-n", ui::NewNote, None),
-            ]);
+            ui::bind_workspace_keys(cx);
             let bounds = Bounds::centered(None, size(px(1100.), px(760.)), cx);
             cx.open_window(
                 WindowOptions {

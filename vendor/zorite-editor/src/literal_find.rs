@@ -73,10 +73,20 @@ impl LiteralMatches {
         if query.is_empty() || text.is_empty() {
             return Some(out);
         }
+        if cancelled() {
+            return None;
+        }
+        let ascii_source = text.is_ascii();
         let needle = UniCase::new(query).to_folded_case().into_bytes();
+        if ascii_source && needle.len() > text.len() {
+            return Some(out);
+        }
         let mut prefix = vec![0; needle.len()];
         let mut k = 0;
         for i in 1..needle.len() {
+            if i % 8192 == 0 && cancelled() {
+                return None;
+            }
             while k > 0 && needle[i] != needle[k] {
                 k = prefix[k - 1];
             }
@@ -107,7 +117,7 @@ impl LiteralMatches {
             k = 0;
             true
         };
-        if text.is_ascii() {
+        if ascii_source {
             let bytes = text.as_bytes();
             let mut i = 0;
             let mut check = 0;
@@ -175,6 +185,9 @@ mod tests {
             ("a\r\nb\nc", "\n", vec!["\r\n", "\n"]),
             ("aaaaa", "aa", vec!["aa", "aa"]),
             ("none", "x", vec![]),
+            ("s", "ſ", vec!["s"]),
+            ("ßs", "sss", vec!["ßs"]),
+            ("short", "a much longer query", vec![]),
             ("abc", "", vec![]),
         ] {
             let m = LiteralMatches::scan(src, q, || false).unwrap();

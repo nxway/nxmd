@@ -14,9 +14,19 @@ use nxmd::{
     config::Session,
     vault::{Document, Entry, Vault},
 };
-pub(crate) fn bind_search_keys(cx: &mut App) {
+pub(crate) fn bind_workspace_keys(cx: &mut App) {
     quick_open::bind_keys(cx);
     find::bind_keys(cx);
+    cx.bind_keys([
+        KeyBinding::new("f5", RefreshExplorer, None),
+        KeyBinding::new("ctrl-shift-r", Recover, None),
+        KeyBinding::new("escape", DismissMenu, None),
+        KeyBinding::new("ctrl-s", Save, None),
+        KeyBinding::new("ctrl-w", CloseTab, None),
+        KeyBinding::new("ctrl-shift-l", ToggleSidebar, None),
+        KeyBinding::new("ctrl-o", OpenVault, None),
+        KeyBinding::new("ctrl-n", NewNote, None),
+    ]);
 }
 use std::{cell::RefCell, rc::Rc};
 use std::{
@@ -1709,7 +1719,9 @@ impl Render for Workspace {
                 root.on_action(cx.listener(Self::refresh_explorer))
                     .on_action(cx.listener(Self::close_tab))
                     .on_action(cx.listener(Self::toggle_sidebar))
-                    .on_action(cx.listener(Self::dismiss_menu))
+                    .when(self.find.is_none() || self.menu.is_some(), |root| {
+                        root.on_action(cx.listener(Self::dismiss_menu))
+                    })
                     .on_action(cx.listener(Self::paste_image))
                     .on_action(cx.listener(Self::save))
                     .on_action(cx.listener(Self::recover))

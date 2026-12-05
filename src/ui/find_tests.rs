@@ -20,7 +20,7 @@ impl Fixture {
         profile.prepare().unwrap();
         cx.update(|cx| {
             zorite_editor::bind_keys(cx);
-            super::super::bind_search_keys(cx);
+            super::super::bind_workspace_keys(cx);
         });
         let view = cx.open_window(size(px(860.), px(420.)), |w, cx| {
             Workspace::from_session(
@@ -303,4 +303,161 @@ fn conflicted_find_uses_live_bytes_and_preserves_the_checkpoint(cx: &mut TestApp
         .unwrap();
     f.keys(cx, "escape");
     assert_eq!(std::fs::read(path).unwrap(), b"external bytes");
+}
+#[gpui::test]
+fn mouse_controls_and_move_preserve_live_bytes(cx: &mut TestAppContext) {
+    let source = "alpha βeta ALPHA\r\n";
+    let f = Fixture::new(cx, source);
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "alpha");
+    f.draw(cx);
+    let buttons = f
+        .view
+        .update(cx, |_, w, _| {
+            let color = Background::from(rgb(crate::design::SURFACE));
+            let to_px = |p: ScaledPixels| px(f64::from(p) as f32 / w.scale_factor());
+            let mut positions = Vec::new();
+            for q in w.painted_quads() {
+                let center = q.bounds.center();
+                let p = point(to_px(center.x), to_px(center.y));
+                if q.background == color
+                    && p.x > px(600.)
+                    && p.y < px(95.)
+                    && (px(15.)..px(40.)).contains(&to_px(q.bounds.size.width))
+                {
+                    positions.push(p);
+                }
+            }
+            positions.sort_by(|a, b| f32::from(a.x).total_cmp(&f32::from(b.x)));
+            positions
+        })
+        .unwrap();
+    assert_eq!(buttons.len(), 3, "button geometry: {buttons:?}");
+    let mut visual = gpui::VisualTestContext::from_window(f.view.into(), cx);
+    for (button, index) in [(1, 1), (0, 0)] {
+        visual.simulate_click(buttons[button], Modifiers::default());
+        assert_eq!(f.settled(cx), JumpStatus::Visible);
+        f.view
+            .update(cx, |s, w, cx| {
+                let p = s.find.as_ref().unwrap();
+                assert_eq!(p.active, Some(index));
+                assert!(p.field.read(cx).focus_handle(cx).is_focused(w));
+            })
+            .unwrap();
+    }
+    visual.simulate_click(buttons[2], Modifiers::default());
+    f.draw(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            assert!(s.find.is_none());
+            assert!(f.doc.read(cx).focus_handle(cx).is_focused(w));
+        })
+        .unwrap();
+    // Search-only gestures leave even an empty history empty.
+    f.keys(cx, "ctrl-z ctrl-y");
+    f.view
+        .update(cx, |s, _, cx| {
+            assert_eq!(f.doc.read(cx).committed_text(), source);
+            assert_eq!(s.tabs[s.active].generation, 0);
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "alpha");
+    std::fs::rename(f.root.join("note.md"), f.root.join("renamed.md")).unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            s.retarget_moved_note(s.active, "renamed.md".into(), w, cx)
+                .unwrap();
+        })
+        .unwrap();
+    f.draw(cx);
+    f.view
+        .update(cx, |s, _, cx| {
+            assert!(s.find.is_none());
+            assert_eq!(s.tabs[s.active].editor(), Some(&f.doc));
+            assert_eq!(f.doc.read(cx).committed_text(), source);
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "alpha");
+    f.view
+        .update(cx, |s, w, cx| s.close_index(s.active, w, cx))
+        .unwrap();
+    f.draw(cx);
+    f.view
+        .update(cx, |s, _, _| assert!(s.find.is_none()))
+        .unwrap();
+    assert_eq!(
+        std::fs::read(f.root.join("renamed.md")).unwrap(),
+        source.as_bytes()
+    );
+}
+#[gpui::test]
+fn query_preedit_cancel_reload_and_image_tab(cx: &mut TestAppContext) {
+    let source = "東京 in prose";
+    let f = Fixture::new(cx, source);
+    f.keys(cx, "ctrl-p");
+    f.view
+        .update(cx, |s, _, _| assert!(s.quick_open.is_some()))
+        .unwrap();
+    f.keys(cx, "ctrl-f");
+    f.view
+        .update(cx, |s, _, _| assert!(s.quick_open.is_none()))
+        .unwrap();
+    f.paste(cx, "東京");
+    assert_eq!(f.settled(cx), JumpStatus::Visible);
+    let query = f
+        .view
+        .update(cx, |s, _, _| s.find.as_ref().unwrap().field.clone())
+        .unwrap();
+    f.view
+        .update(cx, |_, w, cx| {
+            query.update(cx, |q, cx| {
+                q.replace_and_mark_text_in_range(Some(0..2), "仮", None, w, cx)
+            })
+        })
+        .unwrap();
+    f.draw(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            let p = s.find.as_ref().unwrap();
+            assert!(p.matches.is_empty() && p.versions.is_none());
+            assert_eq!(f.doc.read(cx).committed_text(), source);
+            assert_eq!(s.tabs[s.active].generation, 0);
+            query.update(cx, |q, cx| q.unmark_text(w, cx));
+        })
+        .unwrap();
+    assert_eq!(f.settled(cx), JumpStatus::Visible);
+    let disk = "Replacement on disk\r\n";
+    std::fs::write(f.root.join("note.md"), disk).unwrap();
+    f.view.update(cx, |s, w, cx| s.reload_disk(w, cx)).unwrap();
+    f.draw(cx);
+    f.view
+        .update(cx, |s, _, cx| {
+            let p = s.find.as_ref().unwrap();
+            assert!(p.matches.is_empty());
+            assert_eq!(
+                p.versions.unwrap().0,
+                f.doc.read(cx).source_revision().unwrap()
+            );
+            assert_eq!(f.doc.read(cx).committed_text(), disk);
+        })
+        .unwrap();
+    image::RgbaImage::new(4, 4)
+        .save(f.root.join("pic.png"))
+        .unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document("pic.png".into()), w, cx).unwrap();
+        })
+        .unwrap();
+    f.draw(cx);
+    f.keys(cx, "ctrl-f");
+    f.view
+        .update(cx, |s, _, _| assert!(s.find.is_none()))
+        .unwrap();
+    assert_eq!(
+        std::fs::read(f.root.join("note.md")).unwrap(),
+        disk.as_bytes()
+    );
 }
