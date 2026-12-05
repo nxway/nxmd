@@ -33,7 +33,7 @@ if($mode -eq 'marker'){
     if((Get-FileHash $note).Hash -cne $before){throw 'Source changed during projection switch'}
     return
 }
-if($mode -in 'range','conflict','lifetime'){
+if($mode -in 'scroll','range','conflict','lifetime'){
     function Receipt([string]$m){$m | Add-Content (Join-Path $resultDir 'checks.txt')}
     function ActivePath {
         $raw=Read-SmokeSnapshot (Join-Path $config 'session.json')
@@ -44,6 +44,31 @@ if($mode -in 'range','conflict','lifetime'){
         Key '^p';PasteFind $path;Start-Sleep -Milliseconds 400;Key '{ENTER}'
         Wait-ImageCondition { (ActivePath) -ceq $path } "Failed to activate $path"
         Receipt "Session active=$path"
+    }
+    if ($mode -eq 'scroll'){
+        Add-Type -TypeDefinition @'
+using System.Runtime.InteropServices;
+public static class ProbePointer {
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+}
+'@
+        Key '^{HOME}';Key '+{RIGHT 5}';Copy-Equals 'First'
+        Key '^f';PasteFind 'FindAlpha';Start-Sleep -Milliseconds 500;Shot 'reference'
+        $screen=[NativeSmoke]::ScreenPoint($mainWindow,450,210)
+        [void][ProbePointer]::SetCursorPos($screen[0],$screen[1])
+        foreach ($step in @(@('mid',2,'{ENTER}','+{ENTER}'),@('right',40,'+{ENTER}','{ENTER}'),@('left',-80,'{ENTER}','+{ENTER}'))){
+            foreach($i in 1..([Math]::Abs($step[1]))){
+                $wheel=[int](120*[Math]::Sign($step[1]))
+                [void][NativeSmoke]::SendMessage($mainWindow,0x20e,[IntPtr]($wheel -shl 16),[IntPtr](($screen[1] -shl 16) -bor $screen[0]))
+            }
+            Start-Sleep -Milliseconds 500;Shot ("before-"+$step[0])
+            Key $step[2];Start-Sleep -Milliseconds 500;Shot ("after-"+$step[0])
+            Key '^a';Copy-Equals 'FindAlpha';Key $step[3];Start-Sleep -Milliseconds 500
+        }
+        Key '{ESC}';Copy-Equals 'First'
+        if ((Get-FileHash $note).Hash -cne $before){throw 'Search changed bytes'}
+        Receipt 'Original First selection, focused query clipboard and source hash intact'
+        return
     }
     Key '^{HOME}';Key '^f';PasteFind 'FindAlpha';Ink 'any';Shot 'ordinary'
     if($mode -eq 'range'){

@@ -70,7 +70,7 @@ if ($env:FIND_IA_CELL -in 'edge','narrow') {
 "
     $text=$text.Replace("`n","`r`n").Replace("`r`r`n","`r`n")
 }
-if ($env:FIND_IA_CELL -in 'range','conflict','lifetime') {
+if ($env:FIND_IA_CELL -in 'scroll','range','conflict','lifetime') {
     $text="First FindAlpha here.`r`n`r`n<!-- table:grid cols=300,300,300 -->`r`n| left | middle | right |`r`n| --- | --- | --- |`r`n| one | two | FindAlpha |`r`n"
     [IO.File]::WriteAllText((Join-Path $vault.FullName 'Other.md'),'Different tab.')
     Add-Type -AssemblyName System.Drawing

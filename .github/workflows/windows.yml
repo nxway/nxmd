@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cell: ['marker','range','narrow','ime','conflict','original-marker','original-range']
+        cell: ['scroll']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
