@@ -56,7 +56,7 @@ mod tables;
 mod literal_find;
 pub use literal_find::LiteralMatches;
 mod source_navigation;
-pub use source_navigation::{RevealProgress, RevealResult};
+pub use source_navigation::{FindInk, RevealProgress, RevealResult};
 use tables::*;
 
 mod element;
@@ -983,13 +983,61 @@ pub struct EditorState {
     heading_hover_row: Option<usize>,
 }
 
+/// Unclipped selection bands on the first projected source row of a Find hit.
+#[derive(Clone, Copy)]
+struct FindBands {
+    row: usize,
+    first: Bounds<Pixels>,
+    extent: Bounds<Pixels>,
+}
+
+impl FindBands {
+    /// One projected logical row at a time. If its wrapped/bidi envelope is
+    /// too large, expose the first band, bounded at its physical left/top.
+    fn target(self, width: Pixels, height: Pixels) -> Option<Bounds<Pixels>> {
+        if width <= px(0.) || height <= px(0.) {
+            return None;
+        }
+        let mut rect = self.extent;
+        if rect.size.width > width || rect.size.height > height {
+            rect = self.first;
+        }
+        rect.size.width = rect.size.width.min(width);
+        rect.size.height = rect.size.height.min(height);
+        Some(rect)
+    }
+
+    fn include(slot: &mut Option<Self>, row: usize, band: Bounds<Pixels>) {
+        if band.size.width <= px(0.) {
+            return;
+        }
+        match slot {
+            Some(hit) if hit.row == row => hit.extent = hit.extent.union(&band),
+            None => {
+                *slot = Some(Self {
+                    row,
+                    first: band,
+                    extent: band,
+                })
+            }
+            _ => {}
+        }
+    }
+}
+
+struct FindProjection {
+    range: Range<usize>,
+    bands: Option<FindBands>,
+    source_only: bool,
+}
+
 /// Geometry for one painted frame. Paint replaces it as a unit. Scroll anchoring
 /// alone deliberately compares against historical heights after invalidation.
 #[derive(Default)]
 struct PublishedLayout {
     stamp: Option<LayoutStamp>,
     caret: Option<(usize, Bounds<Pixels>)>,
-    find_anchor: Option<(Range<usize>, Option<Bounds<Pixels>>)>,
+    find_projection: Option<FindProjection>,
     /// Last paint's wrapped lines (one per logical line) and each line's top
     /// offset relative to the editor's top — both used for hit-testing and
     /// cursor/IME positioning.

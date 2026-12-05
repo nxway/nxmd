@@ -1361,7 +1361,7 @@ impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::design::*;
         self.sync_find(cx);
-        let find_panel = self.find_panel(cx);
+        let find_panel = self.find_panel(window, cx);
         self.schedule_jump_frame(window, cx);
         let vault_name = self
             .vault

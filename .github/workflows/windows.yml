@@ -171,6 +171,13 @@ jobs:
           $package = Get-Content candidate/package.json -Raw | ConvertFrom-Json
           if ($package.commit -cne (git rev-parse HEAD).Trim() -or $package.executable_sha256 -ine (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Find package provenance mismatch'}
           ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -FindKiB ${{ matrix.kib }} -ResultDirectory find-results
+      - name: Compare Find range and projection frames
+        if: matrix.kib == 10
+        shell: pwsh
+        run: |
+          foreach ($case in 'table','marker') {
+            ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -FindReveal $case -ResultDirectory "find-results/$case"
+          }
       - if: always()
         uses: actions/upload-artifact@v4
         with:

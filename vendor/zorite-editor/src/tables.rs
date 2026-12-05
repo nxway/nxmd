@@ -47,25 +47,49 @@ impl EditorState {
         table_left_x(bounds.origin.x, bounds.size.width, total, sx, t.rtl)
     }
 
+    pub(super) fn horizontal_reveal_clip(
+        &self,
+        row: usize,
+        viewport: Bounds<Pixels>,
+    ) -> (Pixels, Pixels) {
+        if self.layout.table_rows.get(row).is_some_and(Option::is_some)
+            && let Some(bounds) = self.layout.last_bounds
+        {
+            let (left, right) = table_visible_band(bounds.left(), bounds.size.width);
+            (left.max(viewport.left()), right.min(viewport.right()))
+        } else {
+            (viewport.left(), viewport.right())
+        }
+    }
+
     /// Use the same visible band, RTL direction and scroll limits as table painting.
     pub(super) fn reveal_table_x(
         &mut self,
         row: usize,
-        x: Pixels,
+        x: Range<Pixels>,
+        viewport: Bounds<Pixels>,
         grid: source_navigation::PaintGrid,
         progress: &mut RevealProgress,
         cx: &mut Context<Self>,
     ) -> Option<RevealResult> {
         let table = self.layout.table_rows.get(row)?.as_ref()?;
         let bounds = self.layout.last_bounds?;
-        let (left, right) = table_visible_band(bounds.left(), bounds.size.width);
-        let overflow = x - x.clamp(left, right);
+        let (left, right) = self.horizontal_reveal_clip(row, viewport);
+        if right <= left {
+            return Some(RevealResult::Unavailable);
+        }
+        let overflow = if x.start < left {
+            x.start - left
+        } else {
+            (x.end - right).max(px(0.))
+        };
         if grid.within(overflow) {
             return None;
         }
         let header = table_header_row(table, row);
         let total = table.col_widths.iter().copied().sum();
-        let avail = right - left;
+        let (table_left, table_right) = table_visible_band(bounds.left(), bounds.size.width);
+        let avail = table_right - table_left;
         let old = self.table_sx(header, total, avail);
         let delta = if table.rtl { -overflow } else { overflow };
         let Some(new) = progress.scroll_to(

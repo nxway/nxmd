@@ -225,7 +225,7 @@ impl Workspace {
         cx.notify();
     }
 
-    pub(super) fn find_panel(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn find_panel(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         use crate::design::*;
         let f = self.find.as_ref()?;
         let label = if f.versions.is_none() {
@@ -233,16 +233,20 @@ impl Workspace {
         } else if f.scan.is_some() {
             "Searching…".into()
         } else if let Some(i) = f.active {
-            let source_only = f
-                .receipt
-                .as_ref()
-                .is_some_and(|r| r.status() == JumpStatus::Unavailable);
-            format!(
-                "{} / {}{}",
-                i + 1,
-                f.matches.len(),
-                if source_only { " · source only" } else { "" }
-            )
+            let ink = f.editor.read(cx).find_ink(window);
+            let receipt = f.receipt.as_ref().map(JumpReceipt::status);
+            let status = if ink == Some(zorite_editor::FindInk::SourceOnly) {
+                " · source only"
+            } else if receipt == Some(JumpStatus::AwaitingLayout) {
+                " · revealing…"
+            } else if receipt == Some(JumpStatus::Unavailable)
+                && ink == Some(zorite_editor::FindInk::OutsideViewport)
+            {
+                " · reveal unavailable"
+            } else {
+                ""
+            };
+            format!("{} / {}{}", i + 1, f.matches.len(), status)
         } else if f.field.read(cx).committed_text().is_empty() {
             "0 / 0".into()
         } else {

@@ -493,7 +493,12 @@ impl Workspace {
                     }
                     e.reveal_source_caret(p.offset, &mut p.progress, w, cx)
                 }) {
-                    RevealResult::Visible => p.result.set(JumpStatus::Visible),
+                    RevealResult::Visible => {
+                        p.result.set(JumpStatus::Visible);
+                        if find {
+                            cx.notify();
+                        }
+                    }
                     RevealResult::Interrupted => p.result.set(JumpStatus::Cancelled),
                     RevealResult::Unavailable => {
                         p.result.set(JumpStatus::Unavailable);

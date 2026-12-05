@@ -16,6 +16,12 @@ The workspace owns one panel per active Markdown editor. Its scan is keyed by th
 
 Scans run inline when both inputs are at most 64 KiB. Larger scans use a cancellable background job and one immutable source snapshot per note revision while needed. Ordinary scrolling, caret motion and repaint reuse the current results.
 
+## Visibility policy in the correction candidate
+
+Find uses the unclipped highlight bands from the published selection projection. It scrolls the first projected logical row's full match extent into the intersection of the editor viewport and the table's visible band. If the combined bands are too wide or tall, it follows the first projected band and exposes as much of it as fits, starting at its physical left and top edges. A compatible publication must confirm both edges on each axis within half a device pixel before the jump succeeds. Scroll attempts retain the existing progress checks.
+
+The counter describes source matches. “Source only” describes the current projection and can change when entering or leaving formatted text. Pending jumps show “revealing…”. An unsuccessful jump to an ordinary offscreen range can show “reveal unavailable”. Projection changes reuse the existing matches and leave the viewport under user control after a jump completes.
+
 ## Verification
 
 The locked Linux workspace, host/GPUI, editor, projection and storage suites passed **283 tests**. Two explicit timed benchmarks are ignored in the ordinary run. Seven new GPUI host tests and the matcher regression exercise the production controls. The host fixtures install the same workspace shortcuts as the executable. Reproduce the suite with `cargo test --locked --workspace --features navigation-tests --lib --bins --tests` and the optimized matcher cases with `cargo test --locked --release -p zorite-editor --lib find_latency_matrix -- --ignored --nocapture`.

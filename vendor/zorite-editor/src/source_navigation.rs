@@ -9,6 +9,14 @@ pub enum RevealResult {
     Interrupted,
 }
 
+/// Current paint classification of the active range. A jump receipt is historical.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum FindInk {
+    SourceOnly,
+    Readable,
+    OutsideViewport,
+}
+
 /// Per-jump observations. Keep this with the request until it finishes.
 #[derive(Default)]
 pub struct RevealProgress {
@@ -41,6 +49,9 @@ impl PaintGrid {
     }
     pub(super) fn within(self, delta: Pixels) -> bool {
         delta.abs() <= self.tolerance()
+    }
+    fn contains_interval(self, start: Pixels, end: Pixels, min: Pixels, max: Pixels) -> bool {
+        start >= min - self.tolerance() && end <= max + self.tolerance()
     }
     /// Signed scroll needed to fit an interval, in logical pixels.
     fn vertical_delta(
@@ -159,6 +170,34 @@ impl EditorState {
         self.reveal_position(offset, None, progress, window, cx)
     }
 
+    /// Classification from the current painted projection, independent of any jump receipt.
+    pub fn find_ink(&self, window: &Window) -> Option<FindInk> {
+        let p = self.layout.find_projection.as_ref()?;
+        if !self.layout_current(window) || self.search.as_ref()?.active_range()? != p.range {
+            return None;
+        }
+        if p.source_only {
+            return Some(FindInk::SourceOnly);
+        }
+        let viewport = self.viewport_scroll.as_ref()?.bounds();
+        if let Some(band) = p.bands {
+            let (left, right) = self.horizontal_reveal_clip(band.row, viewport);
+            let grid = PaintGrid(window.scale_factor());
+            if let Some(rect) = band.target(right - left, viewport.size.height)
+                && grid.contains_interval(rect.left(), rect.right(), left, right)
+                && grid.contains_interval(
+                    rect.top(),
+                    rect.bottom(),
+                    viewport.top(),
+                    viewport.bottom(),
+                )
+            {
+                return Some(FindInk::Readable);
+            }
+        }
+        Some(FindInk::OutsideViewport)
+    }
+
     /// Find reveals painted match ink independently of editor focus or selection.
     pub fn reveal_find_range(
         &mut self,
@@ -185,9 +224,12 @@ impl EditorState {
         cx: &mut Context<Self>,
     ) -> RevealResult {
         if !self.layout_current(window)
-            || target
-                .as_ref()
-                .is_some_and(|r| self.layout.find_anchor.as_ref().is_none_or(|(p, _)| p != r))
+            || target.as_ref().is_some_and(|r| {
+                self.layout
+                    .find_projection
+                    .as_ref()
+                    .is_none_or(|p| &p.range != r)
+            })
         {
             let demand = self.layout_stamp(window);
             if progress.waiting_for.replace(demand) == Some(demand) {
@@ -200,13 +242,19 @@ impl EditorState {
         let Some(scroll) = self.viewport_scroll.as_ref() else {
             return RevealResult::Unavailable;
         };
-        let (row, _) = self.row_col(offset);
+        let bands = target
+            .as_ref()
+            .and_then(|_| self.layout.find_projection.as_ref()?.bands);
+        let row = bands.map_or_else(|| self.row_col(offset).0, |b| b.row);
         if self.line_h(row) <= px(0.) {
             return RevealResult::Unavailable;
         }
         let viewport = scroll.bounds();
         let caret = if target.is_some() {
-            self.layout.find_anchor.as_ref().and_then(|(_, b)| *b)
+            bands.and_then(|hit| {
+                let (left, right) = self.horizontal_reveal_clip(row, viewport);
+                hit.target(right - left, viewport.size.height)
+            })
         } else {
             self.bounds_for_offset(offset)
         };
@@ -263,10 +311,17 @@ impl EditorState {
         let Some(caret) = caret else {
             return RevealResult::Unavailable;
         };
-        if let Some(result) = self.reveal_table_x(row, caret.left(), grid, progress, cx) {
+        let right = if target.is_some() {
+            caret.right()
+        } else {
+            caret.left()
+        };
+        if let Some(result) =
+            self.reveal_table_x(row, caret.left()..right, viewport, grid, progress, cx)
+        {
             return result;
         }
-        if !grid.within(caret.left() - caret.left().clamp(viewport.left(), viewport.right())) {
+        if !grid.contains_interval(caret.left(), right, viewport.left(), viewport.right()) {
             return RevealResult::Unavailable;
         }
         RevealResult::Visible

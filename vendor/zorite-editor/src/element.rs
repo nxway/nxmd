@@ -95,7 +95,7 @@ pub(crate) struct PrepaintState {
     selections: Vec<PaintQuad>,
     /// Find-match highlight quads, painted beneath the selection.
     search: Vec<PaintQuad>,
-    find_anchor: Option<(Range<usize>, Option<Bounds<Pixels>>)>,
+    find_projection: Option<FindProjection>,
     /// The underline under IME marked text (a composition still in progress).
     marked: Vec<PaintQuad>,
 }
@@ -1106,7 +1106,7 @@ impl Element for EditorElement {
                            e: usize,
                            color: Hsla,
                            show_breaks: bool,
-                           mut anchor: Option<&mut Option<Bounds<Pixels>>>,
+                           mut bands: Option<&mut Option<FindBands>>,
                            window: &mut Window|
          -> Vec<PaintQuad> {
             let screen_height = window.viewport_size().height;
@@ -1127,7 +1127,10 @@ impl Element for EditorElement {
                 }
                 let top = line_tops[row];
                 let screen_y = bounds.top() + top;
-                if screen_y > window.viewport_size().height || screen_y + lh * wrap_rows[row] < px(0.) {
+                if bands.is_none()
+                    && (screen_y > window.viewport_size().height
+                        || screen_y + lh * wrap_rows[row] < px(0.))
+                {
                     continue;
                 }
                 let line_start = starts[row];
@@ -1177,14 +1180,12 @@ impl Element for EditorElement {
                                 cell_alignment(t, cell),
                             );
                             let y = bounds.top() + top + px(6.) + dy;
-                            if let Some(slot) = anchor.as_deref_mut()
-                                && slot.is_none()
-                                && r > l
-                            {
-                                *slot = Some(Bounds::new(
-                                    point(origin + l + ((r - l) / 2.).min(px(1.)), y),
-                                    size(px(0.), base_lh),
-                                ));
+                            if let Some(slot) = bands.as_deref_mut() {
+                                FindBands::include(
+                                    slot,
+                                    row,
+                                    Bounds::new(point(origin + l, y), size(r - l, base_lh)),
+                                );
                             }
                             let lo = (origin + l).max(vis_l);
                             let hi = (origin + r).min(vis_r);
@@ -1213,14 +1214,12 @@ impl Element for EditorElement {
                 let display = disp_col(row, a)..disp_col(row, b);
                 let mut paint = |k: usize, l: Pixels, r: Pixels| {
                     let y = lh * k;
-                    if let Some(slot) = anchor.as_deref_mut()
-                        && slot.is_none()
-                        && r > l
-                    {
-                        *slot = Some(Bounds::new(
-                            to_screen(top, point(inset + l + ((r - l) / 2.).min(px(1.)), y)),
-                            size(px(0.), lh),
-                        ));
+                    if let Some(slot) = bands.as_deref_mut() {
+                        FindBands::include(
+                            slot,
+                            row,
+                            Bounds::new(to_screen(top, point(inset + l, y)), size(r - l, lh)),
+                        );
                     }
                     if screen_y + y + lh < px(0.) || screen_y + y > screen_height {
                         return;
@@ -1249,11 +1248,11 @@ impl Element for EditorElement {
         };
 
         let mut search = Vec::new();
-        let mut find_anchor = None;
+        let mut find_projection = None;
         if let Some(matches) = editor.search.as_ref() {
             let starts = editor.line_starts();
             // The active range has its own paint receipt, including the case
-            // where the projection produces no glyphs. The unclipped anchor
+            // where the projection produces no glyphs. The unclipped extent
             // lets the shared reveal path scroll a table horizontally.
             let (muted, current) = match matches.ranges {
                 SearchRanges::Literal(_) => (0x9cae634f, 0xd8ad5ba8),
@@ -1316,16 +1315,25 @@ impl Element for EditorElement {
                 }
             }
             if let Some(r) = active {
-                let mut anchor = None;
+                let mut bands = None;
                 search.extend(range_quads(
                     r.start,
                     r.end,
                     rgba(current).into(),
                     false,
-                    Some(&mut anchor),
+                    Some(&mut bands),
                     window,
                 ));
-                find_anchor = Some((r, anchor));
+                let (first, _) = editor.row_col(r.start);
+                let (last, _) = editor.row_col(r.end.saturating_sub(1));
+                // No bands for an unexamined offscreen row is not evidence of hidden syntax.
+                let inspected = visible.contains(&first) && visible.contains(&last);
+                let collapsed = first == last && line_heights[first] <= px(0.5);
+                find_projection = Some(FindProjection {
+                    range: r,
+                    bands,
+                    source_only: bands.is_none() && (inspected || collapsed),
+                });
             }
         }
 
@@ -1490,7 +1498,7 @@ impl Element for EditorElement {
             cursor,
             selections,
             search,
-            find_anchor,
+            find_projection,
             marked,
         }
     }
@@ -2440,8 +2448,9 @@ impl Element for EditorElement {
                 *sx = sx.clamp(0., f32::from(max));
                 *sx > 0.
             });
+            let previous_ink = editor.find_ink(window);
             editor.layout = PublishedLayout {
-                find_anchor: prepaint.find_anchor.take(),
+                find_projection: prepaint.find_projection.take(),
                 stamp: Some(prepaint.stamp),
                 caret: painted_caret,
                 wrapped,
@@ -2477,6 +2486,10 @@ impl Element for EditorElement {
                 font_size,
                 paint_font: Some(font.clone()),
             };
+            if previous_ink != editor.find_ink(window) {
+                // Parent rendered before this publication. Refresh its status once.
+                window.defer(cx, |w, _| w.refresh());
+            }
             if let Some(mut progress) = editor.follow_caret.take()
                 && editor.reveal_active_endpoint(&mut progress, window, cx)
                     == RevealResult::AwaitPaint

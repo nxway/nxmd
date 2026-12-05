@@ -461,3 +461,145 @@ fn query_preedit_cancel_reload_and_image_tab(cx: &mut TestAppContext) {
         disk.as_bytes()
     );
 }
+
+fn ia_bands(f: &Fixture, cx: &mut TestAppContext) -> Vec<(f64, f64, f64, f64)> {
+    f.view
+        .update(cx, |s, w, _| {
+            let color = gpui::Background::from(rgba(0xd8ad5ba8));
+            let viewport = s.document_scroll.bounds().scale(w.scale_factor());
+            w.painted_quads()
+                .iter()
+                .filter(|q| q.background == color && q.bounds.intersects(&viewport))
+                .map(|q| {
+                    (
+                        q.bounds.left().into(),
+                        q.bounds.top().into(),
+                        q.bounds.size.width.into(),
+                        q.bounds.size.height.into(),
+                    )
+                })
+                .collect()
+        })
+        .unwrap()
+}
+#[gpui::test]
+fn ia_horizontal_readability(cx: &mut TestAppContext) {
+    let source = "start\n<!-- table:grid cols=300,300,300 -->\n| left | middle | right |\n| --- | --- | --- |\n| one | two | FindAlpha |\n";
+    let f = Fixture::new(cx, source);
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "FindAlpha");
+    let status = f.settled(cx);
+    let bands = ia_bands(&f, cx);
+    println!("far column status={status:?}, highlight bounds={bands:?}");
+    assert_eq!(status, JumpStatus::Visible);
+    // Compare with the identical word in the first column. Both fit easily in the viewport.
+    f.view
+        .update(cx, |_, _, cx| {
+            f.doc.update(cx, |e, cx| {
+                e.set_text(
+                    source.replace("| one | two | FindAlpha |", "| FindAlpha | two | one |"),
+                    cx,
+                )
+            })
+        })
+        .unwrap();
+    f.keys(cx, "enter");
+    let near = f.settled(cx);
+    let left = ia_bands(&f, cx);
+    println!("near column status={near:?}, bounds={left:?}");
+    let w = |bs: &Vec<(f64, f64, f64, f64)>| bs.iter().map(|b| b.2).sum::<f64>();
+    assert!(
+        w(&left) > 20. && w(&bands) >= w(&left) - 1.,
+        "a reachable word should be readable after navigation"
+    );
+}
+
+#[gpui::test]
+fn find_projection_status_follows_caret_without_an_edit(cx: &mut TestAppContext) {
+    let source = "start\n**Formatted**\nend";
+    let f = Fixture::new(cx, source);
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "**");
+    assert_eq!(f.settled(cx), JumpStatus::Unavailable);
+    for (offset, hidden) in [(0, true), (6, false), (0, true)] {
+        f.view
+            .update(cx, |_, w, cx| {
+                f.doc.update(cx, |e, cx| {
+                    e.focus(w, cx);
+                    assert!(e.place_source_caret(offset, cx));
+                })
+            })
+            .unwrap();
+        f.draw(cx);
+        f.draw(cx);
+        assert_eq!(ia_bands(&f, cx).is_empty(), hidden);
+        f.view
+            .update(cx, |s, w, cx| {
+                assert_eq!(
+                    f.doc.read(cx).find_ink(w) == Some(zorite_editor::FindInk::SourceOnly),
+                    hidden
+                );
+                assert_eq!(s.find.as_ref().unwrap().matches.len(), 2);
+                assert_eq!(s.tabs[s.active].generation, 0);
+                assert!(s.navigation.is_none());
+                assert_eq!(f.doc.read(cx).committed_text(), source);
+            })
+            .unwrap();
+    }
+}
+
+#[gpui::test]
+fn find_returns_from_the_far_edge_in_a_narrow_window(cx: &mut TestAppContext) {
+    let f = Fixture::new(
+        cx,
+        "start\n<!-- table:grid cols=300,300,300 -->\n| a | b | c |\n| --- | --- | --- |\n| FindAlpha | mid | FindAlpha |",
+    );
+    f.view
+        .update(cx, |_, w, cx| {
+            w.resize(size(px(610.), px(420.)));
+            w.bounds_changed(cx);
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "FindAlpha");
+    assert_eq!(f.settled(cx), JumpStatus::Visible);
+    for scale in [1., 1.25, 1.5, 2.] {
+        cx.simulate_window_scale_factor_change(f.view.into(), scale);
+        f.draw(cx);
+        let reference = ia_bands(&f, cx)[0].2;
+        assert!(reference > 20.);
+        for key in ["enter", "shift-enter", "shift-enter", "enter"] {
+            f.keys(cx, key);
+            assert_eq!(f.settled(cx), JumpStatus::Visible);
+            assert!((ia_bands(&f, cx)[0].2 - reference).abs() <= 1.);
+        }
+    }
+}
+
+#[gpui::test]
+fn oversized_and_wrapped_find_hits_settle(cx: &mut TestAppContext) {
+    for (width, query) in [
+        (1500, "abcdefghij".repeat(12)),
+        (95, "wrapped word ".repeat(3).trim().to_owned()),
+    ] {
+        let source = format!(
+            "start\n<!-- table:grid cols=300,300,{width} -->\n| a | b | c |\n| --- | --- | --- |\n| 1 | 2 | {query} |"
+        );
+        let f = Fixture::new(cx, &source);
+        f.keys(cx, "ctrl-f");
+        f.paste(cx, &query);
+        assert_eq!(f.settled(cx), JumpStatus::Visible);
+        let bands = ia_bands(&f, cx);
+        if width == 1500 {
+            assert!(bands[0].2 > 400., "oversized band: {bands:?}");
+        } else {
+            assert!(
+                bands.len() > 1 && bands.iter().all(|b| b.2 > 10.),
+                "wrapped bands: {bands:?}"
+            );
+        }
+        f.keys(cx, "shift-enter");
+        assert_eq!(f.settled(cx), JumpStatus::Visible);
+        assert_eq!(ia_bands(&f, cx), bands);
+    }
+}
