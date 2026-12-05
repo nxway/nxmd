@@ -1,0 +1,38 @@
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /workspace/nxmd-s42-retest/vendor/zorite-editor/Cargo.toml
+workspace: /workspace/nxmd-s42-retest/Cargo.toml
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6130:14
+     |
+6130 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+warning: `zorite-editor` (lib) generated 2 warnings
+   Compiling nxmd v0.3.0-alpha (/workspace/nxmd-s42-retest)
+    Finished `test` profile [unoptimized] target(s) in 4.32s
+     Running unittests src/main.rs (/tmp/f5/clean-target/debug/deps/nxmd-bb78034b2c0a5277)
+
+running 1 test
+after caret 6 status=Unavailable painted=[(598.0, 296.0, 43.0, 52.0)]
+
+thread 'ui::find::tests::ia_change_marker_projection' (45834) panicked at src/ui/find_tests.rs:728:9:
+A painted active range is labeled source only
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test ui::find::tests::ia_change_marker_projection ... FAILED
+
+failures:
+
+failures:
+    ui::find::tests::ia_change_marker_projection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 45 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `--bin nxmd`

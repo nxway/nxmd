@@ -1,6 +1,12 @@
-# S4.2 independent correction retest · evidence for owner disposition
+# S4.2 final independent acceptance · PASS
 
-The exact Windows package reproduced the requested corrected behavior for both findings. The unchanged historical GPUI receipt assertion still fails. Formal closure is withheld pending owner disposition of that discrepancy. Both findings remain open in the roadmap.
+**S4.2-IA-01 PASS and CLOSED. S4.2-IA-02 PASS and CLOSED.** Accepted production candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` is ready for owner desktop testing. Integration requires separate authorization.
+
+## Owner disposition after revision 71
+
+The owner accepted the independent IA-01 measurements and clarified IA-02's acceptance contract. The original assertion used a completed jump receipt as a proxy for the panel label because the rejected panel read that receipt. The corrected panel reads the current compatible projection. For IA-02 closure the owner accepts the current FindInk classification, actual painted geometry and native panel label. The original assertion is superseded for that decision. Its historical rationale, source, failing output and the original retest record are preserved. [Verbatim assertion](https://github.com/nxway/nxmd/blob/4522dabcd3c8a0b2f940c6540c556231fa5d20dd/src/ui/find_tests.rs#L721-L744) · [Retained failing output](evidence/s4-2/historical-receipt.txt) · [Revision 71 report](https://github.com/nxway/nxmd/blob/d678121ebd33b4457ddfc1b2fdfc119fbc48c180/docs/s4-in-note-find-corrective-retest.md)
+
+Focused verification after the disposition passed all 11 Find tests (`cargo test --locked --offline --features navigation-tests --bin nxmd ui::find::tests`). The strengthened host regression retains the very same completed receipt throughout three caret positions and asserts `Unavailable` each time. It compares current `FindInk` with `SourceOnly → Readable → SourceOnly` and checks painted quads at each position. The match allocation, query and document revisions, viewport offset, source bytes and dirty generation remained unchanged. No scan or navigation request was pending. Reanalysis of the retained native frames reproduced the label and extent measurements below. The package under test remains the independently verified candidate.
 
 ## What was tested
 

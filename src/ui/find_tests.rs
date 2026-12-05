@@ -521,7 +521,20 @@ fn find_projection_status_follows_caret_without_an_edit(cx: &mut TestAppContext)
     f.keys(cx, "ctrl-f");
     f.paste(cx, "**");
     assert_eq!(f.settled(cx), JumpStatus::Unavailable);
-    for (offset, hidden) in [(0, true), (6, false), (0, true)] {
+    let (receipt, matches, versions, scroll) = f
+        .view
+        .update(cx, |s, _, _| {
+            let panel = s.find.as_ref().unwrap();
+            (
+                panel.receipt.clone().unwrap(),
+                panel.matches.clone(),
+                panel.versions,
+                s.document_scroll.offset(),
+            )
+        })
+        .unwrap();
+    use zorite_editor::FindInk::{Readable, SourceOnly};
+    for (offset, expected) in [(0, SourceOnly), (6, Readable), (0, SourceOnly)] {
         f.view
             .update(cx, |_, w, cx| {
                 f.doc.update(cx, |e, cx| {
@@ -532,14 +545,18 @@ fn find_projection_status_follows_caret_without_an_edit(cx: &mut TestAppContext)
             .unwrap();
         f.draw(cx);
         f.draw(cx);
-        assert_eq!(ia_bands(&f, cx).is_empty(), hidden);
+        assert_eq!(ia_bands(&f, cx).is_empty(), expected == SourceOnly);
         f.view
             .update(cx, |s, w, cx| {
-                assert_eq!(
-                    f.doc.read(cx).find_ink(w) == Some(zorite_editor::FindInk::SourceOnly),
-                    hidden
-                );
-                assert_eq!(s.find.as_ref().unwrap().matches.len(), 2);
+                let panel = s.find.as_ref().unwrap();
+                // This handle belongs to the original jump, before moving the caret.
+                assert_eq!(receipt.status(), JumpStatus::Unavailable);
+                assert_eq!(f.doc.read(cx).find_ink(w), Some(expected));
+                assert_eq!(panel.matches.len(), 2);
+                assert!(Arc::ptr_eq(&matches, &panel.matches));
+                assert_eq!(panel.versions, versions);
+                assert!(panel.scan.is_none());
+                assert_eq!(s.document_scroll.offset(), scroll);
                 assert_eq!(s.tabs[s.active].generation, 0);
                 assert!(s.navigation.is_none());
                 assert_eq!(f.doc.read(cx).committed_text(), source);

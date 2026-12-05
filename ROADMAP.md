@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-05 · Revision 71
+Updated: 2026-12-05 · Revision 72
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 BLOCKED | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 independent PASS, owner desktop testing pending | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,11 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.2 final independent acceptance · PASS.** Corrected production candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` is ready for owner desktop testing and separate integration authorization. The owner accepted the independent IA-01 evidence and clarified the IA-02 closure contract after retest record `d678121ebd33b4457ddfc1b2fdfc119fbc48c180`. The two findings are closed. Earlier blocked and withheld entries below record prior decisions. [Final verdict, retained historical assertion and focused verification](docs/s4-in-note-find-corrective-retest.md)
+
+- **S4.2-IA-01 · CLOSED.** The independently tested Windows package painted all 80 pixels of the fitting final-column match with both Enter and Shift+Enter. The fully readable control also measured 80 pixels. [Windows retest](https://github.com/nxway/nxmd/actions/runs/47539452901)
+- **S4.2-IA-02 · CLOSED.** The owner designated current compatible projection, actual painted geometry and native panel status as authoritative. The fresh focused regression held the completed receipt at `Unavailable` throughout hidden → visible → hidden. The independently captured native frames showed the corresponding label changes. All 11 focused Find tests passed. The original receipt-based assertion is superseded for closure; its failing output, original code and rationale remain in the evidence record. [Native label frames](https://github.com/nxway/nxmd/actions/runs/47539452901/artifacts/15940876431) · [Historical failing output](docs/evidence/s4-2/historical-receipt.txt)
+
 **S4.2 independent correction retest · closure withheld.** On candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3`, the fresh native table controls measured 80 px in both directions versus 1 px on the rejected package. The delimiter panel and painted ink agreed across both caret transitions. The original host-level assertion still failed on the corrected candidate: it reads the earlier jump's unchanged Unavailable receipt after the delimiter becomes visible. The current projection and native label each passed the same interaction. Both original findings remain open pending the owner's decision on the historical assertion. The locked suite passed 287 tests. [Independent evidence, test discrepancy and frames](docs/s4-in-note-find-corrective-retest.md) · [Paired Windows retest](https://github.com/nxway/nxmd/actions/runs/47539452901)
 
 **S4.2 BLOCKED · correction submitted for fresh independent retest.** The owner authorized correction of S4.2-IA-01 and S4.2-IA-02 only. Both failures reproduced on the rejected package before implementation. Corrected candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` passed 287 locked Linux tests, Windows release validation and separate native dialogs. In the packaged 900 × 680 fixture, forward and reverse Find painted all 80 px of the final-column word. The hidden → visible → hidden sequence updated both label and ink without editing the note. Both findings stay open for independent retest. The prior 100 KiB plateau, unattributed +8 step, F4 threshold and unresolved historical image observation remain recorded. [Correction, hashes, screenshots and owner checklist](docs/s4-in-note-find.md#correction-submission--s42-ia-01-and-s42-ia-02) · [Windows](https://github.com/nxway/nxmd/actions/runs/47535078918) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/47535879622)
@@ -448,3 +453,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-05 | 69 | Recorded S4.2 independent FAIL on the exact packaged candidate. Opened S4.2-IA-01 and S4.2-IA-02 and retained the control results, resource assessment and historical failed receipts. |
 | 2026-12-05 | 70 | Recorded targeted correction authorization and exact-package verification for both S4.2 findings. S4.2 remains BLOCKED pending fresh independent acceptance. |
 | 2026-12-05 | 71 | Recorded the independent corrective retest and its historical receipt assertion discrepancy. Both findings remain open for owner disposition. |
+| 2026-12-05 | 72 | Recorded the owner’s historical-assertion disposition and final S4.2 independent PASS. Both findings closed. Desktop acceptance and integration authorization remain pending. |
