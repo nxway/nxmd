@@ -603,3 +603,144 @@ fn oversized_and_wrapped_find_hits_settle(cx: &mut TestAppContext) {
         assert_eq!(ia_bands(&f, cx), bands);
     }
 }
+
+#[gpui::test]
+fn independent_extent_matrix(cx: &mut TestAppContext) {
+    use zorite_editor::FindInk;
+    let mut issues=Vec::new();
+    let mut cases=0;
+    for (col_width, query) in [
+        (302, "FindAlpha".to_string()),
+        (98, "word 東京 test".to_string()),
+        (1599, "aBcDeFghij".repeat(12)),
+    ]{
+        let text=format!("start\n<!-- table:grid cols=301,302,{col_width} -->\n| left | mid | right |\n| --- | --- | --- |\n| 1 | 2 | {query} |\n");
+        for (window_width, scale) in [(609.,1.),(609.,1.25),(611.,1.5),(685.,1.75),(863.,2.)]{
+            let f=Fixture::new(cx,&text);
+            cx.simulate_window_scale_factor_change(f.view.into(),scale);
+            f.view.update(cx,|_,w,cx|{w.resize(size(px(window_width),px(420.)));w.bounds_changed(cx);}).unwrap();
+            f.keys(cx,"ctrl-f");println!("start cell {window_width}/{scale}/{col_width} new");f.paste(cx,&query);
+            for gesture in ["new", "shift-enter", "enter"] {
+                if gesture!="new" {println!("start cell {window_width}/{scale}/{col_width} {gesture}");f.keys(cx,gesture);}
+                let receipt=f.settled(cx);let bands=ia_bands(&f,cx);
+                let (ink,focused,live,generation)=f.view.update(cx,|s,w,cx|(
+                    f.doc.read(cx).find_ink(w),s.find.as_ref().unwrap().field.read(cx).focus_handle(cx).is_focused(w),
+                    f.doc.read(cx).committed_text().to_owned(),s.tabs[s.active].generation)).unwrap();
+                println!("range width={window_width} scale={scale} col={col_width} {gesture} {receipt:?} {ink:?} bands={bands:?}");
+                if receipt!=JumpStatus::Visible||ink!=Some(FindInk::Readable)||bands.is_empty(){issues.push((window_width,scale,col_width,gesture));}
+                assert_eq!(live,text);assert!(focused);assert_eq!(generation,0);cases+=1;
+                f.draw(cx);f.draw(cx);
+                f.view.update(cx,|s,_,_|assert!(s.navigation.is_none() && !s.frame_queued)).unwrap();
+                println!("quiescent");
+            }
+        }
+    }
+    assert!(issues.is_empty(),"{cases} reachability checks; issues={issues:?}");
+}
+
+#[gpui::test]
+fn independent_projection_lifetime(cx:&mut TestAppContext){
+    use zorite_editor::FindInk;
+    use std::sync::Arc;
+    let text=format!("start\n**Formatted**\nend\n{}\nTargetVisible\n{}", "plain paragraph\n".repeat(140),"bottom\n".repeat(70));
+    let f=Fixture::new(cx,&text); f.keys(cx,"ctrl-f");f.paste(cx,"**");
+    assert_eq!(f.settled(cx),JumpStatus::Unavailable);
+    let (matches,versions,scroll)=f.view.update(cx,|s,_,_|{
+        let p=s.find.as_ref().unwrap(); (p.matches.clone(),p.versions,s.document_scroll.offset())
+    }).unwrap();
+    for (off,expected) in [(0,FindInk::SourceOnly),(6,FindInk::Readable),(0,FindInk::SourceOnly)] {
+        f.view.update(cx,|_,w,cx|f.doc.update(cx,|e,cx|{e.focus(w,cx);assert!(e.place_source_caret(off,cx));})).unwrap();
+        f.draw(cx);f.draw(cx);
+        f.view.update(cx,|s,w,cx|{let p=s.find.as_ref().unwrap();
+            assert!(Arc::ptr_eq(&matches,&p.matches)); assert_eq!(p.versions,versions);
+            assert!(p.scan.is_none() && s.navigation.is_none());
+            assert_eq!(s.document_scroll.offset(),scroll);
+            assert_eq!(f.doc.read(cx).find_ink(w),Some(expected));
+        }).unwrap();
+    }
+    f.keys(cx,"ctrl-f");f.paste(cx,"TargetVisible");assert_eq!(f.settled(cx),JumpStatus::Visible);
+    f.view.update(cx,|s,w,cx|{
+        let p=s.find.as_ref().unwrap();
+        let range=p.matches.range(0).unwrap();
+        let rev=p.versions.unwrap().0;
+        s.document_scroll.set_offset(point(px(0.),px(0.)));
+        f.doc.update(cx,|e,cx|{
+            assert_eq!(e.find_ink(w),None);
+            assert_eq!(e.reveal_find_range(rev,range,&mut Default::default(),w,cx),zorite_editor::RevealResult::AwaitPaint);
+        });cx.notify();
+    }).unwrap();
+    for _ in 0..4{f.draw(cx);}
+    f.view.update(cx,|s,w,cx|{
+        assert_eq!(f.doc.read(cx).find_ink(w),Some(FindInk::OutsideViewport));
+        assert_eq!(s.document_scroll.offset().y,px(0.));assert!(s.navigation.is_none());
+        assert_eq!(s.tabs[s.active].generation,0);
+    }).unwrap();
+    assert!(ia_bands(&f,cx).is_empty()); assert_eq!(std::fs::read(f.root.join("note.md")).unwrap(),text.as_bytes());
+}
+
+#[gpui::test]
+fn ia_cancel_lifetimes(cx: &mut TestAppContext) {
+    use std::sync::{Arc, atomic::Ordering};
+    let text = "Longish 東京 line for background scans.\n".repeat(2200);
+    let f = Fixture::new(cx, &text);
+    f.keys(cx, "ctrl-f");
+    let (a, b, field, snap, new_snap) = f
+        .view
+        .update(cx, |s, w, cx| {
+            let query = s.find.as_ref().unwrap().field.clone();
+            query.update(cx, |q, cx| q.replace_range(0..0, "東京", cx));
+            s.sync_find(cx);
+            let p = s.find.as_ref().unwrap();
+            let a = p.scan.as_ref().unwrap().cancelled.clone();
+            let snap = Arc::downgrade(&p.snapshot.as_ref().unwrap().1);
+            f.doc.update(cx, |e, cx| e.replace_range(0..0, "A", cx));
+            s.sync_find(cx);
+            assert!(a.load(Ordering::Relaxed));
+            let p = s.find.as_ref().unwrap();
+            let b = p.scan.as_ref().unwrap().cancelled.clone();
+            let new_snap = Arc::downgrade(&p.snapshot.as_ref().unwrap().1);
+            let field = query.downgrade();
+            s.close_find(w, cx);
+            assert!(b.load(Ordering::Relaxed));
+            (a, b, field, snap, new_snap)
+        })
+        .unwrap();
+    cx.run_until_parked();
+    f.draw(cx);
+    assert!(a.load(Ordering::Relaxed) && b.load(Ordering::Relaxed));
+    assert!(field.upgrade().is_none() && snap.upgrade().is_none() && new_snap.upgrade().is_none());
+    f.view
+        .update(cx, |s, _, cx| {
+            assert!(s.navigation.is_none() && s.find.is_none());
+            assert_eq!(f.doc.read(cx).committed_text(), format!("A{text}"));
+            assert_eq!(s.tabs[s.active].generation, 1);
+        })
+        .unwrap();
+}
+#[gpui::test]
+fn ia_change_marker_projection(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx, "start\n**Formatted**\nend");
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "**");
+    assert_eq!(f.settled(cx), JumpStatus::Unavailable);
+    for off in [6, 7, 8, 9, 16, 17] {
+        f.view
+            .update(cx, |_, w, cx| {
+                f.doc.update(cx, |e, cx| {
+                    e.focus(w, cx);
+                    assert!(e.place_source_caret(off, cx));
+                })
+            })
+            .unwrap();
+        f.draw(cx);
+        f.draw(cx);
+        let b = ia_bands(&f, cx);
+        let r = f.settled(cx);
+        println!("after caret {off} status={r:?} painted={b:?}");
+        assert!(
+            b.is_empty() || r != JumpStatus::Unavailable,
+            "A painted active range is labeled source only"
+        );
+    }
+}
+

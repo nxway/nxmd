@@ -4,6 +4,7 @@ use super::*;
 // one test-window update. Fail promptly if an update keeps scheduling itself.
 thread_local! { static REVEALS: Cell<Option<usize>> = const { Cell::new(None) }; }
 pub(in crate::ui::navigation) fn count_reveal() {
+    if std::env::var_os("IA_FIND_CALLBACKS").is_some(){println!("actual post-paint reveal callback");}
     if let Some(n) = REVEALS.get() {
         assert!(n < 16, "navigation kept scheduling new reveal work");
         REVEALS.set(Some(n + 1));
