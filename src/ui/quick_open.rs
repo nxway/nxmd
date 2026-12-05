@@ -8,7 +8,6 @@ const LIMIT: usize = 64;
 const ROW: f32 = 34.;
 
 pub(crate) fn bind_keys(cx: &mut App) {
-    super::find::bind_keys(cx);
     let field = Some("QuickPanel > SingleLineInput");
     cx.bind_keys([
         KeyBinding::new("ctrl-p", QuickOpen, None),

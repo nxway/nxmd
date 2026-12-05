@@ -57,11 +57,14 @@ pub(crate) fn selection_bands(
     mut emit: impl FnMut(usize, gpui::Pixels, gpui::Pixels),
 ) {
     let layout = &line.unwrapped_layout;
-    let mut start = 0;
-    for (row, end) in line
-        .wrap_boundaries
+    let boundary = |b: &gpui::WrapBoundary| layout.runs[b.run_ix].glyphs[b.glyph_ix].index;
+    // A match near the end of a long paragraph can start thousands of
+    // visual rows down. The published boundaries already index those rows.
+    let first = line.wrap_boundaries.partition_point(|b| boundary(b) <= range.start);
+    let mut start = first.checked_sub(1).map_or(0, |i| boundary(&line.wrap_boundaries[i]));
+    for (row, end) in line.wrap_boundaries[first..]
         .iter()
-        .map(|b| layout.runs[b.run_ix].glyphs[b.glyph_ix].index)
+        .map(boundary)
         .chain(std::iter::once(layout.len))
         .enumerate()
     {
@@ -72,7 +75,7 @@ pub(crate) fn selection_bands(
             let x0 = layout.x_for_index(a) - origin;
             let x1 = layout.x_for_index(b) - origin;
             if x1 > x0 {
-                emit(row, x0, x1);
+                emit(first + row, x0, x1);
             }
         }
         if end >= range.end {

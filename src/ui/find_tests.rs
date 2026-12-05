@@ -20,7 +20,7 @@ impl Fixture {
         profile.prepare().unwrap();
         cx.update(|cx| {
             zorite_editor::bind_keys(cx);
-            super::super::quick_open::bind_keys(cx);
+            super::super::bind_search_keys(cx);
         });
         let view = cx.open_window(size(px(860.), px(420.)), |w, cx| {
             Workspace::from_session(
@@ -239,4 +239,68 @@ fn find_lifetimes_and_supersession(cx: &mut TestAppContext) {
     f.view
         .update(cx, |s, _, _| assert!(s.find.is_none()))
         .unwrap();
+}
+
+#[gpui::test]
+fn wrapped_and_overflow_anchors_share_the_painted_geometry(cx: &mut TestAppContext) {
+    let source = format!(
+        "{}EndMarker\r\n<!-- table:grid cols=300,300,300 -->\r\n| left | center | right |\r\n| --- | --- | --- |\r\n| 1 | 2 | **EndMarker** |",
+        "wrap word ".repeat(600)
+    );
+    let f = Fixture::new(cx, &source);
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "endmarker");
+    for expected in [0, 1, 0] {
+        assert_eq!(f.settled(cx), JumpStatus::Visible);
+        f.view
+            .update(cx, |s, w, _| {
+                assert_eq!(s.find.as_ref().unwrap().active, Some(expected));
+                let bounds = s.document_scroll.bounds();
+                let color = gpui::Background::from(rgba(0xd8ad5ba8));
+                assert!(w.painted_quads().iter().any(|q| q.background == color
+                    && q.bounds.intersects(&bounds.scale(w.scale_factor()))));
+            })
+            .unwrap();
+        f.keys(cx, "enter");
+    }
+    f.keys(cx, "escape");
+    assert_eq!(
+        std::fs::read(f.root.join("note.md")).unwrap(),
+        source.as_bytes()
+    );
+}
+
+#[gpui::test]
+fn conflicted_find_uses_live_bytes_and_preserves_the_checkpoint(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx, "Original\r\n");
+    f.view
+        .update(cx, |_, _, cx| {
+            f.doc
+                .update(cx, |e, cx| e.replace_range(0..8, "draft 東京", cx))
+        })
+        .unwrap();
+    let path = f.root.join("note.md");
+    std::fs::write(&path, "external bytes").unwrap();
+    let generation = f
+        .view
+        .update(cx, |s, _, cx| {
+            assert!(!s.save_tab(s.active, cx));
+            s.tabs[s.active].generation
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "東京");
+    assert_eq!(f.settled(cx), JumpStatus::Visible);
+    f.paste(cx, "external");
+    f.draw(cx);
+    f.view
+        .update(cx, |s, _, cx| {
+            assert!(s.find.as_ref().unwrap().matches.is_empty());
+            assert_eq!(s.tabs[s.active].generation, generation);
+            assert!(s.tabs[s.active].issue.is_some() && s.tabs[s.active].slot.is_some());
+            assert_eq!(f.doc.read(cx).committed_text(), "draft 東京\r\n");
+        })
+        .unwrap();
+    f.keys(cx, "escape");
+    assert_eq!(std::fs::read(path).unwrap(), b"external bytes");
 }

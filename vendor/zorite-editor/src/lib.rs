@@ -1639,14 +1639,27 @@ impl EditorState {
     }
 
     /// Publish transient matches only on the exact committed source revision.
-    pub fn set_literal_matches(&mut self, revision: u64, matches: Arc<LiteralMatches>, active: Option<usize>, cx: &mut Context<Self>) -> bool {
-        if self.source_revision()!=Some(revision) { return false; }
-        self.search=(!matches.is_empty()).then_some(SearchMatches {ranges:SearchRanges::Literal(matches),active});
+    pub fn set_literal_matches(
+        &mut self,
+        revision: u64,
+        matches: Arc<LiteralMatches>,
+        active: Option<usize>,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.source_revision() != Some(revision) {
+            return false;
+        }
+        self.search = (!matches.is_empty()).then_some(SearchMatches {
+            ranges: SearchRanges::Literal(matches),
+            active,
+        });
         cx.notify();
         true
     }
     pub fn clear_find(&mut self, cx: &mut Context<Self>) {
-        if self.search.take().is_some() { cx.notify(); }
+        if self.search.take().is_some() {
+            cx.notify();
+        }
     }
 
     /// The window-space top of the row containing byte `offset` (from the
@@ -7554,7 +7567,10 @@ fn checkbox_x(bullet_x: Pixels, size: Pixels, content_width: Pixels, rtl: bool) 
 }
 
 enum SearchRanges {
-    Custom { ranges: Vec<Range<usize>>, ordered: bool },
+    Custom {
+        ranges: Vec<Range<usize>>,
+        ordered: bool,
+    },
     Literal(Arc<LiteralMatches>),
 }
 struct SearchMatches {
@@ -7564,24 +7580,40 @@ struct SearchMatches {
 impl SearchMatches {
     fn new(ranges: Vec<Range<usize>>, active: Option<usize>) -> Self {
         let ordered = ranges.windows(2).all(|p| p[0].end <= p[1].start);
-        Self { ranges: SearchRanges::Custom { ranges, ordered }, active }
-    }
-    fn active_range(&self) -> Option<Range<usize>> {
-        let i=self.active?;
-        match &self.ranges {
-            SearchRanges::Literal(m) => m.range(i),
-            SearchRanges::Custom { ranges,.. } => ranges.get(i).cloned(),
+        Self {
+            ranges: SearchRanges::Custom { ranges, ordered },
+            active,
         }
     }
-    fn visible(&self, source: Range<usize>) -> Box<dyn Iterator<Item=(usize,Range<usize>)> + '_> {
+    fn active_range(&self) -> Option<Range<usize>> {
+        let i = self.active?;
         match &self.ranges {
-            SearchRanges::Literal(m) => Box::new(m.intersecting(source).map(|i|(i,m.range(i).unwrap()))),
+            SearchRanges::Literal(m) => m.range(i),
+            SearchRanges::Custom { ranges, .. } => ranges.get(i).cloned(),
+        }
+    }
+    fn visible(
+        &self,
+        source: Range<usize>,
+    ) -> Box<dyn Iterator<Item = (usize, Range<usize>)> + '_> {
+        match &self.ranges {
+            SearchRanges::Literal(m) => {
+                Box::new(m.intersecting(source).map(|i| (i, m.range(i).unwrap())))
+            }
             SearchRanges::Custom { ranges, ordered } => {
-                let first=if *ordered {ranges.partition_point(|r| r.end<=source.start)}else{0};
-                Box::new(ranges[first..].iter().enumerate()
-                    .take_while(move |(_,r)| !ordered || r.start<source.end)
-                    .filter(move |(_,r)| r.end>source.start && r.start<source.end)
-                    .map(move |(i,r)|(first+i,r.clone())))
+                let first = if *ordered {
+                    ranges.partition_point(|r| r.end <= source.start)
+                } else {
+                    0
+                };
+                Box::new(
+                    ranges[first..]
+                        .iter()
+                        .enumerate()
+                        .take_while(move |(_, r)| !ordered || r.start < source.end)
+                        .filter(move |(_, r)| r.end > source.start && r.start < source.end)
+                        .map(move |(i, r)| (first + i, r.clone())),
+                )
             }
         }
     }
@@ -7973,10 +8005,7 @@ mod tests {
         use super::find_in_source;
         assert_eq!(find_in_source("aa bb aa", "aa"), vec![0..2, 6..8]);
         // Case-insensitive, unicode-aware.
-        assert_eq!(
-            find_in_source("Grüße hier", "grüsse"),
-            vec![0..7]
-        );
+        assert_eq!(find_in_source("Grüße hier", "grüsse"), vec![0..7]);
         assert_eq!(find_in_source("Grüße", "grüße"), vec![0..7]);
         assert_eq!(find_in_source("İstanbul", "i̇stanbul"), vec![0..9]);
         assert_eq!(

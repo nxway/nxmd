@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 public static class FindFrame {
     [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int height,bool repaint);
     public static int[] Ink(Bitmap b,int x,int y) {
-        for(int j=y+83;j<Math.Min(b.Height,y+600);j+=2){
+        for(int j=y+83;j<Math.Min(b.Height,y+640);j+=2){
             int run=0;
             for(int i=x+265;i<Math.Min(b.Width,x+875);i+=2){
                 var c=b.GetPixel(i,j);
@@ -52,6 +52,7 @@ for($i=-2;$i -lt 12;$i++){
     if($i -eq 0){$frame=Capture-Images 'find-table.png';$frame.Dispose()}
     Key '+{ENTER}';Ink 'first'
     if($i -eq 0){$frame=Capture-Images 'find-first.png';$frame.Dispose()}
+    PasteFind 'absent-before-burst';Ink 'empty'
     $timer.Restart()
     PasteFind 'ordinary';PasteFind 'S42NeedleX';PasteFind 's42needle'
     Ink 'first'

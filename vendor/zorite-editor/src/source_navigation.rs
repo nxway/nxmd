@@ -156,19 +156,39 @@ impl EditorState {
         if !self.focus_handle.is_focused(window) {
             return RevealResult::Interrupted;
         }
-        self.reveal_position(offset,None,progress,window,cx)
+        self.reveal_position(offset, None, progress, window, cx)
     }
 
     /// Find reveals painted match ink independently of editor focus or selection.
-    pub fn reveal_find_range(&mut self, revision:u64, range:Range<usize>, progress:&mut RevealProgress, window:&Window, cx:&mut Context<Self>) -> RevealResult {
-        if self.source_revision()!=Some(revision) || self.search.as_ref().and_then(SearchMatches::active_range)!=Some(range.clone()) {
+    pub fn reveal_find_range(
+        &mut self,
+        revision: u64,
+        range: Range<usize>,
+        progress: &mut RevealProgress,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> RevealResult {
+        if self.source_revision() != Some(revision)
+            || self.search.as_ref().and_then(SearchMatches::active_range) != Some(range.clone())
+        {
             return RevealResult::Interrupted;
         }
-        self.reveal_position(range.start,Some(range),progress,window,cx)
+        self.reveal_position(range.start, Some(range), progress, window, cx)
     }
 
-    fn reveal_position(&mut self, offset:usize, target:Option<Range<usize>>, progress:&mut RevealProgress, window:&Window,cx:&mut Context<Self>) -> RevealResult {
-        if !self.layout_current(window) || target.as_ref().is_some_and(|r| self.layout.find_anchor.as_ref().is_none_or(|(p,_)|p!=r)) {
+    fn reveal_position(
+        &mut self,
+        offset: usize,
+        target: Option<Range<usize>>,
+        progress: &mut RevealProgress,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> RevealResult {
+        if !self.layout_current(window)
+            || target
+                .as_ref()
+                .is_some_and(|r| self.layout.find_anchor.as_ref().is_none_or(|(p, _)| p != r))
+        {
             let demand = self.layout_stamp(window);
             if progress.waiting_for.replace(demand) == Some(demand) {
                 return RevealResult::Unavailable;
@@ -185,7 +205,11 @@ impl EditorState {
             return RevealResult::Unavailable;
         }
         let viewport = scroll.bounds();
-        let caret = if target.is_some() { self.layout.find_anchor.as_ref().and_then(|(_,b)|*b) } else {self.bounds_for_offset(offset)};
+        let caret = if target.is_some() {
+            self.layout.find_anchor.as_ref().and_then(|(_, b)| *b)
+        } else {
+            self.bounds_for_offset(offset)
+        };
         if viewport.size.height <= px(0.) || viewport.size.width <= px(0.) {
             return RevealResult::Unavailable;
         }

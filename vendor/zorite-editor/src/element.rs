@@ -1102,7 +1102,14 @@ impl Element for EditorElement {
         // Quads covering source range `s..e`, one per wrap row — the
         // selection's multi-row geometry, shared with the find-match
         // highlights (which paint the same shapes in other colors).
-        let range_quads = |s: usize, e: usize, color: Hsla, show_breaks: bool, mut anchor: Option<&mut Option<Bounds<Pixels>>>, window: &mut Window| -> Vec<PaintQuad> {
+        let range_quads = |s: usize,
+                           e: usize,
+                           color: Hsla,
+                           show_breaks: bool,
+                           mut anchor: Option<&mut Option<Bounds<Pixels>>>,
+                           window: &mut Window|
+         -> Vec<PaintQuad> {
+            let screen_height = window.viewport_size().height;
             let starts = editor.line_starts();
             let (s_row, _) = editor.row_col(s);
             let (e_row, _) = editor.row_col(e);
@@ -1170,12 +1177,18 @@ impl Element for EditorElement {
                                 cell_alignment(t, cell),
                             );
                             let y = bounds.top() + top + px(6.) + dy;
-                            if let Some(slot)=anchor.as_deref_mut() && slot.is_none() && r>l {
-                                *slot=Some(Bounds::new(point(origin+l+((r-l)/2.).min(px(1.)),y),size(px(0.),base_lh)));
+                            if let Some(slot) = anchor.as_deref_mut()
+                                && slot.is_none()
+                                && r > l
+                            {
+                                *slot = Some(Bounds::new(
+                                    point(origin + l + ((r - l) / 2.).min(px(1.)), y),
+                                    size(px(0.), base_lh),
+                                ));
                             }
                             let lo = (origin + l).max(vis_l);
                             let hi = (origin + r).min(vis_r);
-                            if hi > lo {
+                            if hi > lo && y + base_lh >= px(0.) && y <= screen_height {
                                 sels.push(fill(
                                     Bounds::from_corners(point(lo, y), point(hi, y + base_lh)),
                                     color,
@@ -1200,8 +1213,17 @@ impl Element for EditorElement {
                 let display = disp_col(row, a)..disp_col(row, b);
                 let mut paint = |k: usize, l: Pixels, r: Pixels| {
                     let y = lh * k;
-                    if let Some(slot)=anchor.as_deref_mut() && slot.is_none() && r>l {
-                        *slot=Some(Bounds::new(to_screen(top,point(inset+l+((r-l)/2.).min(px(1.)),y)),size(px(0.),lh)));
+                    if let Some(slot) = anchor.as_deref_mut()
+                        && slot.is_none()
+                        && r > l
+                    {
+                        *slot = Some(Bounds::new(
+                            to_screen(top, point(inset + l + ((r - l) / 2.).min(px(1.)), y)),
+                            size(px(0.), lh),
+                        ));
+                    }
+                    if screen_y + y + lh < px(0.) || screen_y + y > screen_height {
+                        return;
                     }
                     sels.push(fill(
                         Bounds::from_corners(
@@ -1227,47 +1249,83 @@ impl Element for EditorElement {
         };
 
         let mut search = Vec::new();
-        let mut find_anchor=None;
+        let mut find_anchor = None;
         if let Some(matches) = editor.search.as_ref() {
-            let starts=editor.line_starts();
+            let starts = editor.line_starts();
             // The active range has its own paint receipt, including the case
             // where the projection produces no glyphs. The unclipped anchor
             // lets the shared reveal path scroll a table horizontally.
             let (muted, current) = match matches.ranges {
-                SearchRanges::Literal(_) => (0x9cae634f,0xd8ad5ba8),
-                SearchRanges::Custom{..} => (0xFFD60055,0xFF9500DD),
+                SearchRanges::Literal(_) => (0x9cae634f, 0xd8ad5ba8),
+                SearchRanges::Custom { .. } => (0xFFD60055, 0xFF9500DD),
             };
-            let active=matches.active_range();
+            let active = matches.active_range();
             for row in visible.clone() {
-                let start=starts[row];
-                let end=starts.get(row+1).copied().unwrap_or(editor.content.len());
-                let mut source=start..end;
+                let start = starts[row];
+                let end = starts.get(row + 1).copied().unwrap_or(editor.content.len());
+                let mut source = start..end;
                 // Limit ordinary wrapped rows to the display bytes at this
                 // viewport. Map wrap boundaries back through the same offset map.
-                if tables[row].is_none() && bidi(row).is_none() && !wrapped[row].wrap_boundaries().is_empty() {
-                    let line=&wrapped[row];
-                    let breaks=line.wrap_boundaries();
-                    let lh=f32::from(line_heights[row]).max(1.);
-                    let y=f32::from(bounds.top()+line_tops[row]);
-                    let col=|k:usize| if k==0 {0} else {breaks.get(k-1).map(|b|line.unwrapped_layout.runs[b.run_ix].glyphs[b.glyph_ix].index).unwrap_or(line.unwrapped_layout.len)};
-                    let from=col(((-y/lh).floor().max(0.)) as usize);
-                    let to=col(((f32::from(window.viewport_size().height)-y)/lh).ceil().max(0.) as usize+1);
-                    let map=maps[row].as_ref();
-                    let original=|display:usize| map.map_or(display,|m|m.get(display).copied().unwrap_or(end-start));
-                    source=(start+original(from)).min(end)..(start+original(to)).min(end);
+                if tables[row].is_none()
+                    && bidi(row).is_none()
+                    && !wrapped[row].wrap_boundaries().is_empty()
+                {
+                    let line = &wrapped[row];
+                    let breaks = line.wrap_boundaries();
+                    let lh = f32::from(line_heights[row]).max(1.);
+                    let y = f32::from(bounds.top() + line_tops[row]);
+                    let col = |k: usize| {
+                        if k == 0 {
+                            0
+                        } else {
+                            breaks
+                                .get(k - 1)
+                                .map(|b| {
+                                    line.unwrapped_layout.runs[b.run_ix].glyphs[b.glyph_ix].index
+                                })
+                                .unwrap_or(line.unwrapped_layout.len)
+                        }
+                    };
+                    let from = col(((-y / lh).floor().max(0.)) as usize);
+                    let to = col(((f32::from(window.viewport_size().height) - y) / lh)
+                        .ceil()
+                        .max(0.) as usize
+                        + 1);
+                    let map = maps[row].as_ref();
+                    let original = |display: usize| {
+                        map.map_or(display, |m| m.get(display).copied().unwrap_or(end - start))
+                    };
+                    source = (start + original(from)).min(end)..(start + original(to)).min(end);
                 }
-                let mut hits=matches.visible(source).filter(|(i,_)|Some(*i)!=matches.active).peekable();
-                while let Some((_,mut range))=hits.next() {
-                    while hits.peek().is_some_and(|(_,next)|next.start==range.end) {
-                        range.end=hits.next().unwrap().1.end;
+                let mut hits = matches
+                    .visible(source)
+                    .filter(|(i, _)| Some(*i) != matches.active)
+                    .peekable();
+                while let Some((_, mut range)) = hits.next() {
+                    while hits.peek().is_some_and(|(_, next)| next.start == range.end) {
+                        range.end = hits.next().unwrap().1.end;
                     }
-                    search.extend(range_quads(range.start.max(start),range.end.min(end),rgba(muted).into(),false,None,window));
+                    search.extend(range_quads(
+                        range.start.max(start),
+                        range.end.min(end),
+                        rgba(muted).into(),
+                        false,
+                        None,
+                        window,
+                    ));
                 }
             }
-            if let Some(r)=active {
-                let mut anchor=None;
-                search.extend(range_quads(r.start,r.end,rgba(current).into(),false,Some(&mut anchor),window));
-                find_anchor=Some((r,anchor));
+            if let Some(r) = active {
+                let mut anchor = None;
+                search.extend(range_quads(
+                    r.start,
+                    r.end,
+                    rgba(current).into(),
+                    false,
+                    Some(&mut anchor),
+                    window,
+                ));
+                find_anchor = Some((r, anchor));
             }
         }
 
@@ -2383,7 +2441,7 @@ impl Element for EditorElement {
                 *sx > 0.
             });
             editor.layout = PublishedLayout {
-                find_anchor:prepaint.find_anchor.take(),
+                find_anchor: prepaint.find_anchor.take(),
                 stamp: Some(prepaint.stamp),
                 caret: painted_caret,
                 wrapped,
