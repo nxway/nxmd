@@ -53,6 +53,8 @@ pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
 mod table_layout;
 mod line_edit;
 mod tables;
+mod literal_find;
+pub use literal_find::LiteralMatches;
 mod source_navigation;
 pub use source_navigation::{RevealProgress, RevealResult};
 use tables::*;
@@ -987,6 +989,7 @@ pub struct EditorState {
 struct PublishedLayout {
     stamp: Option<LayoutStamp>,
     caret: Option<(usize, Bounds<Pixels>)>,
+    find_anchor: Option<(Range<usize>, Option<Bounds<Pixels>>)>,
     /// Last paint's wrapped lines (one per logical line) and each line's top
     /// offset relative to the editor's top — both used for hit-testing and
     /// cursor/IME positioning.
@@ -1633,6 +1636,17 @@ impl EditorState {
     ) {
         self.search = (!matches.is_empty()).then(|| SearchMatches::new(matches, active));
         cx.notify();
+    }
+
+    /// Publish transient matches only on the exact committed source revision.
+    pub fn set_literal_matches(&mut self, revision: u64, matches: Arc<LiteralMatches>, active: Option<usize>, cx: &mut Context<Self>) -> bool {
+        if self.source_revision()!=Some(revision) { return false; }
+        self.search=(!matches.is_empty()).then_some(SearchMatches {ranges:SearchRanges::Literal(matches),active});
+        cx.notify();
+        true
+    }
+    pub fn clear_find(&mut self, cx: &mut Context<Self>) {
+        if self.search.take().is_some() { cx.notify(); }
     }
 
     /// The window-space top of the row containing byte `offset` (from the
@@ -7539,66 +7553,47 @@ fn checkbox_x(bullet_x: Pixels, size: Pixels, content_width: Pixels, rtl: bool) 
     }
 }
 
-struct SearchMatches {
-    ranges: Vec<Range<usize>>,
-    active: Option<usize>,
-    ordered: bool,
+enum SearchRanges {
+    Custom { ranges: Vec<Range<usize>>, ordered: bool },
+    Literal(Arc<LiteralMatches>),
 }
-
+struct SearchMatches {
+    ranges: SearchRanges,
+    active: Option<usize>,
+}
 impl SearchMatches {
     fn new(ranges: Vec<Range<usize>>, active: Option<usize>) -> Self {
-        let ordered = ranges.windows(2).all(|pair| pair[0].end <= pair[1].start);
-        Self {
-            ranges,
-            active,
-            ordered,
+        let ordered = ranges.windows(2).all(|p| p[0].end <= p[1].start);
+        Self { ranges: SearchRanges::Custom { ranges, ordered }, active }
+    }
+    fn active_range(&self) -> Option<Range<usize>> {
+        let i=self.active?;
+        match &self.ranges {
+            SearchRanges::Literal(m) => m.range(i),
+            SearchRanges::Custom { ranges,.. } => ranges.get(i).cloned(),
         }
     }
-
-    fn visible(&self, source: Range<usize>) -> impl Iterator<Item = (usize, &Range<usize>)> {
-        let first = if self.ordered {
-            self.ranges.partition_point(|r| r.end <= source.start)
-        } else {
-            0
-        };
-        self.ranges[first..]
-            .iter()
-            .enumerate()
-            .take_while(move |(_, r)| !self.ordered || r.start < source.end)
-            .filter(move |(_, r)| r.end > source.start && r.start < source.end)
-            .map(move |(i, r)| (first + i, r))
+    fn visible(&self, source: Range<usize>) -> Box<dyn Iterator<Item=(usize,Range<usize>)> + '_> {
+        match &self.ranges {
+            SearchRanges::Literal(m) => Box::new(m.intersecting(source).map(|i|(i,m.range(i).unwrap()))),
+            SearchRanges::Custom { ranges, ordered } => {
+                let first=if *ordered {ranges.partition_point(|r| r.end<=source.start)}else{0};
+                Box::new(ranges[first..].iter().enumerate()
+                    .take_while(move |(_,r)| !ordered || r.start<source.end)
+                    .filter(move |(_,r)| r.end>source.start && r.start<source.end)
+                    .map(move |(i,r)|(first+i,r.clone())))
+            }
+        }
     }
 }
 
 /// Case-insensitive occurrences of `query` in `content`, as source byte
 /// ranges — the match list a find bar feeds to [`EditorState::set_search`].
-/// Unicode-aware (comparison happens on lowercased text through an index map
-/// back to original byte offsets). Matching uses locale-independent per-scalar lowercase,
-/// without normalization or full case folding. A partial lowercase expansion covers the
-/// entire source scalar. An empty query matches nothing.
+/// Full default Unicode case folding without normalization. Matches cover
+/// whole source graphemes and never overlap.
 pub fn find_in_source(content: &str, query: &str) -> Vec<Range<usize>> {
-    let query: String = query.chars().flat_map(char::to_lowercase).collect();
-    if query.is_empty() {
-        return Vec::new();
-    }
-    // Lowercased haystack + per-byte map back to original offsets. Boundaries
-    // survive: each original char lowercases to >= 1 chars, all of whose bytes
-    // map to the original char's start.
-    let mut lower = String::with_capacity(content.len());
-    let mut map = Vec::with_capacity(content.len() + 1);
-    for (off, ch) in content.char_indices() {
-        for lc in ch.to_lowercase() {
-            lower.push(lc);
-            map.resize(lower.len(), off);
-        }
-    }
-    lower
-        .match_indices(&query)
-        .map(|(i, m)| {
-            let last = map[i + m.len() - 1];
-            map[i]..last + content[last..].chars().next().unwrap().len_utf8()
-        })
-        .collect()
+    let found = LiteralMatches::scan(content, query, || false).unwrap();
+    (0..found.len()).map(|i| found.range(i).unwrap()).collect()
 }
 
 /// Paint a flat, line-art document glyph (a page with a folded top-right corner +
@@ -7980,7 +7975,7 @@ mod tests {
         // Case-insensitive, unicode-aware.
         assert_eq!(
             find_in_source("Grüße hier", "grüsse"),
-            Vec::<std::ops::Range<usize>>::new()
+            vec![0..7]
         );
         assert_eq!(find_in_source("Grüße", "grüße"), vec![0..7]);
         assert_eq!(find_in_source("İstanbul", "i̇stanbul"), vec![0..9]);

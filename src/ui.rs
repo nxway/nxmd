@@ -1,5 +1,6 @@
 mod navigation;
 mod quick_open;
+mod find;
 use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
 use gpui::*;
@@ -36,6 +37,7 @@ actions!(
         QuickPrevious,
         QuickNext,
         QuickAccept,
+        OpenFind, FindNext, FindPrevious, CloseFind,
         QuickCancel
     ]
 );
@@ -73,6 +75,7 @@ enum NewPath {
     Move,
 }
 pub struct Workspace {
+    find:Option<find::Panel>,
     quick_open: Option<quick_open::Picker>,
     catalog: Option<nxmd::catalog::Catalog>,
     catalog_revision: u64,
@@ -161,6 +164,7 @@ impl Workspace {
         let active = session.active;
         let catalog = vault.clone().map(nxmd::catalog::Catalog::new);
         let mut app = Self {
+            find:None,
             quick_open: None,
             catalog,
             catalog_revision: 0,
@@ -546,7 +550,8 @@ impl Workspace {
             }
         }
     }
-    fn paste_image(&mut self, _: &zorite_editor::Paste, _: &mut Window, cx: &mut Context<Self>) {
+    fn paste_image(&mut self, _: &zorite_editor::Paste, window: &mut Window, cx: &mut Context<Self>) {
+        if self.find_field_focused(window,cx) {return}
         if let Some(clip) = cx.read_from_clipboard() {
             for entry in clip.entries() {
                 if let ClipboardEntry::Image(image) = entry {
@@ -1332,6 +1337,8 @@ impl Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::design::*;
+        self.sync_find(cx);
+        let find_panel=self.find_panel(cx);
         self.schedule_jump_frame(window, cx);
         let vault_name = self
             .vault
@@ -1681,6 +1688,8 @@ impl Render for Workspace {
             .text_color(rgb(TEXT))
             .font_family("Segoe UI")
             .text_size(px(13.))
+            .when(self.find.is_some(),|el|el.key_context("FindOpen"))
+            .map(|el|self.bind_find_actions(el,cx))
             .on_action(cx.listener(Self::show_quick_open))
             .on_action(cx.listener(Self::open_vault))
             .when(self.quick_open.is_none(), |root| {
@@ -1803,11 +1812,12 @@ impl Render for Workspace {
                                             .text_ellipsis()
                                             .child(active_path.clone()),
                                     )
-                                    .child(div().text_color(rgb(ACCENT)).child(if is_image {
+                                    .when(find_panel.is_none(), |el|el.child(div().text_color(rgb(ACCENT)).child(if is_image {
                                         "IMAGE"
                                     } else {
                                         "LIVE PREVIEW"
-                                    })),
+                                    })))
+                                    .children(find_panel),
                             )
                             .child(main_content)
                             .children(issue.map(|message| {

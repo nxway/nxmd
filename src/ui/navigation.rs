@@ -130,6 +130,7 @@ pub(super) struct PendingJump {
     editor: EntityId,
     revision: u64,
     offset: usize,
+    find_range:Option<std::ops::Range<usize>>,
     result: Rc<Cell<JumpStatus>>,
     progress: RevealProgress,
 }
@@ -179,6 +180,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         self.navigation.take();
+        self.retire_find(cx);
         self.quick_open.take();
         self.vault_id = VaultId::new();
         self.catalog = Some(nxmd::catalog::Catalog::new(vault.clone()));
@@ -338,6 +340,7 @@ impl Workspace {
                 editor: editor.entity_id(),
                 revision: live,
                 offset: *offset,
+                find_range:None,
                 result: Rc::new(Cell::new(JumpStatus::AwaitingLayout)),
                 progress: RevealProgress::default(),
             })
@@ -415,6 +418,18 @@ impl Workspace {
         }
     }
 
+    pub(super) fn cancel_find_jump(&mut self) {
+        if self.navigation.as_ref().is_some_and(|p|p.find_range.is_some()){ self.navigation.take(); }
+    }
+    /// A presentation-only jump never activates a tab, moves a caret or writes a session.
+    pub(super) fn begin_find_reveal(&mut self, live:LiveDocument, range:std::ops::Range<usize>, cx:&App)->Option<JumpReceipt> {
+        let now=self.live_document(self.active,cx)?;
+        if now.editor!=live.editor || now.revision!=live.revision || now.document.vault!=live.document.vault || now.document.path!=live.document.path {return None}
+        let result=Rc::new(Cell::new(JumpStatus::AwaitingLayout));
+        self.navigation=Some(PendingJump{editor:live.editor,revision:live.revision,offset:range.start,find_range:Some(range),result:result.clone(),progress:RevealProgress::default()});
+        Some(JumpReceipt(result))
+    }
+
     /// Queue at most one callback from the host render that contains the editor.
     /// Every retry follows another render, including after scrolling. The callback
     /// reads the current pending request; it never captures an editor or a target.
@@ -437,12 +452,17 @@ impl Workspace {
                 }
                 #[cfg(all(test, feature = "navigation-tests"))]
                 navigation_tests::acceptance::count_reveal();
+                let find=p.find_range.is_some();
+                if find && !s.find_field_focused(w,cx) { p.result.set(JumpStatus::Cancelled);return }
                 match editor.update(cx, |e, cx| {
+                    if let Some(range)=&p.find_range {
+                        return e.reveal_find_range(p.revision,range.clone(),&mut p.progress,w,cx);
+                    }
                     e.reveal_source_caret(p.offset, &mut p.progress, w, cx)
                 }) {
                     RevealResult::Visible => p.result.set(JumpStatus::Visible),
                     RevealResult::Interrupted => p.result.set(JumpStatus::Cancelled),
-                    RevealResult::Unavailable => p.result.set(JumpStatus::Unavailable),
+                    RevealResult::Unavailable => {p.result.set(JumpStatus::Unavailable);if find {cx.notify();}},
                     RevealResult::AwaitPaint => {
                         s.navigation = Some(p);
                         cx.notify();

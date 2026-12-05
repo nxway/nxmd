@@ -7342,6 +7342,7 @@ dependencies = [
  "gpui-bidi",
  "gpui-pre",
  "gpui-pre-platform",
+ "unicase",
  "unicode-segmentation",
  "zorite-markdown",
 ]

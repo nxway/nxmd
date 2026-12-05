@@ -75,6 +75,8 @@ jobs:
           }
       - name: Measure catalog filtering in the release build
         run: cargo test --locked --release --bin nxmd catalog_query_timings -- --ignored --nocapture
+      - name: Measure source Find matcher
+        run: cargo test --locked --release -p zorite-editor --lib find_latency_matrix -- --ignored --nocapture
       - name: Exercise packaged Quick Open and measure presented results
         shell: pwsh
         run: |
@@ -144,3 +146,29 @@ jobs:
           path: smoke-results/
           if-no-files-found: warn
           retention-days: 30
+
+  find-native:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        kib: [10, 100, 1024, 4096]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nxmd-windows-x64-*
+          merge-multiple: true
+          path: candidate
+      - shell: pwsh
+        run: |
+          $package = Get-Content candidate/package.json -Raw | ConvertFrom-Json
+          if ($package.commit -cne (git rev-parse HEAD).Trim() -or $package.executable_sha256 -ine (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Find package provenance mismatch'}
+          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -FindKiB ${{ matrix.kib }} -ResultDirectory find-results
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: find-native-${{ matrix.kib }}-${{ github.sha }}
+          path: find-results

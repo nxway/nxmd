@@ -4,6 +4,7 @@ param(
     [switch]$SpaceControl,
     [switch]$TypedBreak,
     [switch]$ImeProbe,
+    [ValidateSet(10,100,1024,4096)][int]$FindKiB,
     [ValidateSet(250,1000,10000)][int]$QuickOpenFiles,
     [ValidateSet("exercise","oversized","span-control","span","rtl","desktop","desktop-overflow")][string]$TableFixture,
     [switch]$WrappedMarkdown,
@@ -44,6 +45,19 @@ if ($SelectionEnding) {
     if ($WrappedMarkdown) { $fixtureRows[2] = '- **МММ** ' + ('ММММ ' * 16) + 'конец' }
     if ($SpaceControl) { $fixtureRows[3] = '  ' }
     $text = if ($TypedBreak) { $fixtureRows[0..2] -join $break } else { $fixtureRows -join $break }
+}
+if ($FindKiB) {
+    $intro="S42Needle at the first line.`r`n"
+    $para=('Local Markdown words with 東京 and Straße. ' * 10) + "`r`n"
+    $block=($para * 15) + "| item | value |`r`n| --- | --- |`r`n| 大阪 | 12 |`r`n`r`n"
+    $body=[Text.StringBuilder]::new()
+    $bytes=[Text.Encoding]::UTF8.GetByteCount($block)
+    $n=[Math]::Floor(($FindKiB*1024)/$bytes)
+    [void]$body.Append($block*$n)
+    $end="`r`n<!-- table:grid cols=180,180 -->`r`n| Item | Hit |`r`n| --- | --- |`r`n| second | S42Needle |`r`n"
+    $padding=$FindKiB*1024-[Text.Encoding]::UTF8.GetByteCount($intro+$body.ToString()+$end)
+    if($padding -gt 0){[void]$body.Append(('ordinary words. ' * [Math]::Ceiling($padding/16)).Substring(0,$padding))}
+    $text=$intro+$body.ToString()+$end
 }
 if ($QuickOpenFiles) {
     # Two matching basenames, mixed scripts and repeated nested paths.
@@ -328,6 +342,10 @@ try {
     if (!$process.Responding) { throw 'Native window is not responding to Windows messages' }
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
+    if ($FindKiB) {
+        . "$PSScriptRoot/windows-find.ps1"
+        return
+    }
     if ($QuickOpenFiles) {
         . "$PSScriptRoot/windows-quick-open.ps1"
         return

@@ -8,7 +8,8 @@ const LIMIT: usize = 64;
 const ROW: f32 = 34.;
 
 pub(crate) fn bind_keys(cx: &mut App) {
-    let field = Some("SingleLineInput");
+    super::find::bind_keys(cx);
+    let field = Some("QuickPanel > SingleLineInput");
     cx.bind_keys([
         KeyBinding::new("ctrl-p", QuickOpen, None),
         KeyBinding::new("up", QuickPrevious, field),
@@ -118,6 +119,7 @@ impl Workspace {
         if self.dialog_busy {
             return;
         }
+        self.retire_find(cx);
         if let Some(p) = &self.quick_open {
             p.field.update(cx, |e, cx| e.focus(w, cx));
             return;
@@ -272,7 +274,7 @@ impl Workspace {
         )
         .h(height)
         .track_scroll(&p.scroll);
-        let panel = div()
+        let panel = div().key_context("QuickPanel")
             .occlude()
             .w(px(480.).min((available.width - px(24.)).max(px(1.))))
             .bg(rgb(SURFACE))

@@ -198,9 +198,7 @@ pub fn find_in_source(content: &str, query: &str) -> Vec<Range<usize>>
 ```
 
 Case-insensitive occurrences of `query` in `content`, as source byte ranges —
-Unicode-aware (comparison happens on lowercased text through an index map back
-to original offsets, so `Grüße` matches `grüße`). An empty query matches
-nothing.
+Full default Unicode folding makes `Grüße` match `GRÜSSE`. Matching uses original source grapheme boundaries, including CRLF. A folded substring inside a grapheme covers that grapheme once. An empty query returns no matches.
 
 ## `EditorState::copy_plain`
 

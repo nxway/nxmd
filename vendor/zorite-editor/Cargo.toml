@@ -52,6 +52,9 @@ package = "gpui-pre"
 [dependencies.gpui-bidi]
 version = "0.1"
 
+[dependencies.unicase]
+version = "2.10"
+
 [dependencies.unicode-segmentation]
 version = "1"
 
