@@ -1,29 +1,39 @@
-name: Owner Find source selection and native dispatch trace
+name: Adjacent Escape and Copy with formatted multiline selection
 on: push
 permissions:
   contents: read
+  actions: read
 jobs:
-  trace:
+  owner:
     runs-on: windows-latest
-    timeout-minutes: 55
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        cell:
+          - mouse-forward-paste-original-near-packet-markup-notepad
+          - keyboard-reverse-type-original-far-packet-markup
+          - mouse-reverse-type-original-near-packet-markup
+          - keyboard-forward-paste-original-far-packet-markup
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Trace the candidate in a disposable diagnostic executable
-        shell: pwsh
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47535078918
+          artifact-ids: 15939572167
+          merge-multiple: true
+          path: candidate
+      - shell: pwsh
+        env:
+          UA_SELECTION_CASE: ${{ matrix.cell }}
         run: |
-          python ./scripts/acceptance/s42-owner-trace.py
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo build --locked
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($case in 'mouse-forward-paste-original-near-notepad','mouse-reverse-type-checked-far-step','keyboard-reverse-paste-checked-near-step','keyboard-forward-type-original-far-notepad') {
-            $env:UA_SELECTION_CASE = $case
-            $dir=(New-Item -ItemType Directory -Force "trace/$case").FullName
-            $env:UA_SELECTION_TRACE = Join-Path $dir 'source-focus.txt'
-            ./scripts/windows-smoke.ps1 -Executable target/debug/nxmd.exe -FindKiB 10 -ResultDirectory $dir
-          }
+          $p=Get-Content candidate/package.json -Raw | ConvertFrom-Json
+          if ($p.commit -cne 'f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3' -or
+              (Get-FileHash candidate/nxmd.exe).Hash -ine '11f80af5f1a976e110f253789e0dfcf012157df25180db0a8897ae20fe1c116a') {throw 'Wrong executable'}
+          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -FindKiB 10 -ResultDirectory receipts
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: owner-source-and-focus
-          path: trace
+          name: owner-${{ matrix.cell }}
+          path: receipts

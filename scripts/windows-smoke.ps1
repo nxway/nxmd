@@ -62,6 +62,7 @@ if ($FindKiB) {
 }
 if ($env:UA_SELECTION_CASE) {
     $rows = @('ALPHA FIRST LINE','BRAVO SECOND LINE','CHARLIE THIRD LINE')
+    if ($env:UA_SELECTION_CASE -match 'markup') { $rows[0]='ALPHA **FIRST** LINE'; $rows[1]='BRAVO *SECOND* LINE' }
     if ($env:UA_SELECTION_CASE -match 'far') { $rows += @(1..85 | ForEach-Object { "ordinary paragraph $_" }) }
     $text = ($rows + @('FindAlpha near one','separate line','FindAlpha again','last unselected line')) -join "`r`n"
 }

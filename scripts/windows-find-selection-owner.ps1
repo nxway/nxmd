@@ -57,9 +57,26 @@ public static class OwnerClipboard {
     [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
 }
 '@
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class OwnerKeys {
+    [StructLayout(LayoutKind.Sequential)] struct Key { public ushort code,scan; public uint flags,time; public UIntPtr extra; }
+    [StructLayout(LayoutKind.Sequential)] struct Mouse { public int x,y; public uint data,flags,time; public UIntPtr extra; }
+    [StructLayout(LayoutKind.Explicit)] struct Payload { [FieldOffset(0)] public Mouse m; [FieldOffset(0)] public Key k; }
+    [StructLayout(LayoutKind.Sequential)] struct Input { public uint type; public Payload u; }
+    [DllImport("user32.dll",SetLastError=true)] static extern uint SendInput(uint count,Input[] inputs,int size);
+    static Input K(ushort key,bool up=false) {return new Input{type=1,u=new Payload{k=new Key{code=key,flags=up?2u:0}}};}
+    public static void EscapeCopy() {
+        var seq=new[]{K(27),K(27,true),K(17),K(67),K(67,true),K(17,true)};
+        if(SendInput((uint)seq.Length,seq,Marshal.SizeOf(typeof(Input)))!=seq.Length) throw new Exception("incomplete input packet");
+    }
+}
+'@
 $case=$env:UA_SELECTION_CASE
 $inverse=$case -match 'reverse'
 $expected="ALPHA FIRST LINE`r`nBRAVO SECOND LINE"
+if($case -match 'markup'){$expected="ALPHA **FIRST** LINE`r`nBRAVO *SECOND* LINE"}
 function Stage([string]$name) {
     $bmp=Capture-Images "$name.png"
     try {
@@ -126,9 +143,13 @@ Ink 'any';Stage 'query'
 if($case -match 'step'){Key '{ENTER}';Key '+{ENTER}';Start-Sleep -Milliseconds 150;Stage 'navigated'}
 if($case -notmatch 'original'){[Windows.Forms.Clipboard]::SetText('UA01-AFTER-QUERY')}
 $seq=[OwnerClipboard]::GetClipboardSequenceNumber()
-Key '{ESC}'
-if($case -match 'checked'){Stage 'escaped'}
-Key '^c'
+if($case -match 'packet'){
+    [OwnerKeys]::EscapeCopy()
+} else {
+    Key '{ESC}'
+    if($case -match 'checked'){Stage 'escaped'}
+    Key '^c'
+}
 Stage 'copied'
 Assert-Payload 'after Escape' $seq
 if((Get-FileHash $note).Hash -cne $before){throw 'Search changed source bytes'}
