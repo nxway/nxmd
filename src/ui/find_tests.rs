@@ -620,3 +620,93 @@ fn oversized_and_wrapped_find_hits_settle(cx: &mut TestAppContext) {
         assert_eq!(ia_bands(&f, cx), bands);
     }
 }
+
+/// Mirror the desktop gesture without assigning the selection or refocusing the
+/// note from the test. Read the editor's native-input selection at each stage.
+#[gpui::test]
+fn owner_multiline_escape_copy(cx: &mut TestAppContext) {
+    let selected = "ALPHA FIRST LINE\r\nBRAVO SECOND LINE";
+    let source = format!(
+        "{selected}\r\nCHARLIE THIRD LINE\r\n{}FindAlpha\r\nFindAlpha again",
+        "plain body\r\n".repeat(75)
+    );
+    for (mouse, reverse, paste) in [
+        (true, false, false),
+        (true, true, true),
+        (false, true, false),
+        (false, false, true),
+    ] {
+        let f = Fixture::new(cx, &source);
+        f.keys(cx, "ctrl-home");
+        f.draw(cx);
+        if mouse {
+            let (mut a, mut b) = f
+                .view
+                .update(cx, |_, _, cx| {
+                    let doc = f.doc.read(cx);
+                    (
+                        doc.bounds_for_offset(0).unwrap().center(),
+                        doc.bounds_for_offset(selected.len()).unwrap().center(),
+                    )
+                })
+                .unwrap();
+            if reverse {
+                std::mem::swap(&mut a, &mut b);
+            }
+            let mut view = gpui::VisualTestContext::from_window(f.view.into(), cx);
+            view.simulate_mouse_down(a, MouseButton::Left, Modifiers::default());
+            view.simulate_mouse_move(b, Some(MouseButton::Left), Modifiers::default());
+            view.simulate_mouse_up(b, MouseButton::Left, Modifiers::default());
+        } else if reverse {
+            f.keys(cx, "down end ctrl-shift-home");
+        } else {
+            f.keys(cx, "shift-down shift-end");
+        }
+        let check = |cx: &mut TestAppContext, stage: &str, panel: bool| {
+            f.view.update(cx, |s, w, cx| {
+                let editor_focused = f.doc.read(cx).focus_handle(cx).is_focused(w);
+                let field_focused = s.find_field_focused(w,cx);
+                let selection = f.doc.update(cx, |e,cx| e.selected_text_range(true,w,cx).unwrap());
+                eprintln!("mouse={mouse} reverse={reverse} paste={paste} stage={stage} selection={:?} reversed={} editor_focus={editor_focused} query_focus={field_focused}",
+                          selection.range, selection.reversed);
+                assert_eq!(selection.range, 0..selected.len(), "{stage}");
+                assert_eq!(selection.reversed, reverse, "{stage}");
+                assert_eq!(editor_focused, !panel, "{stage}");
+                assert_eq!(field_focused, panel, "{stage}");
+                assert_eq!(s.find.is_some(), panel);
+                assert_eq!(s.tabs[s.active].generation, 0);
+                assert_eq!(f.doc.read(cx).committed_text(), source);
+            }).unwrap();
+        };
+        check(cx, "before", false);
+        f.keys(cx, "ctrl-f");
+        check(cx, "opened", true);
+        if paste {
+            f.paste(cx, "FindAlpha");
+        } else {
+            f.keys(cx, "shift-f i n d shift-a l p h a");
+        }
+        assert_eq!(f.settled(cx), JumpStatus::Visible);
+        check(cx, "query", true);
+        f.keys(cx, "enter");
+        assert_eq!(f.settled(cx), JumpStatus::Visible);
+        check(cx, "next", true);
+        f.keys(cx, "shift-enter");
+        assert_eq!(f.settled(cx), JumpStatus::Visible);
+        check(cx, "previous", true);
+        cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string("not a selection".into())));
+        f.keys(cx, "escape");
+        check(cx, "escape", false);
+        cx.simulate_keystrokes(f.view.into(), "ctrl-c");
+        cx.update(|cx| {
+            assert_eq!(
+                cx.read_from_clipboard().and_then(|i| i.text()).as_deref(),
+                Some(selected)
+            )
+        });
+        assert_eq!(
+            std::fs::read(f.root.join("note.md")).unwrap(),
+            source.as_bytes()
+        );
+    }
+}
