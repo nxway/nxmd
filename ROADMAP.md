@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-04 · Revision 66
+Updated: 2026-12-05 · Revision 67
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 PLANNED, pending owner authorization | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 ACTIVE | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.2 ACTIVE.** Owner authorized In-note Find on the active committed Markdown document, with revision-bound literal Unicode matches, transient projected highlights, native controls, performance measurements and independent acceptance. S4.3 requires separate authorization.
+
 **S4.1 authorization.** Owner authorized Ctrl+P Quick Open from Foundation closure `1ad77a6`. Use the live vault catalog and Stage 3 document navigation. Acceptance requires native keyboard and mouse controls, vault lifetime safety, catalog-scale measurements, Windows validation and independent review. Later slices require separate authorization.
 
 **S4.1 ACCEPTANCE.** Candidate `685ee7310b03a650550d838226896bd1c0202c32` passed the locked Linux suite and both Windows workflows. At 10,000 files, query-to-visible-result latency was 85.79 ms median and 102.09 ms p95 on hosted Windows. At submission, independent acceptance and owner merge authorization were pending. [Candidate evidence and manual checklist](docs/s4-quick-open.md)
@@ -430,3 +432,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-04 | 64 | Recorded independent S4.1 PASS for the packaged candidate, including the original failed observer receipts and native resource controls. Returned the desktop and integration decisions to the owner. |
 | 2026-12-04 | 65 | Recorded owner desktop acceptance of the Quick Open interface and observed search behavior, and authorization to integrate S4.1. |
 | 2026-12-04 | 66 | Closed S4.1 after verified main integration, 275 locked Linux tests and both Windows workflows. Retained the initial failed image-task observation. S4.2 In-note Find remains PLANNED pending separate owner authorization. |
+| 2026-12-05 | 67 | Recorded S4.2 In-note Find authorization from accepted main `5cf243c` before implementation. |
