@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 82
+Updated: 2026-12-07 · Revision 83
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1 and S4.2 DONE · S4.3 focus refinement ACTIVE | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 and S4.2 DONE · S4.3 focus refinement awaiting owner retest | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,7 +277,9 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
-**S4.3 owner-requested focus refinement · ACTIVE.** Physical desktop testing of `6c8392e` passed all six functional categories. The owner requested that Enter and result clicks keep the Search input focused while opening and revealing a note, with explicit editor focus on a document click or Search dismissal. Async completions must respect later focus changes. IA-01 remains closed. Updated desktop testing and integration authorization are pending.
+**S4.3 focus refinement submitted.** The feature-branch candidate `e037b6636e309a471bd6279ff2ef895c8aaece9f` preserves query focus across keyboard and mouse activation. Windows validation and same-package native dialogs passed. Owner desktop retest and integration authorization are pending. [Focus verification](docs/s4-vault-search.md#owner-requested-focus-refinement) · [Windows validation](https://github.com/nxway/nxmd/actions/runs/47698610924) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/47700589027)
+
+**Owner authorization · revision 82.** Physical desktop testing of `6c8392e` passed all six functional categories. The owner requested that Enter and result clicks keep the Search input focused while opening and revealing a note, with explicit editor focus on a document click or Search dismissal. Async completions must respect later focus changes. IA-01 remains closed. Updated desktop testing and integration authorization are pending.
 
 **S4.3 independent PASS · S4.3-IA-01 CLOSED.** On candidate `6c8392ea301b51688839f319f80398977f3b4320`, the original GPUI assertion and the fresh exact-package rapid mouse and keyboard tests reached the latest result. Sequential clicks still opened both notes. A 261-activation control recorded one first-target open, zero intermediate-target opens and one final-target open. The clean locked suite passed 300 tests. Owner desktop acceptance and separate integration authorization are pending. [Independent corrective retest](docs/s4-vault-search-corrective-retest.md) · [Native original gestures](https://github.com/nxway/nxmd/actions/runs/47687597685) · [Native clipboard and IME](https://github.com/nxway/nxmd/actions/runs/47687691313)
 
@@ -493,3 +495,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-06 | 80 | Submitted the owner-authorized S4.3-IA-01 correction at `6c8392e`, with original red/green controls, keyboard and lifecycle coverage, and Windows package receipts. S4.3 remains BLOCKED pending fresh independent acceptance. |
 | 2026-12-06 | 81 | Independently closed S4.3-IA-01 and recorded S4.3 PASS on `6c8392e` after exact-package replays and ownership checks. Returned the candidate for owner desktop testing. |
 | 2026-12-07 | 82 | Recorded the owner's six-category desktop PASS and authorized a scoped Vault Search focus refinement before integration. IA-01 remains closed. |
+| 2026-12-07 | 83 | Submitted the verified query-focus refinement `e037b66` for owner desktop retest. IA-01 remains closed. |
