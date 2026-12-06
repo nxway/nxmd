@@ -232,7 +232,9 @@ impl Vault {
                 metadata.len() <= max as u64,
                 "Note exceeds search size limit"
             );
-            (&mut file).take(max as u64 + 1).read_to_end(&mut bytes)?;
+            (&mut file)
+                .take((max as u64).saturating_add(1))
+                .read_to_end(&mut bytes)?;
             anyhow::ensure!(bytes.len() <= max, "Note exceeds search size limit");
         } else {
             file.read_to_end(&mut bytes)?;

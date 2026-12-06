@@ -77,8 +77,11 @@ function Scan([string]$q,[int]$expectedHits,[string]$name){
     throw "Missing publication for $name with $expectedHits matches across $VaultSearchFiles files. $records"
 }
 $samples=@();$resources=@(Res 'before')
+Start-Sleep -Seconds 3
+$resources+=Res 'pre-search idle'
 Key '^+f'
 $samples+=Scan 'strasse-43' 2 'first scan, existing OS cache'
+$firstRow=Wait-Row $true
 $shot=Capture-Images 'grouped-results.png';$shot.Dispose()
 $activation=[Diagnostics.Stopwatch]::StartNew()
 Key '{DOWN}';Key '{ENTER}'
@@ -97,6 +100,13 @@ Key '+{END}'
 [Windows.Forms.Clipboard]::SetText('sentinel')
 Key '^c'
 Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq 'Straße-43 in B café' } 'Caret or clipboard mismatch'
+Key '^+f';Key '{UP}'
+Wait-ImageCondition { (Wait-Row $true) -eq $firstRow } 'Keyboard did not return to first result'
+[NativeSmoke]::Click($mainWindow,42,$firstRow)
+Wait-ImageCondition {
+    $session=Read-SmokeSnapshot (Join-Path $config 'session.json') | ConvertFrom-Json
+    $session.tabs.Count -and $session.tabs[$session.active].Replace('\','/') -ceq 'A 東京/Notes/План.md'
+} 'Mouse opened the wrong duplicate'
 for($i=0;$i -lt 6;$i++){
     Key '^+f'
     $samples+=Scan "absent-$i" 0 "empty-$i"
@@ -106,15 +116,29 @@ for($i=0;$i -lt 6;$i++){
     # A query replacement is issued immediately after another native paste.
     $burst=[Diagnostics.Stopwatch]::StartNew()
     Query 'no-match-superseded'
+    $null=Wait-Row $false
     $sample=Scan 'strasse-43' 2 "supersession-$i"
     $sample.burstMs=$burst.Elapsed.TotalMilliseconds
     $samples+=$sample
     Key '{ESC}';$null=Wait-Row $false
     $resources+=Res "closed-$i"
 }
+# Dismiss immediately after paste. Distinguish cancellation and physical
+# worker retirement from the first paint after the sidebar has gone.
+Key '^+f'
+$offset=([string](Read-SmokeSnapshot $log)).Length
+Query 'dense-key'
+$watch=[Diagnostics.Stopwatch]::StartNew()
+Key '{ESC}'
+$null=Wait-Row $false
+$dismissMs=$watch.Elapsed.TotalMilliseconds
+Wait-ImageCondition { ([string](Read-SmokeSnapshot $log)).Substring($offset).Contains('vault search worker idle') } 'Cancelled worker did not retire'
+$retireObservedMs=$watch.Elapsed.TotalMilliseconds
 Start-Sleep -Seconds 3
 $resources+=Res 'settled'
+Start-Sleep -Seconds 3
+$resources+=Res 'idle control'
 if((Get-FileHash $note).Hash -cne $before -or [IO.File]::ReadAllText((Join-Path $vault $expected)) -cne "Title`r`nStraße-43 in B café"){throw 'Search changed note bytes'}
 $sorted=@($sizes|Sort-Object)
-@{files=$VaultSearchFiles;bytes=($sizes|Measure-Object -Sum).Sum;min=$sorted[0];median=$sorted[[int]($sorted.Count/2)];max=$sorted[-1];denseMatches=$denseTotal;activationToPaintMs=$activationMs;samples=$samples;resources=$resources;sha256=(Get-FileHash $exe).Hash} |
+@{files=$VaultSearchFiles;bytes=($sizes|Measure-Object -Sum).Sum;min=$sorted[0];median=$sorted[[int]($sorted.Count/2)];max=$sorted[-1];denseMatches=$denseTotal;dismissObservedMs=$dismissMs;workerIdleObservedMs=$retireObservedMs;activationToPaintMs=$activationMs;samples=$samples;resources=$resources;sha256=(Get-FileHash $exe).Hash} |
     ConvertTo-Json -Depth 7 | Set-Content (Join-Path $resultDir 'vault-search.json')

@@ -250,6 +250,7 @@ impl Workspace {
                     let plan = s.vault_search.as_mut().and_then(|p| p.pending.take());
                     if plan.is_none() {
                         s.search_worker.take();
+                        log::info!("vault search worker idle");
                     }
                     plan
                 });
@@ -404,6 +405,10 @@ impl Workspace {
         p.message = Some("Checking result…".into());
         cx.notify();
         let reader = self.snapshot_reader().unwrap();
+        let origin = self
+            .tabs
+            .get(self.active)
+            .map(|t| (t.path.clone(), t.editor().map(Entity::entity_id)));
         self.search_open = Some(cx.spawn_in(w, async move |this, cx| {
             let file = cx
                 .background_executor()
@@ -413,6 +418,17 @@ impl Workspace {
                 s.search_open.take();
                 s.sync_vault_search(false, cx);
                 if !s.vault_search.as_ref().is_some_and(|p| p.accepts(&ticket)) {
+                    return;
+                }
+                let active = s
+                    .tabs
+                    .get(s.active)
+                    .map(|t| (&t.path, t.editor().map(Entity::entity_id)));
+                if active != origin.as_ref().map(|(path, id)| (path, *id))
+                    || s.vault_search.as_ref().is_some_and(|p| p.selected != i)
+                {
+                    s.vault_search.as_mut().unwrap().message = Some("Navigation cancelled".into());
+                    cx.notify();
                     return;
                 }
                 let result = file
@@ -456,3 +472,6 @@ impl Workspace {
 
 #[cfg(all(test, feature = "navigation-tests"))]
 mod tests;
+
+#[cfg(all(test, feature = "navigation-tests", target_os = "linux"))]
+mod measure;

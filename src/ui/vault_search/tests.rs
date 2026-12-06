@@ -5,13 +5,13 @@ use std::fs;
 
 const LEFT: &str = "Straße · 東京 · café · 👩‍💻\r\n**Straße**\r\n";
 const RIGHT: &str = "| key | value |\n| --- | --- |\n| Привет | Straße |";
-struct Fixture {
+pub(super) struct Fixture {
     temp: tempfile::TempDir,
     root: PathBuf,
-    view: WindowHandle<Workspace>,
+    pub(super) view: WindowHandle<Workspace>,
 }
 impl Fixture {
-    fn new(cx: &mut TestAppContext) -> Self {
+    pub(super) fn new(cx: &mut TestAppContext) -> Self {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().join("vault");
         for (dir, bytes) in [("left", LEFT), ("right", RIGHT), (".nxmd-trash", LEFT)] {
@@ -310,4 +310,146 @@ fn redirected_catalog_aliases_cannot_supply_bytes() {
         );
         fs::remove_file(root.join("old.md")).unwrap();
     }
+}
+
+#[gpui::test]
+fn vault_search_revisions_conflicts_and_durable_draft(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let ed = f
+        .view
+        .update(cx, |s, w, cx| {
+            let i = s
+                .navigate(s.document("left/A.md".into()), w, cx)
+                .unwrap()
+                .tab;
+            s.tabs[i].editor().unwrap().clone()
+        })
+        .unwrap();
+    f.view
+        .update(cx, |_, _, cx| {
+            ed.update(cx, |e, cx| e.replace_range(0..LEFT.len(), "one token", cx))
+        })
+        .unwrap();
+    fs::write(f.root.join("left/A.md"), "external token disk-only").unwrap();
+    let draft = f
+        .view
+        .update(cx, |s, _, cx| {
+            assert!(!s.save_tab(0, cx));
+            assert!(s.tabs[0].issue.is_some());
+            assert_eq!(s.tabs[0].generation, s.tabs[0].checkpoint);
+            fs::read_dir(s.recovery_root())
+                .unwrap()
+                .map(|e| e.unwrap().path().join("draft.json"))
+                .find(|p| p.is_file())
+                .unwrap()
+        })
+        .unwrap();
+    let before = fs::read(&draft).unwrap();
+    f.check(cx, "disk-only", 0);
+    f.check(cx, "token", 1);
+    let (ticket, stale) = f
+        .view
+        .update(cx, |s, _, _| {
+            let p = s.vault_search.as_ref().unwrap();
+            (p.ticket.clone(), p.hits[0].request.clone())
+        })
+        .unwrap();
+    assert_eq!(fs::read(&draft).unwrap(), before);
+    f.view
+        .update(cx, |_, _, cx| {
+            ed.update(cx, |e, cx| e.replace_range(0..3, "two", cx))
+        })
+        .unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            assert!(matches!(
+                s.navigate(stale, w, cx),
+                Err(NavigationError::Stale)
+            ));
+            s.activate_search(&ticket, 0, w, cx);
+            assert!(ticket.load(Ordering::Relaxed));
+            assert!(s.navigation.is_none());
+        })
+        .unwrap();
+    f.settle(cx);
+    f.keys(cx, "escape");
+    f.keys(cx, "ctrl-z");
+    assert_eq!(
+        f.view
+            .update(cx, |_, _, cx| ed.read(cx).committed_text().to_owned())
+            .unwrap(),
+        "one token"
+    );
+    assert_eq!(
+        fs::read(f.root.join("left/A.md")).unwrap(),
+        b"external token disk-only"
+    );
+}
+
+#[cfg(unix)]
+#[gpui::test]
+fn vault_search_access_denied_is_an_incomplete_result(cx: &mut TestAppContext) {
+    use std::os::unix::fs::PermissionsExt;
+    let f = Fixture::new(cx);
+    let path = f.root.join("right/A.md");
+    let original = fs::metadata(&path).unwrap().permissions();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0)).unwrap();
+    // Privileged test hosts may bypass mode bits. Exercise the denial on
+    // ordinary accounts and leave the executable Windows controls independent.
+    if fs::File::open(&path).is_err() {
+        f.query(cx, "strasse");
+        f.settle(cx);
+        f.view
+            .update(cx, |s, _, _| {
+                let p = s.vault_search.as_ref().unwrap();
+                assert_eq!(p.counts.matches, 2);
+                assert_eq!(p.counts.skipped, 3);
+            })
+            .unwrap();
+    }
+    fs::set_permissions(path, original).unwrap();
+}
+
+#[gpui::test]
+fn vault_search_reveal_retires_if_the_user_moves_before_paint(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let ed = f
+        .view
+        .update(cx, |s, w, cx| {
+            let i = s
+                .navigate(s.document("left/A.md".into()), w, cx)
+                .unwrap()
+                .tab;
+            s.tabs[i].editor().unwrap().clone()
+        })
+        .unwrap();
+    f.view
+        .update(cx, |_, _, cx| {
+            ed.update(cx, |e, cx| e.replace_range(0..0, "draft ", cx))
+        })
+        .unwrap();
+    f.check(cx, "strasse", 3);
+    let receipt = f
+        .view
+        .update(cx, |s, w, cx| {
+            let t = s.vault_search.as_ref().unwrap().ticket.clone();
+            s.activate_search(&t, 0, w, cx);
+            let receipt = s
+                .vault_search
+                .as_ref()
+                .unwrap()
+                .decorated
+                .as_ref()
+                .unwrap()
+                .2
+                .clone();
+            ed.update(cx, |e, cx| e.set_cursor(0, cx));
+            receipt
+        })
+        .unwrap();
+    for _ in 0..3 {
+        f.draw(cx);
+        cx.run_until_parked();
+    }
+    assert_eq!(receipt.status(), JumpStatus::Cancelled);
 }

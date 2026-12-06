@@ -534,6 +534,12 @@ impl Workspace {
                 }
                 match editor.update(cx, |e, cx| {
                     if let Some(range) = &p.find_range {
+                        if !p.query_focus_required
+                            && (!e.has_source_caret_at(p.offset)
+                                || !e.focus_handle(cx).is_focused(w))
+                        {
+                            return RevealResult::Interrupted;
+                        }
                         return e.reveal_find_range(
                             p.revision,
                             range.clone(),

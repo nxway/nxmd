@@ -142,6 +142,11 @@ impl EditorState {
         true
     }
 
+    /// A deferred document jump still owns this collapsed source position.
+    pub fn has_source_caret_at(&self, offset: usize) -> bool {
+        self.selected_range == (offset..offset)
+    }
+
     /// Reveal the current collapsed caret using the painted projection and the
     /// tracked parent viewport. Confirm visibility after a scroll is painted.
     pub fn reveal_source_caret(
@@ -151,7 +156,7 @@ impl EditorState {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> RevealResult {
-        if self.selected_range != (offset..offset) {
+        if !self.has_source_caret_at(offset) {
             return RevealResult::Interrupted;
         }
         self.reveal_active_endpoint(progress, window, cx)
