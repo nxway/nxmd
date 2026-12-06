@@ -13,6 +13,7 @@ Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. 
 | Shortcut | Action |
 |---|---|
 | Ctrl+O / Ctrl+N | Open a vault / create a note |
+| Ctrl+Shift+F | Search Markdown contents in the active vault. Use the arrow keys and Enter to open a result. (S4.3 test build) |
 | Ctrl+F | Find in the active Markdown note. Enter advances, Shift+Enter goes back, and Escape closes Find. (S4.2 test build) |
 | Ctrl+P | Quick Open a note or image by name or relative path (S4.1 test build) |
 | Ctrl+S / Ctrl+W | Save / close the active tab |

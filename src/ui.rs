@@ -1,6 +1,7 @@
 mod navigation;
 mod quick_open;
 mod find;
+mod vault_search;
 use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
 use gpui::*;
@@ -17,6 +18,7 @@ use nxmd::{
 pub(crate) fn bind_workspace_keys(cx: &mut App) {
     quick_open::bind_keys(cx);
     find::bind_keys(cx);
+    vault_search::bind_keys(cx);
     cx.bind_keys([
         KeyBinding::new("f5", RefreshExplorer, None),
         KeyBinding::new("ctrl-shift-r", Recover, None),
@@ -54,7 +56,7 @@ actions!(
         FindNext,
         FindPrevious,
         CloseFind,
-        QuickCancel
+        QuickCancel, OpenVaultSearch, SearchNext, SearchPrevious, SearchAccept, SearchDismiss
     ]
 );
 enum TabContent {
@@ -91,6 +93,9 @@ enum NewPath {
     Move,
 }
 pub struct Workspace {
+    vault_search: Option<vault_search::Search>,
+    search_worker: Option<Task<()>>,
+    search_open: Option<Task<()>>,
     find: Option<find::Panel>,
     quick_open: Option<quick_open::Picker>,
     catalog: Option<nxmd::catalog::Catalog>,
@@ -180,6 +185,7 @@ impl Workspace {
         let active = session.active;
         let catalog = vault.clone().map(nxmd::catalog::Catalog::new);
         let mut app = Self {
+            vault_search: None, search_worker: None, search_open: None,
             find: None,
             quick_open: None,
             catalog,
@@ -539,6 +545,7 @@ impl Workspace {
             cx.drop_image(image, None);
         }
         self.poll_images(cx);
+        self.sync_vault_search(false,cx);
         self.schedule_checkpoint(cx);
         let check_external = Instant::now() >= self.next_external_check;
         if check_external {
@@ -572,7 +579,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.find_field_focused(window, cx) {
+        if self.find_field_focused(window, cx) || self.vault_query_focused(window,cx) {
             return;
         }
         if let Some(clip) = cx.read_from_clipboard() {
@@ -964,7 +971,8 @@ impl Workspace {
         }
     }
 
-    fn toggle_sidebar(&mut self, _: &ToggleSidebar, _: &mut Window, cx: &mut Context<Self>) {
+    fn toggle_sidebar(&mut self, _: &ToggleSidebar, w: &mut Window, cx: &mut Context<Self>) {
+        if self.vault_search.is_some(){self.dismiss_vault_search(cx);self.focus_active(w,cx);}
         self.sidebar = !self.sidebar;
         self.refresh_document_layout(cx);
         self.persist();
@@ -1360,6 +1368,7 @@ impl Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::design::*;
+        self.sync_vault_search(false,cx);
         self.sync_find(cx);
         let find_panel = self.find_panel(window, cx);
         self.schedule_jump_frame(window, cx);
@@ -1493,6 +1502,8 @@ impl Render for Workspace {
         .track_scroll(&self.tree_scroll)
         .flex_1()
         .min_h_0();
+        let searching=self.vault_search.is_some();
+        let search_view=self.search_sidebar(cx);
         let sidebar = div()
             .w(px(self.sidebar_width))
             .flex_shrink_0()
@@ -1548,11 +1559,13 @@ impl Render for Workspace {
                     .items_center()
                     .justify_between()
                     .child(
-                        div()
-                            .text_size(px(10.))
-                            .text_color(rgb(MUTED))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child("EXPLORER"),
+                        div().flex().gap_2().items_center()
+                            .child(div().id("explorer-view").text_size(px(10.)).text_color(rgb(if searching{MUTED}else{TEXT}))
+                                .cursor_pointer().child("EXPLORER").on_click(cx.listener(|s,_,w,cx|{
+                                    if s.vault_search.is_some(){s.dismiss_vault_search(cx);s.focus_active(w,cx);}
+                                })))
+                            .child(div().id("search-view").text_size(px(10.)).text_color(rgb(if searching{ACCENT}else{MUTED}))
+                                .cursor_pointer().child("SEARCH").on_click(cx.listener(|s,_,w,cx|s.open_vault_search(&OpenVaultSearch,w,cx)))),
                     )
                     .child(
                         div()
@@ -1572,7 +1585,8 @@ impl Render for Workspace {
                             )),
                     ),
             )
-            .child(tree)
+            .when(!searching,|el|el.child(tree))
+            .children(search_view)
             .child(
                 div()
                     .h(px(38.))
@@ -1713,13 +1727,14 @@ impl Render for Workspace {
             .text_size(px(13.))
             .when(self.find.is_some(), |el| el.key_context("FindOpen"))
             .map(|el| self.bind_find_actions(el, cx))
+            .on_action(cx.listener(Self::open_vault_search))
             .on_action(cx.listener(Self::show_quick_open))
             .on_action(cx.listener(Self::open_vault))
             .when(self.quick_open.is_none(), |root| {
                 root.on_action(cx.listener(Self::refresh_explorer))
                     .on_action(cx.listener(Self::close_tab))
                     .on_action(cx.listener(Self::toggle_sidebar))
-                    .when(self.find.is_none() || self.menu.is_some(), |root| {
+                    .when((self.find.is_none() && self.vault_search.is_none()) || self.menu.is_some(), |root| {
                         root.on_action(cx.listener(Self::dismiss_menu))
                     })
                     .on_action(cx.listener(Self::paste_image))

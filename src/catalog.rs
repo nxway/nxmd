@@ -24,6 +24,7 @@ pub struct Snapshot {
     pub revision: u64,
     pub image_revision: u64,
     pub ready: bool,
+    pub unreadable: BTreeSet<PathBuf>,
     pub error: Option<String>,
 }
 enum Message {
@@ -119,11 +120,16 @@ impl Catalog {
                 }
                 if !pending.is_empty() && last_event.elapsed() >= Duration::from_millis(150) {
                     let before = state.directories.clone();
+                    let unreadable = state.unreadable.clone();
                     for dir in std::mem::take(&mut pending) {
                         scan(&vault, &dir, &mut state, &mut watcher, &cancelled, None);
                     }
                     let changed = state.directories != before;
-                    if changed || image_change || state.error.is_some() {
+                    if changed
+                        || unreadable != state.unreadable
+                        || image_change
+                        || state.error.is_some()
+                    {
                         publish(&mut state, &output, image_change || changed);
                     }
                     image_change = false;
@@ -165,13 +171,22 @@ fn scan(
     if stop.load(Ordering::Relaxed) {
         return;
     }
-    let Ok(entries) = v.entries(dir) else {
-        if dir.as_os_str().is_empty() {
-            state.error = Some("Vault is unavailable; press F5 to retry".into());
+    let entries = match v.entries(dir) {
+        Ok(entries) => entries,
+        Err(e) => {
+            if dir.as_os_str().is_empty() {
+                state.error = Some("Vault is unavailable; press F5 to retry".into());
+            }
+            remove(v, dir, state, watcher);
+            if e.downcast_ref::<std::io::Error>()
+                .is_none_or(|e| e.kind() != std::io::ErrorKind::NotFound)
+            {
+                state.unreadable.insert(dir.to_owned());
+            }
+            return;
         }
-        remove(v, dir, state, watcher);
-        return;
     };
+    state.unreadable.remove(dir);
     let new = !state.directories.contains_key(dir);
     if new
         && let Some(w) = watcher
@@ -184,6 +199,9 @@ fn scan(
         .filter(|e| e.directory)
         .map(|e| e.path.clone())
         .collect();
+    state
+        .unreadable
+        .retain(|p| p.parent() != Some(dir) || children.contains(p));
     let stale: Vec<_> = state
         .directories
         .keys()
@@ -208,6 +226,7 @@ fn scan(
     }
 }
 fn remove(v: &Vault, dir: &Path, state: &mut Snapshot, watcher: &mut Option<RecommendedWatcher>) {
+    state.unreadable.retain(|p| !p.starts_with(dir));
     let removed: Vec<_> = state
         .directories
         .keys()

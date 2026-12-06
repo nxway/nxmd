@@ -7,6 +7,7 @@ param(
     [ValidateSet("table","marker")][string]$FindReveal,
     [ValidateSet(10,100,1024,4096)][int]$FindKiB,
     [ValidateSet(250,1000,10000)][int]$QuickOpenFiles,
+    [ValidateSet(250,1000,10000)][int]$VaultSearchFiles,
     [ValidateSet("exercise","oversized","span-control","span","rtl","desktop","desktop-overflow")][string]$TableFixture,
     [switch]$WrappedMarkdown,
     [string]$ResultDirectory = "smoke-results"
@@ -64,6 +65,27 @@ if ($FindReveal -eq 'table') {
     $text=@('First FindAlpha here.', '', '<!-- table:grid cols=300,300,300 -->', '| left | middle | right |', '| --- | --- | --- |', '| one | two | FindAlpha |', '') -join "`r`n"
 } elseif ($FindReveal -eq 'marker') {
     $text="start`r`n**Formatted**`r`nend"
+}
+if ($VaultSearchFiles) {
+    $sizes=[Collections.Generic.List[int]]::new()
+    $sizes.Add([Text.Encoding]::UTF8.GetByteCount($text))
+    foreach ($sub in 'A 東京','B café') {
+        $base=[IO.Directory]::CreateDirectory((Join-Path $vault "$sub/Notes"))
+        $body="Title`r`nStraße-43 in $sub"
+        [IO.File]::WriteAllText((Join-Path $base.FullName 'План.md'),$body)
+        $sizes.Add([Text.Encoding]::UTF8.GetByteCount($body))
+    }
+    $denseTotal=0
+    for ($i=0;$i -lt $VaultSearchFiles-3;$i++) {
+        $base=[IO.Directory]::CreateDirectory((Join-Path $vault ('Group {0:D2}/Notes' -f ($i%32))))
+        $path=Join-Path $base.FullName ('Meeting {0:D4}.md' -f [int][Math]::Floor($i/32))
+        $repeat=if ($i -eq 0) {4096} elseif($i%20 -eq 0) {32} else {1}
+        $body="# Meeting $i`r`n`r`n"+("Local prose **dense-key** · 東京 · café · Привет`r`n" * $repeat)
+        if($i%5 -eq 0){$body+="| Key | Value |`r`n| --- | --- |`r`n| 👩‍💻 | 2 |`r`n"}
+        [IO.File]::WriteAllText($path,$body)
+        $sizes.Add([Text.Encoding]::UTF8.GetByteCount($body))
+        $denseTotal+=$repeat
+    }
 }
 if ($QuickOpenFiles) {
     # Two matching basenames, mixed scripts and repeated nested paths.
@@ -348,6 +370,10 @@ try {
     if (!$process.Responding) { throw 'Native window is not responding to Windows messages' }
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
+    if ($VaultSearchFiles) {
+        . "$PSScriptRoot/windows-vault-search.ps1"
+        return
+    }
     if ($FindKiB -or $FindReveal) {
         . "$PSScriptRoot/windows-find.ps1"
         return

@@ -48,6 +48,7 @@ impl Workspace {
         if self.dialog_busy {
             return;
         }
+        self.dismiss_vault_search(cx);
         self.sync_find(cx);
         if let Some(f) = &self.find {
             f.field.read(cx).focus_handle(cx).focus(w, cx);

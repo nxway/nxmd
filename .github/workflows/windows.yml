@@ -183,3 +183,30 @@ jobs:
         with:
           name: find-native-${{ matrix.kib }}-${{ github.sha }}
           path: find-results
+
+  vault-search-native:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.package != '' }}
+    runs-on: windows-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        files: [250, 1000, 10000]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nxmd-windows-x64-*
+          merge-multiple: true
+          path: candidate
+      - shell: pwsh
+        run: |
+          $package = Get-Content candidate/package.json -Raw | ConvertFrom-Json
+          if ($package.commit -cne (git rev-parse HEAD).Trim() -or $package.executable_sha256 -ine (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Vault search package provenance mismatch'}
+          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -VaultSearchFiles ${{ matrix.files }} -ResultDirectory search-results
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-search-${{ matrix.files }}-${{ github.sha }}
+          path: search-results

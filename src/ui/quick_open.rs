@@ -118,6 +118,7 @@ impl Workspace {
         if self.dialog_busy {
             return;
         }
+        self.dismiss_vault_search(cx);
         self.retire_find(cx);
         if let Some(p) = &self.quick_open {
             p.field.update(cx, |e, cx| e.focus(w, cx));

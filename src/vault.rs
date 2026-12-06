@@ -194,12 +194,49 @@ impl Vault {
     /// Read through the resolved pathname, keeping the read handle live until
     /// its identity is checked against the contained pathname after the read.
     pub fn read_source_snapshot(&self, relative: &Path) -> Result<(PathBuf, Vec<u8>)> {
+        self.read_snapshot(relative, None)
+    }
+
+    /// Catalog entries can disappear or become aliases between listing and
+    /// opening. Search only reads the original visible Markdown target.
+    pub fn read_catalog_snapshot(
+        &self,
+        relative: &Path,
+        max_bytes: usize,
+    ) -> Result<(PathBuf, Vec<u8>)> {
+        self.read_snapshot(relative, Some(max_bytes))
+    }
+
+    fn read_snapshot(&self, relative: &Path, limit: Option<usize>) -> Result<(PathBuf, Vec<u8>)> {
         let target = dunce::canonicalize(self.resolve(relative)?)?;
         let path = target.strip_prefix(&self.root)?.to_owned();
+        if limit.is_some() {
+            anyhow::ensure!(
+                path == relative
+                    && path
+                        .extension()
+                        .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+                    && !path
+                        .components()
+                        .any(|c| c.as_os_str().to_string_lossy().starts_with('.')),
+                "Not a visible catalog note"
+            );
+            anyhow::ensure!(target.is_file(), "Expected a regular note");
+        }
         let mut file = fs::File::open(self.resolve(&path)?)?;
-        anyhow::ensure!(file.metadata()?.is_file(), "Expected a regular note");
+        let metadata = file.metadata()?;
+        anyhow::ensure!(metadata.is_file(), "Expected a regular note");
         let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)?;
+        if let Some(max) = limit {
+            anyhow::ensure!(
+                metadata.len() <= max as u64,
+                "Note exceeds search size limit"
+            );
+            (&mut file).take(max as u64 + 1).read_to_end(&mut bytes)?;
+            anyhow::ensure!(bytes.len() <= max, "Note exceeds search size limit");
+        } else {
+            file.read_to_end(&mut bytes)?;
+        }
         let checked = dunce::canonicalize(self.resolve(&path)?)?;
         anyhow::ensure!(
             checked == target

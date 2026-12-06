@@ -132,6 +132,18 @@ Check-ImeDisk $text 'findCommit'
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
 Start-Sleep -Milliseconds 300
 Assert-ImeSelection $text
+# Compose through the Search sidebar, then verify both clipboard owners.
+[System.Windows.Forms.SendKeys]::SendWait('^+f')
+Start-Sleep -Milliseconds 400
+Type-Ka
+Check-ImeDisk $text 'vaultSearchPreedit'
+[ImeProbe]::Key(0x0d)
+Start-Sleep -Milliseconds 400
+Select-ImeFixture 'か'
+Check-ImeDisk $text 'vaultSearchCommit'
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+Start-Sleep -Milliseconds 300
+Assert-ImeSelection $text
 # Exercise the race between the accepted close, the final IME result, and
 # the workspace checkpoint timer on several independently opened windows.
 foreach ($round in 1..6) {

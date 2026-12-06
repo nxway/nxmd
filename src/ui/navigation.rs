@@ -50,13 +50,25 @@ impl DocumentRequest {
 }
 
 /// Immutable vault context that can be moved to a file-search worker.
+#[derive(Clone)]
 pub struct SnapshotReader {
     vault: Vault,
     id: VaultId,
 }
 impl SnapshotReader {
     pub fn read(&self, path: &Path) -> anyhow::Result<FileSnapshot> {
-        let (target, bytes) = self.vault.read_source_snapshot(path)?;
+        self.snapshot(self.vault.read_source_snapshot(path)?)
+    }
+
+    pub(super) fn read_catalog_note(
+        &self,
+        path: &Path,
+        limit: usize,
+    ) -> anyhow::Result<FileSnapshot> {
+        self.snapshot(self.vault.read_catalog_snapshot(path, limit)?)
+    }
+
+    fn snapshot(&self, (target, bytes): (PathBuf, Vec<u8>)) -> anyhow::Result<FileSnapshot> {
         let text = String::from_utf8(bytes).context("Note is not UTF-8")?;
         let fingerprint = nxmd::recovery::fingerprint(text.as_bytes());
         Ok(FileSnapshot {
@@ -127,6 +139,7 @@ impl JumpReceipt {
     }
 }
 pub(super) struct PendingJump {
+    query_focus_required: bool,
     editor: EntityId,
     revision: u64,
     offset: usize,
@@ -181,6 +194,7 @@ impl Workspace {
     ) {
         self.navigation.take();
         self.retire_find(cx);
+        self.dismiss_vault_search(cx);
         self.quick_open.take();
         self.vault_id = VaultId::new();
         self.catalog = Some(nxmd::catalog::Catalog::new(vault.clone()));
@@ -227,7 +241,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
         let restoring = matches!(request.intent, Intent::Restore);
-        let result = self.resolve_document(request, w, cx);
+        let result = self.resolve_document(request, None, w, cx);
         if !restoring && let Err(e) = &result {
             self.status = e.to_string();
             cx.notify();
@@ -235,9 +249,28 @@ impl Workspace {
         result
     }
 
+    /// Consume an activation-time, contained worker read on the UI thread.
+    /// Both the retained result and the newly read bytes must name this target.
+    pub(super) fn navigate_snapshot(
+        &mut self,
+        request: DocumentRequest,
+        snapshot: FileSnapshot,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<Opened, NavigationError> {
+        if snapshot.vault != self.vault_id
+            || request.path != snapshot.target
+            || !matches!(&request.intent, Intent::Jump { revision: Revision::File(hash), .. } if *hash == snapshot.fingerprint)
+        {
+            return Err(NavigationError::Stale);
+        }
+        self.resolve_document(request, Some(snapshot), w, cx)
+    }
+
     fn resolve_document(
         &mut self,
         request: DocumentRequest,
+        prepared: Option<FileSnapshot>,
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
@@ -255,7 +288,7 @@ impl Workspace {
             }
         );
         let mut existing = self.tabs.iter().position(|t| t.path == path);
-        if existing.is_none() {
+        if existing.is_none() && prepared.is_none() {
             if matches!(
                 request.intent,
                 Intent::Jump {
@@ -302,6 +335,8 @@ impl Workspace {
                     return Err(Unsupported);
                 }
                 None
+            } else if let Some(snapshot) = prepared {
+                Some(Document::from_bytes(path.clone(), snapshot.text.into_bytes()).map_err(Load)?)
             } else if file_jump {
                 let (target, bytes) = vault.read_source_snapshot(&path).map_err(Load)?;
                 if target != path {
@@ -337,6 +372,7 @@ impl Workspace {
                 return Err(Stale);
             }
             Some(PendingJump {
+                query_focus_required: false,
                 editor: editor.entity_id(),
                 revision: live,
                 offset: *offset,
@@ -444,6 +480,7 @@ impl Workspace {
         }
         let result = Rc::new(Cell::new(JumpStatus::AwaitingLayout));
         self.navigation = Some(PendingJump {
+            query_focus_required: true,
             editor: live.editor,
             revision: live.revision,
             offset: range.start,
@@ -452,6 +489,20 @@ impl Workspace {
             progress: RevealProgress::default(),
         });
         Some(JumpReceipt(result))
+    }
+
+    /// The validated caret request already owns document identity and revision.
+    /// Measure the whole selected match with the same published bands as Find.
+    pub(super) fn highlight_search_jump(
+        &mut self,
+        range: std::ops::Range<usize>,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(p) = &mut self.navigation {
+            let editor = self.tabs[self.active].editor().unwrap();
+            editor.update(cx, |e, cx| e.set_search(vec![range.clone()], Some(0), cx));
+            p.find_range = Some(range);
+        }
     }
 
     /// Queue at most one callback from the host render that contains the editor.
@@ -477,7 +528,7 @@ impl Workspace {
                 #[cfg(all(test, feature = "navigation-tests"))]
                 navigation_tests::acceptance::count_reveal();
                 let find = p.find_range.is_some();
-                if find && !s.find_field_focused(w, cx) {
+                if p.query_focus_required && !s.find_field_focused(w, cx) {
                     p.result.set(JumpStatus::Cancelled);
                     return;
                 }
@@ -499,7 +550,12 @@ impl Workspace {
                             cx.notify();
                         }
                     }
-                    RevealResult::Interrupted => p.result.set(JumpStatus::Cancelled),
+                    RevealResult::Interrupted => {
+                        p.result.set(JumpStatus::Cancelled);
+                        if find {
+                            cx.notify();
+                        }
+                    }
                     RevealResult::Unavailable => {
                         p.result.set(JumpStatus::Unavailable);
                         if find {

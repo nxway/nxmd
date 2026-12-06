@@ -72,3 +72,7 @@ The shell uses GPUI primitives from the pinned `gpui-pre` 0.3.12, with tiny embe
 Tabs retain their original editor entities and undo histories. All mouse/keyboard close paths save the selected target before removal, refusing a failed save. Context actions capture the clicked path and verify it loaded before invoking an operation. Secondary file actions reuse the existing asynchronous prompts. The reading container and editor theme change presentation without replacing source/projection machinery. Sidebar size and visibility use backward-compatible session fields.
 
 The scheduling tick runs every 100 ms with a 900 ms save debounce; external byte comparisons run every two seconds and before every save. The shell no longer requests a render on every idle tick. There is no filesystem scan in rendering. The open editor's own caret and text-layout costs remain.
+
+### Vault-wide Search
+
+The sidebar owns a transient query editor and at most 500 result rows. One serial coordinator per workspace reads the existing catalog in background batches. Dirty tabs supply a committed source snapshot and a live revision token. Disk results use the vault snapshot reader, and activation verifies the target and bytes again before handing that snapshot to document navigation. Range reveal uses the same published editor geometry as In-note Find. See [Vault-wide Search](s4-vault-search.md).
