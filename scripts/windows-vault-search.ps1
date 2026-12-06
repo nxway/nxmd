@@ -129,7 +129,7 @@ if($env:IA_MODE -eq 'hidden'){
     for($i=0;$i -lt 11;$i++){Key '{DOWN}'}
     Key '{ENTER}';Start-Sleep -Seconds 1
     $bmp=Capture-Images 'hidden-pipe.png';$bmp.Dispose()
-    Key '+{RIGHT}';[Windows.Forms.Clipboard]::SetText('sentinel');Key '^c'
+    Key '{ESC}';Key '+{RIGHT}';[Windows.Forms.Clipboard]::SetText('sentinel');Key '^c'
     $clip=[Windows.Forms.Clipboard]::GetText()
     $clip|Set-Content (Join-Path $resultDir 'pipe.txt')
     if($clip -cne '|'){throw "Expected exact pipe at the active source position, got '$clip'"}
@@ -152,11 +152,11 @@ if($env:IA_MODE -eq 'extent'){
     Key '^+f';$null=Scan 'vaultalpha' 2 'two table matches';Key '{ENTER}'
     $ref=Extent 'fully-readable-first-cell' 55
     if($ref -lt 55){throw "Missing positive control, painted width $ref"}
-    Key '^+f';Key '{DOWN}';Key '{ENTER}'
+    Key '{DOWN}';Key '{ENTER}'
     Start-Sleep -Milliseconds 500
     $final=Extent 'last-column' ($ref-1)
     if([Math]::Abs($ref-$final) -gt 1){throw "Fitting final match clipped: readable=$ref actual=$final"}
-    Key '+{RIGHT 10}';[Windows.Forms.Clipboard]::SetText('sentinel');Key '^c'
+    Key '{ESC}';Key '+{RIGHT 10}';[Windows.Forms.Clipboard]::SetText('sentinel');Key '^c'
     Wait-ImageCondition {[Windows.Forms.Clipboard]::GetText() -ceq 'VaultAlpha'} 'Caret differs from the matched source range'
     if((Get-FileHash $note).Hash -cne $before){throw 'Source changed during navigation'}
     return

@@ -40,7 +40,7 @@ jobs:
           New-Item evidence -ItemType Directory
           $sha=(Get-FileHash ./candidate/nxmd.exe).Hash.ToLowerInvariant()
           $commit=(Get-Content ./candidate/commit.txt -Raw).Trim()
-          if ($sha -cne $env:EXPECTED_EXE_HASH -or $commit -cne '6c8392ea301b51688839f319f80398977f3b4320') {throw 'Wrong executable'}
+          if ($sha -cne $env:EXPECTED_EXE_HASH -or $commit -cne 'e037b6636e309a471bd6279ff2ef895c8aaece9f') {throw 'Wrong executable'}
           @{sha256=$sha;source=$commit;artifact=$env:ARTIFACT_ID;driver=(git rev-parse HEAD)} |ConvertTo-Json|Set-Content evidence/provenance.json
       - name: Install Japanese basic typing on the disposable Windows runner
         if: matrix.mode == 'ime'
