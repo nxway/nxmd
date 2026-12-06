@@ -1,6 +1,8 @@
 # In-note Find, owner desktop selection investigation
 
-**S4.2-UA-01 remains open at provisional P2 and blocks owner acceptance.** The owner observed Find close, the selection disappear and Notepad receive `FindAlpha`. Hosted Windows reproduced that final clipboard value in a control whose initial drag had created no visible selection. With a verified multiline selection, the packaged executable copied the original source in all nine replays of the owner's note. The evidence does not establish what happened to the selection on the owner's physical machine.
+**Final disposition, 2026-12-06 · CLOSED · NOT REPRODUCED / OWNER RETEST PASS.** The owner confirmed on physical Windows that both keyboard and mouse selections survive Find navigation and Escape, and Ctrl+C copies the original Markdown. The retest used the same production candidate. The original clipboard outcome remains unexplained.
+
+**Investigation outcome before owner retest, 2026-12-05.** S4.2-UA-01 remained open at provisional P2 and blocked owner acceptance. The owner observed Find close, the selection disappear and Notepad receive `FindAlpha`. Hosted Windows reproduced that final clipboard value in a control whose initial drag had created no visible selection. With a verified multiline selection, the packaged executable copied the original source in all nine replays of the owner's note. The evidence does not establish what happened to the selection on the owner's physical machine.
 
 ## Subject and earlier coverage
 

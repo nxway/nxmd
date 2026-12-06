@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-05 · Revision 74
+Updated: 2026-12-06 · Revision 75
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 BLOCKED on S4.2-UA-01 after owner desktop testing | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 DONE · S4.2 owner PASS, main validation pending | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,12 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.2 final owner desktop acceptance · PASS.** On physical Windows the owner accepted all five categories on `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3`: ordinary search, table match visibility and scrolling, current source-only status, editing and Undo with Find open, and selection preservation through Escape. Keyboard and mouse selections both survived Find navigation and Escape. Ctrl+C copied the originally selected Markdown. The owner authorized main integration of the independently accepted feature history through `1c8c556818104b7590763013711bab8593b0908e`.
+
+**S4.2-UA-01 · CLOSED · NOT REPRODUCED / OWNER RETEST PASS.** The owner clarified the expected selection behavior on retest. Closure required no production change. The original physical clipboard outcome remains unexplained. IA-01 and IA-02 retain their independent closures. B12 remains a future enhancement. [Original investigation and receipts](docs/s4-find-owner-selection.md) · [Independent acceptance record](https://github.com/nxway/nxmd/commit/5d1b9ba838b58d771b86683a99e3b2f6980ef7f9)
+
+#### Prior S4.2 acceptance records
+
 **S4.2 owner desktop acceptance · BLOCKED.** On physical Windows, candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` passed ordinary search, table visibility and scrolling, current source-only status, and editing with Find open and Undo. The earlier independent acceptance is recorded at `5d1b9ba838b58d771b86683a99e3b2f6980ef7f9`. IA-01 and IA-02 are closed.
 
 **S4.2-UA-01 · provisional P2 · OPEN, required before owner acceptance.** Select multiple lines, open Ctrl+F, search for `FindAlpha`, press Escape and immediately copy to Notepad. The owner observed the panel close, the selection disappear and the query paste. Source selection, keyboard focus and the previous clipboard contents on that desktop were unobserved. The authorized investigation compares forward and backward mouse and keyboard selections, typed and pasted queries, match navigation, focused input routing and exact clipboard bytes on the packaged candidate.
@@ -463,3 +469,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-05 | 72 | Recorded the owner’s historical-assertion disposition and final S4.2 independent PASS. Both findings closed. Desktop acceptance and integration authorization remain pending. |
 | 2026-12-05 | 73 | Recorded the physical Windows desktop acceptance failure on S4.2-UA-01 and the hidden-delimiter UX backlog request. S4.2 is blocked pending focused investigation and owner acceptance. |
 | 2026-12-05 | 74 | Recorded the supplied-note Windows replays, native source/focus traces and separate pre-Find drag failure. S4.2-UA-01 remains open at provisional P2 and owner acceptance stays blocked. |
+| 2026-12-06 | 75 | Recorded final physical desktop PASS, closed UA-01 as NOT REPRODUCED / OWNER RETEST PASS and authorized main integration. S4.3 remains planned. |
