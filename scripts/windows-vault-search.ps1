@@ -19,6 +19,17 @@ public static class VaultFrame {
         }
         return -1;
     }
+    public static int[] Extent(Bitmap b,int x,int y) {
+        int lo=b.Width, hi=-1;
+        for(int j=y+70;j<Math.Min(b.Height,y+400);j++)
+            for(int i=x+268;i<Math.Min(b.Width,x+880);i++){
+                var c=b.GetPixel(i,j);
+                if(c.R>=219 && c.R<=230 && c.G>=126 && c.G<=139 && c.B<=12){
+                    lo=Math.Min(lo,i);hi=Math.Max(hi,i);
+                }
+            }
+        return new[]{lo,hi,hi<lo?0:hi-lo+1};
+    }
     public static bool Ink(Bitmap b,int x,int y) {
         for(int j=y+60;j<Math.Min(b.Height,y+640);j+=2){
             int run=0;
@@ -78,6 +89,31 @@ function Scan([string]$q,[int]$expectedHits,[string]$name){
     }while($watch.Elapsed.TotalSeconds -lt 100)
     throw "Missing publication for $name with $expectedHits matches across $VaultSearchFiles files. $records"
 }
+if($env:IA_MODE -eq 'extent'){
+    function Extent([string]$name,[int]$min){
+        $timer=[diagnostics.stopwatch]::StartNew()
+        do{
+            $bmp=Capture-Images ''
+            try{$box=[VaultFrame]::Extent($bmp,$origin[0],$origin[1])}finally{$bmp.Dispose()}
+            if($box[2] -ge $min){break}
+            Start-Sleep -Milliseconds 50
+        }while($timer.Elapsed.TotalSeconds -lt 8)
+        $shot=Capture-Images "$name.png";$shot.Dispose()
+        "$name $box $($timer.Elapsed.TotalMilliseconds)" | Add-Content (Join-Path $resultDir 'extent.txt')
+        return $box[2]
+    }
+    Key '^+f';$null=Scan 'vaultalpha' 2 'two table matches';Key '{ENTER}'
+    $ref=Extent 'fully-readable-first-cell' 55
+    if($ref -lt 55){throw "Missing positive control, painted width $ref"}
+    Key '^+f';Key '{DOWN}';Key '{ENTER}'
+    Start-Sleep -Milliseconds 500
+    $final=Extent 'last-column' ($ref-1)
+    if([Math]::Abs($ref-$final) -gt 1){throw "Fitting final match clipped: readable=$ref actual=$final"}
+    Key '+{RIGHT 10}';[Windows.Forms.Clipboard]::SetText('sentinel');Key '^c'
+    Wait-ImageCondition {[Windows.Forms.Clipboard]::GetText() -ceq 'VaultAlpha'} 'Caret differs from the matched source range'
+    if((Get-FileHash $note).Hash -cne $before){throw 'Source changed during navigation'}
+    return
+}
 $samples=@();$resources=@(Res 'before')
 Start-Sleep -Seconds 3
 $resources+=Res 'pre-search idle'
@@ -125,6 +161,16 @@ for($i=0;$i -lt 6;$i++){
     Key '{ESC}';$null=Wait-Row $false
     $resources+=Res "closed-$i"
 }
+# Independently interrupt after a useful row and before completion.
+Key '^+f'
+$null=Scan 'IA-empty-control' 0 'empty before cancellation'
+$offset=([string](Read-SmokeSnapshot $log)).Length
+Query 'dense-key';$null=Wait-Row $true
+if((([string](Read-SmokeSnapshot $log)).Substring($offset)) -match 'done=true'){throw 'No in-progress dense scan to cancel'}
+$cancel=[Diagnostics.Stopwatch]::StartNew();Key '{ESC}';$null=Wait-Row $false
+$closed=$cancel.Elapsed.TotalMilliseconds
+Wait-ImageCondition {([string](Read-SmokeSnapshot $log)).Substring($offset).Contains('vault search worker idle')} 'Matcher failed to retire'
+@{closedMs=$closed;idleMs=$cancel.Elapsed.TotalMilliseconds} |ConvertTo-Json|Set-Content (Join-Path $resultDir 'active-cancel.json')
 # Dismiss immediately after paste. Distinguish cancellation and physical
 # worker retirement from the first paint after the sidebar has gone.
 Key '^+f'

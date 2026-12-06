@@ -67,6 +67,9 @@ if ($FindReveal -eq 'table') {
     $text="start`r`n**Formatted**`r`nend"
 }
 if ($VaultSearchFiles) {
+    if($env:IA_MODE -eq 'extent'){
+        $text=@('<!-- table:grid cols=300,300,300 -->','| left | middle | right |','| --- | --- | --- |','| VaultAlpha | two | no |','| x | two | VaultAlpha |') -join "`r`n"
+    }
     $sizes=[Collections.Generic.List[int]]::new()
     $sizes.Add([Text.Encoding]::UTF8.GetByteCount($text))
     foreach ($sub in 'A 東京','B café') {
@@ -80,6 +83,10 @@ if ($VaultSearchFiles) {
         $base=[IO.Directory]::CreateDirectory((Join-Path $vault ('Group {0:D2}/Notes' -f ($i%32))))
         $path=Join-Path $base.FullName ('Meeting {0:D4}.md' -f [int][Math]::Floor($i/32))
         $repeat=if ($i -eq 0) {4096} elseif($i%20 -eq 0) {32} else {1}
+        if($env:IA_MODE -eq 'volume'){
+            $repeat=if($i -eq 0){[int][Math]::Floor((8MB-512)/[Text.Encoding]::UTF8.GetByteCount("Local prose **dense-key** · 東京 · café · Привет`r`n"))}
+                    elseif($i -in 1,2,3){4096}else{96}
+        }
         $body="# Meeting $i`r`n`r`n"+("Local prose **dense-key** · 東京 · café · Привет`r`n" * $repeat)
         if($i%5 -eq 0){$body+="| Key | Value |`r`n| --- | --- |`r`n| 👩‍💻 | 2 |`r`n"}
         [IO.File]::WriteAllText($path,$body)
