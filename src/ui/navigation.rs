@@ -5,6 +5,7 @@ use std::{
     cell::Cell,
     fmt,
     io::ErrorKind,
+    ops::Range,
     sync::atomic::{AtomicU64, Ordering},
 };
 use zorite_editor::{RevealProgress, RevealResult};
@@ -138,12 +139,17 @@ impl JumpReceipt {
         self.0.get()
     }
 }
+enum RevealTarget {
+    Caret,
+    Find(Range<usize>),
+    VaultSearch(Range<usize>),
+}
+
 pub(super) struct PendingJump {
-    query_focus_required: bool,
+    target: RevealTarget,
     editor: EntityId,
     revision: u64,
     offset: usize,
-    find_range: Option<std::ops::Range<usize>>,
     result: Rc<Cell<JumpStatus>>,
     progress: RevealProgress,
 }
@@ -241,7 +247,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
         let restoring = matches!(request.intent, Intent::Restore);
-        let result = self.resolve_document(request, None, w, cx);
+        let result = self.resolve_document(request, None, RevealTarget::Caret, w, cx);
         if !restoring && let Err(e) = &result {
             self.status = e.to_string();
             cx.notify();
@@ -249,28 +255,43 @@ impl Workspace {
         result
     }
 
-    /// Consume an activation-time, contained worker read on the UI thread.
-    /// Both the retained result and the newly read bytes must name this target.
-    pub(super) fn navigate_snapshot(
+    /// The query owns keyboard focus; document identity, caret placement and
+    /// session selection still go through normal source navigation.
+    pub(super) fn navigate_search_result(
         &mut self,
         request: DocumentRequest,
-        snapshot: FileSnapshot,
+        snapshot: Option<FileSnapshot>,
+        range: Range<usize>,
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
-        if snapshot.vault != self.vault_id
-            || request.path != snapshot.target
-            || !matches!(&request.intent, Intent::Jump { revision: Revision::File(hash), .. } if *hash == snapshot.fingerprint)
-        {
-            return Err(NavigationError::Stale);
+        match (&request.intent, &snapshot) {
+            (
+                Intent::Jump {
+                    revision: Revision::Live(..),
+                    ..
+                },
+                None,
+            ) => {}
+            (
+                Intent::Jump {
+                    revision: Revision::File(hash),
+                    ..
+                },
+                Some(file),
+            ) if file.vault == self.vault_id
+                && request.path == file.target
+                && *hash == file.fingerprint => {}
+            _ => return Err(NavigationError::Stale),
         }
-        self.resolve_document(request, Some(snapshot), w, cx)
+        self.resolve_document(request, snapshot, RevealTarget::VaultSearch(range), w, cx)
     }
 
     fn resolve_document(
         &mut self,
         request: DocumentRequest,
         prepared: Option<FileSnapshot>,
+        target: RevealTarget,
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
@@ -372,11 +393,10 @@ impl Workspace {
                 return Err(Stale);
             }
             Some(PendingJump {
-                query_focus_required: false,
+                target,
                 editor: editor.entity_id(),
                 revision: live,
                 offset: *offset,
-                find_range: None,
                 result: Rc::new(Cell::new(JumpStatus::AwaitingLayout)),
                 progress: RevealProgress::default(),
             })
@@ -395,7 +415,19 @@ impl Workspace {
             let changed = self.active != index || existing.is_none();
             self.active = index;
             self.menu = None;
-            self.focus_active(w, cx);
+            if let Some(PendingJump {
+                target: RevealTarget::VaultSearch(range),
+                ..
+            }) = &self.navigation
+            {
+                let tab = &self.tabs[index];
+                self.images.borrow_mut().activate(tab.path.clone());
+                tab.editor()
+                    .unwrap()
+                    .update(cx, |e, cx| e.set_search(vec![range.clone()], Some(0), cx));
+            } else {
+                self.focus_active(w, cx);
+            }
             if let Some(p) = &self.navigation {
                 self.tabs[index]
                     .editor()
@@ -461,7 +493,7 @@ impl Workspace {
         if self
             .navigation
             .as_ref()
-            .is_some_and(|p| p.find_range.is_some())
+            .is_some_and(|p| !matches!(p.target, RevealTarget::Caret))
         {
             self.navigation.take();
         }
@@ -483,29 +515,14 @@ impl Workspace {
         }
         let result = Rc::new(Cell::new(JumpStatus::AwaitingLayout));
         self.navigation = Some(PendingJump {
-            query_focus_required: true,
+            target: RevealTarget::Find(range.clone()),
             editor: live.editor,
             revision: live.revision,
             offset: range.start,
-            find_range: Some(range),
             result: result.clone(),
             progress: RevealProgress::default(),
         });
         Some(JumpReceipt(result))
-    }
-
-    /// The validated caret request already owns document identity and revision.
-    /// Measure the whole selected match with the same published bands as Find.
-    pub(super) fn highlight_search_jump(
-        &mut self,
-        range: std::ops::Range<usize>,
-        cx: &mut Context<Self>,
-    ) {
-        if let Some(p) = &mut self.navigation {
-            let editor = self.tabs[self.active].editor().unwrap();
-            editor.update(cx, |e, cx| e.set_search(vec![range.clone()], Some(0), cx));
-            p.find_range = Some(range);
-        }
     }
 
     /// Queue at most one callback from the host render that contains the editor.
@@ -530,28 +547,25 @@ impl Workspace {
                 }
                 #[cfg(all(test, feature = "navigation-tests"))]
                 navigation_tests::acceptance::count_reveal();
-                let find = p.find_range.is_some();
-                if p.query_focus_required && !s.find_field_focused(w, cx) {
+                let find = !matches!(p.target, RevealTarget::Caret);
+                let owns_focus = match &p.target {
+                    RevealTarget::Caret => true,
+                    RevealTarget::Find(_) => s.find_field_focused(w, cx),
+                    RevealTarget::VaultSearch(_) => s.vault_query_focused(w, cx),
+                };
+                if !owns_focus {
                     p.result.set(JumpStatus::Cancelled);
+                    cx.notify();
                     return;
                 }
-                match editor.update(cx, |e, cx| {
-                    if let Some(range) = &p.find_range {
-                        if !p.query_focus_required
-                            && (!e.has_source_caret_at(p.offset)
-                                || !e.focus_handle(cx).is_focused(w))
-                        {
-                            return RevealResult::Interrupted;
-                        }
-                        return e.reveal_find_range(
-                            p.revision,
-                            range.clone(),
-                            &mut p.progress,
-                            w,
-                            cx,
-                        );
+                match editor.update(cx, |e, cx| match &p.target {
+                    RevealTarget::Caret => e.reveal_source_caret(p.offset, &mut p.progress, w, cx),
+                    RevealTarget::VaultSearch(_) if !e.has_source_caret_at(p.offset) => {
+                        RevealResult::Interrupted
                     }
-                    e.reveal_source_caret(p.offset, &mut p.progress, w, cx)
+                    RevealTarget::Find(range) | RevealTarget::VaultSearch(range) => {
+                        e.reveal_find_range(p.revision, range.clone(), &mut p.progress, w, cx)
+                    }
                 }) {
                     RevealResult::Visible => {
                         p.result.set(JumpStatus::Visible);

@@ -455,3 +455,4 @@ fn vault_search_reveal_retires_if_the_user_moves_before_paint(cx: &mut TestAppCo
 }
 
 mod activation;
+mod focus;

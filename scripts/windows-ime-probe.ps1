@@ -144,6 +144,36 @@ Check-ImeDisk $text 'vaultSearchCommit'
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
 Start-Sleep -Milliseconds 300
 Assert-ImeSelection $text
+# Activate a different note before composing. An exact session receipt proves
+# this Enter opened the target before the first physical IME keystroke.
+[System.Windows.Forms.SendKeys]::SendWait('^+f')
+$searchLog = (Get-ChildItem $logDir -Filter '*.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+$start = ([string](Read-SmokeSnapshot $searchLog)).Length
+[System.Windows.Forms.Clipboard]::SetText('CheckFocus')
+[System.Windows.Forms.SendKeys]::SendWait('^v')
+Wait-ImageCondition { ([string](Read-SmokeSnapshot $searchLog)).Substring($start) -match 'done=true files=\d+ matches=1 ' } 'IME target result did not publish'
+[ImeProbe]::Key(0x0d)
+Wait-ImageCondition {
+    $session = (Read-SmokeSnapshot (Join-Path $config 'session.json')) | ConvertFrom-Json
+    $session.tabs[$session.active] -ceq 'IME target.md'
+} 'IME target did not become the active note'
+[System.Windows.Forms.SendKeys]::SendWait('^a')
+Type-Ka
+Check-ImeDisk $text 'activatedQueryPreedit'
+if ([IO.File]::ReadAllText($imeTarget) -cne $imeTargetText) { throw 'Preedit reached the activated note' }
+[ImeProbe]::Key(0x0d)
+Start-Sleep -Milliseconds 400
+Select-ImeFixture 'か'
+Check-ImeDisk $text 'activatedQueryCommit'
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+[System.Windows.Forms.SendKeys]::SendWait('+{END}')
+Assert-ImeSelection 'CheckFocus 日本語'
+if ([IO.File]::ReadAllText($imeTarget) -cne $imeTargetText) { throw 'Query commit changed the activated note' }
+[System.Windows.Forms.SendKeys]::SendWait('^w')
+Wait-ImageCondition {
+    $session = (Read-SmokeSnapshot (Join-Path $config 'session.json')) | ConvertFrom-Json
+    $session.tabs.Count -eq 1 -and $session.tabs[$session.active] -ceq 'Smoke.md'
+} 'Original IME fixture did not regain focus after closing the target'
 # Exercise the race between the accepted close, the final IME result, and
 # the workspace checkpoint timer on several independently opened windows.
 foreach ($round in 1..6) {

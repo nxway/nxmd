@@ -110,17 +110,39 @@ Wait-ImageCondition {
     $session.tabs.Count -and $session.tabs[$session.active].Replace('\','/') -ceq $expected
 } 'Wrong file selected from duplicate filenames'
 $shot=Capture-Images 'activated.png';$shot.Dispose()
+Key '{ESC}'
 Key '+{END}'
 [Windows.Forms.Clipboard]::SetText('sentinel')
 Key '^c'
 Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq 'Straße-43 in B café' } 'Caret or clipboard mismatch'
-Key '^+f';Key '{UP}'
+Key '^+f'
+$null=Scan 'strasse-43' 2 'return to results after copying from the note'
 Wait-ImageCondition { (Wait-Row $true) -eq $firstRow } 'Keyboard did not return to first result'
 [NativeSmoke]::Click($mainWindow,42,$firstRow)
 Wait-ImageCondition {
     $session=Read-SmokeSnapshot (Join-Path $config 'session.json') | ConvertFrom-Json
     $session.tabs.Count -and $session.tabs[$session.active].Replace('\','/') -ceq 'A 東京/Notes/План.md'
 } 'Mouse opened the wrong duplicate'
+# The previous mouse activation kept query focus. Navigate again with no refocus.
+Key '{DOWN}'
+Key '{ENTER}'
+Wait-ImageCondition {
+    $s = Read-SmokeSnapshot (Join-Path $config 'session.json') | ConvertFrom-Json
+    $s.tabs[$s.active].Replace('\','/') -ceq $expected
+} 'Repeated keyboard activation did not open B after clicking A'
+# Click inside the body, leaving the sidebar visible. Document shortcuts now
+# belong to B. Clicking the same result explicitly returns focus to the query.
+[NativeSmoke]::Click($mainWindow,450,160)
+Key '^a'
+[Windows.Forms.Clipboard]::SetText('editor-focus-sentinel')
+Key '^c'
+Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq "Title`r`nStraße-43 in B café" } 'Document click did not transfer focus'
+$rowB=Wait-Row $true
+[NativeSmoke]::Click($mainWindow,42,$rowB+5)
+Key '^a'
+[Windows.Forms.Clipboard]::SetText('query-focus-sentinel')
+Key '^c'
+Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq 'strasse-43' } 'Result click did not restore query focus'
 for($i=0;$i -lt 6;$i++){
     Key '^+f'
     $samples+=Scan "absent-$i" 0 "empty-$i"

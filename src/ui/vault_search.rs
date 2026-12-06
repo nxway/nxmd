@@ -42,7 +42,7 @@ struct Activation {
 }
 pub(super) struct Search {
     field: Entity<EditorState>,
-    _subscription: Subscription,
+    _subscriptions: [Subscription; 2],
     input_scroll: ScrollHandle,
     list: UniformListScrollHandle,
     vault: VaultId,
@@ -124,11 +124,20 @@ impl Workspace {
                 .with_viewport_scroll(input_scroll.clone())
         });
         let subscription = cx.observe(&field, |s, _, cx| s.sync_vault_search(false, cx));
-        field.read(cx).focus_handle(cx).focus(w, cx);
+        let focus = field.read(cx).focus_handle(cx);
+        let blur = cx.on_blur(&focus, w, |s, w, cx| {
+            if !s.vault_query_focused(w, cx)
+                && let Some(p) = &mut s.vault_search
+            {
+                p.cancel_activation();
+                cx.notify();
+            }
+        });
+        focus.focus(w, cx);
         self.vault_search = Some(Search {
             vault: self.vault_id,
             field,
-            _subscription: subscription,
+            _subscriptions: [subscription, blur],
             input_scroll,
             list: Default::default(),
             ticket: Default::default(),
@@ -407,6 +416,8 @@ impl Workspace {
             return;
         }
         let Some(hit) = p.hits.get(i) else { return };
+        // Only the explicit gesture claims focus. A worker completion never does.
+        p.field.read(cx).focus_handle(cx).focus(w, cx);
         p.selected = i;
         p.activation = Some(Rc::new(Activation {
             row: i,
@@ -434,8 +445,8 @@ impl Workspace {
             let req = hit.request.clone();
             let range = hit.range.clone();
             p.activation = None;
-            let result = self.navigate(req, w, cx);
-            self.finish_search_open(result, range, cx);
+            let result = self.navigate_search_result(req, None, range, w, cx);
+            self.finish_search_open(result, cx);
             return;
         }
         // The outstanding read will pick up the latest intent when it retires.
@@ -461,7 +472,9 @@ impl Workspace {
                         .tabs
                         .get(s.active)
                         .map(|t| (&t.path, t.editor().map(Entity::entity_id)));
-                    if active != intent.origin.as_ref().map(|(path, id)| (path, *id)) {
+                    if !p.field.read(cx).focus_handle(cx).is_focused(w)
+                        || active != intent.origin.as_ref().map(|(path, id)| (path, *id))
+                    {
                         p.cancel_activation();
                         cx.notify();
                         return;
@@ -472,8 +485,8 @@ impl Workspace {
                     let range = hit.range.clone();
                     let result = file
                         .map_err(NavigationError::Load)
-                        .and_then(|f| s.navigate_snapshot(req, f, w, cx));
-                    s.finish_search_open(result, range, cx);
+                        .and_then(|f| s.navigate_search_result(req, Some(f), range, w, cx));
+                    s.finish_search_open(result, cx);
                 } else {
                     s.drive_search_activation(w, cx);
                 }
@@ -483,17 +496,14 @@ impl Workspace {
     fn finish_search_open(
         &mut self,
         result: Result<Opened, NavigationError>,
-        range: Range<usize>,
         cx: &mut Context<Self>,
     ) {
-        self.vault_search.as_mut().unwrap().clear_decoration(cx);
         match result {
             Ok(Opened {
                 tab,
                 jump: Some(receipt),
                 ..
             }) => {
-                self.highlight_search_jump(range, cx);
                 let p = self.vault_search.as_mut().unwrap();
                 let editor = self.tabs[tab].editor().unwrap();
                 p.decorated = Some((

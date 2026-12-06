@@ -72,7 +72,7 @@ fn vault_search_replaces_intermediate_intents_and_retires_reads(cx: &mut TestApp
                 assert_eq!(tab.generation, 0);
                 let ed = tab.editor().unwrap().read(cx);
                 assert!(ed.has_source_caret_at(start));
-                assert!(ed.focus_handle(cx).is_focused(w));
+                assert!(s.vault_query_focused(w, cx));
                 // Pair the test clipboard reader with a test writer on every OS.
                 // The packaged Windows control separately checks CF_UNICODETEXT.
                 tab.editor().unwrap().update(cx, |ed, _| {
@@ -87,7 +87,7 @@ fn vault_search_replaces_intermediate_intents_and_retires_reads(cx: &mut TestApp
                 assert!(tokens.iter().all(|t| t.upgrade().is_none()));
             })
             .unwrap();
-        f.keys(cx, "shift-right ctrl-c");
+        f.keys(cx, "escape shift-right ctrl-c");
         cx.update(|cx| assert_eq!(cx.read_from_clipboard().unwrap().text().unwrap(), "S"));
         assert_eq!(fs::read(f.root.join("left/A.md")).unwrap(), LEFT.as_bytes());
         assert_eq!(
@@ -243,7 +243,7 @@ fn vault_search_live_and_disk_replacements_share_navigation_ownership(cx: &mut T
         assert_eq!(fs::read(draft).unwrap(), before);
         assert_eq!(fs::read(f.root.join("left/A.md")).unwrap(), LEFT.as_bytes());
         if live_last {
-            f.keys(cx, "ctrl-z");
+            f.keys(cx, "escape ctrl-z");
             assert_eq!(
                 f.view
                     .update(cx, |_, _, cx| ed.read(cx).committed_text().to_owned())

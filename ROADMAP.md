@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-06 · Revision 81
+Updated: 2026-12-07 · Revision 82
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1 and S4.2 DONE · S4.3 independent PASS, owner desktop acceptance pending | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 and S4.2 DONE · S4.3 focus refinement ACTIVE | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.3 owner-requested focus refinement · ACTIVE.** Physical desktop testing of `6c8392e` passed all six functional categories. The owner requested that Enter and result clicks keep the Search input focused while opening and revealing a note, with explicit editor focus on a document click or Search dismissal. Async completions must respect later focus changes. IA-01 remains closed. Updated desktop testing and integration authorization are pending.
+
 **S4.3 independent PASS · S4.3-IA-01 CLOSED.** On candidate `6c8392ea301b51688839f319f80398977f3b4320`, the original GPUI assertion and the fresh exact-package rapid mouse and keyboard tests reached the latest result. Sequential clicks still opened both notes. A 261-activation control recorded one first-target open, zero intermediate-target opens and one final-target open. The clean locked suite passed 300 tests. Owner desktop acceptance and separate integration authorization are pending. [Independent corrective retest](docs/s4-vault-search-corrective-retest.md) · [Native original gestures](https://github.com/nxway/nxmd/actions/runs/47687597685) · [Native clipboard and IME](https://github.com/nxway/nxmd/actions/runs/47687691313)
 
 **S4.3 BLOCKED · IA-01 correction submitted for fresh independent acceptance.** The owner authorized correction of the lost overlapping activation. Candidate `6c8392ea301b51688839f319f80398977f3b4320` keeps one disk verification in flight and one replaceable activation. The unchanged failing GPUI assertion and the original paired Windows clicks now reach the last result. The serial control still opens each note in turn. The independent finding remains open. [Correction, package identities and CI evidence](docs/s4-vault-search-activation.md)
@@ -490,3 +492,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-06 | 79 | Independent S4.3 acceptance FAIL on `21b2275`. Recorded S4.3-IA-01, exact-package paired and serial activation receipts, and the fresh 10.60 MB workload. The slice remains blocked. |
 | 2026-12-06 | 80 | Submitted the owner-authorized S4.3-IA-01 correction at `6c8392e`, with original red/green controls, keyboard and lifecycle coverage, and Windows package receipts. S4.3 remains BLOCKED pending fresh independent acceptance. |
 | 2026-12-06 | 81 | Independently closed S4.3-IA-01 and recorded S4.3 PASS on `6c8392e` after exact-package replays and ownership checks. Returned the candidate for owner desktop testing. |
+| 2026-12-07 | 82 | Recorded the owner's six-category desktop PASS and authorized a scoped Vault Search focus refinement before integration. IA-01 remains closed. |

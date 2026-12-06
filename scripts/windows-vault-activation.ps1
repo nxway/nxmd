@@ -50,6 +50,27 @@ $actualTabs = @($session.tabs | ForEach-Object { $_.Replace('\','/') })
 if (($actualTabs -join '|') -cne ($expectedTabs -join '|') -or $session.active -ne ($expectedTabs.Count-1)) {
     throw "Unexpected intermediate navigation or wrong active index: $actualTabs / $($session.active)"
 }
+# Inspect the actual input owner with a sentinel; end at the query caret.
+function Assert-QueryText([string]$expected) {
+    Key '^a'
+    [Windows.Forms.Clipboard]::SetText('query-focus-sentinel')
+    Key '^c'
+    Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq $expected } "Expected focused query '$expected'"
+    Key '{END}'
+}
+Key 'x'
+Assert-QueryText 'strasse-43x'
+Key '^z'
+Assert-QueryText 'strasse-43'
+Key '^y'
+Assert-QueryText 'strasse-43x'
+Key '{BACKSPACE}'
+Key '{HOME}'
+Key '{DELETE}'
+Assert-QueryText 'trasse-43'
+Query '東京'
+Assert-QueryText '東京'
+Key '{ESC}'
 Key '+{END}'
 [Windows.Forms.Clipboard]::SetText('sentinel')
 Key '^c'
@@ -57,5 +78,5 @@ Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq 'Straße-43 in B
 if ((Get-FileHash $note).Hash -cne $before -or (Get-FileHash (Join-Path $vault $firstPath)).Hash -cne $firstHash -or
     (Get-FileHash (Join-Path $vault $secondPath)).Hash -cne $secondHash) { throw 'Activation changed note bytes' }
 if (@(Get-ChildItem (Join-Path $installation 'data') -Filter 'draft.json' -Recurse).Count) { throw 'Activation created a recovery draft' }
-@{sha256=(Get-FileHash $exe).Hash;clipboard=[Windows.Forms.Clipboard]::GetText();tabs=$actualTabs;active=$session.active;firstNoteSHA256=$firstHash;secondNoteSHA256=$secondHash;drafts=0} |
+@{queryFocus='typed, undo, redo, backspace, delete, paste, copy';sha256=(Get-FileHash $exe).Hash;clipboard=[Windows.Forms.Clipboard]::GetText();tabs=$actualTabs;active=$session.active;firstNoteSHA256=$firstHash;secondNoteSHA256=$secondHash;drafts=0} |
     ConvertTo-Json | Set-Content (Join-Path $resultDir 'verified.json')

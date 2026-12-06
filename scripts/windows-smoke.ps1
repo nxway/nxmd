@@ -41,7 +41,12 @@ if ($TableFixture -eq 'exercise') {
     $text = (@('| Exercise | Sets | Reps | Rest | Notes | Time | Load | Gear | Reference | Cue |',
         '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |') + $rows) -join "`n"
 }
-if ($ImeProbe) { $text = 'Original 選択' }
+if ($ImeProbe) {
+    $text = 'Original 選択'
+    $imeTarget = Join-Path $vault 'IME target.md'
+    $imeTargetText = "Title`r`nCheckFocus 日本語"
+    [IO.File]::WriteAllText($imeTarget, $imeTargetText)
+}
 if ($SelectionEnding) {
     $break = if ($SelectionEnding -eq 'LF') { "`n" } else { "`r`n" }
     $fixtureRows = @('ММММММММ', '', 'МММ', '', 'МММММММ')
