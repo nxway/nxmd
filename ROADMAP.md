@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-06 · Revision 79
+Updated: 2026-12-06 · Revision 80
 
 **Your notes. Your files. Your machine.**
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.3 BLOCKED · IA-01 correction submitted for fresh independent acceptance.** The owner authorized correction of the lost overlapping activation. Candidate `6c8392ea301b51688839f319f80398977f3b4320` keeps one disk verification in flight and one replaceable activation. The unchanged failing GPUI assertion and the original paired Windows clicks now reach the last result. The serial control still opens each note in turn. The independent finding remains open. [Correction, package identities and CI evidence](docs/s4-vault-search-activation.md)
+
 **S4.3 BLOCKED · independent acceptance FAIL.** S4.3-IA-01 is a P2 navigation defect that blocks acceptance of `21b22750295f7e7b4a4d9bd42ee7ce74278fac45`. On the exact Windows package, two rapid result clicks opened the first duplicate. Waiting for the first open before clicking the same second row opened the intended duplicate. A GPUI control traced the loss of the second activation to the pending-read guard. Require the latest valid activation to own navigation, retain bounded reads and rerun both controls. Fully painted final-column matches, hidden-source status, dirty-source authority, cancellation, native Japanese IME and the mixed-volume controls passed. Owner desktop acceptance and integration remain pending. [Independent report](docs/s4-vault-search-independent.md) · [Failing Windows receipt and serial control](https://github.com/nxway/nxmd/actions/runs/47675392176)
 
 **Prior S4.3 implementation submission.** Candidate `21b22750295f7e7b4a4d9bd42ee7ce74278fac45` passed 294 locked Linux tests, Windows release validation and exact-package native dialogs. The 10,000-note control published the first dense batch in a median of 124 ms, painted a result in 256 ms and completed in 4,694 ms. The report retains gross handle and thread series, the first Windows highlight-detector failure and the corrected native receipts. At submission, independent acceptance, owner desktop testing and integration authorization were pending. S4.4 remains planned. [Implementation and measurements](docs/s4-vault-search.md) · [Windows release](https://github.com/nxway/nxmd/actions/runs/47671636780) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/47673874257)
@@ -484,3 +486,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-06 | 77 | Owner authorized S4.3 Vault-wide Search on its dedicated branch from accepted main `d627616`. |
 | 2026-12-06 | 78 | Submitted S4.3 candidate `21b2275` on its feature branch. Recorded Windows package provenance, search measurements and the original pixel-probe failure. Independent acceptance is pending. |
 | 2026-12-06 | 79 | Independent S4.3 acceptance FAIL on `21b2275`. Recorded S4.3-IA-01, exact-package paired and serial activation receipts, and the fresh 10.60 MB workload. The slice remains blocked. |
+| 2026-12-06 | 80 | Submitted the owner-authorized S4.3-IA-01 correction at `6c8392e`, with original red/green controls, keyboard and lifecycle coverage, and Windows package receipts. S4.3 remains BLOCKED pending fresh independent acceptance. |
