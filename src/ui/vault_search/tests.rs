@@ -453,3 +453,143 @@ fn vault_search_reveal_retires_if_the_user_moves_before_paint(cx: &mut TestAppCo
     }
     assert_eq!(receipt.status(), JumpStatus::Cancelled);
 }
+
+#[gpui::test]
+fn ia_disk_activation_retired_by_query_vault_and_dismiss(cx: &mut TestAppContext) {
+    for mode in ["query","vault","dismiss","refresh","tab"] {
+        let f=Fixture::new(cx); f.check(cx,"strasse",3);
+        let alt=f.temp.path().join("elsewhere");
+        fs::create_dir(&alt).unwrap();
+        fs::write(alt.join("A.md"),LEFT).unwrap();
+        f.view.update(cx,|s,w,cx|{
+            let p=s.vault_search.as_ref().unwrap();
+            let ticket=p.ticket.clone();
+            let field=p.field.clone();
+            s.activate_search(&ticket,2,w,cx);
+            assert!(s.search_open.is_some());
+            match mode {
+                "query"=>{field.update(cx,|e,cx|e.set_text("東京",cx));s.sync_vault_search(false,cx);}
+                "vault"=>s.install_vault(Vault::open(&alt).unwrap(),w,cx),
+                "dismiss"=>s.dismiss_vault_search(cx),
+                "refresh"=>{s.sync_vault_search(true,cx);s.sync_vault_search(true,cx);}
+                _=>{s.navigate(s.document("left/A.md".into()),w,cx).unwrap();}
+            }
+        }).unwrap();
+        cx.run_until_parked(); f.settle(cx);
+        f.view.update(cx,|s,_,_|{
+            assert!(s.search_open.is_none()); assert!(s.navigation.is_none());
+            assert!(s.tabs.iter().all(|t|t.path!=Path::new("right/A.md")),"{mode}");
+            if mode=="query" {assert_eq!(s.vault_search.as_ref().unwrap().counts.matches,1);}
+            if matches!(mode,"vault"|"dismiss"){assert!(s.vault_search.is_none());}
+        }).unwrap();
+    }
+}
+
+#[gpui::test]
+fn ia_newer_result_activation_while_first_disk_read_pending(cx: &mut TestAppContext) {
+    let f=Fixture::new(cx); f.check(cx,"strasse",3);
+    f.view.update(cx,|s,w,cx|{
+        let p=s.vault_search.as_ref().unwrap();let token=p.ticket.clone();
+        assert_eq!(&*p.hits[0].path,Path::new("left/A.md"));
+        assert_eq!(&*p.hits[2].path,Path::new("right/A.md"));
+        s.activate_search(&token,0,w,cx);
+        assert!(s.search_open.is_some());
+        // Both normal row click handlers call this method. Queue gesture B while A's read is pending.
+        s.activate_search(&token,2,w,cx);
+    }).unwrap();
+    cx.run_until_parked(); f.draw(cx);
+    f.view.update(cx,|s,_,_|{
+        assert_eq!(s.tabs[s.active].path,Path::new("right/A.md"),"The second result was the last explicit activation");
+    }).unwrap();
+}
+
+#[gpui::test]
+fn ia_autosave_transition_and_cancel_refresh_boundaries(cx: &mut TestAppContext) {
+    let f=Fixture::new(cx);
+    let ed=f.view.update(cx,|s,w,cx|{
+        let i=s.navigate(s.document("right/A.md".into()),w,cx).unwrap().tab;
+        s.tabs[i].editor().unwrap().clone()
+    }).unwrap();
+    f.view.update(cx,|_,_,cx|ed.update(cx,|e,cx|e.replace_range(0..0,"unique-IA\r\n",cx))).unwrap();
+    f.query(cx,"unique-IA"); f.settle(cx);
+    f.view.update(cx,|s,_,cx|{
+        let p=s.vault_search.as_ref().unwrap();
+        assert!(!p.hits[0].disk);let t=p.ticket.clone();
+        s.tabs[0].dirty=Some(Instant::now()-Duration::from_secs(2));
+        s.tick(cx);
+        assert!(s.tabs[0].dirty.is_none());s.sync_vault_search(false,cx);
+        assert!(t.load(Ordering::Relaxed));
+    }).unwrap();
+    f.settle(cx);
+    f.view.update(cx,|s,_,cx|{
+        let p=s.vault_search.as_ref().unwrap();assert_eq!(p.counts.matches,1);assert!(p.hits[0].disk);
+        assert_eq!(p.hits[0].range,0..9);
+        let t=p.ticket.clone();s.stop_search(cx);s.sync_vault_search(true,cx);assert!(t.load(Ordering::Relaxed));
+    }).unwrap();f.settle(cx);
+    let disk=fs::read(f.root.join("right/A.md")).unwrap();assert_eq!(disk,format!("unique-IA\r\n{RIGHT}").as_bytes());
+    for (q,too_long) in [("я".repeat(2048),false),("я".repeat(2048)+"x",true)]{
+        f.query(cx,&q);f.settle(cx);
+        f.view.update(cx,|s,_,_|{
+            let p=s.vault_search.as_ref().unwrap();assert_eq!(p.message.as_deref()==Some("Query exceeds 4 KiB"),too_long);
+            assert_eq!(p.counts.files==0,too_long);
+        }).unwrap();
+    }
+}
+
+#[gpui::test]
+fn ia_hidden_table_rule_exposes_truthful_reveal_status(cx: &mut TestAppContext) {
+    let f=Fixture::new(cx);f.check(cx,"---",2);
+    f.keys(cx,"enter");cx.run_until_parked();
+    for _ in 0..10 {f.draw(cx);cx.run_until_parked();}
+    f.view.update(cx,|s,w,cx|{
+        let p=s.vault_search.as_ref().unwrap();let e=s.tabs[s.active].editor().unwrap().read(cx);
+        eprintln!("hidden table rule receipt {:?} projection {:?}",p.decorated.as_ref().unwrap().2.status(),e.find_ink(w));
+        assert_eq!(p.decorated.as_ref().unwrap().2.status(),JumpStatus::Visible);
+        assert_eq!(e.find_ink(w),Some(zorite_editor::FindInk::Readable));
+        assert!(e.has_source_caret_at(RIGHT.find("---").unwrap()));assert_eq!(s.tabs[s.active].generation,0);
+    }).unwrap();
+    f.query(cx,"|");f.settle(cx);
+    f.view.update(cx,|s,w,cx|{
+        let p=s.vault_search.as_ref().unwrap();
+        let i=p.hits.iter().position(|h|h.path.as_path()==Path::new("right/A.md") && h.range.start==RIGHT.rfind('|').unwrap()).unwrap();
+        let t=p.ticket.clone();s.activate_search(&t,i,w,cx);
+    }).unwrap();cx.run_until_parked();
+    for _ in 0..10 {f.draw(cx);cx.run_until_parked();}
+    f.view.update(cx,|s,w,cx|{
+        let p=s.vault_search.as_ref().unwrap();let e=s.tabs[s.active].editor().unwrap().read(cx);
+        eprintln!("hidden structural pipe receipt {:?} projection {:?}",p.decorated.as_ref().unwrap().2.status(),e.find_ink(w));
+        assert_eq!(p.decorated.as_ref().unwrap().2.status(),JumpStatus::Unavailable);
+        assert_eq!(e.find_ink(w),Some(zorite_editor::FindInk::SourceOnly));
+    }).unwrap();
+    f.keys(cx,"ctrl-f");f.draw(cx);
+    f.view.update(cx,|s,_,_|{assert!(s.find.is_some() && s.vault_search.is_none());}).unwrap();
+    f.keys(cx,"escape");
+    f.query(cx,"straße");f.settle(cx);
+    f.view.update(cx,|s,w,cx|s.toggle_sidebar(&ToggleSidebar,w,cx)).unwrap();
+    assert!(f.view.update(cx,|s,_,_|s.vault_search.is_none() && !s.sidebar).unwrap());
+    assert_eq!(fs::read(f.root.join("right/A.md")).unwrap(),RIGHT.as_bytes());
+}
+
+#[cfg(unix)]
+#[gpui::test]
+fn ia_snapshot_eligibility_and_catalog_skip_accounting(cx:&mut TestAppContext){
+    use std::os::unix::fs::{symlink,PermissionsExt};
+    let f=Fixture::new(cx);
+    let snap=f.view.update(cx,|s,_,_|s.catalog.as_ref().unwrap().snapshot()).unwrap();
+    let reader=f.view.update(cx,|s,_,_|s.snapshot_reader().unwrap()).unwrap();
+    let original=f.root.join("left/A.md");fs::remove_file(&original).unwrap();
+    let outside=f.temp.path().join("another.md");fs::write(&outside,"needle out").unwrap();symlink(outside,&original).unwrap();
+    let mut disk=DiskNotes::new(&snap,Default::default(),reader);
+    let mut counts=0;let mut skips=0;
+    loop{let (b,done)=disk.batch("needle out",ROW_LIMIT,&Default::default());counts+=b.counts.matches;skips+=b.counts.skipped;if done{break}}
+    assert_eq!(counts,0);assert_eq!(skips,3);
+    let permission=f.root.join("right");
+    let old=fs::metadata(&permission).unwrap().permissions();
+    fs::set_permissions(&permission,fs::Permissions::from_mode(0)).unwrap();
+    if fs::read_dir(&permission).is_err(){
+        let catalog=nxmd::catalog::Catalog::new(Vault::open(&f.root).unwrap());let mut snap=catalog.snapshot();
+        for _ in 0..300 {if snap.ready{break}std::thread::sleep(Duration::from_millis(5));snap=catalog.snapshot();}
+        assert!(snap.ready);assert!(snap.unreadable.contains(Path::new("right")));eprintln!("actual EACCES subtree recorded");
+    }
+    fs::set_permissions(&permission,old).unwrap();
+}
