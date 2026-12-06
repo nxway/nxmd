@@ -5,6 +5,12 @@ on:
       source_run_id:
         required: true
         type: string
+      artifact_id:
+        required: true
+        type: string
+      executable_sha256:
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -15,24 +21,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [paired, serial, hidden]
+        mode: [paired, serial, hidden, extent]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.source_run_id }}
-          artifact-ids: 15997895376
+          artifact-ids: ${{ inputs.artifact_id }}
           merge-multiple: true
           path: candidate
-      - name: Verify the exact shipping executable
+      - name: Verify the corrected executable
+        env:
+          EXPECTED_EXE_HASH: ${{ inputs.executable_sha256 }}
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
         shell: pwsh
         run: |
           New-Item evidence -ItemType Directory
           $sha=(Get-FileHash ./candidate/nxmd.exe).Hash.ToLowerInvariant()
           $commit=(Get-Content ./candidate/commit.txt -Raw).Trim()
-          if ($sha -cne '401343a353926aec9feb7c2e610508d7bb326640f0e168c31d75277f7e037812' -or $commit -cne '21b22750295f7e7b4a4d9bd42ee7ce74278fac45') {throw 'Wrong executable'}
-          @{sha256=$sha;source=$commit;artifact='15997895376';driver=(git rev-parse HEAD)} |ConvertTo-Json|Set-Content evidence/provenance.json
+          if ($sha -cne $env:EXPECTED_EXE_HASH -or $commit -cne '91cfce65483bf3fa0038d59aaaadd1026d9aed04') {throw 'Wrong executable'}
+          @{sha256=$sha;source=$commit;artifact=$env:ARTIFACT_ID;driver=(git rev-parse HEAD)} |ConvertTo-Json|Set-Content evidence/provenance.json
       - name: Install Japanese basic typing on the disposable Windows runner
         if: matrix.mode == 'ime'
         shell: pwsh
