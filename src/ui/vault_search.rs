@@ -34,6 +34,12 @@ struct Plan {
     catalog: Arc<nxmd::catalog::Snapshot>,
     reader: SnapshotReader,
 }
+/// The row belongs to the current query's append-only hits. Rc identity
+/// distinguishes successive activations even when they target the same row.
+struct Activation {
+    row: usize,
+    origin: Option<(PathBuf, Option<EntityId>)>,
+}
 pub(super) struct Search {
     field: Entity<EditorState>,
     _subscription: Subscription,
@@ -51,6 +57,7 @@ pub(super) struct Search {
     counts: Counts,
     hits: Vec<Hit>,
     selected: usize,
+    activation: Option<Rc<Activation>>,
     message: Option<String>,
     decorated: Option<(WeakEntity<EditorState>, u64, JumpReceipt)>,
 }
@@ -60,6 +67,11 @@ impl Drop for Search {
     }
 }
 impl Search {
+    pub(super) fn cancel_activation(&mut self) {
+        if self.activation.take().is_some() {
+            self.message = Some("Navigation cancelled".into());
+        }
+    }
     fn accepts(&self, t: &Ticket) -> bool {
         Arc::ptr_eq(&self.ticket, t) && !t.load(Ordering::Relaxed)
     }
@@ -130,6 +142,7 @@ impl Workspace {
             counts: Counts::default(),
             hits: Vec::new(),
             selected: 0,
+            activation: None,
             message: None,
             decorated: None,
         });
@@ -194,6 +207,7 @@ impl Workspace {
         let query: Arc<str> = if too_long { "".into() } else { query.into() };
         p.ticket.store(true, Ordering::Relaxed);
         p.ticket = Default::default();
+        p.activation = None;
         p.pending = None;
         p.running = false;
         p.hits.clear();
@@ -366,6 +380,7 @@ impl Workspace {
     fn stop_search(&mut self, cx: &mut Context<Self>) {
         if let Some(p) = &mut self.vault_search {
             p.ticket.store(true, Ordering::Relaxed);
+            p.activation = None;
             p.pending = None;
             p.running = false;
             p.clear_decoration(cx);
@@ -388,27 +403,47 @@ impl Workspace {
         let Some(p) = &mut self.vault_search else {
             return;
         };
-        if p.vault != self.vault_id || !p.accepts(ticket) || self.search_open.is_some() {
+        if p.vault != self.vault_id || !p.accepts(ticket) {
             return;
         }
         let Some(hit) = p.hits.get(i) else { return };
         p.selected = i;
-        let req = hit.request.clone();
-        let range = hit.range.clone();
+        p.activation = Some(Rc::new(Activation {
+            row: i,
+            origin: self
+                .tabs
+                .get(self.active)
+                .map(|t| (t.path.clone(), t.editor().map(Entity::entity_id))),
+        }));
+        p.message = hit.disk.then(|| "Checking result…".into());
+        p.clear_decoration(cx);
+        self.cancel_find_jump();
+        cx.notify();
+        self.drive_search_activation(w, cx);
+    }
+
+    fn drive_search_activation(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        let Some(p) = &mut self.vault_search else {
+            return;
+        };
+        let Some(intent) = p.activation.clone() else {
+            return;
+        };
+        let hit = &p.hits[intent.row];
         if !hit.disk {
+            let req = hit.request.clone();
+            let range = hit.range.clone();
+            p.activation = None;
             let result = self.navigate(req, w, cx);
             self.finish_search_open(result, range, cx);
             return;
         }
+        // The outstanding read will pick up the latest intent when it retires.
+        if self.search_open.is_some() {
+            return;
+        }
         let path = hit.path.clone();
-        let ticket = ticket.clone();
-        p.message = Some("Checking result…".into());
-        cx.notify();
         let reader = self.snapshot_reader().unwrap();
-        let origin = self
-            .tabs
-            .get(self.active)
-            .map(|t| (t.path.clone(), t.editor().map(Entity::entity_id)));
         self.search_open = Some(cx.spawn_in(w, async move |this, cx| {
             let file = cx
                 .background_executor()
@@ -417,24 +452,31 @@ impl Workspace {
             let _ = this.update_in(cx, |s, w, cx| {
                 s.search_open.take();
                 s.sync_vault_search(false, cx);
-                if !s.vault_search.as_ref().is_some_and(|p| p.accepts(&ticket)) {
-                    return;
-                }
-                let active = s
-                    .tabs
-                    .get(s.active)
-                    .map(|t| (&t.path, t.editor().map(Entity::entity_id)));
-                if active != origin.as_ref().map(|(path, id)| (path, *id))
-                    || s.vault_search.as_ref().is_some_and(|p| p.selected != i)
+                if let Some(p) = &mut s.vault_search
+                    && p.activation
+                        .as_ref()
+                        .is_some_and(|latest| Rc::ptr_eq(latest, &intent))
                 {
-                    s.vault_search.as_mut().unwrap().message = Some("Navigation cancelled".into());
-                    cx.notify();
-                    return;
+                    let active = s
+                        .tabs
+                        .get(s.active)
+                        .map(|t| (&t.path, t.editor().map(Entity::entity_id)));
+                    if active != intent.origin.as_ref().map(|(path, id)| (path, *id)) {
+                        p.cancel_activation();
+                        cx.notify();
+                        return;
+                    }
+                    p.activation = None;
+                    let hit = &p.hits[intent.row];
+                    let req = hit.request.clone();
+                    let range = hit.range.clone();
+                    let result = file
+                        .map_err(NavigationError::Load)
+                        .and_then(|f| s.navigate_snapshot(req, f, w, cx));
+                    s.finish_search_open(result, range, cx);
+                } else {
+                    s.drive_search_activation(w, cx);
                 }
-                let result = file
-                    .map_err(NavigationError::Load)
-                    .and_then(|f| s.navigate_snapshot(req, f, w, cx));
-                s.finish_search_open(result, range, cx);
             });
         }));
     }

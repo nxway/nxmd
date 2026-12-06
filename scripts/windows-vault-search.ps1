@@ -7,6 +7,14 @@ using System.Runtime.InteropServices;
 public static class VaultFrame {
     [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int height,bool repaint);
     [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr h,uint msg,UIntPtr w,IntPtr l,uint flags,uint ms,out UIntPtr result);
+    [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+    public static void ActivateNextResult() {
+        foreach (byte key in new byte[]{0x0d, 0x28, 0x0d}) {
+            uint flags = key == 0x28 ? 1u : 0u;
+            keybd_event(key, 0, flags, UIntPtr.Zero);
+            keybd_event(key, 0, flags | 2u, UIntPtr.Zero);
+        }
+    }
     public static bool Ping(IntPtr h) {return SendMessageTimeout(h,0,UIntPtr.Zero,IntPtr.Zero,2,2000,out _)!=IntPtr.Zero;}
     public static int Row(Bitmap b,int x,int y) {
         for(int i=x;i<x+24;i++) {
@@ -77,6 +85,10 @@ function Scan([string]$q,[int]$expectedHits,[string]$name){
         Start-Sleep -Milliseconds 20
     }while($watch.Elapsed.TotalSeconds -lt 100)
     throw "Missing publication for $name with $expectedHits matches across $VaultSearchFiles files. $records"
+}
+if ($VaultActivation) {
+    . "$PSScriptRoot/windows-vault-activation.ps1"
+    return
 }
 $samples=@();$resources=@(Res 'before')
 Start-Sleep -Seconds 3

@@ -225,11 +225,15 @@ impl Workspace {
         if let Some(p) = &mut self.vault_search
             && !p.hits.is_empty()
         {
-            p.selected = if down {
+            let selected = if down {
                 (p.selected + 1).min(p.hits.len() - 1)
             } else {
                 p.selected.saturating_sub(1)
             };
+            if selected != p.selected {
+                p.cancel_activation();
+                p.selected = selected;
+            }
             p.list.scroll_to_item(p.selected, ScrollStrategy::Nearest);
             cx.notify();
         }

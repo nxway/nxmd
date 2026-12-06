@@ -9,6 +9,7 @@ param(
     [ValidateSet(250,1000,10000)][int]$QuickOpenFiles,
     [ValidateSet(250,1000,10000)][int]$VaultSearchFiles,
     [ValidateSet("exercise","oversized","span-control","span","rtl","desktop","desktop-overflow")][string]$TableFixture,
+    [ValidateSet("paired","serial","keyboard")][string]$VaultActivation,
     [switch]$WrappedMarkdown,
     [string]$ResultDirectory = "smoke-results"
 )
@@ -66,12 +67,17 @@ if ($FindReveal -eq 'table') {
 } elseif ($FindReveal -eq 'marker') {
     $text="start`r`n**Formatted**`r`nend"
 }
+if ($VaultActivation) { $VaultSearchFiles = 250 }
 if ($VaultSearchFiles) {
     $sizes=[Collections.Generic.List[int]]::new()
     $sizes.Add([Text.Encoding]::UTF8.GetByteCount($text))
     foreach ($sub in 'A 東京','B café') {
         $base=[IO.Directory]::CreateDirectory((Join-Path $vault "$sub/Notes"))
         $body="Title`r`nStraße-43 in $sub"
+        if ($VaultActivation -and $sub -ceq 'A 東京') {
+            # Same 7.95 MB ordinary note used by the independent overlapping-click control.
+            $body+="`r`n"+(('repeated prose for a bounded disk activation. ' * 128 + "`r`n")*1350)
+        }
         [IO.File]::WriteAllText((Join-Path $base.FullName 'План.md'),$body)
         $sizes.Add([Text.Encoding]::UTF8.GetByteCount($body))
     }

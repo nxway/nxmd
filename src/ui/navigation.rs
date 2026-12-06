@@ -388,6 +388,9 @@ impl Workspace {
         }
         let jump = pending.as_ref().map(|p| JumpReceipt(p.result.clone()));
         if !matches!(request.intent, Intent::Restore) {
+            if let Some(search) = &mut self.vault_search {
+                search.cancel_activation();
+            }
             self.navigation = pending;
             let changed = self.active != index || existing.is_none();
             self.active = index;

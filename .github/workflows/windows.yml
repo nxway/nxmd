@@ -205,6 +205,13 @@ jobs:
           $package = Get-Content candidate/package.json -Raw | ConvertFrom-Json
           if ($package.commit -cne (git rev-parse HEAD).Trim() -or $package.executable_sha256 -ine (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Vault search package provenance mismatch'}
           ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -VaultSearchFiles ${{ matrix.files }} -ResultDirectory search-results
+      - name: Replay overlapping and sequential result activations
+        if: matrix.files == 250
+        shell: pwsh
+        run: |
+          foreach ($mode in 'paired','serial','keyboard') {
+            ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -VaultActivation $mode -ResultDirectory "search-results/activation-$mode"
+          }
       - if: always()
         uses: actions/upload-artifact@v4
         with:

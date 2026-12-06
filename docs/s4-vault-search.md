@@ -2,6 +2,8 @@
 
 Press Ctrl+Shift+F or choose Search in the sidebar. Type or paste a literal query. Up and Down select a result. Enter or a click opens its note, moves the source caret to the match, and asks the editor to reveal the matched range. The sidebar stays open. Ctrl+Shift+F refocuses its input. Escape from the field returns to Explorer and focuses the current document. Switching tabs preserves the result list. Opening Quick Open or Find, hiding the sidebar, choosing Explorer, or changing vaults retires the search.
 
+Clicking a result or pressing Enter gives that activation ownership of navigation. If another disk read is already checking a result, only the newest choice waits for it. A committed dirty-note result can open immediately. The older read may finish, but only the current activation can focus a tab, move the caret or publish its outcome. An unavailable latest result leaves the current document in place. Moving the list selection with an arrow cancels an outstanding activation and waits for Enter. Changing the query, refreshing, dismissing Search, switching vaults or navigating to a tab also retires the outstanding intent.
+
 ## Search and freshness
 
 Search uses the In-note Find matcher. Unicode default case folding matches Straße with STRASSE. Accents remain significant. There is no normalization. A match covering part of a fold, CRLF or extended grapheme spans the whole original grapheme, once. Matches are nonoverlapping and include hidden Markdown syntax. Snippets show source text. A hit can exist without visible ink. If the editor cannot reveal the range in the current projection, the sidebar reports that outcome.
