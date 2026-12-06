@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-06 · Revision 76
+Updated: 2026-12-06 · Revision 77
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1 and S4.2 DONE · S4.3 PLANNED, separate authorization required | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1 and S4.2 DONE · S4.3 ACTIVE | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.3 ACTIVE · Vault-wide Search.** Owner authorized a native sidebar search of committed Markdown in the active vault. Use bounded cancellable background work, catalog paths, validated file snapshots and live editor revisions. Preserve the accepted literal matcher and Stage 3 navigation guarantees. Candidate validation, independent acceptance and separate integration authorization are required.
+
 **S4.2 In-note Find · DONE · 2026-12-06.** Main fast-forwarded from `5cf243c2bb3708f63bde4ddb2370a2748b17306c` to `3421110d646db59b44094d913c554d035a0bf3a0`, preserving the owner-tested candidate `f3b778d70bfed3f1a0bd013246c3a57dad3e5fe3` and its independent acceptance history. Production sources, dependency inputs and workflow definitions match the candidate. All 287 locked Linux tests passed. Windows x64 passed the four native Find workloads (10 KiB through 4 MiB), multiline selection and clipboard, Japanese IME, and the separate native dialogs. The final-column match painted all 80 px in both directions. The delimiter label followed the current projection through both transitions. [Windows x64 validation](https://github.com/nxway/nxmd/actions/runs/47662049952) · [Find frames](https://github.com/nxway/nxmd/actions/runs/47662049952/artifacts/15994525003) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/47664244635)
 
 The integrated portable artifact is `15993627377`. Its ZIP SHA-256 is `d28c4142bed5c8d6c3ba15324e2e4a9e80f15c331670d66322a52da600584088`. The extracted x64 executable SHA-256 is `8091c5727574b5ea33f457043572547c658156477a464e0fe961a59f25b6aa73`. The dialog receipt independently records the same executable hash and integration commit. The owner desktop verdict applies to the original candidate package. B12 remains deferred. The F4 monitoring conditions, historical image-decode observation and original unattributed +8 handle step remain recorded. S4.3 — Vault-wide Search is planned and requires separate owner authorization. [Integrated package](https://github.com/nxway/nxmd/actions/runs/47662049952/artifacts/15993627377) · [Dialog provenance](https://github.com/nxway/nxmd/actions/runs/47664244635/artifacts/15993836668)
@@ -475,3 +477,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-05 | 74 | Recorded the supplied-note Windows replays, native source/focus traces and separate pre-Find drag failure. S4.2-UA-01 remains open at provisional P2 and owner acceptance stays blocked. |
 | 2026-12-06 | 75 | Recorded final physical desktop PASS, closed UA-01 as NOT REPRODUCED / OWNER RETEST PASS and authorized main integration. S4.3 remains planned. |
 | 2026-12-06 | 76 | Closed S4.2 after locked tests, Windows x64 validation and the exact-package native dialogs passed on integrated main `3421110`. S4.3 remains planned. |
+| 2026-12-06 | 77 | Owner authorized S4.3 Vault-wide Search on its dedicated branch from accepted main `d627616`. |
