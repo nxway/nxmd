@@ -73,6 +73,13 @@ fn vault_search_replaces_intermediate_intents_and_retires_reads(cx: &mut TestApp
                 let ed = tab.editor().unwrap().read(cx);
                 assert!(ed.has_source_caret_at(start));
                 assert!(ed.focus_handle(cx).is_focused(w));
+                // Pair the test clipboard reader with a test writer on every OS.
+                // The packaged Windows control separately checks CF_UNICODETEXT.
+                tab.editor().unwrap().update(cx, |ed, _| {
+                    ed.set_clipboard_writer(Rc::new(|text, cx| {
+                        cx.write_to_clipboard(ClipboardItem::new_string(text.to_owned()));
+                    }));
+                });
                 let session = Session::load(&s.portable.session_path()).unwrap();
                 assert_eq!(session.tabs, [path.clone()]);
                 assert_eq!(session.active, 0);
