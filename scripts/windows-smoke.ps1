@@ -67,7 +67,7 @@ if ($FindReveal -eq 'table') {
     $text="start`r`n**Formatted**`r`nend"
 }
 if ($VaultSearchFiles) {
-    if($env:IA_MODE -eq 'extent'){
+    if($env:IA_MODE -in 'extent','hidden'){
         $text=@('<!-- table:grid cols=300,300,300 -->','| left | middle | right |','| --- | --- | --- |','| VaultAlpha | two | no |','| x | two | VaultAlpha |') -join "`r`n"
     }
     $sizes=[Collections.Generic.List[int]]::new()
@@ -75,6 +75,9 @@ if ($VaultSearchFiles) {
     foreach ($sub in 'A 東京','B café') {
         $base=[IO.Directory]::CreateDirectory((Join-Path $vault "$sub/Notes"))
         $body="Title`r`nStraße-43 in $sub"
+        if($env:IA_MODE -in 'paired','serial' -and $sub -ceq 'A 東京'){
+            $body+="`r`n"+(('repeated prose for a bounded disk activation. ' * 128 + "`r`n")*1350)
+        }
         [IO.File]::WriteAllText((Join-Path $base.FullName 'План.md'),$body)
         $sizes.Add([Text.Encoding]::UTF8.GetByteCount($body))
     }

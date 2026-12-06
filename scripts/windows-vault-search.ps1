@@ -89,6 +89,53 @@ function Scan([string]$q,[int]$expectedHits,[string]$name){
     }while($watch.Elapsed.TotalSeconds -lt 100)
     throw "Missing publication for $name with $expectedHits matches across $VaultSearchFiles files. $records"
 }
+if($env:IA_MODE -in 'paired','serial'){
+    Key '^+f';$null=Scan 'strasse-43' 2 'two selectable notes'
+    $rowA=Wait-Row $true
+    Key '{DOWN}';$rowB=Wait-Row $true
+    if($rowB -le $rowA){Wait-ImageCondition { (Wait-Row $true) -gt $rowA } 'Missing second row';$rowB=Wait-Row $true}
+    Key '{UP}';Wait-ImageCondition {(Wait-Row $true) -eq $rowA} 'Missing first row'
+    function ActivePath{
+        $st=(Read-SmokeSnapshot (Join-Path $config 'session.json')) | ConvertFrom-Json
+        return $st.tabs[$st.active].Replace('\','/')
+    }
+    $ta='A 東京/Notes/План.md';$tb='B café/Notes/План.md'
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    [NativeSmoke]::Click($mainWindow,42,$rowA+5)
+    $first=$watch.Elapsed.TotalMilliseconds
+    if($env:IA_MODE -eq 'serial'){
+        Wait-ImageCondition {(ActivePath) -ceq $ta} 'First click did not open A'
+        Start-Sleep -Milliseconds 750
+    }
+    [NativeSmoke]::Click($mainWindow,42,$rowB+10)
+    $second=$watch.Elapsed.TotalMilliseconds
+    $until=[DateTime]::UtcNow.AddSeconds(12)
+    do{
+        Assert-Alive;$seen=ActivePath
+        if($seen -ceq $tb){break}
+        Start-Sleep -Milliseconds 100
+    }while([DateTime]::UtcNow -lt $until)
+    $bmp=Capture-Images 'last-opened.png';$bmp.Dispose()
+    @{firstMs=$first;secondMs=$second;row1=$rowA;row2=$rowB;expected=$tb;actual=$seen;session=(Read-SmokeSnapshot (Join-Path $config 'session.json'))} |ConvertTo-Json|Set-Content (Join-Path $resultDir 'ordered.json')
+    if($seen -cne $tb){throw "Latest result activation targeted B, persisted active tab was $seen"}
+    return
+}
+if($env:IA_MODE -eq 'hidden'){
+    Key '^+f';$null=Scan 'vaultalpha' 2 'before hidden syntax'
+    Key '^a';[Windows.Forms.Clipboard]::SetText('|');Key '^v'
+    Start-Sleep -Seconds 2
+    # Smoke.md is first in the catalog. Three-column grid has four pipes per row.
+    # Skip header and separator to target the last pipe of the first data row.
+    for($i=0;$i -lt 11;$i++){Key '{DOWN}'}
+    Key '{ENTER}';Start-Sleep -Seconds 1
+    $bmp=Capture-Images 'hidden-pipe.png';$bmp.Dispose()
+    Key '+{RIGHT}';[Windows.Forms.Clipboard]::SetText('sentinel');Key '^c'
+    $clip=[Windows.Forms.Clipboard]::GetText()
+    $clip|Set-Content (Join-Path $resultDir 'pipe.txt')
+    if($clip -cne '|'){throw "Expected exact pipe at the active source position, got '$clip'"}
+    if((Get-FileHash $note).Hash -cne $before){throw 'Search changed the note bytes'}
+    return
+}
 if($env:IA_MODE -eq 'extent'){
     function Extent([string]$name,[int]$min){
         $timer=[diagnostics.stopwatch]::StartNew()
