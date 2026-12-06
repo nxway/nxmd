@@ -24,8 +24,10 @@ public static class VaultFrame {
             int run=0;
             for(int i=x+268;i<Math.Min(b.Width,x+875);i+=2){
                 var c=b.GetPixel(i,j);
-                if(c.R>=139 && c.R<=166 && c.G>=110 && c.G<=139 && c.B>=62 && c.B<=89){
-                    if(++run>=8)return true;
+                // Single-range navigation uses the editor's FF9500DD active
+                // fill. Look for its painted band inside the document body.
+                if(c.R>=219 && c.R<=230 && c.G>=126 && c.G<=139 && c.B<=12){
+                    if(++run>=12)return true;
                 }else run=0;
             }
         }
