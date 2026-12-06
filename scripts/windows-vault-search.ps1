@@ -89,6 +89,43 @@ function Scan([string]$q,[int]$expectedHits,[string]$name){
     }while($watch.Elapsed.TotalSeconds -lt 100)
     throw "Missing publication for $name with $expectedHits matches across $VaultSearchFiles files. $records"
 }
+if($env:IA_MODE -eq 'narrow'){
+    Key '^+f';$null=Scan 'strasse-43' 2 'narrow duplicate groups';$first=Wait-Row $true
+    $bmp=Capture-Images 'narrow-groups.png';$bmp.Dispose()
+    Key '{DOWN}';Key '{ENTER}'
+    function IsB{
+        $d=(Read-SmokeSnapshot (Join-Path $config 'session.json')) | ConvertFrom-Json
+        return $d.tabs[$d.active].Replace('\','/') -ceq 'B café/Notes/План.md'
+    }
+    Wait-ImageCondition {(IsB)} 'Wrong narrow result'
+    Key '^+f';$null=Scan 'dense-key' $denseTotal 'scrolling'
+    Key '{DOWN 24}';Start-Sleep -Milliseconds 250
+    $bmp=Capture-Images 'narrow-scrolled.png';$bmp.Dispose()
+    # Quick Open has its own new empty field; the editor selection is recoverable on Escape.
+    Key '^p';Start-Sleep -Milliseconds 200;Query 'Smoke.md';Key '{ENTER}'
+    Wait-ImageCondition {
+        $d=(Read-SmokeSnapshot (Join-Path $config 'session.json'))|ConvertFrom-Json
+        $d.tabs[$d.active] -ceq 'Smoke.md'
+    } 'Quick Open failed to reuse the original tab'
+    Key '^+f';$null=Scan 'strasse-43' 2 'before find'
+    Key '^f';Start-Sleep -Milliseconds 200;Query 'Native'
+    $bmp=Capture-Images 'in-note-find.png';$bmp.Dispose();Key '{ESC}'
+    Key '^+f';$null=Scan 'strasse-43' 2 'before explorer'
+    [NativeSmoke]::Click($mainWindow,37,85);$null=Wait-Row $false
+    $bmp=Capture-Images 'explorer.png';$bmp.Dispose()
+    Key '^+f';$null=Scan 'strasse-43' 2 'before sidebar hide';Key '^+l'
+    Wait-ImageCondition {
+        $d=(Read-SmokeSnapshot (Join-Path $config 'session.json'))|ConvertFrom-Json
+        $d.sidebar_visible -eq $false -and $d.sidebar_width -eq 190
+    } 'Sidebar did not hide'
+    Key '^+f';$null=Scan 'strasse-43' 2 'reopened after sidebar hide';Key '{ESC}'
+    $null=Wait-Row $false
+    if((Get-FileHash $note).Hash -cne $before){throw 'Search changed initial note bytes'}
+    if([IO.File]::ReadAllText((Join-Path $vault 'B café/Notes/План.md')) -cne "Title`r`nStraße-43 in B café"){throw 'Search changed duplicate note bytes'}
+    if(@(Get-ChildItem (Join-Path $installation 'data') -Filter draft.json -Recurse).Count){throw 'Search created a draft'}
+    '190px sidebar, correct second duplicate, scrolled rows, Quick Open, Find, Explorer, sidebar hide/reopen, Escape, bytes and drafts'|Set-Content (Join-Path $resultDir 'narrow.txt')
+    return
+}
 if($env:IA_MODE -in 'paired','serial'){
     Key '^+f';$null=Scan 'strasse-43' 2 'two selectable notes'
     $rowA=Wait-Row $true
