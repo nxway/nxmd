@@ -11,7 +11,7 @@ Key '+{END}'
 if ((ClipboardSelection) -cne '# Here'){throw 'Initial fragment did not reach heading'}
 $old=Join-Path $vault 'Nested';$moved=Join-Path $vault 'Original'
 Move-Item $old $moved
-[void](New-Item $old -ItemType Junction -Target (Join-Path $vault 'Targets'))
+if ($env:S44_CASE -eq 'junction') { [void](New-Item $old -ItemType Junction -Target (Join-Path $vault 'Targets')) } else { if(Test-Path $old){throw 'Origin should be absent'} }
 try{
  Key '^{END}';[Windows.Forms.Clipboard]::SetText("`r`nunsaved live text");Key '^v'
  Wait-ImageCondition { @(Get-ChildItem $config -Recurse -Filter draft.json |Where-Object {([IO.File]::ReadAllText($_.FullName)|ConvertFrom-Json).draft.text.EndsWith('unsaved live text')}).Count -eq 1 } 'Expected pending dirty generation'
@@ -30,4 +30,4 @@ try{
  if ($beforeDraft -cne $data.afterDraft -or $data.original -cne $text -or $data.alternate -cne $linkBody){throw 'Fragment navigation changed protected bytes'}
  Key '^z';Key '^a'
  if ((ClipboardSelection) -cne $text){throw 'Fragment navigation disturbed document Undo'}
-}finally{[IO.Directory]::Delete($old)}
+}finally{if($env:S44_CASE -eq 'junction'){[IO.Directory]::Delete($old)}}
