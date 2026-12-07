@@ -46,7 +46,20 @@ fn note_path(origin: &Path, name: &str, wiki: bool) -> Result<PathBuf> {
     Ok(path)
 }
 
+fn heading_offset(text: &str, heading: &str) -> Result<usize> {
+    let body = text.strip_prefix('\u{feff}').unwrap_or(text);
+    zorite_markdown::syntax::find_heading_line(body, heading)
+        .map(|offset| text.len() - body.len() + offset)
+        .context("Heading not found")
+}
+
 impl Workspace {
+    fn live_heading_request(&self, tab: usize, heading: &str, cx: &App) -> Result<DocumentRequest> {
+        let live = self.live_document(tab, cx).context("Target has provisional input")?;
+        let source = self.tabs[tab].editor().unwrap().read(cx).committed_text();
+        Ok(live.at(heading_offset(source, heading)?))
+    }
+
     pub(in crate::ui) fn follow_local_link(
         &mut self,
         raw: &str,
@@ -67,19 +80,19 @@ impl Workspace {
             .map_or((raw, None), |(n, a)| (n, Some(a)));
         let name = decode(name)?;
         let anchor = anchor.map(decode).transpose()?;
-        ensure!(!name.is_empty() || anchor.is_some(), "Empty link");
         ensure!(
             anchor
                 .as_ref()
                 .is_none_or(|a| !a.is_empty() && !a.starts_with('^')),
             "Expected a heading name"
         );
-        let mut path = if name.is_empty() {
-            origin.clone()
-        } else {
-            note_path(origin, &name, wiki)?
-        };
-        if wiki && !name.is_empty() && !name.contains('/') {
+        if name.is_empty() {
+            let request = self.live_heading_request(self.active, anchor.as_deref().context("Empty link")?, cx)?;
+            self.navigate(request, w, cx)?;
+            return Ok(());
+        }
+        let mut path = note_path(origin, &name, wiki)?;
+        if wiki && !name.contains('/') {
             let cat = self
                 .catalog
                 .as_ref()
@@ -122,22 +135,13 @@ impl Workspace {
             "Unsupported target"
         );
         if let Some(heading) = anchor {
-            let locate = |text: &str| {
-                let body = text.strip_prefix('\u{feff}').unwrap_or(text);
-                zorite_markdown::syntax::find_heading_line(body, &heading)
-                    .map(|offset| text.len() - body.len() + offset)
-                    .context("Heading not found")
-            };
             if let Some(i) = self.tabs.iter().position(|t| t.path == path) {
-                let live = self
-                    .live_document(i, cx)
-                    .context("Target has provisional input")?;
-                let offset = locate(self.tabs[i].editor().unwrap().read(cx).committed_text())?;
-                self.navigate(live.at(offset), w, cx)?;
+                let request = self.live_heading_request(i, &heading, cx)?;
+                self.navigate(request, w, cx)?;
             } else {
                 let file = self.snapshot_reader().context("No active vault")?.read(&path)?;
                 ensure!(file.target == path, "Link target changed");
-                let request = file.at(locate(file.text())?);
+                let request = file.at(heading_offset(file.text(), &heading)?);
                 self.resolve_document(request, Some(file), RevealTarget::Caret, w, cx)?;
             }
         } else if self.tabs.iter().any(|t| t.path == path) {

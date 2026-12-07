@@ -4,6 +4,7 @@ param(
     [switch]$SpaceControl,
     [switch]$TypedBreak,
     [switch]$LocalLinks,
+    [ValidateSet("wiki","markdown")][string]$LocalFragment,
     [switch]$ImeProbe,
     [ValidateSet("table","marker")][string]$FindReveal,
     [ValidateSet(10,100,1024,4096)][int]$FindKiB,
@@ -46,6 +47,15 @@ if ($LocalLinks) {
     $text="[[東京 Notes#Deep|Forward]]`r`n`r`n**[Open destination](東京%20Notes.md#Deep)**`r`n`r`nplain"
     $linkTarget=Join-Path $vault '東京 Notes.md'
     $linkBody="[[Smoke|Return]]`r`n"+("ordinary paragraph`r`n"*120)+"# Deep"
+    [IO.File]::WriteAllText($linkTarget,$linkBody)
+}
+if ($LocalFragment) {
+    foreach ($d in 'Nested','Targets') { [void][IO.Directory]::CreateDirectory((Join-Path $vault $d)) }
+    $note=Join-Path $vault 'Nested/Smoke.md'
+    $link=if ($LocalFragment -eq 'wiki') {'[[#Here]]'} else {'[here](#Here)'}
+    $text="$link`r`nsource home`r`n# Here"
+    $linkTarget=Join-Path $vault 'Targets/Smoke.md'
+    $linkBody="different document`r`n# Here"
     [IO.File]::WriteAllText($linkTarget,$linkBody)
 }
 if ($ImeProbe) {
@@ -119,7 +129,8 @@ if ($QuickOpenFiles) {
 }
 [IO.File]::WriteAllText($note, $text, [Text.UTF8Encoding]::new($false))
 $before = (Get-FileHash $note -Algorithm SHA256).Hash
-@{vault=$vault.FullName; tabs=@('Smoke.md'); active=0; recent=@()} | ConvertTo-Json | Set-Content (Join-Path $config 'session.json') -Encoding utf8NoBOM
+$initialNote=if ($LocalFragment) {'Nested/Smoke.md'} else {'Smoke.md'}
+@{vault=$vault.FullName; tabs=@($initialNote); active=0; recent=@()} | ConvertTo-Json | Set-Content (Join-Path $config 'session.json') -Encoding utf8NoBOM
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
@@ -388,6 +399,7 @@ try {
     if (!$process.Responding) { throw 'Native window is not responding to Windows messages' }
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
+    if ($LocalFragment) { . "$PSScriptRoot/windows-local-fragment.ps1"; return }
     if ($LocalLinks) { . "$PSScriptRoot/windows-local-links.ps1"; return }
     if ($VaultSearchFiles) {
         . "$PSScriptRoot/windows-vault-search.ps1"

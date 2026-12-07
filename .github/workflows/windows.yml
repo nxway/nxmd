@@ -89,6 +89,12 @@ jobs:
       - name: Follow local links with the packaged editor
         shell: pwsh
         run: ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -LocalLinks -ResultDirectory smoke-results/local-links
+      - name: Verify live fragment navigation after an NTFS junction redirect
+        shell: pwsh
+        run: |
+          foreach ($kind in 'wiki','markdown') {
+            ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -LocalFragment $kind -ResultDirectory "smoke-results/fragment-$kind"
+          }
       - name: Native window smoke test
         shell: pwsh
         timeout-minutes: 10

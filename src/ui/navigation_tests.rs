@@ -777,3 +777,64 @@ fn local_link_requests_preserve_identity_bytes_and_dirty_history(cx: &mut TestAp
         })
         .unwrap();
 }
+
+#[cfg(unix)]
+#[gpui::test]
+fn engineering_same_note_fragment_is_bound_to_origin(cx: &mut TestAppContext) {
+    for redirect in [false, true] {
+        let f = Fixture::new(cx);
+        let root = f.dir.path().join("vault");
+        let body = "[[#Here]]\r\n[here](#Here)\r\n# Here";
+        fs::write(root.join("left/A.md"), body).unwrap();
+        fs::write(root.join("right/A.md"), "different document\r\n# Here").unwrap();
+        let original = f
+            .view
+            .update(cx, |s, w, cx| {
+                let opened = s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+                let ed = s.tabs[opened.tab].editor().unwrap().clone();
+                let stale = s.live_document(opened.tab, cx).unwrap().at(0);
+                ed.update(cx, |e, cx| e.replace_range(0..0, "# unsaved\r\n", cx));
+                assert!(matches!(
+                    s.navigate(stale, w, cx),
+                    Err(NavigationError::Stale)
+                ));
+                ed
+            })
+            .unwrap();
+        fs::rename(root.join("left"), root.join("saved-original")).unwrap();
+        if redirect {
+            std::os::unix::fs::symlink(root.join("right"), root.join("left")).unwrap();
+        }
+        for (wiki, heading, offset) in [
+            (
+                true,
+                "#Here",
+                "# unsaved\r\n".len() + body.rfind("# Here").unwrap(),
+            ),
+            (false, "#unsaved", 0),
+        ] {
+            let receipt = f
+                .view
+                .update(cx, |s, w, cx| {
+                    s.follow_local_link(heading, wiki, w, cx).unwrap();
+                    assert_eq!(
+                        s.tabs[s.active].editor(),
+                        Some(&original),
+                        "same-document link must retain its live editor"
+                    );
+                    assert_eq!(s.tabs.len(), 1);
+                    assert!(original.read(cx).has_source_caret_at(offset));
+                    JumpReceipt(s.navigation.as_ref().unwrap().result.clone())
+                })
+                .unwrap();
+            f.frames(cx, &receipt);
+            assert_eq!(receipt.status(), JumpStatus::Visible);
+            f.view
+                .update(cx, |s, w, cx| {
+                    assert!(s.follow_local_link("#absent", wiki, w, cx).is_err());
+                    assert!(original.read(cx).has_source_caret_at(offset));
+                })
+                .unwrap();
+        }
+    }
+}
