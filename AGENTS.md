@@ -8,6 +8,13 @@ Read `ROADMAP.md` before planning or implementing work. It is the authoritative 
 - For a new defect, reproduce or clearly label uncertainty, record severity and impact, and follow ROADMAP.md change control. Stop for confirmed release/milestone blockers. Backlog unrelated nonblocking issues. Do not silently expand scope or reopen completed work for speculation.
 - Use a dedicated branch and disposable test vaults/profiles. Do not touch personal notes or live application data. Retain regression coverage; do not weaken assertions merely to pass CI.
 - Report exact SHAs, actual tests and CI links, artifact provenance, residual risks, acceptance verdict and any unverified claims. A green build alone is not acceptance.
-- Never merge into main, publish a release, or merge unrelated branches without explicit owner authorization. Verify post-merge CI. Do not interpret authorization for a roadmap update as permission for implementation or release.
+- Integration authorization may be granted in advance under the ordinary feature workflow. Release publication and unrelated branch merges require separate explicit authorization. Verify post-merge CI. Do not interpret authorization for a roadmap update as permission for implementation or release.
 - Update ROADMAP.md milestone status, evidence, approved scope/order changes and revision log when work is accepted or blocked. Keep user-facing and engineering docs consistent with behavior. If a scope decision needs approval, propose it rather than silently rewriting the roadmap.
 - Avoid broad refactoring unless the owner approves a justified, evidence-backed change to scope. Finish the current task before proposing more work.
+
+## Ordinary features starting with S4.5
+
+1. The implementer validates the exact candidate and submits its tests, native CI receipts, package provenance and limitations.
+2. A different agent performs substantive independent engineering acceptance and native desktop functional validation. Physical owner testing is optional, primarily for subjective UX. Where the owner pre-authorizes integration, an independent PASS permits the acceptance agent to integrate that exact candidate without further confirmation. Closure requires successful post-integration validation. Return FAIL, a blocking defect, an unresolved acceptance-impacting deviation or a CONDITIONAL PASS requiring risk acceptance to the owner.
+
+Critical architecture, storage, recovery and runtime-safety work retains stricter, proportionate gates. Every new feature and release publication still requires explicit owner authorization.

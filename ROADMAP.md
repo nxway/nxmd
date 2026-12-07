@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 93
+Updated: 2026-12-07 · Revision 94
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 pending owner authorization | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 Navigation History ACTIVE | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.5 ACTIVE.** Owner authorized Navigation History from `3186f7d2d96e5ac8cede1b169a50c5c4c767a8b8` on `feature/s4-navigation-history`. The independent acceptance agent has conditional integration authorization under the two-stage workflow.
+
 **S4.4 DONE · Local Markdown Links & Wikilinks.** The owner accepted the independent engineering PASS and native desktop evidence. Main fast-forwarded to `b53d4ac657fe9ae12828a333ab17a67e81e4cacf`, preserving the complete accepted history. Production, tests and workflows match the accepted `0145d5f2babe8765960232d99fdda6aaabdfdb1e` tree. Only the roadmap and engineering evidence differ between those commits.
 
 Post-integration locked Linux suites passed 304 tests with three opt-in tests ignored. Windows x64 release validation passed, including named links and both fragment forms after an NTFS junction redirect. The Linux navigation tests exercised Unicode, dirty headings, stale revisions and outside-vault containment. Native dialogs passed on the same extracted package. The manifest and source stamp identify the integrated SHA. ZIP SHA-256 `378cf053bb2f31e328fb4af0ee4f0c348f8aec3cb9c6f4be4a71f6ccd6b56ef0`, executable SHA-256 `22a4719695aa97679a155ff0bde212ece87ca62dae27248b55aaaab7a4615e0c`. [Windows release validation](https://github.com/nxway/nxmd/actions/runs/47813771170) · [Integrated x64 package](https://github.com/nxway/nxmd/actions/runs/47813771170/artifacts/16058225177) · [Exact-package native dialogs](https://github.com/nxway/nxmd/actions/runs/47817768074)
@@ -369,7 +371,7 @@ Deliver in small independently accepted slices, with shared Stage 3 open/focus/n
 4. Local Markdown links and wikilinks: relative paths, duplicate names, anchors, containment and failed targets; no unrequested network loader.
 5. Back/forward history: successful navigation only, explicit path/anchor policy for edited, moved, closed or missing documents.
 
-Each slice has scoped tests, UI/manual acceptance and merge approval. A later slice is not authorized merely because the previous implementation has compiled. Search-and-replace is not included unless separately scoped.
+Starting with S4.5, ordinary slices follow the two-stage workflow below. Previously recorded acceptance decisions retain their original terms. A later slice is not authorized merely because the previous implementation has compiled. Search-and-replace is not included unless separately scoped.
 
 ### S5 — Settings & Customization
 
@@ -415,7 +417,14 @@ For each implementation milestone:
 2. Reproduce issues on production paths when possible; make the smallest coherent change and keep independent storage and editor contracts intact.
 3. Run relevant locked Rust tests, native Windows workflow(s), and targeted regressions. Use exact commit-linked results; distinguish actual test executions from old evidence and skipped/unavailable checks.
 4. Report diff, SHA, tests/CI/artifacts, residual risk and PASS/CONDITIONAL PASS/FAIL. Independent acceptance is required for foundation milestones; later features get proportionate scoped review. Green CI alone is not acceptance.
-5. Obtain explicit owner authorization for merge and for release publication. Verify resulting main and required post-merge checks. Update status, docs and evidence in the same milestone closure. Do not start the next milestone on your own.
+5. For ordinary feature slices, apply the two-stage policy below. Other integrations and release publication require explicit owner authorization. Verify resulting main and required post-merge checks. Update status, docs and evidence in the same milestone closure. Do not start the next milestone on your own.
+
+### Ordinary feature workflow from S4.5
+
+1. The implementer validates the exact candidate and submits its tests, native CI receipts, package provenance and limitations.
+2. A different agent performs substantive independent engineering acceptance and native desktop functional validation. Physical owner testing is optional, primarily for subjective UX. Where the owner pre-authorizes integration, an independent PASS permits the acceptance agent to integrate that exact candidate without further confirmation. Closure requires successful post-integration validation. Return FAIL, a blocking defect, an unresolved acceptance-impacting deviation or a CONDITIONAL PASS requiring risk acceptance to the owner.
+
+Critical architecture, storage, recovery and runtime-safety work retains stricter, proportionate gates. Every new feature and release publication still requires explicit owner authorization.
 
 Status vocabulary: PLANNED / ACTIVE / BLOCKED / ACCEPTANCE / MERGED / DONE. A candidate with passing CI is not MERGED; a merged branch with validation still pending is not DONE. Historical accepted stages remain closed unless a confirmed regression reopens them.
 
@@ -530,3 +539,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 91 | Submitted the S4.4-IA-01 live-editor correction for fresh independent acceptance. |
 | 2026-12-07 | 92 | Closed S4.4-IA-01 after fresh Linux and exact-package Windows controls. S4.4 engineering PASS, awaiting owner integration authorization. |
 | 2026-12-07 | 93 | Closed S4.4 after owner acceptance, fast-forward integration, locked suites and exact-package Windows validation. |
+| 2026-12-07 | 94 | Authorized S4.5 and adopted two-stage ordinary feature acceptance. |
