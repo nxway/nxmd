@@ -1,7 +1,7 @@
 Add-Type -TypeDefinition @'
 using System.Runtime.InteropServices;
 public static class Pointer {
- [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int width,int height,bool repaint);
+ [DllImport("user32.dll")] public static extern bool MoveWindow(System.IntPtr h,int x,int y,int width,int height,bool repaint);
  [DllImport("user32.dll")] public static extern void keybd_event(byte k,byte scan,uint flags,uint extra);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint flags,int x,int y,uint data,uint extra);
