@@ -52,7 +52,7 @@ $receipt.ctrlClick='# Far';SaveReceipt
 $hold=[IO.File]::Open($linkTarget,'Open','Read','Read')
 try{
  Key '^{END}';[Windows.Forms.Clipboard]::SetText("`r`n# Changed");Key '^v'
- Wait-ImageCondition { @(Get-ChildItem $config -Recurse -Filter draft.json|Where-Object {([IO.File]::ReadAllText($_.FullName)|ConvertFrom-Json).text.EndsWith('# Changed')}).Count -eq 1 } 'Dirty heading did not checkpoint'
+ Wait-ImageCondition { @(Get-ChildItem $config -Recurse -Filter draft.json|Where-Object {([IO.File]::ReadAllText($_.FullName)|ConvertFrom-Json).draft.text.EndsWith('# Changed')}).Count -eq 1 } 'Dirty heading did not checkpoint'
  $draft=(Get-ChildItem $config -Recurse -Filter draft.json|Select-Object -First 1).FullName
  $draftHash=(Get-FileHash $draft).Hash
  BackHome
