@@ -1,85 +1,81 @@
-# Native input on two disposable notes. Each round returns to the same tab.
 Add-Type -TypeDefinition @'
 using System.Runtime.InteropServices;
-public static class LinkInput {
-    [DllImport("user32.dll")] public static extern void keybd_event(byte key,byte scan,uint flags,uint extra);
+public static class MeasuredWindow {
+    [StructLayout(LayoutKind.Sequential)] public struct Rect {public int Left,Top,Right,Bottom;}
+    [DllImport("user32.dll")] public static extern bool GetClientRect(System.IntPtr h,out Rect r);
+    [DllImport("user32.dll")] public static extern bool MoveWindow(System.IntPtr h,int x,int y,int w,int ht,bool repaint);
+    [DllImport("user32.dll")] public static extern uint GetDpiForWindow(System.IntPtr h);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
-    [DllImport("user32.dll")] public static extern void mouse_event(uint flags,int x,int y,uint data,uint extra);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,uint extra);
 }
 '@
-function LinkKey([string]$key) { [Windows.Forms.SendKeys]::SendWait($key) }
-function Wait-LinkPath([string]$name) {
-    Wait-ImageCondition {
-        $state=(Read-SmokeSnapshot (Join-Path $config 'session.json'))|ConvertFrom-Json
-        $state.tabs[$state.active] -ceq $name
-    } "Navigation did not select $name"
+function Key($k) {[Windows.Forms.SendKeys]::SendWait($k)}
+function Path-Test($n) {
+ $s=(Read-SmokeSnapshot (Join-Path $config 'session.json'))|ConvertFrom-Json
+ return $s.tabs[$s.active] -ceq $n
 }
-function Back-ToSource {
-    LinkKey '^{HOME}'
-    LinkKey '^{ENTER}'
-    Wait-LinkPath 'Smoke.md'
+function Wait-Path($n,$gesture) {
+ Wait-ImageCondition {Path-Test $n} "$gesture expected $n"
+ "$gesture => $n"|Add-Content (Join-Path $resultDir 'traversals.txt')
 }
-function Sample-LinkResources($stage) {
-    $process.Refresh()
-    @{stage=$stage;handles=$process.HandleCount;threads=$process.Threads.Count;private=$process.PrivateMemorySize64}
+function Click-Arrow($forward) {
+ $scr=[MeasuredWindow+Rect]::new()
+ if(![MeasuredWindow]::GetClientRect($mainWindow,[ref]$scr)){throw 'Missing client rect'}
+ $scale=[MeasuredWindow]::GetDpiForWindow($mainWindow)/96.0
+ $rightInset=if($forward){13}else{39}
+ $p=[NativeSmoke]::ScreenPoint($mainWindow,($scr.Right-[int]($rightInset*$scale)),[int](22*$scale))
+ [void][MeasuredWindow]::SetCursorPos($p[0],$p[1])
+ [MeasuredWindow]::mouse_event(2,0,0,0,0)
+ [MeasuredWindow]::mouse_event(4,0,0,0,0)
+}
+function Copy-Line($expected) {
+ [Windows.Forms.Clipboard]::SetText('sentinel')
+ Key '+{END}'
+ Key '^c'
+ Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq $expected } "Incorrect restored source caret; expected '$expected'"
+}
+function Copy-All($expected) {
+ [Windows.Forms.Clipboard]::SetText('sentinel')
+ Key '^a';Key '^c'
+ Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq $expected } 'Incorrect complete live source'
+}
+function Draft {
+ @(Get-ChildItem $config -Recurse -Filter draft.json |Where-Object {([IO.File]::ReadAllText($_.FullName)|ConvertFrom-Json).draft.text.EndsWith('native dirty')})
 }
 Wait-SmokeForeground $mainWindow
-$targetHash=(Get-FileHash $linkTarget).Hash
-$resources=@()
-foreach ($i in 0..20) {
-    LinkKey '^{HOME}'
-    LinkKey '^{ENTER}'
-    Wait-LinkPath '東京 Notes.md'
-    if ($i -eq 0) {
-        Start-Sleep -Milliseconds 500
-        (Capture-Images 'offscreen-heading.png').Dispose()
-        LinkKey '+{END}'
-        [Windows.Forms.Clipboard]::SetText('sentinel')
-        LinkKey '^c'
-        Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq '# Deep' } 'Incorrect heading source caret'
-    }
-    Back-ToSource
-    if ($i -in 0,10,20) { $resources+=Sample-LinkResources $i }
-}
-LinkKey '^{END}'
-Start-Sleep -Milliseconds 400
-$bmp=Capture-Images 'formatted-link.png'
-$origin=[NativeSmoke]::ScreenPoint($mainWindow,0,0)
-# The last link-coloured text row in the document is the bold Markdown link.
-$hit=$null
-for ($y=$origin[1]+100;$y -lt [Math]::Min($bmp.Height,$origin[1]+440);$y++) {
-    for ($x=$origin[0]+300;$x -lt [Math]::Min($bmp.Width,$origin[0]+540);$x++) {
-        $c=$bmp.GetPixel($x,$y)
-        if (($c.ToArgb() -band 0xffffff) -eq 0xb3cfa2) { $hit=@($x,$y);break }
-    }
-}
-$bmp.Dispose()
-if (!$hit) { throw 'No painted link in document' }
-[void][LinkInput]::SetCursorPos($hit[0],$hit[1])
-[LinkInput]::keybd_event(17,0,0,0)
+[void][MeasuredWindow]::MoveWindow($mainWindow,0,0,900,740,$true)
+Start-Sleep -Milliseconds 500
+$originalTarget=(Get-FileHash $linkTarget).Hash
+$thirdPath=Join-Path $vault 'Third.md'
+$thirdHash=(Get-FileHash $thirdPath).Hash
+$lease=[IO.File]::Open($note,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
 try {
-    [LinkInput]::mouse_event(2,0,0,0,0)
-    [LinkInput]::mouse_event(4,0,0,0,0)
-} finally { [LinkInput]::keybd_event(17,0,2,0) }
-Wait-LinkPath '東京 Notes.md'
-if ((Get-FileHash $note).Hash -cne $before -or (Get-FileHash $linkTarget).Hash -cne $targetHash) {throw 'Link navigation changed source'}
-if (@(Get-ChildItem $config -Recurse -Filter draft.json).Count) {throw 'Link navigation created a draft'}
-@{resources=$resources;mouse=$hit;exe=(Get-FileHash $exe).Hash;source=$before;target=$targetHash} |ConvertTo-Json -Depth 4|Set-Content (Join-Path $resultDir 'links.json')
-
-# The original Ctrl+click ended on Deep. Traverse this pair repeatedly using
-# production key dispatch. Reading the persisted active path acknowledges each hop.
-$historySamples=@()
-foreach ($i in 0..20) {
-    LinkKey '^%{LEFT}'
-    Wait-LinkPath 'Smoke.md'
-    LinkKey '^%{RIGHT}'
-    Wait-LinkPath '東京 Notes.md'
-    if ($i -in 0,10,20) { $historySamples+=Sample-LinkResources ($i+1) }
-}
-LinkKey '+{END}'
-[Windows.Forms.Clipboard]::SetText('history sentinel')
-LinkKey '^c'
-Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq '# Deep' } 'Forward did not restore the heading offset'
-if ((Get-FileHash $note).Hash -cne $before -or (Get-FileHash $linkTarget).Hash -cne $targetHash) {throw 'History changed source'}
-if (@(Get-ChildItem $config -Recurse -Filter draft.json).Count) {throw 'History created a draft'}
-@{resources=$historySamples;exe=(Get-FileHash $exe).Hash;source=$before;target=$targetHash} |ConvertTo-Json -Depth 4|Set-Content (Join-Path $resultDir 'history.json')
+ Key '^{END}';[Windows.Forms.Clipboard]::SetText("`r`nnative dirty");Key '^v'
+ Wait-ImageCondition {@(Draft).Count -eq 1} 'Expected original dirty checkpoint'
+ $draftPath=(@(Draft)[0]).FullName
+ $draftHash=(Get-FileHash $draftPath).Hash
+ Key '^{HOME}';Key '^{ENTER}';Wait-Path '東京 Notes.md' 'link'
+ (Capture-Images 'before-toolbar.png').Dispose()
+ Click-Arrow $false;Wait-Path 'Smoke.md' 'mouse back'
+ Click-Arrow $true;Wait-Path '東京 Notes.md' 'mouse forward'
+ Copy-Line '# Deep'
+ Key '{HOME}'
+ $samples=@()
+ foreach($round in 1..16){
+  Key '^%{LEFT}';Wait-Path 'Smoke.md' 'keyboard back'
+  Key '^%{RIGHT}';Wait-Path '東京 Notes.md' 'keyboard forward'
+  if ($round -in 1,8,16){$process.Refresh();$samples+=@{round=$round;handles=$process.HandleCount;threads=$process.Threads.Count;private=$process.PrivateMemorySize64}}
+ }
+ Copy-Line '# Deep';Key '^%{LEFT}';Wait-Path 'Smoke.md' 'return to dirty note'
+ Copy-All ($text+"`r`nnative dirty")
+ if((Get-FileHash $draftPath).Hash -cne $draftHash){throw 'History changed recovery checkpoint'}
+ if((Get-FileHash $note).Hash -cne $before){throw 'History changed underlying source'}
+ Key '^z';Copy-All $text
+ Key '^{END}';Key '{HOME}';Key '^{ENTER}';Wait-Path 'Third.md' 'new branch'
+ Key '^%{RIGHT}';Start-Sleep -Milliseconds 450;Wait-Path 'Third.md' 'invalidated Forward'
+ Key '^{END}';Key '{HOME}';Key '^{ENTER}';Start-Sleep -Milliseconds 450
+ Copy-Line '# Local';Key '{HOME}';Key '^%{LEFT}';Start-Sleep -Milliseconds 350
+ Copy-Line '[[#Local]]';Key '{HOME}';Key '^%{RIGHT}';Start-Sleep -Milliseconds 350;Copy-Line '# Local'
+ if((Get-FileHash $linkTarget).Hash -cne $originalTarget -or (Get-FileHash $thirdPath).Hash -cne $thirdHash){throw 'History changed target sources'}
+ @{samples=$samples;source=$before;draft=$draftHash;target=$originalTarget;third=$thirdHash;clipboard=[Windows.Forms.Clipboard]::GetText()}|ConvertTo-Json -Depth 4|Set-Content (Join-Path $resultDir 'checked.json')
+} finally {$lease.Dispose()}

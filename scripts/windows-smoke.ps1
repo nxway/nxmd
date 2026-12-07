@@ -45,6 +45,8 @@ if ($TableFixture -eq 'exercise') {
 }
 if ($LocalLinks) {
     $text="[[東京 Notes#Deep|Forward]]`r`n`r`n**[Open destination](東京%20Notes.md#Deep)**`r`n`r`nplain"
+    $text="[[東京 Notes#Deep|Forward]]`r`nsource home`r`n[[Third#Door]]"
+    [IO.File]::WriteAllText((Join-Path $vault 'Third.md'),"# Door`r`n`r`n# Local`r`n[[#Local]]")
     $linkTarget=Join-Path $vault '東京 Notes.md'
     $linkBody="[[Smoke|Return]]`r`n"+("ordinary paragraph`r`n"*120)+"# Deep"
     [IO.File]::WriteAllText($linkTarget,$linkBody)
