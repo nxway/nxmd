@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 86
+Updated: 2026-12-07 · Revision 87
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1, S4.2 and S4.3 DONE · S4.4 Local Markdown Links and Wikilinks ACTIVE | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1, S4.2 and S4.3 DONE · S4.4 awaiting independent acceptance | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.4 submitted for independent acceptance.** Local Markdown links and wikilinks on `42a6e469331072709363081e6eaedf261b270cdd` passed locked, native Windows link and dialog checks. Independent and owner desktop acceptance are pending. [Behavior, limitations and receipts](docs/s4-local-links.md)
+
 **S4.3 DONE.** Integrated main `ef0e70f5f7f858ea8f47d0a8aa8bac232ae1f215` matches the accepted production tree at `e037b6636e309a471bd6279ff2ef895c8aaece9f`. Post-integration locked suites passed 302 tests with three ignored. Both Windows workflows passed on the integrated SHA. The rebuilt executable SHA-256 is `50c741a327220c344b09e574d2a9101cb3fde757b7a5d2432cc96b7f8a11ea36` and the package SHA-256 is `0b90949fc03b98b4fd81df0de7f1d3ce67f46bd8cfd57ad865bbb6024855edec`. The focus refinement’s physical desktop check remains deferred. [Windows validation](https://github.com/nxway/nxmd/actions/runs/47762396837) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/47765585245) · [Integrated package](https://github.com/nxway/nxmd/actions/runs/47762396837/artifacts/16035730867)
 
 **S4.3 owner acceptance.** The owner accepted the focus refinement on `e037b6636e309a471bd6279ff2ef895c8aaece9f` on automated and native Windows evidence and authorized integration. Physical desktop verification of this refinement is explicitly deferred as a follow-up. IA-01 remains closed. S4.4 awaits separate authorization.
@@ -503,3 +505,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 84 | Recorded owner acceptance of the S4.3 focus refinement and the deferred physical desktop check. |
 | 2026-12-07 | 85 | Closed S4.3 after main validation. IA-01 remains closed. Physical desktop verification of the focus refinement remains a follow-up. |
 | 2026-12-07 | 86 | Owner authorized S4.4 local links, wikilinks and heading navigation. Independent acceptance and desktop testing precede integration. |
+| 2026-12-07 | 87 | Submitted S4.4 local link candidate and native resource observations for independent acceptance. |
