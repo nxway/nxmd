@@ -31,6 +31,7 @@ fn result_activation_keeps_input_and_respects_later_focus(cx: &mut TestAppContex
         f.view
             .update(cx, |s, w, cx| {
                 assert!(s.search_open.is_none());
+                assert_eq!(s.history.available(false), destination == "query");
                 let tab = &s.tabs[s.active];
                 if destination != "query" {
                     assert_eq!(tab.path, Path::new("dense.md"));

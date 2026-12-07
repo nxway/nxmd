@@ -91,6 +91,7 @@ fn literal_projection_navigation_and_close(cx: &mut TestAppContext) {
     let offset = f
         .view
         .update(cx, |s, w, cx| {
+            assert!(!s.history.available(false) && !s.history.available(true));
             let p = s.find.as_ref().unwrap();
             assert_eq!(p.matches.len(), 2);
             assert_eq!(p.active, Some(1));

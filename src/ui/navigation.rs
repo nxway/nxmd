@@ -147,6 +147,7 @@ enum RevealTarget {
 }
 
 pub(super) struct PendingJump {
+    history: Option<history::Step>,
     target: RevealTarget,
     editor: EntityId,
     revision: u64,
@@ -297,11 +298,12 @@ impl Workspace {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
-        let before = self.history_location(cx);
+        let previous_tab = self.active;
+        let before = self.history_departure(cx);
         let restore = matches!(request.intent, Intent::Restore);
         let opened = self.open_destination(request, prepared, target, w, cx)?;
-        if !restore && before != self.history_location(cx) {
-            self.history.depart(before);
+        if !restore && (opened.jump.is_some() || !opened.reused || opened.tab != previous_tab) {
+            self.stage_history(history::Step::Visit, before, cx);
         }
         Ok(opened)
     }
@@ -412,6 +414,7 @@ impl Workspace {
                 return Err(Stale);
             }
             Some(PendingJump {
+                history: None,
                 target,
                 editor: editor.entity_id(),
                 revision: live,
@@ -535,6 +538,7 @@ impl Workspace {
         }
         let result = Rc::new(Cell::new(JumpStatus::AwaitingLayout));
         self.navigation = Some(PendingJump {
+            history: None,
             target: RevealTarget::Find(range.clone()),
             editor: live.editor,
             revision: live.revision,
@@ -589,9 +593,10 @@ impl Workspace {
                 }) {
                     RevealResult::Visible => {
                         p.result.set(JumpStatus::Visible);
-                        if find {
-                            cx.notify();
+                        if let Some(step) = p.history.take() {
+                            s.history.commit_visible(step);
                         }
+                        cx.notify();
                     }
                     RevealResult::Interrupted => {
                         p.result.set(JumpStatus::Cancelled);

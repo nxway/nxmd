@@ -45,6 +45,19 @@ impl Fixture {
             })
             .unwrap()
     }
+    fn visible<T>(
+        &self,
+        cx: &mut TestAppContext,
+        action: impl FnOnce(&mut Workspace, &mut Window, &mut Context<Workspace>) -> T,
+    ) -> T {
+        let (output, receipt) = self.view.update(cx, |s, w, cx| {
+            let output = action(s, w, cx);
+            (output, JumpReceipt(s.navigation.as_ref().unwrap().result.clone()))
+        }).unwrap();
+        self.frames(cx, &receipt);
+        assert_eq!(receipt.status(), JumpStatus::Visible);
+        output
+    }
     fn frames(&self, cx: &mut TestAppContext, result: &JumpReceipt) {
         for _ in 0..6 {
             if result.status() != JumpStatus::AwaitingLayout {
@@ -236,8 +249,8 @@ fn offscreen_table_and_resize_before_publication(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn cancel_pending_on_edit_switch_close_move_or_vault_change(cx: &mut TestAppContext) {
-    let f = Fixture::new(cx);
     for action in ["edit", "switch", "close", "move", "vault"] {
+        let f = Fixture::new(cx);
         let (ticket, original) = f
             .view
             .update(cx, |s, w, cx| {
@@ -245,7 +258,7 @@ fn cancel_pending_on_edit_switch_close_move_or_vault_change(cx: &mut TestAppCont
                     .navigate(s.document("left/A.md".into()), w, cx)
                     .unwrap()
                     .tab;
-                let original = s.live_document(i, cx).unwrap().at(0);
+                let original = s.live_document(i, cx).unwrap().at(2);
                 let ticket = s.navigate(original.clone(), w, cx).unwrap().jump.unwrap();
                 match action {
                     "edit" => s.tabs[i]
@@ -281,6 +294,8 @@ fn cancel_pending_on_edit_switch_close_move_or_vault_change(cx: &mut TestAppCont
         assert_eq!(ticket.status(), JumpStatus::Cancelled, "{action}");
         f.view
             .update(cx, |s, w, cx| {
+                assert_eq!(s.history.available(false), action == "switch");
+                assert!(!s.history.available(true));
                 if action == "move" {
                     assert!(matches!(
                         s.navigate(original, w, cx),
@@ -852,30 +867,44 @@ fn history_replays_valid_source_locations_and_discards_forward_branch(cx: &mut T
             });
         })
         .unwrap();
+    let (a, generation, draft, checkpoint) = f.visible(cx, |s, w, cx| {
+        let a = s.tabs[0].editor().unwrap().clone();
+        let generation = s.tabs[0].generation;
+        s.checkpoint_now(0, cx).unwrap();
+        let draft = fs::read_dir(s.recovery_root())
+            .unwrap()
+            .flatten()
+            .map(|e| e.path().join("draft.json"))
+            .find(|p| p.exists())
+            .unwrap();
+        let checkpoint = fs::read(&draft).unwrap();
+        s.follow_local_link("#H", true, w, cx).unwrap();
+        (a, generation, draft, checkpoint)
+    });
+
+    f.visible(cx, |s, w, cx| s.travel_history(false, w, cx));
+
+    f.visible(cx, |s, w, cx| {
+        assert!(a.read(cx).has_source_caret_at(2));
+        s.travel_history(true, w, cx);
+    });
+
+    f.visible(cx, |s, w, cx| {
+        assert!(a.read(cx).has_source_caret_at(0));
+        s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+        assert!(s.navigate(s.document("absent.md".into()), w, cx).is_err());
+        s.travel_history(false, w, cx);
+    });
+
+    f.visible(cx, |s, w, cx| {
+        assert_eq!(s.tabs[s.active].editor(), Some(&a));
+        s.navigate(s.document("pic.png".into()), w, cx).unwrap();
+        assert!(!s.history.available(true));
+        s.travel_history(false, w, cx);
+    });
+
     f.view
         .update(cx, |s, w, cx| {
-            let a = s.tabs[0].editor().unwrap().clone();
-            let generation = s.tabs[0].generation;
-            s.checkpoint_now(0, cx).unwrap();
-            let draft = fs::read_dir(s.recovery_root())
-                .unwrap()
-                .flatten()
-                .map(|e| e.path().join("draft.json"))
-                .find(|p| p.exists())
-                .unwrap();
-            let checkpoint = fs::read(&draft).unwrap();
-            s.follow_local_link("#H", true, w, cx).unwrap();
-            s.travel_history(false, w, cx);
-            assert!(a.read(cx).has_source_caret_at(2));
-            s.travel_history(true, w, cx);
-            assert!(a.read(cx).has_source_caret_at(0));
-            s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
-            assert!(s.navigate(s.document("absent.md".into()), w, cx).is_err());
-            s.travel_history(false, w, cx);
-            assert_eq!(s.tabs[s.active].editor(), Some(&a));
-            s.navigate(s.document("pic.png".into()), w, cx).unwrap();
-            assert!(!s.history.available(true));
-            s.travel_history(false, w, cx);
             assert_eq!(s.tabs[s.active].editor(), Some(&a));
             assert_eq!(generation, s.tabs[0].generation);
             assert_eq!(checkpoint, fs::read(draft).unwrap());
@@ -896,31 +925,42 @@ fn history_replays_valid_source_locations_and_discards_forward_branch(cx: &mut T
 fn history_reopen_move_edit_and_vault_lifetime(cx: &mut TestAppContext) {
     let f = Fixture::new(cx);
     let root = f.dir.path().join("vault");
+    let reopened = f.visible(cx, |s, w, cx| {
+        s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+        let a = s.tabs[0].editor().unwrap().clone();
+        a.update(cx, |e, cx| e.place_source_caret(3, cx));
+        s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+        s.close_index(0, w, cx);
+        s.travel_history(false, w, cx);
+        let reopened = s.tabs[s.active].editor().unwrap().clone();
+        assert_ne!(reopened, a);
+        reopened
+    });
+
+    f.visible(cx, |s, w, cx| {
+        assert!(reopened.read(cx).has_source_caret_at(3));
+        s.travel_history(true, w, cx);
+    });
+
+    f.visible(cx, |s, w, cx| {
+        reopened.update(cx, |e, cx| {
+            e.replace_range(0..0, "new", cx);
+            e.place_source_caret(1, cx)
+        });
+        s.travel_history(false, w, cx);
+        assert_eq!(s.tabs[s.active].editor(), Some(&reopened));
+        assert!(reopened.read(cx).has_source_caret_at(1));
+        s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+        fs::rename(root.join("left/A.md"), root.join("renamed.md")).unwrap();
+        s.retarget_moved_note(1, "renamed.md".into(), w, cx)
+            .unwrap();
+        s.travel_history(false, w, cx);
+    });
+
+    f.visible(cx, |s, w, cx| s.travel_history(false, w, cx));
+
     f.view
         .update(cx, |s, w, cx| {
-            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
-            let a = s.tabs[0].editor().unwrap().clone();
-            a.update(cx, |e, cx| e.place_source_caret(3, cx));
-            s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
-            s.close_index(0, w, cx);
-            s.travel_history(false, w, cx);
-            let reopened = s.tabs[s.active].editor().unwrap().clone();
-            assert_ne!(reopened, a);
-            assert!(reopened.read(cx).has_source_caret_at(3));
-            s.travel_history(true, w, cx);
-            reopened.update(cx, |e, cx| {
-                e.replace_range(0..0, "new", cx);
-                e.place_source_caret(1, cx)
-            });
-            s.travel_history(false, w, cx);
-            assert_eq!(s.tabs[s.active].editor(), Some(&reopened));
-            assert!(reopened.read(cx).has_source_caret_at(1));
-            s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
-            fs::rename(root.join("left/A.md"), root.join("renamed.md")).unwrap();
-            s.retarget_moved_note(1, "renamed.md".into(), w, cx)
-                .unwrap();
-            s.travel_history(false, w, cx);
-            s.travel_history(false, w, cx);
             assert_eq!(s.tabs[s.active].path, Path::new("renamed.md"));
             s.install_vault(Vault::open(root.clone()).unwrap(), w, cx);
             assert!(!s.history.available(false) && !s.history.available(true));
@@ -948,6 +988,126 @@ fn history_missing_and_redirected_entries_preserve_current_tab(cx: &mut TestAppC
                 assert_eq!(s.tabs[s.active].path, Path::new("right/A.md"));
                 assert!(s.status.starts_with("History:"));
                 assert!(!s.history.available(true));
+            })
+            .unwrap();
+    }
+}
+
+#[gpui::test]
+fn ia_superseded_heading_is_not_a_back_destination(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let source = "# Original\n# First\n# Final\n";
+    fs::write(f.dir.path().join("vault/left/A.md"), source).unwrap();
+    let (a,b,editor) = f.view.update(cx, |s,w,cx| {
+        s.navigate(s.document("left/A.md".into()), w,cx).unwrap();
+        let editor=s.tabs[0].editor().unwrap().clone();
+        s.follow_local_link("#First",true,w,cx).unwrap();
+        let a=JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
+        assert_eq!(a.status(), JumpStatus::AwaitingLayout);
+        s.follow_local_link("#Final",false,w,cx).unwrap();
+        let b=JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
+        (a,b,editor)
+    }).unwrap();
+    f.frames(cx,&b);
+    assert_eq!(a.status(),JumpStatus::Cancelled);
+    assert_eq!(b.status(),JumpStatus::Visible);
+    let back=f.view.update(cx, |s,w,cx| {
+        s.travel_history(false,w,cx);
+        JumpReceipt(s.navigation.as_ref().unwrap().result.clone())
+    }).unwrap();
+    f.frames(cx,&back);
+    assert_eq!(back.status(),JumpStatus::Visible);
+    f.view.update(cx, |s,_,cx|{
+        let e=editor.read(cx);
+        eprintln!("first={:?}, final={:?}, back={:?}, back_offset={}, initial_offset=0, cancelled_offset={}, completed_offset={}, tabs={}, generation={}",a.status(),b.status(),back.status(),e.cursor(),source.find("# First").unwrap(),source.find("# Final").unwrap(),s.tabs.len(),s.tabs[0].generation);
+        assert_eq!(e.committed_text(),source);
+        assert!(e.has_source_caret_at(0),"Back should return to the last completed location");
+    }).unwrap();
+}
+
+#[gpui::test]
+fn ia_cancelled_heading_keeps_forward_branch(cx: &mut TestAppContext) {
+    let f=Fixture::new(cx);
+    let source="# Original\n# Second\n";
+    fs::write(f.dir.path().join("vault/left/A.md"),source).unwrap();
+    let back=f.view.update(cx, |s,w,cx| {
+        s.navigate(s.document("left/A.md".into()),w,cx).unwrap();
+        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
+        s.travel_history(false,w,cx);
+        JumpReceipt(s.navigation.as_ref().unwrap().result.clone())
+    }).unwrap();
+    f.frames(cx,&back);
+    assert_eq!(back.status(), JumpStatus::Visible);
+    let cancelled=f.view.update(cx, |s,w,cx| {
+        assert!(s.history.available(true));
+        s.follow_local_link("#Second",true,w,cx).unwrap();
+        let receipt=JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
+        assert_eq!(receipt.status(),JumpStatus::AwaitingLayout);
+        let editor=s.tabs[s.active].editor().unwrap().clone();
+        editor.update(cx, |e,cx| e.place_source_caret(0,cx));
+        receipt
+    }).unwrap();
+    f.frames(cx,&cancelled);
+    f.view.update(cx, |s,w,cx|{
+        assert_eq!(cancelled.status(),JumpStatus::Cancelled);
+        s.travel_history(true,w,cx);
+        eprintln!("cancelled={:?}, forward_active={}, expected=right/A.md",cancelled.status(),s.tabs[s.active].path.display());
+        assert_eq!(s.tabs[s.active].path,Path::new("right/A.md"));
+    }).unwrap();
+}
+
+#[gpui::test]
+fn traversal_stacks_change_only_for_the_visible_owner(cx: &mut TestAppContext) {
+    for forward in [false, true] {
+        let f = Fixture::new(cx);
+        f.view
+            .update(cx, |s, w, cx| {
+                s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+                s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+            })
+            .unwrap();
+        if forward {
+            f.visible(cx, |s, w, cx| s.travel_history(false, w, cx));
+        }
+        let interrupted = f
+            .view
+            .update(cx, |s, w, cx| {
+                s.travel_history(forward, w, cx);
+                let receipt = JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
+                assert!(s.history.available(forward) && !s.history.available(!forward));
+                w.focus(&s.focus, cx);
+                receipt
+            })
+            .unwrap();
+        f.frames(cx, &interrupted);
+        assert_eq!(interrupted.status(), JumpStatus::Cancelled);
+        f.visible(cx, |s, w, cx| {
+            assert!(s.history.available(forward) && !s.history.available(!forward));
+            assert!(s.navigate(s.document("absent.md".into()), w, cx).is_err());
+            let mut last = None;
+            for _ in 0..8 {
+                s.travel_history(forward, w, cx);
+                if let Some(old) = last.take() {
+                    assert_eq!(JumpReceipt::status(&old), JumpStatus::Cancelled);
+                }
+                last = Some(JumpReceipt(s.navigation.as_ref().unwrap().result.clone()));
+                assert!(s.history.available(forward) && !s.history.available(!forward));
+            }
+        });
+        f.view
+            .update(cx, |s, _, _| {
+                assert!(!s.history.available(forward) && s.history.available(!forward));
+                assert!(s.navigation.is_none());
+            })
+            .unwrap();
+        f.visible(cx, |s, w, cx| s.travel_history(!forward, w, cx));
+        f.view
+            .update(cx, |s, _, _| {
+                assert!(s.history.available(forward) && !s.history.available(!forward));
+                assert_eq!(
+                    s.tabs[s.active].path,
+                    Path::new(if forward { "left/A.md" } else { "right/A.md" })
+                );
             })
             .unwrap();
     }

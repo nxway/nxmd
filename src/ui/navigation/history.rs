@@ -11,8 +11,21 @@ pub(super) struct Location {
     anchor: Option<(Revision, usize)>,
 }
 
+// Stage 3 owns the only committable step. History may still need the old
+// departure after a cancelled reveal leaves the logical caret at its target.
+pub(super) enum Step {
+    Visit,
+    Traverse { forward: bool, target: Location },
+}
+
+struct ProvisionalCaret {
+    placed: Location,
+    departure: Option<Location>,
+}
+
 #[derive(Default)]
 pub(in crate::ui) struct History {
+    provisional: Option<ProvisionalCaret>,
     back: VecDeque<Location>,
     forward: VecDeque<Location>,
 }
@@ -42,29 +55,77 @@ impl History {
         }
     }
 
+    fn direction(&mut self, forward: bool) -> &mut VecDeque<Location> {
+        if forward {
+            &mut self.forward
+        } else {
+            &mut self.back
+        }
+    }
+
+    fn remove_through(&mut self, forward: bool, target: &Location) -> bool {
+        let stack = self.direction(forward);
+        if let Some(i) = stack.iter().rposition(|entry| entry == target) {
+            stack.truncate(i);
+            true
+        } else {
+            false
+        }
+    }
+
+    fn commit(&mut self, step: Step, before: Option<Location>, after: Option<Location>) {
+        match step {
+            Step::Visit if before != after => self.depart(before),
+            Step::Traverse { forward, target } if self.remove_through(forward, &target) => {
+                if let Some(origin) = before {
+                    Self::push(self.direction(!forward), origin);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    pub(super) fn commit_visible(&mut self, step: Step) {
+        let caret = self
+            .provisional
+            .take()
+            .expect("anchored history step has a departure");
+        self.commit(step, caret.departure, Some(caret.placed));
+    }
+
     pub(in crate::ui) fn forget(&mut self, path: &Path) {
+        if let Some(caret) = &mut self.provisional {
+            if caret.departure.as_ref().is_some_and(|e| e.path == path) {
+                caret.departure = None;
+            }
+        }
         self.back.retain(|entry| entry.path != path);
         self.forward.retain(|entry| entry.path != path);
     }
 
+    fn entries_mut(&mut self) -> impl Iterator<Item = &mut Location> {
+        self.back.iter_mut().chain(&mut self.forward).chain(
+            self.provisional.iter_mut().filter_map(|p| p.departure.as_mut())
+        )
+    }
+
     pub(super) fn moved(&mut self, old: &Path, new: &Path) {
-        for entry in self.back.iter_mut().chain(&mut self.forward) {
-            if entry.path == old {
-                entry.path = new.to_owned();
-            }
+        if let Some(p) = &mut self.provisional && p.placed.path == old {
+            p.placed.path = new.to_owned();
+        }
+        for entry in self.entries_mut() {
+            if entry.path == old { entry.path = new.to_owned(); }
         }
     }
 
     pub(in crate::ui) fn closing(&mut self, tab: &Tab, cx: &App) {
+        if self.provisional.as_ref().is_some_and(|p| p.placed.path == tab.path) {
+            self.provisional = None;
+        }
         let Some(editor) = tab.editor() else { return };
         let mut digest = None;
         let state = editor.read(cx);
-        for entry in self
-            .back
-            .iter_mut()
-            .chain(&mut self.forward)
-            .filter(|e| e.path == tab.path)
-        {
+        for entry in self.entries_mut().filter(|e| e.path == tab.path) {
             if let Some((Revision::Live(id, rev), offset)) = &entry.anchor {
                 entry.anchor = if *id == editor.entity_id() && state.source_revision() == Some(*rev)
                 {
@@ -95,6 +156,30 @@ impl Workspace {
             path: tab.path.clone(),
             anchor,
         })
+    }
+
+    pub(super) fn history_departure(&self, cx: &App) -> Option<Location> {
+        let actual = self.history_location(cx);
+        if let Some(caret) = &self.history.provisional
+            && actual.as_ref() == Some(&caret.placed)
+        {
+            return caret.departure.clone();
+        }
+        actual
+    }
+
+    pub(super) fn stage_history(&mut self, step: Step, departure: Option<Location>, cx: &App) {
+        let actual = self.history_location(cx);
+        if let Some(pending) = &mut self.navigation {
+            self.history.provisional = Some(ProvisionalCaret {
+                placed: actual.expect("source jump has an active editor"),
+                departure,
+            });
+            pending.history = Some(step);
+        } else {
+            self.history.provisional = None;
+            self.history.commit(step, departure, actual);
+        }
     }
 
     fn revisit(
@@ -156,34 +241,31 @@ impl Workspace {
         {
             return;
         }
-        let current = self.history_location(cx);
-        let stack = if forward {
-            &mut self.history.forward
-        } else {
-            &mut self.history.back
-        };
-        while stack
-            .back()
-            .is_some_and(|last| Some(last) == current.as_ref())
-        {
-            stack.pop_back();
-        }
-        let Some(next) = stack.pop_back() else {
-            cx.notify();
+        let current = self.history_departure(cx);
+        let stack = self.history.direction(forward);
+        let Some(next) = stack
+            .iter()
+            .rev()
+            .find(|e| Some(*e) != current.as_ref())
+            .cloned()
+        else {
             return;
         };
-        match self.revisit(next, w, cx) {
-            Ok(_) => {
-                if let Some(location) = current {
-                    let opposite = if forward {
-                        &mut self.history.back
-                    } else {
-                        &mut self.history.forward
-                    };
-                    History::push(opposite, location);
-                }
+        match self.revisit(next.clone(), w, cx) {
+            Ok(_) => self.stage_history(
+                Step::Traverse {
+                    forward,
+                    target: next,
+                },
+                current,
+                cx,
+            ),
+            Err(err) => {
+                // Inaccessible entries are consumed, as before. No return
+                // point is recorded for a traversal which could not open.
+                self.history.remove_through(forward, &next);
+                self.status = format!("History: {err}");
             }
-            Err(err) => self.status = format!("History: {err}"),
         }
         cx.notify();
     }

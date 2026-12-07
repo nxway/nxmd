@@ -104,6 +104,17 @@ fn acceptance_tall_decoded_image_terminates(cx: &mut TestAppContext) {
             assert_eq!(s.tabs[s.active].editor().unwrap().read(cx).text(), source);
         })
         .unwrap();
+    // A terminal Unavailable receipt never becomes a departure, even if the
+    // logical caret still points into the oversized image on the next visit.
+    f.view.update(cx, |s,w,cx| {
+        assert!(!s.history.available(false));
+        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
+    }).unwrap();
+    f.visible(cx, |s,w,cx| s.travel_history(false,w,cx));
+    f.view.update(cx, |s,_,cx| {
+        assert!(s.tabs[s.active].editor().unwrap().read(cx).has_source_caret_at(0));
+        assert!(!s.history.available(false));
+    }).unwrap();
     eprintln!(
         "Oversized caret: {count} reveal checks, zero scrolls, zero further checks over eight paints."
     );
