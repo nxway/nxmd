@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 92
+Updated: 2026-12-07 · Revision 93
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1, S4.2 and S4.3 DONE · S4.4 BLOCKED · S4.4-IA-01 | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 pending owner authorization | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,7 +277,13 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
-**S4.4 independent engineering acceptance PASS · IA-01 CLOSED.** Reviewed production `0145d5f2babe8765960232d99fdda6aaabdfdb1e` and documentation record `668b6466fcdb6b132a75f06ec96b987301fcc36b`. Awaiting separate owner integration authorization.
+**S4.4 DONE · Local Markdown Links & Wikilinks.** The owner accepted the independent engineering PASS and native desktop evidence. Main fast-forwarded to `b53d4ac657fe9ae12828a333ab17a67e81e4cacf`, preserving the complete accepted history. Production, tests and workflows match the accepted `0145d5f2babe8765960232d99fdda6aaabdfdb1e` tree. Only the roadmap and engineering evidence differ between those commits.
+
+Post-integration locked Linux suites passed 304 tests with three opt-in tests ignored. Windows x64 release validation passed, including named links and both fragment forms after an NTFS junction redirect. The Linux navigation tests exercised Unicode, dirty headings, stale revisions and outside-vault containment. Native dialogs passed on the same extracted package. The manifest and source stamp identify the integrated SHA. ZIP SHA-256 `378cf053bb2f31e328fb4af0ee4f0c348f8aec3cb9c6f4be4a71f6ccd6b56ef0`, executable SHA-256 `22a4719695aa97679a155ff0bde212ece87ca62dae27248b55aaaab7a4615e0c`. [Windows release validation](https://github.com/nxway/nxmd/actions/runs/47813771170) · [Integrated x64 package](https://github.com/nxway/nxmd/actions/runs/47813771170/artifacts/16058225177) · [Exact-package native dialogs](https://github.com/nxway/nxmd/actions/runs/47817768074)
+
+IA-01 remains closed. Both native checklist passes stand. Physical owner testing and subjective shortcut, status-line and pointer-comfort observations remain deferred. Synchronous filesystem work on cold opens, the historical session-publication failure with unknown cause, B08 and F4 monitoring conditions retain their recorded dispositions. S4.5 requires separate authorization.
+
+**S4.4 independent engineering acceptance PASS · IA-01 CLOSED.** Reviewed production `0145d5f2babe8765960232d99fdda6aaabdfdb1e` and documentation record `668b6466fcdb6b132a75f06ec96b987301fcc36b`. The owner subsequently authorized integration (revision 93).
 
 Fresh Linux GPUI replays rebuilt each worktree before comparison. The rejected resolver switched editor entities after alias redirection. The identical assertion passed on the candidate. All 21 focused navigation tests passed, including live unsaved headings, stale revisions, visible reveal, failed resolution, Unicode and named-target containment. An initial shared-build-cache run did not recompile the rejected target and was excluded from the comparison.
 
@@ -523,3 +529,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 90 | Owner authorized the targeted S4.4-IA-01 live-editor fragment correction and exact-package retest. |
 | 2026-12-07 | 91 | Submitted the S4.4-IA-01 live-editor correction for fresh independent acceptance. |
 | 2026-12-07 | 92 | Closed S4.4-IA-01 after fresh Linux and exact-package Windows controls. S4.4 engineering PASS, awaiting owner integration authorization. |
+| 2026-12-07 | 93 | Closed S4.4 after owner acceptance, fast-forward integration, locked suites and exact-package Windows validation. |
