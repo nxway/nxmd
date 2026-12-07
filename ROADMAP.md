@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 89
+Updated: 2026-12-07 · Revision 90
 
 **Your notes. Your files. Your machine.**
 
@@ -512,3 +512,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 87 | Submitted S4.4 local link candidate and native resource observations for independent acceptance. |
 | 2026-12-07 | 88 | Recorded independent native desktop checklist PASS. Physical owner testing is deferred. |
 | 2026-12-07 | 89 | Recorded S4.4 engineering FAIL and S4.4-IA-01 on the exact packaged candidate. Desktop checklist PASS stands. |
+| 2026-12-07 | 90 | Owner authorized the targeted S4.4-IA-01 live-editor fragment correction and exact-package retest. |
