@@ -34,7 +34,7 @@ jobs:
           New-Item evidence -ItemType Directory
           $exe=(Get-FileHash candidate/nxmd.exe).Hash.ToLowerInvariant()
           $commit=(Get-Content candidate/commit.txt -Raw).Trim()
-          if ($exe -cne $env:EXPECTED_HASH -or $commit -cne '6bfb4d21bcfc14980c8ae71a037455eb42acd7b9') {throw 'Unexpected package'}
+          if ($exe -cne $env:EXPECTED_HASH -or $commit -cne '2710d35062ef0a4d4719ce8617d22a5548c760de') {throw 'Unexpected package'}
           @{exe=$exe;commit=$commit;driver=(git rev-parse HEAD)}|ConvertTo-Json|Set-Content evidence/package.json
           ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -LocalLinks -ResultDirectory evidence
       - uses: actions/upload-artifact@v4
