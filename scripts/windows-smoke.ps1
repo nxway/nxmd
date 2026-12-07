@@ -43,9 +43,12 @@ if ($TableFixture -eq 'exercise') {
         '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |') + $rows) -join "`n"
 }
 if ($LocalLinks) {
-    $text="[[東京 Notes#Deep|Forward]]`r`n`r`n**[Open destination](東京%20Notes.md#Deep)**`r`n`r`nplain"
-    $linkTarget=Join-Path $vault '東京 Notes.md'
-    $linkBody="[[Smoke|Return]]`r`n"+("ordinary paragraph`r`n"*120)+"# Deep"
+    foreach($d in 'Nested','Targets','A','B'){[void][IO.Directory]::CreateDirectory((Join-Path $vault $d))}
+    foreach($d in 'A','B'){[IO.File]::WriteAllText((Join-Path $vault "$d/Twin.md"),"duplicate $d")}
+    $note=Join-Path $vault 'Nested/Smoke.md'
+    $text=@('[[Targets/東京 Note#Changed|Live alias]]','**[Destination](../Targets/東京%20Note.md#Far)**','[Absent](../Targets/東京%20Note.md#Missing)','[[Twin]]','SELECTABLE ordinary text example') -join "`r`n"
+    $linkTarget=Join-Path $vault 'Targets/東京 Note.md'
+    $linkBody="[[Nested/Smoke|Home]]`r`n"+("ordinary line`r`n"*120)+"# Far"
     [IO.File]::WriteAllText($linkTarget,$linkBody)
 }
 if ($ImeProbe) {
@@ -119,7 +122,7 @@ if ($QuickOpenFiles) {
 }
 [IO.File]::WriteAllText($note, $text, [Text.UTF8Encoding]::new($false))
 $before = (Get-FileHash $note -Algorithm SHA256).Hash
-@{vault=$vault.FullName; tabs=@('Smoke.md'); active=0; recent=@()} | ConvertTo-Json | Set-Content (Join-Path $config 'session.json') -Encoding utf8NoBOM
+@{vault=$vault.FullName; tabs=@('Nested/Smoke.md'); active=0; recent=@()} | ConvertTo-Json | Set-Content (Join-Path $config 'session.json') -Encoding utf8NoBOM
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
