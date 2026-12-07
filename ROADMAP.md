@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 99
+Updated: 2026-12-07 · Revision 100
 
 **Your notes. Your files. Your machine.**
 
@@ -276,6 +276,8 @@ Build from accepted main, not the historical release branch. Verify exact SHA, l
 Exit: published release and recorded limitations, or explicitly authorized alternative release decision. This closes the foundation phase; further broad refactoring is not a default prerequisite for new features.
 
 ### S4 — Search & Navigation
+
+**Owner authorization · revision 100.** Correct provisional caret ownership for S4.5-IA-01. Preserve reveal-owned commits, the retained failing probes and the existing acceptance requirements. The separate independent acceptance agent may integrate an exact PASS and close Sprint 4 following successful post-integration validation.
 
 **Independent S4.5 corrective retest · FAIL.** On `6bfb4d21bcfc14980c8ae71a037455eb42acd7b9`, both original IA-01 probes pass. After a cancelled heading reveal, deliberately returning to its former byte and switching notes still records the wrong Back location. Expected byte 4, observed byte 0 with a Visible receipt. IA-01 remains open at P2. S4.5 and Sprint 4 remain blocked on corrective acceptance. [Reproduction, controls and native receipts](docs/s4-history-independent.md#independent-corrective-retest)
 
@@ -561,3 +563,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 97 | Authorized the targeted S4.5-IA-01 correction and extended conditional integration authorization to its independent acceptance agent. |
 | 2026-12-07 | 98 | Submitted the reveal-owned S4.5 history correction for fresh independent acceptance. |
 | 2026-12-07 | 99 | Independent S4.5 corrective retest failed the deliberate-departure check. Integration withheld. |
+| 2026-12-07 | 100 | Authorized the remaining targeted provisional caret ownership correction and independent retest. |
