@@ -2,6 +2,12 @@ name: Packaged S4.4 desktop checklist
 on:
   workflow_dispatch:
     inputs:
+      artifact_id:
+        required: true
+        type: string
+      executable_hash:
+        required: true
+        type: string
       source_run_id:
         required: true
         type: string
@@ -18,15 +24,17 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.source_run_id }}
-          artifact-ids: 16039771864
+          artifact-ids: ${{ inputs.artifact_id }}
           merge-multiple: true
           path: candidate
       - shell: pwsh
+        env:
+          EXPECTED_HASH: ${{ inputs.executable_hash }}
         run: |
           New-Item evidence -ItemType Directory
           $exe=(Get-FileHash candidate/nxmd.exe).Hash.ToLowerInvariant()
           $commit=(Get-Content candidate/commit.txt -Raw).Trim()
-          if ($exe -cne '005289547bee205cb745ba58b59684be71375930fc96f653a59dffe86caac75a' -or $commit -cne '42a6e469331072709363081e6eaedf261b270cdd') {throw 'Unexpected package'}
+          if ($exe -cne $env:EXPECTED_HASH -or $commit -cne '0145d5f2babe8765960232d99fdda6aaabdfdb1e') {throw 'Unexpected package'}
           @{exe=$exe;commit=$commit;driver=(git rev-parse HEAD)}|ConvertTo-Json|Set-Content evidence/package.json
           ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -LocalLinks -ResultDirectory evidence
       - uses: actions/upload-artifact@v4
