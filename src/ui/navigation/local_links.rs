@@ -19,7 +19,7 @@ fn decode(s: &str) -> Result<String> {
 
 fn note_path(origin: &Path, name: &str, wiki: bool) -> Result<PathBuf> {
     ensure!(
-        !name.starts_with('/') && !name.contains(['\\', ':']) && !name.ends_with('/'),
+        !name.starts_with('/') && !name.contains(['\\', ':']) && !matches!(name.rsplit('/').next(), Some("" | "." | "..")),
         "Expected a relative note path"
     );
     let mut path = if wiki {
@@ -135,13 +135,17 @@ impl Workspace {
                 let offset = locate(self.tabs[i].editor().unwrap().read(cx).committed_text())?;
                 self.navigate(live.at(offset), w, cx)?;
             } else {
-                let file = self.snapshot_reader().unwrap().read(&path)?;
+                let file = self.snapshot_reader().context("No active vault")?.read(&path)?;
                 ensure!(file.target == path, "Link target changed");
                 let request = file.at(locate(file.text())?);
                 self.resolve_document(request, Some(file), RevealTarget::Caret, w, cx)?;
             }
-        } else {
+        } else if self.tabs.iter().any(|t| t.path == path) {
             self.navigate(self.document(path), w, cx)?;
+        } else {
+            let file = self.snapshot_reader().context("No active vault")?.read(&path)?;
+            ensure!(file.target == path, "Link target changed");
+            self.resolve_document(self.document(path), Some(file), RevealTarget::Caret, w, cx)?;
         }
         Ok(())
     }

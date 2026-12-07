@@ -35,8 +35,8 @@ use std::sync::Arc;
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    App, AvailableSpace, BorderStyle, Bounds, Context, Corners, CursorStyle, Edges, Element,
-    ElementId, ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle,
+    App, AvailableSpace, BorderStyle, Bounds, Context, Corners, CursorStyle, Edges,
+    Element, ElementId, ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle,
     Focusable, Font, FontWeight, GlobalElementId, HighlightStyle, Hitbox, HitboxBehavior, Hsla,
     InspectorElementId, InteractiveElement, IntoElement, KeyBinding, LayoutId, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, PaintQuad, ParentElement, PathBuilder, Pixels,
@@ -46,14 +46,14 @@ use gpui::{
 };
 use unicode_segmentation::UnicodeSegmentation;
 
-mod image_embed;
 mod markdown_syntax;
+mod image_embed;
 pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
 
-mod line_edit;
-mod literal_find;
 mod table_layout;
+mod line_edit;
 mod tables;
+mod literal_find;
 pub use literal_find::LiteralMatches;
 mod source_navigation;
 pub use source_navigation::{FindInk, RevealProgress, RevealResult};
@@ -1527,10 +1527,9 @@ impl EditorState {
                 let caret = self.caret_boundary(byte);
                 (caret..caret, false)
             }
-            EditPlacement::Select(selection, reversed) => (
-                self.caret_boundary(selection.start)..self.caret_boundary(selection.end),
-                reversed,
-            ),
+            EditPlacement::Select(selection, reversed) => {
+                (self.caret_boundary(selection.start)..self.caret_boundary(selection.end), reversed)
+            }
             EditPlacement::PreserveSelection => {
                 let remap = |byte: usize| {
                     self.caret_boundary(if byte >= range.end {
@@ -3758,6 +3757,7 @@ impl EditorState {
             cx.notify();
             return;
         };
+        // A press on an image's corner grip starts a resize drag — this takes
         if event.click_count == 1
             && event.modifiers.control
             && !event.modifiers.shift
@@ -3765,7 +3765,6 @@ impl EditorState {
         {
             return;
         }
-        // A press on an image's corner grip starts a resize drag — this takes
         // precedence over placing the caret on the image row (which the press
         // would otherwise do). The image keeps its bounds; the drag previews a new
         // width and release writes `{width=N}` (see on_mouse_move / on_mouse_up).
@@ -4075,12 +4074,7 @@ impl EditorState {
             }
             // Capture the geometry that produced this grip before a drag can
             // invalidate its publication. The RTL grip lies on the left edge.
-            let Some(header) = self
-                .layout
-                .table_rows
-                .get(header_row)
-                .and_then(Option::as_ref)
-            else {
+            let Some(header) = self.layout.table_rows.get(header_row).and_then(Option::as_ref) else {
                 return;
             };
             let widths = header.col_widths.iter().map(|w| f32::from(*w)).collect();
@@ -4227,11 +4221,7 @@ impl EditorState {
         };
         // A natural or explicit image width may already be below the drag minimum.
         // Returning to the grab coordinate restores that exact starting size.
-        let value = if x == drag.grab_x {
-            drag.initial
-        } else {
-            value
-        };
+        let value = if x == drag.grab_x { drag.initial } else { value };
         if *slot != value {
             *slot = value;
             self.invalidate_projection();
@@ -4266,9 +4256,9 @@ impl EditorState {
                 {
                     self.commit_image_resize(preview, cx)
                 }
-                DragTarget::Column {
-                    preview, widths, ..
-                } if preview.width.round() != drag.initial.round() => {
+                DragTarget::Column { preview, widths, .. }
+                    if preview.width.round() != drag.initial.round() =>
+                {
                     self.commit_table_col_widths(preview, widths, cx)
                 }
                 _ => {}
@@ -6041,7 +6031,8 @@ impl EntityInputHandler for EditorState {
         self.selected_range = new_selected_range_utf16
             .as_ref()
             .map(|r| {
-                start + utf16_to_byte(new_text, r.start)..start + utf16_to_byte(new_text, r.end)
+                start + utf16_to_byte(new_text, r.start)
+                    ..start + utf16_to_byte(new_text, r.end)
             })
             .unwrap_or_else(|| {
                 let caret = self.caret_boundary(start + new_text.len());
@@ -6137,9 +6128,6 @@ impl Render for EditorState {
             )
             .track_focus(&self.focus_handle)
             .cursor(CursorStyle::IBeam)
-            .on_action(cx.listener(|s, _: &FollowLink, _, cx| {
-                s.follow_link_at(s.cursor_offset(), cx);
-            }))
             .on_action(cx.listener(Self::backspace))
             .on_action(cx.listener(Self::delete))
             .on_action(cx.listener(Self::left))
@@ -6149,6 +6137,9 @@ impl Render for EditorState {
             .on_action(cx.listener(Self::home))
             .on_action(cx.listener(Self::end))
             .on_action(cx.listener(Self::select_left))
+            .on_action(cx.listener(|s, _: &FollowLink, _, cx| {
+                s.follow_link_at(s.cursor_offset(), cx);
+            }))
             .on_action(cx.listener(Self::select_right))
             .on_action(cx.listener(Self::select_up))
             .on_action(cx.listener(Self::select_down))
@@ -7349,10 +7340,7 @@ enum LineMark {
     /// Blockquote: a left border (`bar`); the `>` markers are hidden. `text`
     /// colors the body — `Some` = muted quote tone, `None` = the editor's
     /// normal text color (alert bodies).
-    Quote {
-        bar: Hsla,
-        text: Option<Hsla>,
-    },
+    Quote { bar: Hsla, text: Option<Hsla> },
     /// A GitHub alert's marker line (`> [!NOTE]` …): the marker is hidden and
     /// a bold `label` paints in the alert color; any same-line body insets to
     /// `text_inset` (QUOTE_INSET + the label's measured width + a gap) — the
@@ -7466,16 +7454,10 @@ impl ShapedDoc {
             self.wrapped[i].clone()
         } else {
             self.placeholder_index = Some(self.wrapped.len());
-            let empty = shape_runs(
-                window,
-                &SharedString::default(),
-                base_font_size,
-                &[],
-                wrap_width,
-            )
-            .into_iter()
-            .next()
-            .expect("a line always shapes to one wrapped line");
+            let empty = shape_runs(window, &SharedString::default(), base_font_size, &[], wrap_width)
+                .into_iter()
+                .next()
+                .expect("a line always shapes to one wrapped line");
             std::rc::Rc::new(empty)
         };
         self.wrapped.push(wl);
@@ -7825,10 +7807,7 @@ struct RegionWidthsKey {
     captured: Option<Vec<f32>>,
 }
 
-type RegionCols = Option<(
-    RegionWidthsKey,
-    std::rc::Rc<Vec<std::rc::Rc<AllocatedGrid>>>,
-)>;
+type RegionCols = Option<(RegionWidthsKey, std::rc::Rc<Vec<std::rc::Rc<AllocatedGrid>>>)>;
 
 type CellProjection = (std::rc::Rc<[Range<usize>]>, std::rc::Rc<Vec<ProjectedCell>>);
 
@@ -7878,7 +7857,9 @@ struct ShapeCaches {
     region_cols: std::cell::RefCell<RegionCols>,
     table_metrics: std::cell::RefCell<TableMeasurements>,
     cell_rows: std::cell::RefCell<std::collections::HashMap<u64, usize>>,
-    table_cells: std::cell::RefCell<std::collections::HashMap<u64, (String, CellProjection)>>,
+    table_cells: std::cell::RefCell<
+        std::collections::HashMap<u64, (String, CellProjection)>,
+    >,
     /// Per-line (row height, wrap rows), keyed by the line-run key ⊕ font
     /// size ⊕ wrap width — the shaping window's exact heights for skipped
     /// offscreen lines.
@@ -8360,8 +8341,8 @@ mod tests {
 mod remediation_tests;
 
 #[cfg(test)]
+mod responsive_span_tests;
+#[cfg(test)]
 mod gesture_tests;
 #[cfg(test)]
 mod layout_tests;
-#[cfg(test)]
-mod responsive_span_tests;

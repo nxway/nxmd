@@ -630,46 +630,33 @@ fn desktop_move_protects_note_adjacent_image_identity(cx: &mut TestAppContext) {
 #[gpui::test]
 fn desktop_repeated_enter_and_up_keep_active_caret_visible(cx: &mut TestAppContext) {
     let f = Fixture::new(cx);
-    f.view
-        .update(cx, |s, w, cx| {
-            let tab = s
-                .navigate(s.document("right/A.md".into()), w, cx)
-                .unwrap()
-                .tab;
-            s.tabs[tab].editor().unwrap().update(cx, |e, cx| {
-                e.focus(w, cx);
-                e.set_cursor(e.text().len(), cx);
-            });
-        })
-        .unwrap();
+    f.view.update(cx, |s,w,cx| {
+        let tab = s.navigate(s.document("right/A.md".into()), w, cx).unwrap().tab;
+        s.tabs[tab].editor().unwrap().update(cx, |e,cx| {
+            e.focus(w,cx);
+            e.set_cursor(e.text().len(),cx);
+        });
+    }).unwrap();
     for step in 0..76 {
-        f.view
-            .update(cx, |_, w, cx| {
-                if step < 48 {
-                    w.dispatch_action(Box::new(zorite_editor::Newline), cx);
-                } else {
-                    w.dispatch_action(Box::new(zorite_editor::Up), cx);
-                }
-            })
-            .unwrap();
+        f.view.update(cx, |_,w,cx| {
+            if step < 48 {
+                w.dispatch_action(Box::new(zorite_editor::Newline),cx);
+            } else {
+                w.dispatch_action(Box::new(zorite_editor::Up),cx);
+            }
+        }).unwrap();
         for _ in 0..2 {
-            cx.update_window(f.view.into(), |_, w, cx| {
+            cx.update_window(f.view.into(), |_,w,cx| {
                 w.refresh();
                 w.draw(cx).clear(cx);
-            })
-            .unwrap();
+            }).unwrap();
         }
-        f.view
-            .update(cx, |s, _, cx| {
-                let e = s.tabs[s.active].editor().unwrap().read(cx);
-                let caret = e.bounds_for_offset(e.cursor()).unwrap();
-                assert!(
-                    s.document_scroll.bounds().contains(&caret.center()),
-                    "step {step}: {caret:?}"
-                );
-                assert_eq!(e.text().matches('\n').count(), (step + 1).min(48));
-            })
-            .unwrap();
+        f.view.update(cx, |s,_,cx| {
+            let e = s.tabs[s.active].editor().unwrap().read(cx);
+            let caret = e.bounds_for_offset(e.cursor()).unwrap();
+            assert!(s.document_scroll.bounds().contains(&caret.center()), "step {step}: {caret:?}");
+            assert_eq!(e.text().matches('\n').count(), (step+1).min(48));
+        }).unwrap();
     }
 }
 
@@ -680,29 +667,19 @@ fn desktop_file_drop_import_persists_beside_nested_note(cx: &mut TestAppContext)
     let bytes = fs::read(&source).unwrap();
     let note = f.dir.path().join("vault/left/A.md");
     let original = fs::read_to_string(&note).unwrap();
-    f.view
-        .update(cx, |s, w, cx| {
-            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
-            s.insert_images(vec![(Vec::new(), Some(source))], cx);
-        })
-        .unwrap();
+    f.view.update(cx, |s,w,cx| {
+        s.navigate(s.document("left/A.md".into()),w,cx).unwrap();
+        s.insert_images(vec![(Vec::new(),Some(source))],cx);
+    }).unwrap();
     cx.run_until_parked();
-    f.view
-        .update(cx, |s, _, cx| {
-            let e = s.tabs[s.active].editor().unwrap().read(cx);
-            assert!(e.text().contains("![](image-1.png)"), "{}", s.status);
-            assert_eq!(s.tabs[s.active].generation, 1);
-            assert!(s.save_tab(s.active, cx));
-        })
-        .unwrap();
-    assert_eq!(
-        fs::read(note).unwrap(),
-        format!("\n![](image-1.png)\n{original}").as_bytes()
-    );
-    assert_eq!(
-        fs::read(f.dir.path().join("vault/left/image-1.png")).unwrap(),
-        bytes
-    );
+    f.view.update(cx, |s,_,cx|{
+        let e = s.tabs[s.active].editor().unwrap().read(cx);
+        assert!(e.text().contains("![](image-1.png)"), "{}", s.status);
+        assert_eq!(s.tabs[s.active].generation,1);
+        assert!(s.save_tab(s.active,cx));
+    }).unwrap();
+    assert_eq!(fs::read(note).unwrap(), format!("\n![](image-1.png)\n{original}").as_bytes());
+    assert_eq!(fs::read(f.dir.path().join("vault/left/image-1.png")).unwrap(),bytes);
 }
 
 #[gpui::test]
@@ -712,6 +689,9 @@ fn local_link_requests_preserve_identity_bytes_and_dirty_history(cx: &mut TestAp
     let path = root.join("right/東京 Notes.md");
     let body = format!("{}` `\r\n## Цель\r\n## Цель\r\n", "ordinary\r\n".repeat(90));
     fs::write(&path, &body).unwrap();
+    fs::write(f.dir.path().join("out.md"), "# Outside").unwrap();
+    fs::write(root.join("old.md"), "moved").unwrap();
+    fs::rename(root.join("old.md"), root.join("new.md")).unwrap();
     #[cfg(unix)]
     std::os::unix::fs::symlink(f.dir.path(), root.join("escape")).unwrap();
     let receipt = f
@@ -726,6 +706,8 @@ fn local_link_requests_preserve_identity_bytes_and_dirty_history(cx: &mut TestAp
                 "../escape/out.md",
                 "%FF",
                 "../missing.md",
+                "../old.md",
+                "%2e%2e/%2e%2e/out.md",
             ] {
                 assert!(s.follow_local_link(bad, false, w, cx).is_err());
                 assert_eq!(s.active, 0);
