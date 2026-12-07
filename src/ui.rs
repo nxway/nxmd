@@ -10,7 +10,7 @@ pub use navigation::{
     DocumentRequest, FileSnapshot, JumpReceipt, JumpStatus, LiveDocument, NavigationError, Opened,
     SnapshotReader,
 };
-use navigation::{PendingJump, VaultId};
+use navigation::{History, PendingJump, VaultId};
 use nxmd::{
     config::Session,
     vault::{Document, Entry, Vault},
@@ -20,6 +20,8 @@ pub(crate) fn bind_workspace_keys(cx: &mut App) {
     find::bind_keys(cx);
     vault_search::bind_keys(cx);
     cx.bind_keys([
+        KeyBinding::new("ctrl-alt-left", HistoryBack, None),
+        KeyBinding::new("ctrl-alt-right", HistoryForward, None),
         KeyBinding::new("f5", RefreshExplorer, None),
         KeyBinding::new("ctrl-shift-r", Recover, None),
         KeyBinding::new("escape", DismissMenu, None),
@@ -48,6 +50,8 @@ actions!(
         ToggleSidebar,
         DismissMenu,
         RefreshExplorer,
+        HistoryBack,
+        HistoryForward,
         QuickOpen,
         QuickPrevious,
         QuickNext,
@@ -121,6 +125,7 @@ pub struct Workspace {
     sidebar: bool,
     vault: Option<Vault>,
     vault_id: VaultId,
+    history: History,
     navigation: Option<PendingJump>,
     frame_queued: bool,
     portable: Rc<nxmd::portable::Portable>,
@@ -213,6 +218,7 @@ impl Workspace {
             sidebar: session.sidebar_visible,
             vault,
             vault_id: VaultId::new(),
+            history: History::default(),
             navigation: None,
             frame_queued: false,
             portable,
@@ -890,6 +896,7 @@ impl Workspace {
             return;
         }
         self.active = nxmd::tabs::active_after_close(self.active, index, self.tabs.len());
+        self.history.closing(&self.tabs[index], cx);
         let closed = self.tabs.remove(index);
         self.cancel_inactive_jump();
         self.images.borrow_mut().close(&closed.path);
@@ -1207,6 +1214,7 @@ impl Workspace {
                         }
                         match vault.trash(&path) {
                             Ok(_) => {
+                                this.history.forget(&path);
                                 this.tabs.remove(i);
                                 this.active = this.active.min(this.tabs.len().saturating_sub(1));
                                 this.cancel_inactive_jump();
@@ -1772,7 +1780,9 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::show_quick_open))
             .on_action(cx.listener(Self::open_vault))
             .when(self.quick_open.is_none(), |root| {
-                root.on_action(cx.listener(Self::refresh_explorer))
+                root.on_action(cx.listener(|s, _: &HistoryBack, w, cx| s.travel_history(false, w, cx)))
+                    .on_action(cx.listener(|s, _: &HistoryForward, w, cx| s.travel_history(true, w, cx)))
+                    .on_action(cx.listener(Self::refresh_explorer))
                     .on_action(cx.listener(Self::close_tab))
                     .on_action(cx.listener(Self::toggle_sidebar))
                     .when(
@@ -1875,7 +1885,20 @@ impl Render for Workspace {
                                             .overflow_x_scroll()
                                             .flex()
                                             .children(tabs),
-                                    ),
+                                    )
+                                    .children([false, true].map(|forward| {
+                                        let (id, label, arrow) = if forward {
+                                            ("history-forward", "Forward · Ctrl+Alt+Right", "→")
+                                        } else {
+                                            ("history-back", "Back · Ctrl+Alt+Left", "←")
+                                        };
+                                        let enabled = self.history.available(forward) && self.quick_open.is_none();
+                                        div().id(id).w(px(26.)).text_center().child(arrow)
+                                            .text_color(rgb(if enabled { TEXT } else { MUTED }))
+                                            .tooltip(move |_, cx| tip(label.into(), cx))
+                                            .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(rgb(HOVER)))
+                                                .on_click(cx.listener(move |s, _, w, cx| s.travel_history(forward, w, cx))))
+                                    })),
                             )
                             .child(
                                 div()

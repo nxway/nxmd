@@ -838,3 +838,117 @@ fn engineering_same_note_fragment_is_bound_to_origin(cx: &mut TestAppContext) {
         }
     }
 }
+
+#[gpui::test]
+fn history_replays_valid_source_locations_and_discards_forward_branch(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+            let a = s.tabs[0].editor().unwrap().clone();
+            a.update(cx, |e, cx| {
+                e.replace_range(0..0, "# H\n", cx);
+                e.place_source_caret(2, cx)
+            });
+        })
+        .unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            let a = s.tabs[0].editor().unwrap().clone();
+            let generation = s.tabs[0].generation;
+            s.checkpoint_now(0, cx).unwrap();
+            let draft = fs::read_dir(s.recovery_root())
+                .unwrap()
+                .flatten()
+                .map(|e| e.path().join("draft.json"))
+                .find(|p| p.exists())
+                .unwrap();
+            let checkpoint = fs::read(&draft).unwrap();
+            s.follow_local_link("#H", true, w, cx).unwrap();
+            s.travel_history(false, w, cx);
+            assert!(a.read(cx).has_source_caret_at(2));
+            s.travel_history(true, w, cx);
+            assert!(a.read(cx).has_source_caret_at(0));
+            s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+            assert!(s.navigate(s.document("absent.md".into()), w, cx).is_err());
+            s.travel_history(false, w, cx);
+            assert_eq!(s.tabs[s.active].editor(), Some(&a));
+            s.navigate(s.document("pic.png".into()), w, cx).unwrap();
+            assert!(!s.history.available(true));
+            s.travel_history(false, w, cx);
+            assert_eq!(s.tabs[s.active].editor(), Some(&a));
+            assert_eq!(generation, s.tabs[0].generation);
+            assert_eq!(checkpoint, fs::read(draft).unwrap());
+            w.dispatch_action(Box::new(zorite_editor::Undo), cx);
+        })
+        .unwrap();
+    f.view
+        .update(cx, |s, _, cx| {
+            assert_eq!(
+                s.tabs[0].editor().unwrap().read(cx).committed_text(),
+                "one\r\n**東京**\ne\u{301} 👩‍💻"
+            );
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn history_reopen_move_edit_and_vault_lifetime(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let root = f.dir.path().join("vault");
+    f.view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+            let a = s.tabs[0].editor().unwrap().clone();
+            a.update(cx, |e, cx| e.place_source_caret(3, cx));
+            s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+            s.close_index(0, w, cx);
+            s.travel_history(false, w, cx);
+            let reopened = s.tabs[s.active].editor().unwrap().clone();
+            assert_ne!(reopened, a);
+            assert!(reopened.read(cx).has_source_caret_at(3));
+            s.travel_history(true, w, cx);
+            reopened.update(cx, |e, cx| {
+                e.replace_range(0..0, "new", cx);
+                e.place_source_caret(1, cx)
+            });
+            s.travel_history(false, w, cx);
+            assert_eq!(s.tabs[s.active].editor(), Some(&reopened));
+            assert!(reopened.read(cx).has_source_caret_at(1));
+            s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+            fs::rename(root.join("left/A.md"), root.join("renamed.md")).unwrap();
+            s.retarget_moved_note(1, "renamed.md".into(), w, cx)
+                .unwrap();
+            s.travel_history(false, w, cx);
+            s.travel_history(false, w, cx);
+            assert_eq!(s.tabs[s.active].path, Path::new("renamed.md"));
+            s.install_vault(Vault::open(root.clone()).unwrap(), w, cx);
+            assert!(!s.history.available(false) && !s.history.available(true));
+        })
+        .unwrap();
+}
+
+#[cfg(unix)]
+#[gpui::test]
+fn history_missing_and_redirected_entries_preserve_current_tab(cx: &mut TestAppContext) {
+    for redirected in [false, true] {
+        let f = Fixture::new(cx);
+        let root = f.dir.path().join("vault");
+        f.view
+            .update(cx, |s, w, cx| {
+                s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+                s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+                s.close_index(0, w, cx);
+                fs::rename(root.join("left"), root.join("other")).unwrap();
+                if redirected {
+                    std::os::unix::fs::symlink(root.join("right"), root.join("left")).unwrap();
+                }
+                s.travel_history(false, w, cx);
+                assert_eq!(s.tabs.len(), 1);
+                assert_eq!(s.tabs[s.active].path, Path::new("right/A.md"));
+                assert!(s.status.starts_with("History:"));
+                assert!(!s.history.available(true));
+            })
+            .unwrap();
+    }
+}

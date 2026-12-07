@@ -65,3 +65,21 @@ Wait-LinkPath '東京 Notes.md'
 if ((Get-FileHash $note).Hash -cne $before -or (Get-FileHash $linkTarget).Hash -cne $targetHash) {throw 'Link navigation changed source'}
 if (@(Get-ChildItem $config -Recurse -Filter draft.json).Count) {throw 'Link navigation created a draft'}
 @{resources=$resources;mouse=$hit;exe=(Get-FileHash $exe).Hash;source=$before;target=$targetHash} |ConvertTo-Json -Depth 4|Set-Content (Join-Path $resultDir 'links.json')
+
+# The original Ctrl+click ended on Deep. Traverse this pair repeatedly using
+# production key dispatch. Reading the persisted active path acknowledges each hop.
+$historySamples=@()
+foreach ($i in 0..20) {
+    LinkKey '^%{LEFT}'
+    Wait-LinkPath 'Smoke.md'
+    LinkKey '^%{RIGHT}'
+    Wait-LinkPath '東京 Notes.md'
+    if ($i -in 0,10,20) { $historySamples+=Sample-LinkResources ($i+1) }
+}
+LinkKey '+{END}'
+[Windows.Forms.Clipboard]::SetText('history sentinel')
+LinkKey '^c'
+Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -ceq '# Deep' } 'Forward did not restore the heading offset'
+if ((Get-FileHash $note).Hash -cne $before -or (Get-FileHash $linkTarget).Hash -cne $targetHash) {throw 'History changed source'}
+if (@(Get-ChildItem $config -Recurse -Filter draft.json).Count) {throw 'History created a draft'}
+@{resources=$historySamples;exe=(Get-FileHash $exe).Hash;source=$before;target=$targetHash} |ConvertTo-Json -Depth 4|Set-Content (Join-Path $resultDir 'history.json')

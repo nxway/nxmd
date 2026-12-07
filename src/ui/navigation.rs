@@ -31,10 +31,11 @@ enum Intent {
     Open,
     Focus,
     Restore,
+    HistoryOpen,
     Jump { revision: Revision, offset: usize },
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 enum Revision {
     Live(EntityId, u64),
     File(String), // fingerprint of exact UTF-8 bytes in the worker's snapshot
@@ -202,6 +203,7 @@ impl Workspace {
         self.retire_find(cx);
         self.dismiss_vault_search(cx);
         self.quick_open.take();
+        self.history = History::default();
         self.vault_id = VaultId::new();
         self.catalog = Some(nxmd::catalog::Catalog::new(vault.clone()));
         self.catalog_revision = 0;
@@ -295,6 +297,23 @@ impl Workspace {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
+        let before = self.history_location(cx);
+        let restore = matches!(request.intent, Intent::Restore);
+        let opened = self.open_destination(request, prepared, target, w, cx)?;
+        if !restore && before != self.history_location(cx) {
+            self.history.depart(before);
+        }
+        Ok(opened)
+    }
+
+    fn open_destination(
+        &mut self,
+        request: DocumentRequest,
+        prepared: Option<FileSnapshot>,
+        target: RevealTarget,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<Opened, NavigationError> {
         use NavigationError::*;
         if request.vault != self.vault_id {
             return Err(PreviousVault);
@@ -334,7 +353,7 @@ impl Workspace {
                 .strip_prefix(&vault.root)
                 .map_err(|e| InvalidPath(e.into()))?
                 .into();
-            if file_jump && path != resolved_path {
+            if (file_jump || matches!(request.intent, Intent::HistoryOpen)) && path != resolved_path {
                 return Err(Stale);
             }
             path = resolved_path;
@@ -461,6 +480,7 @@ impl Workspace {
             return Err(NavigationError::Unsupported);
         };
         self.images.borrow_mut().close(&tab.path);
+        self.history.moved(&tab.path, &path);
         doc.path = path.clone();
         tab.path = path.clone();
         tab.slot = None;
@@ -600,3 +620,5 @@ impl Workspace {
 mod navigation_tests;
 
 mod local_links;
+mod history;
+pub(super) use history::History;
