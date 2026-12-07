@@ -19,3 +19,13 @@ Windows ZIP SHA-256 `b212f622e3675ce2c2a3a0b8b58eaca711f96a59888ff3b2d04d62e2e5b
 ### Desktop acceptance
 
 Use a disposable vault. Follow a nested relative Markdown link with Ctrl+click, then follow an aliased wikilink with Ctrl+Enter. Check a heading below the fold and an unsaved heading in an existing tab. Try a missing heading and two notes with the same basename. Confirm the status message, original selection and note bytes. Check that plain click and drag remain available for editing.
+
+### Independent native desktop checklist
+
+Two disposable native Windows launches passed the functional checklist on the exact packaged candidate. Ctrl+click on a bold parent-relative link opened the Unicode target and copied the previously offscreen heading `# Far`. Ctrl+Enter on an aliased wikilink reused the existing dirty tab and copied `# Changed`, a heading present only in memory. A test file handle deliberately prevented publication of that edit. Its recovery checkpoint survived navigation byte-for-byte.
+
+An ordinary click placed an editable caret, typing inserted the expected character, and Undo restored the text. A mouse drag selected `ELECTAB`. Activating a missing heading and an ambiguous basename each preserved those exact clipboard bytes, the original active path and the two-tab session. The captured status line identified the missing heading and instructed the user to give a vault-relative path for the duplicate name. SHA-256 checks covered all four note files. [First complete run](https://github.com/nxway/nxmd/actions/runs/47786149869) · [Complete run with unobscured status messages](https://github.com/nxway/nxmd/actions/runs/47786487269)
+
+Earlier attempts are retained. The first driver used the wrong JSON field for the recovery draft. Another launch reached the correct document but reported session access denied and failed the persisted-path assertion. Its cause is unresolved. Both complete runs observed the publication before reading its contents. A screenshot-driver attempt also failed to compile its window-sizing helper. [Recovery observer](https://github.com/nxway/nxmd/actions/runs/47785856733) · [Session denial](https://github.com/nxway/nxmd/actions/runs/47785907947) · [Window-sizing helper](https://github.com/nxway/nxmd/actions/runs/47786327479)
+
+Physical owner testing remains deferred. The hosted captures demonstrate visibility and behavior. Shortcut discoverability, status-line prominence, pointer comfort and physical display readability remain subjective.
