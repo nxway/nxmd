@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 85
+Updated: 2026-12-07 · Revision 86
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1, S4.2 and S4.3 DONE · S4.4 pending authorization | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1, S4.2 and S4.3 DONE · S4.4 Local Markdown Links and Wikilinks ACTIVE | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -502,3 +502,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 83 | Submitted the verified query-focus refinement `e037b66` for owner desktop retest. IA-01 remains closed. |
 | 2026-12-07 | 84 | Recorded owner acceptance of the S4.3 focus refinement and the deferred physical desktop check. |
 | 2026-12-07 | 85 | Closed S4.3 after main validation. IA-01 remains closed. Physical desktop verification of the focus refinement remains a follow-up. |
+| 2026-12-07 | 86 | Owner authorized S4.4 local links, wikilinks and heading navigation. Independent acceptance and desktop testing precede integration. |
