@@ -338,29 +338,38 @@ impl Workspace {
             let editor = cx.new(|cx| {
                 let mut e = EditorState::new(window, cx)
                     .with_source_navigation()
+                    .with_local_links()
                     .with_viewport_scroll(self.document_scroll.clone())
                     .with_text(doc.text.clone());
                 e.set_markdown_style(crate::theme::markdown_style(), cx);
                 self.bind_note_images(&mut e, &path);
                 e
             });
-            let subscription = cx.subscribe(&editor, |this, ed, event: &EditorEvent, cx| {
-                if matches!(event, EditorEvent::ClipboardWriteFailed) {
-                    this.status = "Could not copy the selected text to the clipboard.".into();
-                    log::warn!("Clipboard write failed; selection retained");
-                    cx.notify();
-                } else if matches!(event, EditorEvent::Changed) {
-                    if let Some(tab) = this
-                        .tabs
-                        .iter_mut()
-                        .find(|t| t.editor().is_some_and(|e| *e == ed))
-                    {
-                        tab.generation += 1;
-                        tab.dirty = Some(Instant::now());
+            let subscription =
+                cx.subscribe_in(&editor, window, |this, ed, event: &EditorEvent, w, cx| {
+                    if let EditorEvent::FollowLocalLink { target, wiki } = event {
+                        if this.tabs.get(this.active).and_then(Tab::editor) == Some(ed) {
+                            if let Err(error) = this.follow_local_link(target, *wiki, w, cx) {
+                                this.status = format!("Cannot follow link: {error:#}");
+                                cx.notify();
+                            }
+                        }
+                    } else if matches!(event, EditorEvent::ClipboardWriteFailed) {
+                        this.status = "Could not copy the selected text to the clipboard.".into();
+                        log::warn!("Clipboard write failed; selection retained");
+                        cx.notify();
+                    } else if matches!(event, EditorEvent::Changed) {
+                        if let Some(tab) = this
+                            .tabs
+                            .iter_mut()
+                            .find(|t| t.editor().is_some_and(|e| e == ed))
+                        {
+                            tab.generation += 1;
+                            tab.dirty = Some(Instant::now());
+                        }
+                        cx.notify();
                     }
-                    cx.notify();
-                }
-            });
+                });
             TabContent::Markdown {
                 doc,
                 editor,

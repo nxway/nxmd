@@ -68,3 +68,5 @@ cargo check --locked
 Core tests exercise byte preservation, external-conflict refusal, containment, collisions and relative image paths. They do not establish end-to-end editor correctness. Windows CI builds the locked release, audits PE dependencies, publishes the executable, and drives the real window through native-dialog, context-menu, tab, conflict and panic-log checks. See the observed run links in the validation record.
 
 See [measured validation and remaining Windows acceptance](docs/validation.md).
+
+On the development branch, Ctrl+click a local Markdown link or wikilink, or press Ctrl+Enter with the caret inside it. [Local link rules](docs/s4-local-links.md)

@@ -598,3 +598,5 @@ impl Workspace {
 #[cfg(all(test, feature = "navigation-tests"))]
 #[path = "navigation_tests.rs"]
 mod navigation_tests;
+
+mod local_links;

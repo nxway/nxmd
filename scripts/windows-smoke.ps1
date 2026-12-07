@@ -3,6 +3,7 @@ param(
     [ValidateSet("LF","CRLF")][string]$SelectionEnding,
     [switch]$SpaceControl,
     [switch]$TypedBreak,
+    [switch]$LocalLinks,
     [switch]$ImeProbe,
     [ValidateSet("table","marker")][string]$FindReveal,
     [ValidateSet(10,100,1024,4096)][int]$FindKiB,
@@ -40,6 +41,12 @@ if ($TableFixture -eq 'exercise') {
     $rows = 1..32 | ForEach-Object { "| Row $_ | 10 | Жим | 中文 | 👩‍💻 | 60s | 20kg | Cable | https://example.com/abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz | Finish |" }
     $text = (@('| Exercise | Sets | Reps | Rest | Notes | Time | Load | Gear | Reference | Cue |',
         '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |') + $rows) -join "`n"
+}
+if ($LocalLinks) {
+    $text="[[東京 Notes#Deep|Forward]]`r`n`r`n**[Open destination](東京%20Notes.md#Deep)**`r`n`r`nplain"
+    $linkTarget=Join-Path $vault '東京 Notes.md'
+    $linkBody="[[Smoke|Return]]`r`n"+("ordinary paragraph`r`n"*120)+"# Deep"
+    [IO.File]::WriteAllText($linkTarget,$linkBody)
 }
 if ($ImeProbe) {
     $text = 'Original 選択'
@@ -381,6 +388,7 @@ try {
     if (!$process.Responding) { throw 'Native window is not responding to Windows messages' }
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
+    if ($LocalLinks) { . "$PSScriptRoot/windows-local-links.ps1"; return }
     if ($VaultSearchFiles) {
         . "$PSScriptRoot/windows-vault-search.ps1"
         return

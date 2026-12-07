@@ -86,6 +86,9 @@ jobs:
           foreach ($count in 250,1000,10000) {
             ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -QuickOpenFiles $count -ResultDirectory "smoke-results/quick-open/$count"
           }
+      - name: Follow local links with the packaged editor
+        shell: pwsh
+        run: ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -LocalLinks -ResultDirectory smoke-results/local-links
       - name: Native window smoke test
         shell: pwsh
         timeout-minutes: 10
