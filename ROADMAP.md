@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 91
+Updated: 2026-12-07 · Revision 92
 
 **Your notes. Your files. Your machine.**
 
@@ -277,7 +277,13 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
-**S4.4-IA-01 correction submitted · BLOCKED pending independent retest.** Candidate `0145d5f2babe8765960232d99fdda6aaabdfdb1e` passed the original Linux and packaged NTFS-junction reproductions, locked suites and native dialogs. IA-01 remains open. [Correction receipts](docs/s4-local-links-engineering.md#s44-ia-01-correction-submission)
+**S4.4 independent engineering acceptance PASS · IA-01 CLOSED.** Reviewed production `0145d5f2babe8765960232d99fdda6aaabdfdb1e` and documentation record `668b6466fcdb6b132a75f06ec96b987301fcc36b`. Awaiting separate owner integration authorization.
+
+Fresh Linux GPUI replays rebuilt each worktree before comparison. The rejected resolver switched editor entities after alias redirection. The identical assertion passed on the candidate. All 21 focused navigation tests passed, including live unsaved headings, stale revisions, visible reveal, failed resolution, Unicode and named-target containment. An initial shared-build-cache run did not recompile the rejected target and was excluded from the comparison.
+
+On Windows the rejected package again opened and persisted the alternate tab. The corrected package kept the sole originating tab and its dirty contents. Four additional packaged Ctrl+Enter cases crossed both fragment forms with a missing or junction-redirected original path after moving the parent directory. Each verified the heading before and after the move, session identity, clipboard, disk contents, unchanged recovery digest and Undo. Independently hashed artifact 16054955575 matched the ZIP and executable hashes in the [submission](docs/s4-local-links-engineering.md#s44-ia-01-correction-submission). [Negative control](https://github.com/nxway/nxmd/actions/runs/47811738130) · [Unchanged positive replay](https://github.com/nxway/nxmd/actions/runs/47811694083) · [Four native cases](https://github.com/nxway/nxmd/actions/runs/47811864537)
+
+The two prior desktop checklist passes stand for unaffected behavior. Physical owner testing remains deferred. Synchronous cold opens, the historical session-publication failure of unresolved origin, the B08 disposition and F4 monitoring conditions remain as recorded. [Historical rejection and correction evidence](docs/s4-local-links-engineering.md)
 
 **Independent engineering rejection · revision 89.** P2 S4.4-IA-01 blocks integration of `42a6e46`. An in-vault directory redirect made a same-document fragment open another note and persist its tab as active. Required correction binds fragment-only navigation to the originating live editor. [Engineering evidence and retest criteria](docs/s4-local-links-engineering.md)
 
@@ -516,3 +522,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 89 | Recorded S4.4 engineering FAIL and S4.4-IA-01 on the exact packaged candidate. Desktop checklist PASS stands. |
 | 2026-12-07 | 90 | Owner authorized the targeted S4.4-IA-01 live-editor fragment correction and exact-package retest. |
 | 2026-12-07 | 91 | Submitted the S4.4-IA-01 live-editor correction for fresh independent acceptance. |
+| 2026-12-07 | 92 | Closed S4.4-IA-01 after fresh Linux and exact-package Windows controls. S4.4 engineering PASS, awaiting owner integration authorization. |
