@@ -822,6 +822,7 @@ pub struct EditorState {
     placeholder: SharedString,
     /// Selection as a byte range; the caret is one end (see [`Self::cursor_offset`]).
     selected_range: Range<usize>,
+    selection_generation: u64,
     selection_reversed: bool,
     /// IME composition range, if any.
     marked_range: Option<Range<usize>>,
@@ -1278,6 +1279,7 @@ impl EditorState {
             content: String::new(),
             placeholder: SharedString::default(),
             selected_range: 0..0,
+            selection_generation: 0,
             selection_reversed: false,
             marked_range: None,
             composition: None,
@@ -1396,7 +1398,7 @@ impl EditorState {
         self.invalidate_content();
         self.content = normalize_loaded(text.into());
         let caret = caret_off_marker_line(&self.content, 0);
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
         self
     }
 
@@ -1486,7 +1488,7 @@ impl EditorState {
         let had_preedit = composition.is_some();
         if let Some(c) = &composition {
             self.content.clone_from(&c.before.content);
-            self.selected_range = c.before.selection.clone();
+            self.set_selected_range(c.before.selection.clone());
             self.selection_reversed = c.before.reversed;
             self.diagnostics.clear();
             self.marked_range = None;
@@ -1544,8 +1546,10 @@ impl EditorState {
             }
         };
         let moved = self.selected_range != selection || self.selection_reversed != reversed;
-        self.selected_range = selection;
-        self.selection_reversed = reversed;
+        if moved {
+            self.set_selected_range(selection);
+            self.selection_reversed = reversed;
+        }
         self.marked_range = None;
         self.goal_x = None;
         if changed {
@@ -1572,7 +1576,7 @@ impl EditorState {
         // This is the ONE passive parking path — every other caret write is a
         // deliberate placement (which SHOULD reveal markers for editing).
         let caret = caret_off_marker_line(&self.content, 0);
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
         self.selection_reversed = false;
         self.marked_range = None;
         // A programmatic load isn't undoable to the prior document.
@@ -1848,7 +1852,7 @@ impl EditorState {
             self.content[..abs.start].to_owned() + &replacement + &self.content[abs.end..];
         self.remap_diagnostics(&abs, replacement.len());
         let caret = (self.selected_range.start as isize + delta) as usize;
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
     }
 
     /// Begin an in-line structural edit of the `$$…$$` block at `range`: reserve a gap at
@@ -2588,7 +2592,7 @@ impl EditorState {
             return;
         }
         // Set the caret directly (not via `move_to`) to keep the goal column.
-        self.selected_range = off..off;
+        self.set_selected_range(off..off);
         self.follow_caret = Some(RevealProgress::default());
         self.last_edit = EditKind::Other;
         cx.emit(EditorEvent::SelectionChanged);
@@ -2632,7 +2636,7 @@ impl EditorState {
             });
             return;
         }
-        self.selected_range = off..off;
+        self.set_selected_range(off..off);
         self.follow_caret = Some(RevealProgress::default());
         self.last_edit = EditKind::Other;
         cx.emit(EditorEvent::SelectionChanged);
@@ -2971,7 +2975,7 @@ impl EditorState {
     fn splice(&mut self, range: Range<usize>, new: String, new_sel: Range<usize>) {
         self.record_edit(&range, &new);
         self.content.replace_range(range.clone(), &new);
-        self.selected_range = new_sel;
+        self.set_selected_range(new_sel);
         self.selection_reversed = false;
         self.goal_x = None;
         self.remap_diagnostics(&range, new.len());
@@ -3312,7 +3316,7 @@ impl EditorState {
         let delta = new_text.len() as isize - (range.end - range.start) as isize;
         self.content.replace_range(range.clone(), &new_text);
         let caret = (cursor as isize + delta).max(line_start as isize) as usize;
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
         self.selection_reversed = false;
         self.goal_x = None;
         self.remap_diagnostics(&range, new_text.len());
@@ -3348,7 +3352,7 @@ impl EditorState {
         self.record_edit(&range, "");
         self.content.replace_range(range.clone(), "");
         let caret = cursor.saturating_sub(removed).max(line_start);
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
         self.selection_reversed = false;
         self.goal_x = None;
         self.remap_diagnostics(&range, 0);
@@ -3529,7 +3533,7 @@ impl EditorState {
     fn restore(&mut self, s: Snapshot) {
         self.invalidate_content();
         self.content = s.content;
-        self.selected_range = self.editable_range(s.selection);
+        self.set_selected_range(self.editable_range(s.selection));
         self.selection_reversed = s.reversed;
         self.marked_range = None;
         self.last_edit_keystroke = false;
@@ -3996,12 +4000,12 @@ impl EditorState {
         if let Some(row) = self.table_add_row_at(event.position) {
             let keep = self.caret_table_cell_pos();
             if let Some(off) = self.cell_start_offset(row, 0) {
-                self.selected_range = off..off;
+                self.set_selected_range(off..off);
                 self.insert_table_row(true, cx);
             }
             if let Some((r, c, ic)) = keep {
                 let caret = self.caret_pos_for_cell(r, c, ic);
-                self.selected_range = caret..caret;
+                self.set_selected_range(caret..caret);
                 cx.notify();
             }
             return;
@@ -4009,12 +4013,12 @@ impl EditorState {
         if let Some((row, col)) = self.table_add_col_at(event.position) {
             let keep = self.caret_table_cell_pos();
             if let Some(off) = self.cell_start_offset(row, col) {
-                self.selected_range = off..off;
+                self.set_selected_range(off..off);
                 self.insert_table_column(true, cx);
             }
             if let Some((r, c, ic)) = keep {
                 let caret = self.caret_pos_for_cell(r, c, ic);
-                self.selected_range = caret..caret;
+                self.set_selected_range(caret..caret);
                 cx.notify();
             }
             return;
@@ -4025,7 +4029,7 @@ impl EditorState {
             && rect.contains(&event.position)
         {
             if let Some(off) = self.cell_start_offset(row, 0) {
-                self.selected_range = off..off;
+                self.set_selected_range(off..off);
                 self.delete_table_row(cx);
             }
             return;
@@ -4034,7 +4038,7 @@ impl EditorState {
             && rect.contains(&event.position)
         {
             if let Some(off) = self.cell_start_offset(row, col) {
-                self.selected_range = off..off;
+                self.set_selected_range(off..off);
                 self.delete_table_column(cx);
             }
             return;
@@ -4118,7 +4122,7 @@ impl EditorState {
                     return;
                 }
                 self.selection_pointer = None;
-                self.selected_range = self.word_range_at(offset).unwrap_or(offset..offset);
+                self.set_selected_range(self.word_range_at(offset).unwrap_or(offset..offset));
                 self.selection_reversed = false;
                 cx.notify();
             }
@@ -4131,7 +4135,7 @@ impl EditorState {
                 }
                 self.selection_pointer = None;
                 let start = self.line_starts()[row];
-                self.selected_range = start..self.line_end(row);
+                self.set_selected_range(start..self.line_end(row));
                 self.selection_reversed = false;
                 cx.notify();
             }
@@ -4411,7 +4415,7 @@ impl EditorState {
                 o.min(start + new_line.len())
             }
         };
-        self.selected_range = remap(self.selected_range.start)..remap(self.selected_range.end);
+        self.set_selected_range(remap(self.selected_range.start)..remap(self.selected_range.end));
         cx.emit(EditorEvent::Changed);
         cx.notify();
     }
@@ -4644,7 +4648,7 @@ impl EditorState {
             old_caret
         };
         let caret = caret.min(self.content.len());
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
         self.last_edit = EditKind::Other;
     }
 
@@ -4657,7 +4661,7 @@ impl EditorState {
         cx: &mut Context<Self>,
     ) {
         self.menu = None;
-        self.selected_range = range;
+        self.set_selected_range(range);
         self.selection_reversed = false;
         self.replace_text_in_range(None, text, window, cx);
     }
@@ -4838,7 +4842,7 @@ impl EditorState {
         }
         let range = starts[first]..self.line_end(last);
         let range_start = range.start;
-        self.selected_range = range;
+        self.set_selected_range(range);
         self.selection_reversed = false;
         self.replace_text_in_range(None, &text, window, cx);
         // Fenced kinds: the caret parks after the closing fence, revealing the
@@ -4847,7 +4851,7 @@ impl EditorState {
         if matches!(kind, TurnKind::Code | TurnKind::Math) {
             let caret =
                 (range_start + text.find('\n').map_or(0, |i| i + 1)).min(self.content.len());
-            self.selected_range = caret..caret;
+            self.set_selected_range(caret..caret);
         }
     }
 
@@ -5039,10 +5043,21 @@ impl EditorState {
 
     // --- Selection helpers ---------------------------------------------------
 
+    /// Assigning the selection claims the caret even at a previously visited byte.
+    /// This token is local to the editor and independent of source and layout revisions.
+    pub fn selection_generation(&self) -> u64 {
+        self.selection_generation
+    }
+
+    fn set_selected_range(&mut self, range: Range<usize>) {
+        self.selected_range = range;
+        self.selection_generation += 1;
+    }
+
     fn move_to(&mut self, offset: usize, cx: &mut Context<Self>) {
         self.follow_caret = Some(RevealProgress::default());
         let offset = self.caret_boundary(offset);
-        self.selected_range = offset..offset;
+        self.set_selected_range(offset..offset);
         // A deliberate caret move ends the current typing/deleting run and the
         // vertical-movement goal column.
         self.last_edit = EditKind::Other;
@@ -5112,15 +5127,15 @@ impl EditorState {
 
     fn select_to(&mut self, offset: usize, cx: &mut Context<Self>) {
         let offset = self.caret_boundary(offset);
-        if self.selection_reversed {
-            self.selected_range.start = offset;
+        let anchor = if self.selection_reversed {
+            self.selected_range.end
         } else {
-            self.selected_range.end = offset;
+            self.selected_range.start
+        };
+        if offset != anchor {
+            self.selection_reversed = offset < anchor;
         }
-        if self.selected_range.end < self.selected_range.start {
-            self.selection_reversed = !self.selection_reversed;
-            self.selected_range = self.selected_range.end..self.selected_range.start;
-        }
+        self.set_selected_range(offset.min(anchor)..offset.max(anchor));
         cx.emit(EditorEvent::SelectionChanged);
         cx.notify();
     }
@@ -6028,7 +6043,7 @@ impl EntityInputHandler for EditorState {
         // against the document put the caret mid-character as soon as the
         // composed text was multi-byte — the next edit's slice then panicked,
         // and a release build aborted on the first Japanese keystroke (#119).
-        self.selected_range = new_selected_range_utf16
+        let selection = new_selected_range_utf16
             .as_ref()
             .map(|r| {
                 start + utf16_to_byte(new_text, r.start)
@@ -6038,7 +6053,7 @@ impl EntityInputHandler for EditorState {
                 let caret = self.caret_boundary(start + new_text.len());
                 caret..caret
             });
-        self.selected_range = self.editable_range(self.selected_range.clone());
+        self.set_selected_range(self.editable_range(selection));
         self.selection_reversed = false;
         self.diagnostics.clear();
         cx.notify();

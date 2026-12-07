@@ -470,3 +470,32 @@ fn desktop_blank_lines_color_and_insert_table(cx: &mut gpui::TestAppContext) {
         assert_eq!(e.text(),source);
     }).unwrap();
 }
+
+#[gpui::test]
+fn pointer_and_extended_selection_reclaim_the_same_byte_before_paint(cx: &mut gpui::TestAppContext) {
+    let source = "alpha beta";
+    let view = cx.open_window(size(px(320.), px(240.)), |w, cx| {
+        let editor = EditorState::new(w, cx).with_text(source);
+        editor.focus(w, cx);
+        editor
+    });
+    paint(view, cx);
+    view.update(cx, |e, w, cx| {
+        let at = e.bounds_for_offset(2).unwrap().origin;
+        let revision = e.source_revision();
+        assert!(e.place_source_caret(2, cx));
+        let placed = e.selection_generation();
+        e.on_mouse_down(&press(at), w, cx);
+        assert!(e.has_source_caret_at(2));
+        assert_ne!(e.selection_generation(), placed);
+
+        let placed = e.selection_generation();
+        e.select_right(&SelectRight, w, cx);
+        assert_eq!(e.selected_range, 2..3);
+        e.select_left(&SelectLeft, w, cx);
+        assert!(e.has_source_caret_at(2));
+        assert_ne!(e.selection_generation(), placed);
+        assert_eq!(e.source_revision(), revision);
+        assert_eq!(e.committed_text(), source);
+    }).unwrap();
+}

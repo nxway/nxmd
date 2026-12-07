@@ -1112,3 +1112,141 @@ fn traversal_stacks_change_only_for_the_visible_owner(cx: &mut TestAppContext) {
             .unwrap();
     }
 }
+
+#[gpui::test]
+fn independent_manual_home_owns_departure_after_cancel(cx: &mut TestAppContext) {
+    // All three cases use the same editor, revision, line and destination note.
+    // The control departs one byte past the cancelled target; Home deliberately
+    // returns to its exact byte in the third case.
+    for (interrupt, use_home) in [(false,true), (true,false), (true,true)] {
+        let f=Fixture::new(cx);
+        let source="# A\n# Middle\n# End";
+        let target=source.find("# Middle").unwrap();
+        fs::write(f.dir.path().join("vault/left/A.md"),source).unwrap();
+        let receipt=f.view.update(cx, |s,w,cx| {
+            s.navigate(s.document("left/A.md".into()),w,cx).unwrap();
+            let receipt=if interrupt {
+                s.follow_local_link("#Middle",true,w,cx).unwrap();
+                let receipt=JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
+                assert_eq!(receipt.status(),JumpStatus::AwaitingLayout);
+                Some(receipt)
+            } else {None};
+            let ed=s.tabs[s.active].editor().unwrap().clone();
+            ed.update(cx,|e,cx|{assert!(e.place_source_caret(target+1,cx));});
+            receipt
+        }).unwrap();
+        if let Some(receipt)=receipt {
+            f.frames(cx,&receipt);
+            assert_eq!(receipt.status(),JumpStatus::Cancelled);
+        }
+        let expected=if use_home {target} else {target+1};
+        if use_home {
+            f.view.update(cx,|_,w,cx|w.dispatch_action(Box::new(zorite_editor::Home),cx)).unwrap();
+        }
+        f.view.update(cx,|s,w,cx|{
+            let editor=s.tabs[s.active].editor().unwrap().read(cx);
+            assert!(editor.has_source_caret_at(expected));
+            s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
+        }).unwrap();
+        f.visible(cx,|s,w,cx|s.travel_history(false,w,cx));
+        f.view.update(cx,|s,_,cx|{
+            assert_eq!(s.tabs[s.active].path,Path::new("left/A.md"));
+            let e=s.tabs[s.active].editor().unwrap().read(cx);
+            assert_eq!(e.committed_text(),source);
+            eprintln!("interrupt={interrupt}, home={use_home}, departure={expected}, visible_back={}, dirty_generation={}",e.cursor(),s.tabs[s.active].generation);
+            assert!(e.has_source_caret_at(expected),"Back must restore the deliberate departure caret");
+        }).unwrap();
+    }
+}
+
+#[gpui::test]
+fn independent_travel_bound_and_visible_once(cx: &mut TestAppContext) {
+    let f=Fixture::new(cx);
+    f.view.update(cx,|s,w,cx|{
+        for i in 0..151 {
+            let path=if i%2==0 {"left/A.md"} else {"right/A.md"};
+            s.navigate(s.document(path.into()),w,cx).unwrap();
+        }
+    }).unwrap();
+    for forward in [false,true] {
+        for _ in 0..128 {
+            f.visible(cx,|s,w,cx|{assert!(s.history.available(forward)); s.travel_history(forward,w,cx)});
+            cx.update_window(f.view.into(),|_,w,cx|{w.refresh();w.draw(cx).clear(cx)}).unwrap();
+        }
+        f.view.update(cx,|s,_,_|assert!(!s.history.available(forward))).unwrap();
+        eprintln!("direction_forward={forward}, completed=128, exhausted=true");
+    }
+}
+
+#[gpui::test]
+fn independent_end_home_gestures_after_cancel(cx: &mut TestAppContext) {
+    let f=Fixture::new(cx);
+    let source="# A\n# Middle\n# End";
+    fs::write(f.dir.path().join("vault/left/A.md"),source).unwrap();
+    cx.update(zorite_editor::bind_keys);
+    f.view.update(cx,|s,w,cx|{s.navigate(s.document("left/A.md".into()),w,cx).unwrap();}).unwrap();
+    cx.update_window(f.view.into(),|_,w,cx|{w.refresh();w.draw(cx).clear(cx)}).unwrap();
+    let pending=f.view.update(cx,|s,w,cx|{
+        s.follow_local_link("#Middle",true,w,cx).unwrap();
+        let pending=JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
+        assert_eq!(pending.status(),JumpStatus::AwaitingLayout);
+        let editor=s.tabs[s.active].editor().unwrap().clone();
+        editor.update(cx,|e,cx| assert!(e.place_source_caret(5,cx)));
+        pending
+    }).unwrap();
+    f.frames(cx,&pending);
+    assert_eq!(pending.status(),JumpStatus::Cancelled);
+    cx.simulate_keystrokes(f.view.into(), "end");
+    f.view.update(cx,|s,_,cx| assert_eq!(s.tabs[s.active].editor().unwrap().read(cx).cursor(),12)).unwrap();
+    cx.simulate_keystrokes(f.view.into(), "home");
+    f.view.update(cx,|s,w,cx|{
+        let at=s.tabs[s.active].editor().unwrap().read(cx).cursor();
+        assert_eq!(at,4);
+        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
+    }).unwrap();
+    f.visible(cx,|s,w,cx|s.travel_history(false,w,cx));
+    f.view.update(cx,|s,_,cx|{
+        let ed=s.tabs[s.active].editor().unwrap().read(cx);
+        eprintln!("native editor actions: heading=4 End=12 terminal={:?} Home=4 followed_by_document_switch_and_visible_Back={} generation={}",pending.status(),ed.cursor(),s.tabs[s.active].generation);
+        assert!(ed.has_source_caret_at(4));
+    }).unwrap();
+}
+
+#[gpui::test]
+fn returning_before_paint_revokes_only_the_superseded_placement(cx: &mut TestAppContext) {
+    for deliberate_move in [false, true] {
+        let f = Fixture::new(cx);
+        let source = "# A\n# Middle\n# Final";
+        fs::write(f.dir.path().join("vault/left/A.md"), source).unwrap();
+        let pending = f.view.update(cx, |s, w, cx| {
+            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+            s.follow_local_link("#Middle", true, w, cx).unwrap();
+            let receipt = JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
+            assert_eq!(receipt.status(), JumpStatus::AwaitingLayout);
+            if deliberate_move {
+                let editor = s.tabs[s.active].editor().unwrap().clone();
+                editor.update(cx, |e, cx| {
+                    e.set_cursor(5, cx);
+                    e.set_cursor(4, cx);
+                });
+            } else {
+                // Losing focus cancels the receipt without taking over the caret.
+                w.focus(&s.focus, cx);
+            }
+            receipt
+        }).unwrap();
+        f.frames(cx, &pending);
+        assert_eq!(pending.status(), JumpStatus::Cancelled);
+        f.visible(cx, |s, w, cx| s.follow_local_link("#Final", true, w, cx).unwrap());
+        f.visible(cx, |s, w, cx| s.travel_history(false, w, cx));
+        f.view.update(cx, |s, _, cx| {
+            let tab = &s.tabs[s.active];
+            let editor = tab.editor().unwrap().read(cx);
+            assert!(editor.has_source_caret_at(if deliberate_move { 4 } else { 0 }));
+            assert_eq!(editor.committed_text(), source);
+            assert_eq!(tab.generation, 0);
+            assert!(tab.dirty.is_none() && tab.slot.is_none());
+            assert!(s.history.available(true));
+        }).unwrap();
+    }
+}

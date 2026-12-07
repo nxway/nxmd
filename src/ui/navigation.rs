@@ -577,7 +577,9 @@ impl Workspace {
                     RevealTarget::Find(_) => s.find_field_focused(w, cx),
                     RevealTarget::VaultSearch(_) => s.vault_query_focused(w, cx),
                 };
-                if !owns_focus {
+                let selection_reclaimed = p.history.is_some()
+                    && !s.history.owns_selection(editor.read(cx).selection_generation());
+                if !owns_focus || selection_reclaimed {
                     p.result.set(JumpStatus::Cancelled);
                     cx.notify();
                     return;

@@ -624,7 +624,7 @@ impl EditorState {
         self.content = self.content[..pos].to_owned() + &new_row + &self.content[pos..];
         self.remap_diagnostics(&range, new_row.len());
         let caret = pos + eol.len() + 2;
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
         self.table_menu = None;
         cx.emit(EditorEvent::Changed);
         cx.notify();
@@ -710,7 +710,7 @@ impl EditorState {
         self.content = self.content[..del_start].to_owned() + &self.content[del_end..];
         self.remap_diagnostics(&range, 0);
         let caret = del_start.min(self.content.len());
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
         self.selection_reversed = false;
         self.goal_x = None;
         self.table_menu = None;
@@ -751,7 +751,7 @@ impl EditorState {
         self.content = self.content[..pos].to_owned() + &insert + &self.content[pos..];
         self.remap_diagnostics(&range, insert.len());
         let caret = self.caret_pos_for_cell(after + 1, cell, in_cell);
-        self.selected_range = caret..caret;
+        self.set_selected_range(caret..caret);
         self.table_menu = None;
         cx.emit(EditorEvent::Changed);
         cx.notify();
@@ -971,7 +971,7 @@ impl EditorState {
             // Inserting to the left shifts the caret's cell one column right.
             let new_cell = if right { cell } else { cell + 1 };
             let caret = self.caret_pos_for_cell(row, new_cell, in_cell);
-            self.selected_range = caret..caret;
+            self.set_selected_range(caret..caret);
             self.table_menu = None;
             cx.emit(EditorEvent::Changed);
             cx.notify();
@@ -986,7 +986,7 @@ impl EditorState {
         };
         if self.rewrite_table_columns(ColEdit::Delete(cell)) {
             let caret = self.caret_pos_for_cell(row, cell, in_cell);
-            self.selected_range = caret..caret;
+            self.set_selected_range(caret..caret);
             self.table_menu = None;
             cx.emit(EditorEvent::Changed);
             cx.notify();

@@ -19,6 +19,7 @@ pub(super) enum Step {
 }
 
 struct ProvisionalCaret {
+    selection_generation: u64,
     placed: Location,
     departure: Option<Location>,
 }
@@ -83,6 +84,12 @@ impl History {
             }
             _ => {}
         }
+    }
+
+    pub(super) fn owns_selection(&self, generation: u64) -> bool {
+        self.provisional
+            .as_ref()
+            .is_some_and(|p| p.selection_generation == generation)
     }
 
     pub(super) fn commit_visible(&mut self, step: Step) {
@@ -162,6 +169,9 @@ impl Workspace {
         let actual = self.history_location(cx);
         if let Some(caret) = &self.history.provisional
             && actual.as_ref() == Some(&caret.placed)
+            && self.tabs[self.active]
+                .editor()
+                .is_some_and(|e| e.read(cx).selection_generation() == caret.selection_generation)
         {
             return caret.departure.clone();
         }
@@ -171,7 +181,9 @@ impl Workspace {
     pub(super) fn stage_history(&mut self, step: Step, departure: Option<Location>, cx: &App) {
         let actual = self.history_location(cx);
         if let Some(pending) = &mut self.navigation {
+            let editor = self.tabs[self.active].editor().expect("pending source jump has an editor");
             self.history.provisional = Some(ProvisionalCaret {
+                selection_generation: editor.read(cx).selection_generation(),
                 placed: actual.expect("source jump has an active editor"),
                 departure,
             });
