@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 97
+Updated: 2026-12-07 · Revision 98
 
 **Your notes. Your files. Your machine.**
 
@@ -276,6 +276,8 @@ Build from accepted main, not the historical release branch. Verify exact SHA, l
 Exit: published release and recorded limitations, or explicitly authorized alternative release decision. This closes the foundation phase; further broad refactoring is not a default prerequisite for new features.
 
 ### S4 — Search & Navigation
+
+**S4.5 corrective candidate submitted · BLOCKED pending independent retest.** `6bfb4d21bcfc14980c8ae71a037455eb42acd7b9` passed the unchanged rejection probes, locked suites (311 passed, three ignored), Windows x64 release, exact-package toolbar/keyboard and native dialogs. IA-01 remains open. The independent acceptance agent holds conditional integration authorization. [Correction evidence](docs/s4-history-independent.md#ia-01-corrective-submission)
 
 **Owner authorization · S4.5-IA-01.** Correct only reveal-owned history commits, retain both original probes and native controls, and submit an exact tested candidate. The independent acceptance agent may integrate an exact PASS and close Sprint 4 following successful post-integration validation. IA-01 remains open pending independent retest.
 
@@ -555,3 +557,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 95 | Submitted the validated S4.5 implementation for independent stage-two acceptance. |
 | 2026-12-07 | 96 | Independent S4.5 review reproduced history mutation by cancelled heading jumps. S4.5-IA-01 P2 blocks integration. |
 | 2026-12-07 | 97 | Authorized the targeted S4.5-IA-01 correction and extended conditional integration authorization to its independent acceptance agent. |
+| 2026-12-07 | 98 | Submitted the reveal-owned S4.5 history correction for fresh independent acceptance. |
