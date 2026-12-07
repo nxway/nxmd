@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 96
+Updated: 2026-12-07 · Revision 97
 
 **Your notes. Your files. Your machine.**
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**Owner authorization · S4.5-IA-01.** Correct only reveal-owned history commits, retain both original probes and native controls, and submit an exact tested candidate. The independent acceptance agent may integrate an exact PASS and close Sprint 4 following successful post-integration validation. IA-01 remains open pending independent retest.
+
 **S4.5 independent engineering acceptance FAIL · S4.5-IA-01 OPEN (P2).** On `5aeb1f098797c639eed0023ee8b938454fcf0c3c`, a cancelled heading jump became a Back destination. A second reproduction showed a cancelled jump erasing an existing Forward branch. The candidate commits history while the Stage 3 reveal is still pending. Both production-path failures block integration. Completed Foundation and S4.1–S4.4 dispositions stand. [Independent evidence and executable reproductions](docs/s4-history-independent.md)
 
 **S4.5 submission history · revision 95.** Candidate `5aeb1f098797c639eed0023ee8b938454fcf0c3c` on `feature/s4-navigation-history` passed 308 locked Linux tests with 3 opt-in tests ignored. Windows tested the packaged Back/Forward shortcuts through 21 round trips, confirmed the restored heading by native clipboard, compared both note hashes and checked for unexpected recovery drafts. Native dialogs passed against that same executable. [Windows x64 workflow](https://github.com/nxway/nxmd/actions/runs/47824861514) · [Test package](https://github.com/nxway/nxmd/actions/runs/47824861514/artifacts/16061499322) · [Exact-package dialogs](https://github.com/nxway/nxmd/actions/runs/47829849553)
@@ -552,3 +554,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 94 | Authorized S4.5 and adopted two-stage ordinary feature acceptance. |
 | 2026-12-07 | 95 | Submitted the validated S4.5 implementation for independent stage-two acceptance. |
 | 2026-12-07 | 96 | Independent S4.5 review reproduced history mutation by cancelled heading jumps. S4.5-IA-01 P2 blocks integration. |
+| 2026-12-07 | 97 | Authorized the targeted S4.5-IA-01 correction and extended conditional integration authorization to its independent acceptance agent. |
