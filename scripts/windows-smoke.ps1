@@ -51,6 +51,13 @@ if ($LocalLinks) {
     $linkBody="[[Smoke|Return]]`r`n"+("ordinary paragraph`r`n"*120)+"# Deep"
     [IO.File]::WriteAllText($linkTarget,$linkBody)
 }
+if ($LocalLinks -and $env:HISTORY_RETEST) {
+    $old=New-Item -ItemType Directory -Path (Join-Path $vault 'Nested')
+    $note=Join-Path $old 'Smoke.md'
+    $text="A distinct source prefix.`r`n[[東京 Notes#Deep]]"
+    $linkBody="[[Nested/Smoke]]`r`n" + ("body`r`n"*60) + "# Deep"
+    [IO.File]::WriteAllText($linkTarget,$linkBody)
+}
 if ($LocalFragment) {
     foreach ($d in 'Nested','Targets') { [void][IO.Directory]::CreateDirectory((Join-Path $vault $d)) }
     $note=Join-Path $vault 'Nested/Smoke.md'
@@ -131,7 +138,7 @@ if ($QuickOpenFiles) {
 }
 [IO.File]::WriteAllText($note, $text, [Text.UTF8Encoding]::new($false))
 $before = (Get-FileHash $note -Algorithm SHA256).Hash
-$initialNote=if ($LocalFragment) {'Nested/Smoke.md'} else {'Smoke.md'}
+$initialNote=if ($LocalFragment -or ($LocalLinks -and $env:HISTORY_RETEST)) {'Nested/Smoke.md'} else {'Smoke.md'}
 @{vault=$vault.FullName; tabs=@($initialNote); active=0; recent=@()} | ConvertTo-Json | Set-Content (Join-Path $config 'session.json') -Encoding utf8NoBOM
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName UIAutomationClient

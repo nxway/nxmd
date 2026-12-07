@@ -42,6 +42,38 @@ function Copy-All($expected) {
 function Draft {
  @(Get-ChildItem $config -Recurse -Filter draft.json |Where-Object {([IO.File]::ReadAllText($_.FullName)|ConvertFrom-Json).draft.text.EndsWith('native dirty')})
 }
+if ($env:HISTORY_RETEST) {
+ Wait-SmokeForeground $mainWindow
+ Key '^{END}';Key '{HOME}';Key '^{ENTER}';Wait-Path '東京 Notes.md' 'departure'
+ Key '^{HOME}';Key '^{ENTER}';Wait-Path 'Nested\Smoke.md' 'return link'
+ Key '^w';Wait-Path '東京 Notes.md' 'source close'
+ $old=Join-Path $vault 'Nested';$moved=Join-Path $vault 'Moved';Move-Item $old $moved
+ $originalPath=Join-Path $moved 'Smoke.md'
+ $altBody='changed-or-alternate file has a sufficiently long first line'
+ if ($env:HISTORY_RETEST -eq 'redirect') {
+    $other=New-Item -ItemType Directory -Path (Join-Path $vault 'Alternate')
+    [IO.File]::WriteAllText((Join-Path $other 'Smoke.md'),$altBody)
+    [void](New-Item $old -ItemType Junction -Target $other.FullName)
+ } elseif ($env:HISTORY_RETEST -eq 'reopen') {
+    [void](New-Item -ItemType Directory $old)
+    [IO.File]::WriteAllText((Join-Path $old 'Smoke.md'),$altBody)
+ }
+ try {
+   Key '^%{LEFT}';Start-Sleep -Milliseconds 500
+   $s=(Read-SmokeSnapshot (Join-Path $config 'session.json'))|ConvertFrom-Json
+   if($env:HISTORY_RETEST -eq 'reopen'){
+       Wait-Path 'Nested\Smoke.md' 'changed closed file reopen'
+       Copy-Line $altBody
+   }else{
+       if($s.tabs.Count -ne 1 -or $s.tabs[$s.active] -cne '東京 Notes.md'){throw 'Failed traversal left the active editor'}
+       Copy-Line '[[Nested/Smoke]]'
+   }
+   if((Get-FileHash $originalPath).Hash -cne $before -or @(Get-ChildItem $config -Recurse -Filter draft.json).Count){throw 'Unexpected source or recovery mutation'}
+   (Capture-Images 'after-history.png').Dispose()
+   @{case=$env:HISTORY_RETEST;session=$s;expectedOriginal=$before;clipboard=[Windows.Forms.Clipboard]::GetText()}|ConvertTo-Json -Depth 5|Set-Content (Join-Path $resultDir 'checked.json')
+ } finally {if ($env:HISTORY_RETEST -eq 'redirect'){[IO.Directory]::Delete($old)}}
+ return
+}
 Wait-SmokeForeground $mainWindow
 [void][MeasuredWindow]::MoveWindow($mainWindow,0,0,900,740,$true)
 Start-Sleep -Milliseconds 500

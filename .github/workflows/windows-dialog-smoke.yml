@@ -36,7 +36,11 @@ jobs:
           $commit=(Get-Content candidate/commit.txt -Raw).Trim()
           if ($exe -cne $env:EXPECTED_HASH -or $commit -cne '5aeb1f098797c639eed0023ee8b938454fcf0c3c') {throw 'Unexpected package'}
           @{exe=$exe;commit=$commit;driver=(git rev-parse HEAD)}|ConvertTo-Json|Set-Content evidence/package.json
-          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -LocalLinks -ResultDirectory evidence
+          foreach ($case in 'reopen','missing','redirect') {
+            $env:HISTORY_RETEST=$case
+            ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -LocalLinks -ResultDirectory "evidence/$case"
+          }
+          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -VaultSearchFiles 250 -VaultActivation keyboard -ResultDirectory evidence/search
       - uses: actions/upload-artifact@v4
         if: always()
         with:
