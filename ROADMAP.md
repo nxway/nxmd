@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 88
+Updated: 2026-12-07 · Revision 89
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1, S4.2 and S4.3 DONE · S4.4 awaiting independent acceptance | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1, S4.2 and S4.3 DONE · S4.4 BLOCKED · S4.4-IA-01 | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,6 +277,8 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
+**S4.4 independent engineering acceptance FAIL.** P2 S4.4-IA-01 blocks integration of `42a6e46`. An in-vault directory redirect made a same-document fragment open another note and persist its tab as active. Required correction binds fragment-only navigation to the originating live editor. [Engineering evidence and retest criteria](docs/s4-local-links-engineering.md)
+
 **S4.4 native desktop checklist PASS.** Two independent hosted Windows launches exercised the shipping candidate at `42a6e469331072709363081e6eaedf261b270cdd`. The functional desktop checklist is satisfied. Physical owner testing is deferred. [Checklist receipts](docs/s4-local-links.md#independent-native-desktop-checklist)
 
 **Submission history · revision 87.** Local Markdown links and wikilinks on `42a6e469331072709363081e6eaedf261b270cdd` passed locked, native Windows link and dialog checks. Independent and owner desktop acceptance are pending. [Behavior, limitations and receipts](docs/s4-local-links.md)
@@ -509,3 +511,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 86 | Owner authorized S4.4 local links, wikilinks and heading navigation. Independent acceptance and desktop testing precede integration. |
 | 2026-12-07 | 87 | Submitted S4.4 local link candidate and native resource observations for independent acceptance. |
 | 2026-12-07 | 88 | Recorded independent native desktop checklist PASS. Physical owner testing is deferred. |
+| 2026-12-07 | 89 | Recorded S4.4 engineering FAIL and S4.4-IA-01 on the exact packaged candidate. Desktop checklist PASS stands. |
