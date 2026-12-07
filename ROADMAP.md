@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 90
+Updated: 2026-12-07 · Revision 91
 
 **Your notes. Your files. Your machine.**
 
@@ -277,7 +277,9 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
-**S4.4 independent engineering acceptance FAIL.** P2 S4.4-IA-01 blocks integration of `42a6e46`. An in-vault directory redirect made a same-document fragment open another note and persist its tab as active. Required correction binds fragment-only navigation to the originating live editor. [Engineering evidence and retest criteria](docs/s4-local-links-engineering.md)
+**S4.4-IA-01 correction submitted · BLOCKED pending independent retest.** Candidate `0145d5f2babe8765960232d99fdda6aaabdfdb1e` passed the original Linux and packaged NTFS-junction reproductions, locked suites and native dialogs. IA-01 remains open. [Correction receipts](docs/s4-local-links-engineering.md#s44-ia-01-correction-submission)
+
+**Independent engineering rejection · revision 89.** P2 S4.4-IA-01 blocks integration of `42a6e46`. An in-vault directory redirect made a same-document fragment open another note and persist its tab as active. Required correction binds fragment-only navigation to the originating live editor. [Engineering evidence and retest criteria](docs/s4-local-links-engineering.md)
 
 **S4.4 native desktop checklist PASS.** Two independent hosted Windows launches exercised the shipping candidate at `42a6e469331072709363081e6eaedf261b270cdd`. The functional desktop checklist is satisfied. Physical owner testing is deferred. [Checklist receipts](docs/s4-local-links.md#independent-native-desktop-checklist)
 
@@ -513,3 +515,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 88 | Recorded independent native desktop checklist PASS. Physical owner testing is deferred. |
 | 2026-12-07 | 89 | Recorded S4.4 engineering FAIL and S4.4-IA-01 on the exact packaged candidate. Desktop checklist PASS stands. |
 | 2026-12-07 | 90 | Owner authorized the targeted S4.4-IA-01 live-editor fragment correction and exact-package retest. |
+| 2026-12-07 | 91 | Submitted the S4.4-IA-01 live-editor correction for fresh independent acceptance. |
