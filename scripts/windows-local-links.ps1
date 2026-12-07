@@ -1,6 +1,7 @@
 Add-Type -TypeDefinition @'
 using System.Runtime.InteropServices;
 public static class Pointer {
+ [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int width,int height,bool repaint);
  [DllImport("user32.dll")] public static extern void keybd_event(byte k,byte scan,uint flags,uint extra);
  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")] public static extern void mouse_event(uint flags,int x,int y,uint data,uint extra);
@@ -37,6 +38,8 @@ function BackHome {Key '^{HOME}';Key '^{ENTER}';PathIs 'Nested/Smoke.md'}
 $receipt=@{}
 $initial=@{}
 Get-ChildItem $vault -Recurse -Filter '*.md'|ForEach-Object{$initial[$_.FullName]=(Get-FileHash $_.FullName).Hash}
+[void][Pointer]::MoveWindow($mainWindow,0,0,950,660,$true)
+Start-Sleep -Milliseconds 400
 Wait-SmokeForeground $mainWindow
 Key '^{END}';Shot 'source'
 $bmp=Capture-Images ''
