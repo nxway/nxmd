@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 95
+Updated: 2026-12-07 · Revision 96
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 Navigation History ACCEPTANCE | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 BLOCKED · S4.5-IA-01 | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,7 +277,9 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
-**S4.5 ACCEPTANCE · implementation submission.** Candidate `5aeb1f098797c639eed0023ee8b938454fcf0c3c` on `feature/s4-navigation-history` passed 308 locked Linux tests with 3 opt-in tests ignored. Windows tested the packaged Back/Forward shortcuts through 21 round trips, confirmed the restored heading by native clipboard, compared both note hashes and checked for unexpected recovery drafts. Native dialogs passed against that same executable. [Windows x64 workflow](https://github.com/nxway/nxmd/actions/runs/47824861514) · [Test package](https://github.com/nxway/nxmd/actions/runs/47824861514/artifacts/16061499322) · [Exact-package dialogs](https://github.com/nxway/nxmd/actions/runs/47829849553)
+**S4.5 independent engineering acceptance FAIL · S4.5-IA-01 OPEN (P2).** On `5aeb1f098797c639eed0023ee8b938454fcf0c3c`, a cancelled heading jump became a Back destination. A second reproduction showed a cancelled jump erasing an existing Forward branch. The candidate commits history while the Stage 3 reveal is still pending. Both production-path failures block integration. Completed Foundation and S4.1–S4.4 dispositions stand. [Independent evidence and executable reproductions](docs/s4-history-independent.md)
+
+**S4.5 submission history · revision 95.** Candidate `5aeb1f098797c639eed0023ee8b938454fcf0c3c` on `feature/s4-navigation-history` passed 308 locked Linux tests with 3 opt-in tests ignored. Windows tested the packaged Back/Forward shortcuts through 21 round trips, confirmed the restored heading by native clipboard, compared both note hashes and checked for unexpected recovery drafts. Native dialogs passed against that same executable. [Windows x64 workflow](https://github.com/nxway/nxmd/actions/runs/47824861514) · [Test package](https://github.com/nxway/nxmd/actions/runs/47824861514/artifacts/16061499322) · [Exact-package dialogs](https://github.com/nxway/nxmd/actions/runs/47829849553)
 
 Archive SHA-256 `4dab89da588609ebcbdc0dadcda6933a90845be0e3017405ab832984e23d7912`. Executable SHA-256 `28ab8cce2c5bef39dccaf3cbecbcc5bf90465e16101afea15f42ce797512e83a`. Samples after 1, 11 and 21 round trips were 374, 374, 374 gross handles, 15, 15, 15 threads and 41181184, 40898560, 41852928 private bytes, respectively. These short hosted observations do not establish long-term bounds. F4 monitoring conditions continue to apply.
 
@@ -549,3 +551,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 93 | Closed S4.4 after owner acceptance, fast-forward integration, locked suites and exact-package Windows validation. |
 | 2026-12-07 | 94 | Authorized S4.5 and adopted two-stage ordinary feature acceptance. |
 | 2026-12-07 | 95 | Submitted the validated S4.5 implementation for independent stage-two acceptance. |
+| 2026-12-07 | 96 | Independent S4.5 review reproduced history mutation by cancelled heading jumps. S4.5-IA-01 P2 blocks integration. |

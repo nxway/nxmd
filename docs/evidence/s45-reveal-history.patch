@@ -1,0 +1,71 @@
+diff --git a/src/ui/navigation_tests.rs b/src/ui/navigation_tests.rs
+index 0eddc34..6a7c974 100644
+--- a/src/ui/navigation_tests.rs
++++ b/src/ui/navigation_tests.rs
+@@ -952,3 +952,66 @@ fn history_missing_and_redirected_entries_preserve_current_tab(cx: &mut TestAppC
+             .unwrap();
+     }
+ }
++
++#[gpui::test]
++fn ia_superseded_heading_is_not_a_back_destination(cx: &mut TestAppContext) {
++    let f = Fixture::new(cx);
++    let source = "# Original\n# First\n# Final\n";
++    fs::write(f.dir.path().join("vault/left/A.md"), source).unwrap();
++    let (a,b,editor) = f.view.update(cx, |s,w,cx| {
++        s.navigate(s.document("left/A.md".into()), w,cx).unwrap();
++        let editor=s.tabs[0].editor().unwrap().clone();
++        s.follow_local_link("#First",true,w,cx).unwrap();
++        let a=JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
++        assert_eq!(a.status(), JumpStatus::AwaitingLayout);
++        s.follow_local_link("#Final",false,w,cx).unwrap();
++        let b=JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
++        (a,b,editor)
++    }).unwrap();
++    f.frames(cx,&b);
++    assert_eq!(a.status(),JumpStatus::Cancelled);
++    assert_eq!(b.status(),JumpStatus::Visible);
++    let back=f.view.update(cx, |s,w,cx| {
++        s.travel_history(false,w,cx);
++        JumpReceipt(s.navigation.as_ref().unwrap().result.clone())
++    }).unwrap();
++    f.frames(cx,&back);
++    assert_eq!(back.status(),JumpStatus::Visible);
++    f.view.update(cx, |s,_,cx|{
++        let e=editor.read(cx);
++        eprintln!("first={:?}, final={:?}, back={:?}, back_offset={}, initial_offset=0, cancelled_offset={}, completed_offset={}, tabs={}, generation={}",a.status(),b.status(),back.status(),e.cursor(),source.find("# First").unwrap(),source.find("# Final").unwrap(),s.tabs.len(),s.tabs[0].generation);
++        assert_eq!(e.committed_text(),source);
++        assert!(e.has_source_caret_at(0),"Back should return to the last completed location");
++    }).unwrap();
++}
++
++#[gpui::test]
++fn ia_cancelled_heading_keeps_forward_branch(cx: &mut TestAppContext) {
++    let f=Fixture::new(cx);
++    let source="# Original\n# Second\n";
++    fs::write(f.dir.path().join("vault/left/A.md"),source).unwrap();
++    let back=f.view.update(cx, |s,w,cx| {
++        s.navigate(s.document("left/A.md".into()),w,cx).unwrap();
++        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
++        s.travel_history(false,w,cx);
++        JumpReceipt(s.navigation.as_ref().unwrap().result.clone())
++    }).unwrap();
++    f.frames(cx,&back);
++    assert_eq!(back.status(), JumpStatus::Visible);
++    let cancelled=f.view.update(cx, |s,w,cx| {
++        assert!(s.history.available(true));
++        s.follow_local_link("#Second",true,w,cx).unwrap();
++        let receipt=JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
++        assert_eq!(receipt.status(),JumpStatus::AwaitingLayout);
++        let editor=s.tabs[s.active].editor().unwrap().clone();
++        editor.update(cx, |e,cx| e.place_source_caret(0,cx));
++        receipt
++    }).unwrap();
++    f.frames(cx,&cancelled);
++    f.view.update(cx, |s,w,cx|{
++        assert_eq!(cancelled.status(),JumpStatus::Cancelled);
++        s.travel_history(true,w,cx);
++        eprintln!("cancelled={:?}, forward_active={}, expected=right/A.md",cancelled.status(),s.tabs[s.active].path.display());
++        assert_eq!(s.tabs[s.active].path,Path::new("right/A.md"));
++    }).unwrap();
++}
