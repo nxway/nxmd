@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 94
+Updated: 2026-12-07 · Revision 95
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 Navigation History ACTIVE | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 Navigation History ACCEPTANCE | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -277,7 +277,15 @@ Exit: published release and recorded limitations, or explicitly authorized alter
 
 ### S4 — Search & Navigation
 
-**S4.5 ACTIVE.** Owner authorized Navigation History from `3186f7d2d96e5ac8cede1b169a50c5c4c767a8b8` on `feature/s4-navigation-history`. The independent acceptance agent has conditional integration authorization under the two-stage workflow.
+**S4.5 ACCEPTANCE · implementation submission.** Candidate `5aeb1f098797c639eed0023ee8b938454fcf0c3c` on `feature/s4-navigation-history` passed 308 locked Linux tests with 3 opt-in tests ignored. Windows tested the packaged Back/Forward shortcuts through 21 round trips, confirmed the restored heading by native clipboard, compared both note hashes and checked for unexpected recovery drafts. Native dialogs passed against that same executable. [Windows x64 workflow](https://github.com/nxway/nxmd/actions/runs/47824861514) · [Test package](https://github.com/nxway/nxmd/actions/runs/47824861514/artifacts/16061499322) · [Exact-package dialogs](https://github.com/nxway/nxmd/actions/runs/47829849553)
+
+Archive SHA-256 `4dab89da588609ebcbdc0dadcda6933a90845be0e3017405ab832984e23d7912`. Executable SHA-256 `28ab8cce2c5bef39dccaf3cbecbcc5bf90465e16101afea15f42ce797512e83a`. Samples after 1, 11 and 21 round trips were 374, 374, 374 gross handles, 15, 15, 15 threads and 41181184, 40898560, 41852928 private bytes, respectively. These short hosted observations do not establish long-term bounds. F4 monitoring conditions continue to apply.
+
+The first exact-package dialog run failed the 850 px table-border capture. The sampled client region (800 × 590 px) was entirely white. The subsequent failure screenshot from that same launch shows the table and grid. The release workflow and an unchanged exact-package dialog replay passed. The transient blank frame's cause remains unresolved. Retain both receipts and screenshots for independent review. [First dialog run](https://github.com/nxway/nxmd/actions/runs/47829315156)
+
+Independent engineering acceptance and native functional validation remain outstanding. Review the [location and invalidation policy](docs/architecture.md#navigation-history), test both toolbar arrows and shortcuts, and exercise edits, closed or renamed notes, unavailable paths, branch replacement and vault switches. The acceptance agent may integrate an exact PASS candidate under the owner-authorized workflow.
+
+**S4.5 authorization · revision 94.** Owner authorized Navigation History from `3186f7d2d96e5ac8cede1b169a50c5c4c767a8b8` on `feature/s4-navigation-history`. The independent acceptance agent has conditional integration authorization under the two-stage workflow.
 
 **S4.4 DONE · Local Markdown Links & Wikilinks.** The owner accepted the independent engineering PASS and native desktop evidence. Main fast-forwarded to `b53d4ac657fe9ae12828a333ab17a67e81e4cacf`, preserving the complete accepted history. Production, tests and workflows match the accepted `0145d5f2babe8765960232d99fdda6aaabdfdb1e` tree. Only the roadmap and engineering evidence differ between those commits.
 
@@ -540,3 +548,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 92 | Closed S4.4-IA-01 after fresh Linux and exact-package Windows controls. S4.4 engineering PASS, awaiting owner integration authorization. |
 | 2026-12-07 | 93 | Closed S4.4 after owner acceptance, fast-forward integration, locked suites and exact-package Windows validation. |
 | 2026-12-07 | 94 | Authorized S4.5 and adopted two-stage ordinary feature acceptance. |
+| 2026-12-07 | 95 | Submitted the validated S4.5 implementation for independent stage-two acceptance. |
