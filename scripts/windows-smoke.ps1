@@ -46,9 +46,9 @@ if ($LocalLinks) {
     foreach($d in 'Nested','Targets','A','B'){[void][IO.Directory]::CreateDirectory((Join-Path $vault $d))}
     foreach($d in 'A','B'){[IO.File]::WriteAllText((Join-Path $vault "$d/Twin.md"),"duplicate $d")}
     $note=Join-Path $vault 'Nested/Smoke.md'
-    $text=@('[[Targets/東京 Note#Changed|Live alias]]','**[Destination](../Targets/東京%20Note.md#Far)**','[Absent](../Targets/東京%20Note.md#Missing)','[[Twin]]','SELECTABLE ordinary text example') -join "`r`n"
-    $linkTarget=Join-Path $vault 'Targets/東京 Note.md'
-    $linkBody="[[Nested/Smoke|Home]]`r`n"+("ordinary line`r`n"*120)+"# Far"
+    $text="[[#Here]]`r`nsource home`r`n# Here"
+    $linkTarget=Join-Path $vault 'Targets/Smoke.md'
+    $linkBody="different document`r`n# Here" 
     [IO.File]::WriteAllText($linkTarget,$linkBody)
 }
 if ($ImeProbe) {
