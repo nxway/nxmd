@@ -9,7 +9,17 @@ public static class Pointer {
 function Key($k){[Windows.Forms.SendKeys]::SendWait($k)}
 function Shot($name){Start-Sleep -Milliseconds 400;(Capture-Images "$name.png").Dispose()}
 function State {Read-SmokeSnapshot (Join-Path $config 'session.json') |ConvertFrom-Json}
-function PathIs($expected){Wait-ImageCondition {$s=State;$s.tabs[$s.active].Replace('\','/') -ceq $expected} "Expected active note $expected"}
+$sessionFile=Join-Path $config 'session.json'
+$lastWrite=[IO.File]::GetLastWriteTimeUtc($sessionFile)
+$lastExpected='Nested/Smoke.md'
+function PathIs($expected){
+    if($expected -cne $script:lastExpected){
+        Wait-ImageCondition { [IO.File]::GetLastWriteTimeUtc($sessionFile) -ne $script:lastWrite } "Missing session publication for $expected"
+    }
+    $s=State
+    if($s.tabs[$s.active].Replace('\','/') -cne $expected){throw "Unexpected persisted path for $expected"}
+    $script:lastWrite=[IO.File]::GetLastWriteTimeUtc($sessionFile);$script:lastExpected=$expected
+}
 function CopySelection {
     $sentinel=[Guid]::NewGuid().ToString()
     [Windows.Forms.Clipboard]::SetText($sentinel);Key '^c'
