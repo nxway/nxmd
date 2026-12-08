@@ -1,7 +1,7 @@
 name: Windows release
 on:
   push:
-    branches-ignore: [diagnostics/full-system-torture-test]
+    branches-ignore: [diagnostics/full-system-torture-test, diagnostics/memory-ownership-profiling]
     tags: ['**']
   pull_request:
   workflow_dispatch:
