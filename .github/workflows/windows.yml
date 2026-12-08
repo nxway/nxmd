@@ -1,4 +1,4 @@
-name: PERF-01 independent Windows replay
+name: PERF-01 independent rich-edit follow-up
 on:
   workflow_dispatch:
 env:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [1, 2, 3, lifecycle, dense, native]
+        lane: [dense-one, dense-two, dense-three]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,34 +39,13 @@ jobs:
           $env:F4_LC_PACKAGE_SHA=$env:REVIEW_SUBJECT
           $env:F4_LC_PACKAGE_HASH=$exe
           $env:F4_EVIDENCE_DIRECTORY="receipts/$env:LANE"
-          if ($env:LANE -match '^[123]$'){
-            pwsh -STA -NoProfile -File scripts/memory/original.ps1 -Replicate ([int]$env:LANE)
-            if ($LASTEXITCODE){throw '4 MiB replay failed'}
-            $env:F4_EVIDENCE_DIRECTORY="receipts/small-$env:LANE"
-            pwsh -STA -NoProfile -File scripts/memory/scaling.ps1 -Lane small
-            if ($LASTEXITCODE){throw 'Scaling replay failed'}
-          } elseif ($env:LANE -eq 'lifecycle'){
-            pwsh -STA -NoProfile -File scripts/memory/heap-lifecycle.ps1 -Lane lifecycle
-            if ($LASTEXITCODE){throw 'Lifecycle replay failed'}
-          } elseif ($env:LANE -eq 'native'){
-            $exePath=(Resolve-Path package/nxmd.exe).Path
-            Set-Location ..
-            $dir='lab/receipts/native'
-            New-Item -ItemType Directory -Force $dir | Out-Null
-            @{sha=$env:REVIEW_SUBJECT; exe=$exe; run=$env:GITHUB_RUN_ID} | ConvertTo-Json | Set-Content "$dir/identity.json"
-            ./scripts/windows-smoke.ps1 -Executable $exePath -SelectionEnding CRLF -TypedBreak -ResultDirectory "$dir/selection"
-            ./scripts/windows-smoke.ps1 -Executable $exePath -WrappedMarkdown -SelectionEnding LF -ResultDirectory "$dir/wrapped"
-            ./scripts/windows-smoke.ps1 -Executable $exePath -TableFixture rtl -ResultDirectory "$dir/rtl"
-            ./scripts/windows-smoke.ps1 -Executable $exePath -TableFixture span -ResultDirectory "$dir/span"
-            ./scripts/windows-smoke.ps1 -Executable $exePath -FindReveal marker -ResultDirectory "$dir/find"
-            ./scripts/windows-smoke.ps1 -Executable $exePath -ResultDirectory "$dir/dialogs"
-          } else {
             curl.exe -fsSL --oauth2-bearer $env:GH_TOKEN https://api.github.com/repos/nxway/nxmd/actions/artifacts/16134982776/zip -o baseline.zip
             if ($LASTEXITCODE -or (Get-FileHash baseline.zip).Hash -ine '0725d0118db6490eab9b89bd9518830b3b5ea7052c6b123ded6942effe29a324'){throw 'Baseline archive mismatch'}
             Expand-Archive baseline.zip baseline
             Move-Item package candidate
             $i=0
-            foreach($mode in 'baseline','candidate','candidate','baseline'){
+            $order=if($env:LANE -eq 'dense-two'){@('candidate','baseline','baseline','candidate')}else{@('baseline','candidate','candidate','baseline')}
+            foreach($mode in $order){
               $i++
               $env:F4_EVIDENCE_DIRECTORY="receipts/$mode-$i"
               $env:F4_LC_PACKAGE_SHA=if ($mode -eq 'baseline'){'efaa766fbae47b00841156523f7420143d6d9f7f'}else{$env:REVIEW_SUBJECT}
@@ -76,48 +55,9 @@ jobs:
               if ($LASTEXITCODE){throw 'Rich edit oracle failed'}
               Remove-Item package -Recurse -Force
             }
-          }
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: decoration-shipping-${{ matrix.lane }}
-          path: lab/receipts
-          retention-days: 30
-  attributed:
-    runs-on: windows-latest
-    timeout-minutes: 65
-    env:
-      CARGO_BUILD_JOBS: 3
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          path: subject
-          ref: ${{ env.REVIEW_SUBJECT }}
-      - uses: actions/checkout@v4
-        with:
-          ref: a4ae70e64e192b2a39eb23a4c4251aa82067510c
-          path: lab
-      - uses: dtolnay/rust-toolchain@stable
-      - shell: pwsh
-        working-directory: lab
-        run: |
-          python scripts/memory/inject.py ../subject
-          if ($LASTEXITCODE){throw 'Attribution hook installation failed'}
-          cargo build --locked --release --manifest-path ../subject/Cargo.toml
-          if ($LASTEXITCODE){throw 'Instrumented build failed'}
-          New-Item -ItemType Directory package | Out-Null
-          Copy-Item ../subject/target/release/nxmd.exe package/
-          $env:REVIEW_SUBJECT | Set-Content package/commit.txt
-          $env:F4_LC_PACKAGE_SHA=$env:REVIEW_SUBJECT
-          $env:F4_LC_PACKAGE_HASH=(Get-FileHash package/nxmd.exe).Hash
-          foreach($style in 'plain','formatted'){
-            $env:F4_EVIDENCE_DIRECTORY="receipts/$style"
-            pwsh -STA -NoProfile -File scripts/memory/tagged-win.ps1 -Style $style
-            if ($LASTEXITCODE){throw 'Instrumented lifecycle failed'}
-          }
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: decoration-tagged
           path: lab/receipts
           retention-days: 30
