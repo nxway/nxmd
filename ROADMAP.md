@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-07 · Revision 101
+Updated: 2026-12-08 · Revision 102
 
 **Your notes. Your files. Your machine.**
 
@@ -43,7 +43,7 @@ The deferred responsive-table branch contains the historical release-preparation
 | F3 | Responsive tables integration | DONE | F2 |
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
-| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 BLOCKED · S4.5-IA-01 | F5 |
+| S4 | Sprint 4 — Search & Navigation | S4.1–S4.4 DONE · S4.5 independent PASS · integration validation pending | F5 |
 | S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
@@ -276,6 +276,8 @@ Build from accepted main, not the historical release branch. Verify exact SHA, l
 Exit: published release and recorded limitations, or explicitly authorized alternative release decision. This closes the foundation phase; further broad refactoring is not a default prerequisite for new features.
 
 ### S4 — Search & Navigation
+
+**S4.5 independent engineering and native acceptance · PASS.** IA-01 is CLOSED on `2710d35062ef0a4d4719ce8617d22a5548c760de`. The unchanged rejection probes passed in an isolated candidate build, both failing historical baselines reproduced, and the fresh Windows controls passed on the verified candidate package. Revisions 97 and 100 authorize fast-forward integration. Sprint closure follows successful integrated-main validation. [Independent evidence](docs/s4-history-independent.md#final-independent-corrective-acceptance)
 
 **S4.5-IA-01 · correction submitted.** `2710d35062ef0a4d4719ce8617d22a5548c760de` passed the unchanged ownership probes, 316 locked Linux tests (three opt-in tests ignored), Windows x64 release validation, toolbar and keyboard replay, and exact-package native dialogs. IA-01 remains OPEN at P2. S4.5 remains BLOCKED pending fresh independent acceptance. [Evidence](docs/s4-history-independent.md#provisional-caret-ownership-correction)
 
@@ -567,3 +569,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 99 | Independent S4.5 corrective retest failed the deliberate-departure check. Integration withheld. |
 | 2026-12-07 | 100 | Authorized the remaining targeted provisional caret ownership correction and independent retest. |
 | 2026-12-07 | 101 | Submitted the S4.5 selection-generation correction for independent acceptance. |
+| 2026-12-08 | 102 | Closed S4.5-IA-01 following independent corrective PASS and exact-package native validation. |
