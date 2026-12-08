@@ -1,0 +1,69 @@
+name: Packaged full-system diagnostics
+on:
+  push:
+    branches: [diagnostics/full-system-torture-test]
+    paths: ['.github/workflows/full-system-diagnostics.yml', 'scripts/diagnostics/windows-mix.ps1']
+permissions: {contents: read, actions: read}
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 26
+    strategy:
+      max-parallel: 5
+      fail-fast: false
+      matrix:
+        lane: [catalog, scan, mix, recovery, complex, interactions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47986520110
+          artifact-ids: 16134982776
+          merge-multiple: true
+          path: pkg
+      - name: Verify and extract accepted integration ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory receipts | Out-Null
+          $zip = @(Get-ChildItem pkg -Filter '*.zip')
+          if ($zip.Count -ne 1 -or (Get-FileHash $zip[0]).Hash -ine '0725d0118db6490eab9b89bd9518830b3b5ea7052c6b123ded6942effe29a324') {throw 'ZIP mismatch'}
+          Expand-Archive $zip[0] unpacked
+          $exe = @(Get-ChildItem unpacked -Filter nxmd.exe -Recurse)
+          if ($exe.Count -ne 1 -or (Get-FileHash $exe[0]).Hash -ine '402585a5b00e46afa61d97ddf068dc336c6aab206c974dfa3dd58230a6aeac13') {throw 'EXE mismatch'}
+          $commit=(Get-Content pkg/commit.txt -Raw).Trim()
+          if ($commit -cne 'efaa766fbae47b00841156523f7420143d6d9f7f') {throw 'source mismatch'}
+          "DIAG_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+          @{stamp=$commit; archive=(Get-FileHash $zip[0]).Hash; exe=(Get-FileHash $exe[0]).Hash; cpu=(Get-CimInstance Win32_Processor).Name; logical=$env:NUMBER_OF_PROCESSORS;os=[Environment]::OSVersion.VersionString; ram=(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory; image=$env:ImageVersion;driver=(git rev-parse HEAD)} | ConvertTo-Json > receipts/provenance.json
+      - name: Run independent processes and retain every outcome
+        env:
+          LANE: ${{ matrix.lane }}
+          NXMD_STRESS_SAMPLE: '1'
+        shell: pwsh
+        run: |
+          $cases=switch($env:LANE) {
+            'catalog' {100,1000,10000,50000 | ForEach-Object {"QuickOpenFiles $_"}}
+            'scan' {100,1000,10000,50000 | ForEach-Object {"VaultSearchFiles $_"}}
+            'mix' {'SystemMix';'VaultActivation keyboard';'VaultActivation paired'}
+            'recovery' {'default'; 'LocalFragment markdown'}
+            'complex' {'FindKiB 4096';'FindReveal table';'TableFixture rtl'}
+            'interactions' {'ImeProbe';'LocalLinks';'SelectionEnding CRLF';'TableFixture desktop-overflow'}
+          }
+          $failed=$false
+          foreach ($case in $cases) {
+            $dir="receipts/"+$case.Replace(' ','-')
+            $argv=@()
+            if ($case -ne 'default') {$parts=$case.Split(' '); $argv=@('-'+$parts[0]); if($parts.Length -gt 1){$argv+=$parts[1]}}
+            $start=[DateTime]::UtcNow
+            & pwsh -STA -NoProfile -File scripts/windows-smoke.ps1 -Executable $env:DIAG_EXE -ResultDirectory $dir @argv *> "$dir.log"
+            $code=$LASTEXITCODE
+            @{scenario=$case; start=$start; end=[DateTime]::UtcNow; exit=$code} | ConvertTo-Json -Compress >> receipts/attempts.jsonl
+            if ($code -ne 0) {Get-Content "$dir.log" -Tail 10; $failed=$true}
+          }
+          if ($failed) {throw 'See individual scenario receipts'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: torture-${{ matrix.lane }}-${{ github.run_attempt }}
+          path: receipts
+          retention-days: 30

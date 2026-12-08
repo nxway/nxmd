@@ -4,12 +4,13 @@ param(
     [switch]$SpaceControl,
     [switch]$TypedBreak,
     [switch]$LocalLinks,
+    [switch]$SystemMix,
     [ValidateSet("wiki","markdown")][string]$LocalFragment,
     [switch]$ImeProbe,
     [ValidateSet("table","marker")][string]$FindReveal,
     [ValidateSet(10,100,1024,4096)][int]$FindKiB,
-    [ValidateSet(250,1000,10000)][int]$QuickOpenFiles,
-    [ValidateSet(250,1000,10000)][int]$VaultSearchFiles,
+    [ValidateSet(100,250,1000,10000,50000)][int]$QuickOpenFiles,
+    [ValidateSet(100,250,1000,10000,50000)][int]$VaultSearchFiles,
     [ValidateSet("exercise","oversized","span-control","span","rtl","desktop","desktop-overflow")][string]$TableFixture,
     [ValidateSet("paired","serial","keyboard")][string]$VaultActivation,
     [switch]$WrappedMarkdown,
@@ -385,6 +386,9 @@ $process = $null
 try {
     $env:LOCALAPPDATA = (New-Item -ItemType Directory (Join-Path $root 'sandbox-profile')).FullName
     $process = Start-Process -FilePath $exe -ArgumentList "`"$($vault.FullName)`"" -PassThru -RedirectStandardOutput (Join-Path $resultDir 'stdout.txt') -RedirectStandardError (Join-Path $resultDir 'stderr.txt')
+    if ($env:NXMD_STRESS_SAMPLE -eq '1') {
+        $collector = Start-Process pwsh -PassThru -NoNewWindow -ArgumentList "-NoProfile -File `"$PSScriptRoot/audit/f4-sample.ps1`" -TargetPid $($process.Id) -Executable `"$exe`" -Csv `"$($resultDir.FullName)/resources.csv`" -Seconds 1200"
+    }
     $deadline = [DateTime]::UtcNow.AddSeconds(45)
     do {
         Start-Sleep -Milliseconds 500
@@ -400,6 +404,7 @@ try {
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
     if ($LocalFragment) { . "$PSScriptRoot/windows-local-fragment.ps1"; return }
+    if ($SystemMix) { . "$PSScriptRoot/diagnostics/windows-mix.ps1"; return }
     if ($LocalLinks) { . "$PSScriptRoot/windows-local-links.ps1"; return }
     if ($VaultSearchFiles) {
         . "$PSScriptRoot/windows-vault-search.ps1"

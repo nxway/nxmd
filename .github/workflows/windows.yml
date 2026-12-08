@@ -1,6 +1,7 @@
 name: Windows release
 on:
   push:
+    branches-ignore: [diagnostics/full-system-torture-test]
   pull_request:
   workflow_dispatch:
 permissions:
