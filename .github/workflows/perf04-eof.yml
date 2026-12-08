@@ -1,0 +1,36 @@
+name: PERF-04 exact package EOF
+on:
+  push:
+    branches: [research/perf04-eof]
+    paths: ['.github/workflows/perf04-eof.yml','scripts/perf04/native*']
+permissions: {contents: read, actions: read}
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [baseline,candidate]
+        fixture: [plain,formatted]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ matrix.version == 'baseline' && '16134982776' || '16171865976' }}
+          run-id: ${{ matrix.version == 'baseline' && '47986520110' || '48067556243' }}
+          github-token: ${{ github.token }}
+          path: pkg
+      - shell: pwsh
+        run: |
+          $bin=(Get-ChildItem pkg -Recurse -Filter nxmd.exe).FullName
+          $sha=if('${{ matrix.version }}' -ceq 'baseline'){'efaa766fbae47b00841156523f7420143d6d9f7f'}else{'87165227fec4bfec7616d21b75007fe9c8a50362'}
+          $hash=if('${{ matrix.version }}' -ceq 'baseline'){'402585a5b00e46afa61d97ddf068dc336c6aab206c974dfa3dd58230a6aeac13'}else{'765e191a2a39f35b19784adbc844bde6556d28a982666d6a3d63374d1decdc6f'}
+          if((Get-FileHash $bin).Hash -ne $hash -or (Get-Content (Join-Path (Split-Path $bin) commit.txt) -Raw).Trim() -cne $sha){throw 'Wrong executable or source stamp'}
+          python scripts/perf04/native_setup.py
+          if($LASTEXITCODE){throw 'Fixture or probe setup failed'}
+          $env:NXMD_EOF_FIXTURE=(Resolve-Path '${{ matrix.fixture }}.md').Path
+          ./scripts/perf04-smoke.ps1 -Executable $bin -ResultDirectory evidence
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'eof-${{ matrix.version }}-${{ matrix.fixture }}', path: evidence}
