@@ -28,3 +28,14 @@ Retirement reports first-to-third byte changes, the median private bytes in the 
 ## Harness checks before a named subject
 
 The historical PERF-01 shipping files reproduced the published nine private peaks, sample counts and median collection gaps, and all three ordinary incremental peaks in this scorer. Feeding the same package to both sides correctly failed both 20 MiB reduction gates and the per-launch formatted peak gate. Control inputs exercised incomplete/reordered action sequences, the 15 s deadline, two-of-three paired flags, equality at the 15 ms boundary and a missing runner. Actionlint validated the workflow and PowerShell 7 parsed the worker scripts and all generated driver copies. Both package records were exercised against live GitHub metadata and the retained hash-identical ZIP for artifact `16171865976`. The local network proxy rejected the Azure Blob redirect with HTTP 403. The first named run will exercise the transport from a hosted Windows runner.
+
+## Tagged Windows allocation lane
+
+The separate `windows-dialog-smoke.yml` dispatch on this validation ref runs two builds in isolated checkouts of the specified commits. Each injects the frozen `a4ae70e6` attribution observer, uses `cargo build --locked --release`, and launches one new diagnostic process per 4 MiB fixture. This lane preserves the native capacity policy from the actual source tree. It captures the complete overlay patch, dependency lock and observer hashes, toolchain, resulting binary hash, external process samples, exact fixture receipts and allocator JSONL. The PERF-02 candidate limit is 145 MiB requested Rust payload for **each** fixture. The baseline is recorded for comparison. The phase-tagged workload includes native edit, exact save, Undo, full clipboard and close. A scored result is written immediately after each fixture and its sibling still runs if that fixture fails.
+
+```sh
+gh workflow run windows-dialog-smoke.yml --repo nxway/nxmd --ref validation/perf-program-native \
+  -f baseline="$baseline_sha" -f candidate="$candidate_sha" -f gates=perf02
+```
+
+A local replay against both historical tagged files reproduced the published 154.399640 and 152.162176 MiB high-water marks and correctly raised both 145 MiB failures when designating that older build as the candidate. A clean extraction of `87165227` accepted the pinned overlay, preserving the original allocator source SHA-256 `8c39421203777a7e576179d6958b1360e965e4afe95e7512b977a5546f2e8040`.
