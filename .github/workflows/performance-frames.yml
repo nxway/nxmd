@@ -1,0 +1,34 @@
+name: Diagnostic painted interaction
+on:
+  push:
+    branches: [diagnostics/performance-initiative]
+    paths: ['.github/workflows/performance-frames.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: {kib: [100,4096]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: disposable-instrumented-package
+          run-id: 48123077335
+          github-token: ${{ github.token }}
+          path: package
+      - shell: pwsh
+        run: |
+          $hash=(Get-FileHash package/nxmd.exe).Hash
+          if ($hash -ne '8906d7e8e10c97cb379889dc3f46f66d5356290e5fa5d7759173a7c0e6170430'){throw 'Wrong diagnostic binary'}
+          $kib=${{ matrix.kib }}
+          $modes=if($kib -eq 100){@('base','exact')}else{@('exact','base')}
+          foreach($mode in $modes){
+            if($mode -ceq 'exact'){$env:NXMD_EXACT_ROW_EXPERIMENT='1'}else{Remove-Item Env:NXMD_EXACT_ROW_EXPERIMENT -ErrorAction SilentlyContinue}
+            ./scripts/windows-smoke.ps1 -Executable package/nxmd.exe -FindKiB $kib -ResultDirectory "evidence/$mode"
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'painted-${{ matrix.kib }}', path: evidence}
