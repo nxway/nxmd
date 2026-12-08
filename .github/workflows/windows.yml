@@ -1,6 +1,8 @@
 name: Windows release
 on:
   push:
+    branches-ignore: [diagnostics/performance-initiative]
+    tags: ['**']
   pull_request:
   workflow_dispatch:
 permissions:

@@ -1,0 +1,65 @@
+name: Isolated performance research
+on:
+  push:
+    branches: [diagnostics/performance-initiative]
+    paths: ['.github/workflows/performance-initiative.yml', 'scripts/initiative/instrument.py', 'scripts/initiative/native.ps1']
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env: {CARGO_BUILD_JOBS: 3}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 87165227fec4bfec7616d21b75007fe9c8a50362, path: subject}
+      - uses: actions/checkout@v4
+        with: {ref: a4ae70e64e192b2a39eb23a4c4251aa82067510c, path: lab}
+      - uses: dtolnay/rust-toolchain@stable
+      - shell: pwsh
+        run: |
+          python scripts/initiative/instrument.py subject lab
+          if($LASTEXITCODE){throw 'Injection failed'}
+          cargo build --locked --release --manifest-path subject/Cargo.toml
+          if($LASTEXITCODE){throw 'Build failed'}
+          New-Item -Type Directory package | Out-Null
+          Copy-Item subject/target/release/nxmd.exe package/
+          git rev-parse HEAD | Set-Content package/commit.txt
+          Get-FileHash package/nxmd.exe | Out-File package/hash.txt
+          rustc -Vv | Out-File package/compiler.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: disposable-instrumented-package, path: package}
+  paired:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: {lane: [1, 2, 3]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: a4ae70e64e192b2a39eb23a4c4251aa82067510c, path: lab}
+      - uses: actions/download-artifact@v4
+        with: {name: disposable-instrumented-package, path: package}
+      - shell: pwsh
+        env: {LANE: '${{ matrix.lane }}'}
+        run: |
+          $env:INIT_LAB=(Resolve-Path lab).Path
+          $env:F4_LC_PACKAGE_SHA=$env:GITHUB_SHA
+          $env:F4_LC_PACKAGE_HASH=(Get-FileHash package/nxmd.exe).Hash
+          $cases=@('100-plain','4096-plain','4096-formatted')
+          if($env:LANE -eq '1'){$cases+=@('256-distinct','256-rtl','256-paragraph')}
+          foreach($case in $cases){
+            $size,$style=$case.Split('-')
+            $modes=if($env:LANE -eq '2'){@('exact','base')}else{@('base','exact')}
+            foreach($mode in $modes){
+              if($mode -ceq 'exact'){$env:NXMD_EXACT_ROW_EXPERIMENT='1'}else{Remove-Item Env:NXMD_EXACT_ROW_EXPERIMENT -ErrorAction SilentlyContinue}
+              $env:F4_EVIDENCE_DIRECTORY="evidence/$mode-$case"
+              pwsh -STA -NoProfile -File scripts/initiative/native.ps1 -KiB $size -Style $style
+              if($LASTEXITCODE){throw "$mode $case failed"}
+            }
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'paired-${{ matrix.lane }}', path: evidence}
