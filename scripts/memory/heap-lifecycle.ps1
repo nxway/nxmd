@@ -37,7 +37,8 @@ try{
  if($Lane -eq 'heap'){
   wpr -profiles *> (Join-Path $results 'wpr-profiles.txt')
   if($xperf){
-   & $xperf -start NxmdHeap -heap -Pid $app.Id -stackwalk HeapAlloc+HeapRealloc -BufferSize 256 -MinBuffers 32 -MaxBuffers 64 -f (Join-Path $results 'allocation.etl') -MaxFile 64 -FileMode Circular *> (Join-Path $results 'xperf-start.txt')
+   & $xperf -help start *> (Join-Path $results 'xperf-start-help.txt')
+   & $xperf -start NxmdHeap -heap -Pids $app.Id -stackwalk HeapAlloc+HeapRealloc -BufferSize 256 -MinBuffers 32 -MaxBuffers 64 -f (Join-Path $results 'allocation.etl') -MaxFile 64 -FileMode Circular *> (Join-Path $results 'xperf-start.txt')
    $traced=$LASTEXITCODE -eq 0;Event 'heap-trace' @{started=$traced;tool=$xperf;exit=$LASTEXITCODE}
   }else{Event 'heap-trace' @{started=$false;why='xperf unavailable'}}
  }
