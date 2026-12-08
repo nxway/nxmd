@@ -35,7 +35,23 @@ try {
         $wideCount=Observe "wide-$cycle"
         if ($wideCount -lt 256) {throw "Could not attribute the 256 watched directories: $wideCount"}
         Switch-Vault $flat
-        Click-Row 0 '00.md'
+        # Session publication can precede the catalog row becoming a mouse target.
+        # Obtain the original row's paint receipt, then send exactly one click.
+        Wait-Until {
+            $point=[NativeSmoke]::ScreenPoint($app.MainWindowHandle,52,119)
+            $bmp=[Drawing.Bitmap]::new(76,16)
+            $g=[Drawing.Graphics]::FromImage($bmp)
+            try {
+                $g.CopyFromScreen($point[0],$point[1]-8,0,0,$bmp.Size)
+                $ink=0
+                for($y=0;$y -lt 16;$y+=2){for($x=0;$x -lt 76;$x+=2){
+                    $c=$bmp.GetPixel($x,$y)
+                    if ($c.R -gt 100 -and $c.G -gt 110 -and $c.B -gt 90){$ink++}
+                }}
+                $ink -ge 8
+            }finally{$g.Dispose();$bmp.Dispose()}
+        } 'flat vault first Explorer row painted'
+        Click-Row 0 '00.md' 
         Copy-All 'owner flat'
         Start-Sleep -Seconds 3
         $after=Observe "flat-$cycle"
