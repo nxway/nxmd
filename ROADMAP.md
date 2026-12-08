@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-08 · Revision 106
+Updated: 2026-12-08 · Revision 107
 
 **Your notes. Your files. Your machine.**
 
@@ -37,6 +37,8 @@ The deferred responsive-table branch contains the historical release-preparation
 ## Targeted GPUI decoration capacity correction
 
 The owner accepted the [allocation investigation and experiments](https://github.com/nxway/nxmd/blob/a4ae70e64e192b2a39eb23a4c4251aa82067510c/docs/memory-ownership-profiling.md) and authorized Stage 1 on `performance/gpui-decoration-capacity` from `eaeba7f25ab5582e90d122bec162a4e568f7a470`. Scope is the initial GPUI decoration-vector capacity, zero on empty lines and one otherwise, with ordinary growth. Use the original shipping fixtures. The 100 KiB plain incremental private peak must be at most 32 MiB, each 4 MiB process at most 260 MiB private, and each 4 MiB instrumented control at most 180 MiB live Rust. Independent engineering acceptance, native checks and successful integration validation govern the owner's conditional integration authorization. Existing F4 conditions and backlog dispositions continue.
+
+**Stage 1 validated, awaiting independent acceptance.** Candidate `87165227fec4bfec7616d21b75007fe9c8a50362` passed the four fixture budgets. The packaged x64 process peaked at 208.8–219.5 MiB for 4 MiB plain and 222.7–234.6 MiB for 4 MiB formatted across three fresh processes each. The 100 KiB control added 9.3–10.9 MiB. Tagged live Rust peaks were 154.4 and 152.2 MiB. The clean Linux suite passed 316 tests. The retained Windows receipts cover native editing, navigation, IME, recovery and dialogs. Rich shaping showed a measurable isolated cost and native edit/select/copy remained comparable. Independent Stage 2 owns the verdict and conditional integration. [Measurements, limitations and replay](docs/gpui-decoration-validation.md) · [Windows build and fixture runs](https://github.com/nxway/nxmd/actions/runs/48067556243) · [Exact-package dialogs](https://github.com/nxway/nxmd/actions/runs/48073503229)
 
 ## Execution order
 
@@ -584,3 +586,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-08 | 102 | Closed S4.5-IA-01 following independent corrective PASS and exact-package native validation. |
 | 2026-12-08 | 103 | Closed S4.5 and Sprint 4 after validating the fast-forward integration, locked suites and exact Windows package. S5 remains planned. |
 | 2026-12-08 | 106 | Recorded the targeted GPUI production correction authorization after diagnostic revisions 104–105 on their dedicated branches. Stage 1 active. |
+| 2026-12-08 | 107 | Submitted the validated GPUI decoration capacity candidate for independent Stage 2. Recorded shipping and tagged memory, rich-text timings, package provenance, locked tests and native validation. |

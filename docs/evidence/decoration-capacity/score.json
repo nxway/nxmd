@@ -1,0 +1,4374 @@
+{
+  "gates": {
+    "4096-plain-1": true,
+    "4096-formatted-1": true,
+    "100-plain-1": true,
+    "4096-plain-2": true,
+    "4096-formatted-2": true,
+    "100-plain-2": true,
+    "4096-plain-3": true,
+    "4096-formatted-3": true,
+    "100-plain-3": true,
+    "live-plain": true,
+    "live-formatted": true
+  },
+  "results": {
+    "package": {
+      "commit": "87165227fec4bfec7616d21b75007fe9c8a50362",
+      "authenticode": "NotSigned",
+      "target": "x86_64-pc-windows-msvc",
+      "version": "0.3.0-alpha",
+      "product": "nxmd",
+      "executable_sha256": "765e191a2a39f35b19784adbc844bde6556d28a982666d6a3d63374d1decdc6f"
+    },
+    "4096-plain-1": {
+      "peak_private": 222081024,
+      "peak_utc": "2026-12-08T13:41:14.3703625Z",
+      "samples": 18036,
+      "median_gap_ms": 16,
+      "largest_gap_ms": 32,
+      "phases": {
+        "neutral": {
+          "reserve": 4432846848,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4622946304,
+          "private_regions": 38055936,
+          "working": 51019776,
+          "private": 41144320,
+          "mapped_commit": 46317568,
+          "phase": "neutral",
+          "pid": 5756
+        },
+        "before-open": {
+          "reserve": 4432846848,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4622946304,
+          "private_regions": 38055936,
+          "working": 51036160,
+          "private": 41144320,
+          "mapped_commit": 46317568,
+          "phase": "before-open",
+          "pid": 5756
+        },
+        "session-open": {
+          "reserve": 4428763136,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4639723520,
+          "private_regions": 58916864,
+          "working": 70504448,
+          "private": 62054400,
+          "mapped_commit": 46317568,
+          "phase": "session-open",
+          "pid": 5756
+        },
+        "open-5": {
+          "reserve": 4477468672,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4772188160,
+          "private_regions": 116314112,
+          "working": 121696256,
+          "private": 119644160,
+          "mapped_commit": 72679424,
+          "phase": "open-5",
+          "pid": 5756
+        },
+        "open-30": {
+          "reserve": 4475432960,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4770091008,
+          "private_regions": 116252672,
+          "working": 121659392,
+          "private": 119582720,
+          "mapped_commit": 72679424,
+          "phase": "open-30",
+          "pid": 5756
+        },
+        "open-120": {
+          "reserve": 4474441728,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4769042432,
+          "private_regions": 116195328,
+          "working": 106299392,
+          "private": 119525376,
+          "mapped_commit": 72679424,
+          "phase": "open-120",
+          "pid": 5756
+        },
+        "home": {
+          "reserve": 4548268032,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4818325504,
+          "private_regions": 91652096,
+          "working": 88752128,
+          "private": 95002624,
+          "mapped_commit": 72679424,
+          "phase": "home",
+          "pid": 5756
+        },
+        "before-edit-1": {
+          "reserve": 4548268032,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4818325504,
+          "private_regions": 91652096,
+          "working": 88752128,
+          "private": 95002624,
+          "mapped_commit": 72679424,
+          "phase": "before-edit-1",
+          "pid": 5756
+        },
+        "sent-edit-1": {
+          "reserve": 4524175360,
+          "image_commit": 105725952,
+          "case": "4096-plain",
+          "virtual": 4818325504,
+          "private_regions": 115744768,
+          "working": 106553344,
+          "private": 119132160,
+          "mapped_commit": 72679424,
+          "phase": "sent-edit-1",
+          "pid": 5756
+        },
+        "saved-1": {
+          "reserve": 4487225344,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4864704512,
+          "private_regions": 198848512,
+          "working": 177864704,
+          "private": 202399744,
+          "mapped_commit": 72679424,
+          "phase": "saved-1",
+          "pid": 5756
+        },
+        "sent-undo-1": {
+          "reserve": 4491730944,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 148205568,
+          "working": 149999616,
+          "private": 151691264,
+          "mapped_commit": 72679424,
+          "phase": "sent-undo-1",
+          "pid": 5756
+        },
+        "undo-durable-1": {
+          "reserve": 4506529792,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4835344384,
+          "private_regions": 150183936,
+          "working": 152219648,
+          "private": 153657344,
+          "mapped_commit": 72679424,
+          "phase": "undo-durable-1",
+          "pid": 5756
+        },
+        "before-edit-2": {
+          "reserve": 4545011712,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 94924800,
+          "working": 100032512,
+          "private": 98308096,
+          "mapped_commit": 72679424,
+          "phase": "before-edit-2",
+          "pid": 5756
+        },
+        "sent-edit-2": {
+          "reserve": 4520292352,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 119644160,
+          "working": 118398976,
+          "private": 123064320,
+          "mapped_commit": 72679424,
+          "phase": "sent-edit-2",
+          "pid": 5756
+        },
+        "saved-2": {
+          "reserve": 4488507392,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 151429120,
+          "working": 146464768,
+          "private": 154894336,
+          "mapped_commit": 72679424,
+          "phase": "saved-2",
+          "pid": 5756
+        },
+        "sent-undo-2": {
+          "reserve": 4492103680,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 147832832,
+          "working": 147935232,
+          "private": 151805952,
+          "mapped_commit": 72679424,
+          "phase": "sent-undo-2",
+          "pid": 5756
+        },
+        "undo-durable-2": {
+          "reserve": 4511477760,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4835344384,
+          "private_regions": 145235968,
+          "working": 144781312,
+          "private": 148692992,
+          "mapped_commit": 72679424,
+          "phase": "undo-durable-2",
+          "pid": 5756
+        },
+        "before-edit-3": {
+          "reserve": 4543959040,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 95977472,
+          "working": 101171200,
+          "private": 99368960,
+          "mapped_commit": 72679424,
+          "phase": "before-edit-3",
+          "pid": 5756
+        },
+        "sent-edit-3": {
+          "reserve": 4513705984,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 126230528,
+          "working": 120889344,
+          "private": 129667072,
+          "mapped_commit": 72679424,
+          "phase": "sent-edit-3",
+          "pid": 5756
+        },
+        "saved-3": {
+          "reserve": 4515495936,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4835344384,
+          "private_regions": 124440576,
+          "working": 127668224,
+          "private": 141520896,
+          "mapped_commit": 72679424,
+          "phase": "saved-3",
+          "pid": 5756
+        },
+        "sent-undo-3": {
+          "reserve": 4472315904,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 167620608,
+          "working": 134877184,
+          "private": 138842112,
+          "mapped_commit": 72679424,
+          "phase": "sent-undo-3",
+          "pid": 5756
+        },
+        "undo-durable-3": {
+          "reserve": 4514619392,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4835344384,
+          "private_regions": 142094336,
+          "working": 145711104,
+          "private": 149745664,
+          "mapped_commit": 72679424,
+          "phase": "undo-durable-3",
+          "pid": 5756
+        },
+        "before-selection": {
+          "reserve": 4543909888,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 96026624,
+          "working": 101961728,
+          "private": 99405824,
+          "mapped_commit": 72679424,
+          "phase": "before-selection",
+          "pid": 5756
+        },
+        "selected": {
+          "reserve": 4529672192,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4847927296,
+          "private_regions": 156401664,
+          "working": 165822464,
+          "private": 193495040,
+          "mapped_commit": 72679424,
+          "phase": "selected",
+          "pid": 5756
+        },
+        "copied": {
+          "reserve": 4497960960,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4818567168,
+          "private_regions": 141975552,
+          "working": 145743872,
+          "private": 145420288,
+          "mapped_commit": 72679424,
+          "phase": "copied",
+          "pid": 5756
+        },
+        "before-close": {
+          "reserve": 4495208448,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4835344384,
+          "private_regions": 161505280,
+          "working": 162652160,
+          "private": 164982784,
+          "mapped_commit": 72679424,
+          "phase": "before-close",
+          "pid": 5756
+        },
+        "closed": {
+          "reserve": 4555059200,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4801789952,
+          "private_regions": 68100096,
+          "working": 76931072,
+          "private": 71405568,
+          "mapped_commit": 72679424,
+          "phase": "closed",
+          "pid": 5756
+        },
+        "closed-5": {
+          "reserve": 4573057024,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4801789952,
+          "private_regions": 50102272,
+          "working": 58814464,
+          "private": 53391360,
+          "mapped_commit": 72679424,
+          "phase": "closed-5",
+          "pid": 5756
+        },
+        "closed-30": {
+          "reserve": 4573057024,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4801789952,
+          "private_regions": 50102272,
+          "working": 56434688,
+          "private": 53391360,
+          "mapped_commit": 72679424,
+          "phase": "closed-30",
+          "pid": 5756
+        },
+        "closed-120": {
+          "reserve": 4572061696,
+          "image_commit": 105951232,
+          "case": "4096-plain",
+          "virtual": 4800741376,
+          "private_regions": 50049024,
+          "working": 35655680,
+          "private": 53334016,
+          "mapped_commit": 72679424,
+          "phase": "closed-120",
+          "pid": 5756
+        },
+        "replaced": {
+          "reserve": 4586545152,
+          "image_commit": 151498752,
+          "case": "4096-plain",
+          "virtual": 4907102208,
+          "private_regions": 47841280,
+          "working": 75538432,
+          "private": 54902784,
+          "mapped_commit": 119447552,
+          "phase": "replaced",
+          "pid": 5756
+        },
+        "replaced-5": {
+          "reserve": 4589043712,
+          "image_commit": 151498752,
+          "case": "4096-plain",
+          "virtual": 4906315776,
+          "private_regions": 46325760,
+          "working": 71905280,
+          "private": 50941952,
+          "mapped_commit": 119447552,
+          "phase": "replaced-5",
+          "pid": 5756
+        }
+      },
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "environment": "runnervmadfh8",
+      "near_checkpoint": {
+        "neutral": {
+          "working": 51019776,
+          "handles": 342,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "before-open": {
+          "working": 51036160,
+          "handles": 344,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "session-open": {
+          "working": 70504448,
+          "handles": 344,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-5": {
+          "working": 121696256,
+          "handles": 349,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-30": {
+          "working": 121659392,
+          "handles": 349,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "open-120": {
+          "working": 106311680,
+          "handles": 345,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "home": {
+          "working": 92975104,
+          "handles": 343,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-edit-1": {
+          "working": 92975104,
+          "handles": 343,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-edit-1": {
+          "working": 116920320,
+          "handles": 343,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-1": {
+          "working": 177864704,
+          "handles": 353,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-undo-1": {
+          "working": 149962752,
+          "handles": 353,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "undo-durable-1": {
+          "working": 152219648,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-edit-2": {
+          "working": 100032512,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-edit-2": {
+          "working": 118398976,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-2": {
+          "working": 176447488,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": -15
+        },
+        "sent-undo-2": {
+          "working": 158351360,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "undo-durable-2": {
+          "working": 147206144,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-edit-3": {
+          "working": 101171200,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-edit-3": {
+          "working": 120889344,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-3": {
+          "working": 140447744,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-undo-3": {
+          "working": 185827328,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": -16
+        },
+        "undo-durable-3": {
+          "working": 149344256,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-selection": {
+          "working": 101961728,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "selected": {
+          "working": 149032960,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "copied": {
+          "working": 145743872,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-close": {
+          "working": 167014400,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "closed": {
+          "working": 76931072,
+          "handles": 356,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "closed-5": {
+          "working": 58814464,
+          "handles": 356,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "closed-30": {
+          "working": 56434688,
+          "handles": 356,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "closed-120": {
+          "working": 35655680,
+          "handles": 350,
+          "threads": 9,
+          "skew_ms": 0
+        },
+        "replaced": {
+          "working": 70524928,
+          "handles": 672,
+          "threads": 19,
+          "skew_ms": -15
+        },
+        "replaced-5": {
+          "working": 72667136,
+          "handles": 592,
+          "threads": 16,
+          "skew_ms": 0
+        }
+      },
+      "interval_private_peaks": {
+        "open_first_five_s": 176013312,
+        "pre_edit": 222081024
+      }
+    },
+    "4096-formatted-1": {
+      "peak_private": 233533440,
+      "peak_utc": "2026-12-08T13:36:58.8235307Z",
+      "samples": 18876,
+      "median_gap_ms": 16,
+      "largest_gap_ms": 47,
+      "phases": {
+        "neutral": {
+          "reserve": 4437217280,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4627128320,
+          "private_regions": 37945344,
+          "working": 51318784,
+          "private": 41033728,
+          "mapped_commit": 46239744,
+          "phase": "neutral",
+          "pid": 1916
+        },
+        "before-open": {
+          "reserve": 4440834048,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4627128320,
+          "private_regions": 34320384,
+          "working": 48558080,
+          "private": 37408768,
+          "mapped_commit": 46247936,
+          "phase": "before-open",
+          "pid": 1916
+        },
+        "session-open": {
+          "reserve": 4439314432,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4660682752,
+          "private_regions": 69394432,
+          "working": 81903616,
+          "private": 72552448,
+          "mapped_commit": 46247936,
+          "phase": "session-open",
+          "pid": 1916
+        },
+        "open-5": {
+          "reserve": 4483657728,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4773126144,
+          "private_regions": 110182400,
+          "working": 119758848,
+          "private": 113496064,
+          "mapped_commit": 73560064,
+          "phase": "open-5",
+          "pid": 1916
+        },
+        "open-30": {
+          "reserve": 4485816320,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4771028992,
+          "private_regions": 105926656,
+          "working": 115466240,
+          "private": 109236224,
+          "mapped_commit": 73560064,
+          "phase": "open-30",
+          "pid": 1916
+        },
+        "open-120": {
+          "reserve": 4484812800,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4769980416,
+          "private_regions": 105881600,
+          "working": 100388864,
+          "private": 109191168,
+          "mapped_commit": 73560064,
+          "phase": "open-120",
+          "pid": 1916
+        },
+        "home": {
+          "reserve": 4508954624,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4785709056,
+          "private_regions": 97468416,
+          "working": 94531584,
+          "private": 100794368,
+          "mapped_commit": 73560064,
+          "phase": "home",
+          "pid": 1916
+        },
+        "before-edit-1": {
+          "reserve": 4508954624,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4785709056,
+          "private_regions": 97468416,
+          "working": 94531584,
+          "private": 100794368,
+          "mapped_commit": 73560064,
+          "phase": "before-edit-1",
+          "pid": 1916
+        },
+        "sent-edit-1": {
+          "reserve": 4489912320,
+          "image_commit": 105725952,
+          "case": "4096-formatted",
+          "virtual": 4785709056,
+          "private_regions": 116510720,
+          "working": 108621824,
+          "private": 119865344,
+          "mapped_commit": 73560064,
+          "phase": "sent-edit-1",
+          "pid": 1916
+        },
+        "saved-1": {
+          "reserve": 4468846592,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4849913856,
+          "private_regions": 201555968,
+          "working": 185413632,
+          "private": 205086720,
+          "mapped_commit": 73560064,
+          "phase": "saved-1",
+          "pid": 1916
+        },
+        "sent-undo-1": {
+          "reserve": 4474859520,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4803776512,
+          "private_regions": 149405696,
+          "working": 155676672,
+          "private": 152838144,
+          "mapped_commit": 73560064,
+          "phase": "sent-undo-1",
+          "pid": 1916
+        },
+        "undo-durable-1": {
+          "reserve": 4480438272,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4834185216,
+          "private_regions": 174235648,
+          "working": 185253888,
+          "private": 205021184,
+          "mapped_commit": 73560064,
+          "phase": "undo-durable-1",
+          "pid": 1916
+        },
+        "before-edit-2": {
+          "reserve": 4520046592,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4804825088,
+          "private_regions": 105267200,
+          "working": 114102272,
+          "private": 108634112,
+          "mapped_commit": 73560064,
+          "phase": "before-edit-2",
+          "pid": 1916
+        },
+        "sent-edit-2": {
+          "reserve": 4509569024,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4804825088,
+          "private_regions": 115744768,
+          "working": 122662912,
+          "private": 124145664,
+          "mapped_commit": 73560064,
+          "phase": "sent-edit-2",
+          "pid": 1916
+        },
+        "saved-2": {
+          "reserve": 4467396608,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4850962432,
+          "private_regions": 187277312,
+          "working": 184541184,
+          "private": 211787776,
+          "mapped_commit": 73560064,
+          "phase": "saved-2",
+          "pid": 1916
+        },
+        "sent-undo-2": {
+          "reserve": 4469805056,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4804825088,
+          "private_regions": 155508736,
+          "working": 158834688,
+          "private": 159035392,
+          "mapped_commit": 73560064,
+          "phase": "sent-undo-2",
+          "pid": 1916
+        },
+        "undo-durable-2": {
+          "reserve": 4482584576,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4822650880,
+          "private_regions": 160555008,
+          "working": 168071168,
+          "private": 164007936,
+          "mapped_commit": 73560064,
+          "phase": "undo-durable-2",
+          "pid": 1916
+        },
+        "before-edit-3": {
+          "reserve": 4524269568,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4805873664,
+          "private_regions": 102092800,
+          "working": 111783936,
+          "private": 105467904,
+          "mapped_commit": 73560064,
+          "phase": "before-edit-3",
+          "pid": 1916
+        },
+        "sent-edit-3": {
+          "reserve": 4505374720,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4805873664,
+          "private_regions": 120987648,
+          "working": 129335296,
+          "private": 129404928,
+          "mapped_commit": 73560064,
+          "phase": "sent-edit-3",
+          "pid": 1916
+        },
+        "saved-3": {
+          "reserve": 4444356608,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4805873664,
+          "private_regions": 182005760,
+          "working": 160886784,
+          "private": 164507648,
+          "mapped_commit": 73560064,
+          "phase": "saved-3",
+          "pid": 1916
+        },
+        "sent-undo-3": {
+          "reserve": 4469493760,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4805873664,
+          "private_regions": 156868608,
+          "working": 163393536,
+          "private": 160309248,
+          "mapped_commit": 73560064,
+          "phase": "sent-undo-3",
+          "pid": 1916
+        },
+        "undo-durable-3": {
+          "reserve": 4485804032,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4835233792,
+          "private_regions": 186695680,
+          "working": 178307072,
+          "private": 195457024,
+          "mapped_commit": 73560064,
+          "phase": "undo-durable-3",
+          "pid": 1916
+        },
+        "before-selection": {
+          "reserve": 4523327488,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4805873664,
+          "private_regions": 103034880,
+          "working": 112484352,
+          "private": 106418176,
+          "mapped_commit": 73560064,
+          "phase": "before-selection",
+          "pid": 1916
+        },
+        "selected": {
+          "reserve": 4495880192,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4805873664,
+          "private_regions": 130482176,
+          "working": 135430144,
+          "private": 133881856,
+          "mapped_commit": 73560064,
+          "phase": "selected",
+          "pid": 1916
+        },
+        "copied": {
+          "reserve": 4468060160,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4822650880,
+          "private_regions": 175079424,
+          "working": 177053696,
+          "private": 178532352,
+          "mapped_commit": 73560064,
+          "phase": "copied",
+          "pid": 1916
+        },
+        "before-close": {
+          "reserve": 4433776640,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4852011008,
+          "private_regions": 238723072,
+          "working": 225038336,
+          "private": 233893888,
+          "mapped_commit": 73560064,
+          "phase": "before-close",
+          "pid": 1916
+        },
+        "closed": {
+          "reserve": 4542935040,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4822650880,
+          "private_regions": 100204544,
+          "working": 111996928,
+          "private": 103530496,
+          "mapped_commit": 73560064,
+          "phase": "closed",
+          "pid": 1916
+        },
+        "closed-5": {
+          "reserve": 4591308800,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4822650880,
+          "private_regions": 51830784,
+          "working": 62590976,
+          "private": 55107584,
+          "mapped_commit": 73560064,
+          "phase": "closed-5",
+          "pid": 1916
+        },
+        "closed-30": {
+          "reserve": 4591308800,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4822650880,
+          "private_regions": 51830784,
+          "working": 56922112,
+          "private": 55107584,
+          "mapped_commit": 73560064,
+          "phase": "closed-30",
+          "pid": 1916
+        },
+        "closed-120": {
+          "reserve": 4587286528,
+          "image_commit": 105951232,
+          "case": "4096-formatted",
+          "virtual": 4818456576,
+          "private_regions": 51658752,
+          "working": 36130816,
+          "private": 54931456,
+          "mapped_commit": 73560064,
+          "phase": "closed-120",
+          "pid": 1916
+        },
+        "replaced": {
+          "reserve": 4596551680,
+          "image_commit": 151498752,
+          "case": "4096-formatted",
+          "virtual": 4927840256,
+          "private_regions": 56774656,
+          "working": 84525056,
+          "private": 63397888,
+          "mapped_commit": 121442304,
+          "phase": "replaced",
+          "pid": 1916
+        },
+        "replaced-5": {
+          "reserve": 4607094784,
+          "image_commit": 151498752,
+          "case": "4096-formatted",
+          "virtual": 4927184896,
+          "private_regions": 47149056,
+          "working": 73175040,
+          "private": 51761152,
+          "mapped_commit": 121442304,
+          "phase": "replaced-5",
+          "pid": 1916
+        }
+      },
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "environment": "runnervmadfh8",
+      "near_checkpoint": {
+        "neutral": {
+          "working": 51318784,
+          "handles": 347,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "before-open": {
+          "working": 48558080,
+          "handles": 349,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "session-open": {
+          "working": 81903616,
+          "handles": 349,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-5": {
+          "working": 119758848,
+          "handles": 355,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-30": {
+          "working": 115466240,
+          "handles": 355,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "open-120": {
+          "working": 100388864,
+          "handles": 350,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "home": {
+          "working": 94531584,
+          "handles": 348,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-edit-1": {
+          "working": 94531584,
+          "handles": 348,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-edit-1": {
+          "working": 108621824,
+          "handles": 348,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-1": {
+          "working": 190873600,
+          "handles": 356,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-undo-1": {
+          "working": 155676672,
+          "handles": 356,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "undo-durable-1": {
+          "working": 196853760,
+          "handles": 356,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "before-edit-2": {
+          "working": 114102272,
+          "handles": 358,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "sent-edit-2": {
+          "working": 119209984,
+          "handles": 358,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "saved-2": {
+          "working": 171003904,
+          "handles": 358,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "sent-undo-2": {
+          "working": 158834688,
+          "handles": 358,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "undo-durable-2": {
+          "working": 154882048,
+          "handles": 358,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "before-edit-3": {
+          "working": 111783936,
+          "handles": 358,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "sent-edit-3": {
+          "working": 135077888,
+          "handles": 358,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "saved-3": {
+          "working": 202772480,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": -16
+        },
+        "sent-undo-3": {
+          "working": 188231680,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "undo-durable-3": {
+          "working": 191262720,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "before-selection": {
+          "working": 112664576,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": 15
+        },
+        "selected": {
+          "working": 135430144,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "copied": {
+          "working": 177053696,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "before-close": {
+          "working": 189562880,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": -15
+        },
+        "closed": {
+          "working": 111996928,
+          "handles": 363,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "closed-5": {
+          "working": 62590976,
+          "handles": 363,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "closed-30": {
+          "working": 56922112,
+          "handles": 363,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "closed-120": {
+          "working": 36134912,
+          "handles": 354,
+          "threads": 9,
+          "skew_ms": 0
+        },
+        "replaced": {
+          "working": 81039360,
+          "handles": 696,
+          "threads": 21,
+          "skew_ms": 0
+        },
+        "replaced-5": {
+          "working": 73986048,
+          "handles": 689,
+          "threads": 19,
+          "skew_ms": 0
+        }
+      },
+      "interval_private_peaks": {
+        "open_first_five_s": 164077568,
+        "pre_edit": 210411520
+      }
+    },
+    "100-plain-1": {
+      "peak_private": 51920896,
+      "peak_utc": "2026-12-08T13:43:45.1541951Z",
+      "samples": 509,
+      "median_gap_ms": 16.0,
+      "largest_gap_ms": 32,
+      "phases": {
+        "warm": {
+          "virtual": 4622946304,
+          "working": 50888704,
+          "reserve": 4432977920,
+          "private": 41009152,
+          "image_commit": 105725952,
+          "case": "100-plain",
+          "mapped_commit": 46317568,
+          "phase": "warm",
+          "private_regions": 37924864
+        },
+        "accepted-open": {
+          "virtual": 4622946304,
+          "working": 51249152,
+          "reserve": 4432621568,
+          "private": 41369600,
+          "image_commit": 105725952,
+          "case": "100-plain",
+          "mapped_commit": 46317568,
+          "phase": "accepted-open",
+          "private_regions": 38281216
+        },
+        "open-5": {
+          "virtual": 4650553344,
+          "working": 52699136,
+          "reserve": 4429193216,
+          "private": 46112768,
+          "image_commit": 105725952,
+          "case": "100-plain",
+          "mapped_commit": 72679424,
+          "phase": "open-5",
+          "private_regions": 42954752
+        },
+        "closed": {
+          "virtual": 4650553344,
+          "working": 51396608,
+          "reserve": 4430589952,
+          "private": 44716032,
+          "image_commit": 105725952,
+          "case": "100-plain",
+          "mapped_commit": 72679424,
+          "phase": "closed",
+          "private_regions": 41558016
+        }
+      },
+      "fixture": {
+        "kib": 100,
+        "style": "plain",
+        "bytes": 102400,
+        "lines": 4179,
+        "scalars": 96832,
+        "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+      },
+      "increment": 10911744
+    },
+    "4096-plain-2": {
+      "peak_private": 230187008,
+      "peak_utc": "2026-12-08T13:36:57.2940418Z",
+      "samples": 18946,
+      "median_gap_ms": 16,
+      "largest_gap_ms": 47,
+      "phases": {
+        "neutral": {
+          "phase": "neutral",
+          "pid": 9960,
+          "private": 37425152,
+          "working": 48549888,
+          "private_regions": 34340864,
+          "image_commit": 105725952,
+          "virtual": 4628176896,
+          "mapped_commit": 46223360,
+          "reserve": 4441886720,
+          "case": "4096-plain"
+        },
+        "before-open": {
+          "phase": "before-open",
+          "pid": 9960,
+          "private": 37416960,
+          "working": 48541696,
+          "private_regions": 34332672,
+          "image_commit": 105725952,
+          "virtual": 4628176896,
+          "mapped_commit": 46231552,
+          "reserve": 4441886720,
+          "case": "4096-plain"
+        },
+        "session-open": {
+          "phase": "session-open",
+          "pid": 9960,
+          "private": 68878336,
+          "working": 74428416,
+          "private_regions": 65695744,
+          "image_commit": 105725952,
+          "virtual": 4675641344,
+          "mapped_commit": 60141568,
+          "reserve": 4444078080,
+          "case": "4096-plain"
+        },
+        "open-5": {
+          "phase": "open-5",
+          "pid": 9960,
+          "private": 120459264,
+          "working": 122507264,
+          "private_regions": 117133312,
+          "image_commit": 105725952,
+          "virtual": 4773224448,
+          "mapped_commit": 72597504,
+          "reserve": 4477767680,
+          "case": "4096-plain"
+        },
+        "open-30": {
+          "phase": "open-30",
+          "pid": 9960,
+          "private": 120393728,
+          "working": 122408960,
+          "private_regions": 117071872,
+          "image_commit": 105725952,
+          "virtual": 4771127296,
+          "mapped_commit": 72597504,
+          "reserve": 4475731968,
+          "case": "4096-plain"
+        },
+        "open-120": {
+          "phase": "open-120",
+          "pid": 9960,
+          "private": 120340480,
+          "working": 113504256,
+          "private_regions": 117022720,
+          "image_commit": 105725952,
+          "virtual": 4770078720,
+          "mapped_commit": 72597504,
+          "reserve": 4474732544,
+          "case": "4096-plain"
+        },
+        "home": {
+          "phase": "home",
+          "pid": 9960,
+          "private": 95780864,
+          "working": 91652096,
+          "private_regions": 92438528,
+          "image_commit": 105725952,
+          "virtual": 4819361792,
+          "mapped_commit": 72597504,
+          "reserve": 4548599808,
+          "case": "4096-plain"
+        },
+        "before-edit-1": {
+          "phase": "before-edit-1",
+          "pid": 9960,
+          "private": 95780864,
+          "working": 91652096,
+          "private_regions": 92438528,
+          "image_commit": 105725952,
+          "virtual": 4819361792,
+          "mapped_commit": 72597504,
+          "reserve": 4548599808,
+          "case": "4096-plain"
+        },
+        "sent-edit-1": {
+          "phase": "sent-edit-1",
+          "pid": 9960,
+          "private": 110510080,
+          "working": 101531648,
+          "private_regions": 105025536,
+          "image_commit": 105725952,
+          "virtual": 4819361792,
+          "mapped_commit": 72597504,
+          "reserve": 4536012800,
+          "case": "4096-plain"
+        },
+        "saved-1": {
+          "phase": "saved-1",
+          "pid": 9960,
+          "private": 158101504,
+          "working": 143474688,
+          "private_regions": 150437888,
+          "image_commit": 105951232,
+          "virtual": 4836380672,
+          "mapped_commit": 72597504,
+          "reserve": 4507394048,
+          "case": "4096-plain"
+        },
+        "sent-undo-1": {
+          "phase": "sent-undo-1",
+          "pid": 9960,
+          "private": 205901824,
+          "working": 178798592,
+          "private_regions": 202342400,
+          "image_commit": 105951232,
+          "virtual": 4865740800,
+          "mapped_commit": 72597504,
+          "reserve": 4484849664,
+          "case": "4096-plain"
+        },
+        "undo-durable-1": {
+          "phase": "undo-durable-1",
+          "pid": 9960,
+          "private": 149590016,
+          "working": 149344256,
+          "private_regions": 146141184,
+          "image_commit": 105951232,
+          "virtual": 4836380672,
+          "mapped_commit": 72597504,
+          "reserve": 4511690752,
+          "case": "4096-plain"
+        },
+        "before-edit-2": {
+          "phase": "before-edit-2",
+          "pid": 9960,
+          "private": 101945344,
+          "working": 104259584,
+          "private_regions": 98566144,
+          "image_commit": 105951232,
+          "virtual": 4819603456,
+          "mapped_commit": 72597504,
+          "reserve": 4542488576,
+          "case": "4096-plain"
+        },
+        "sent-edit-2": {
+          "phase": "sent-edit-2",
+          "pid": 9960,
+          "private": 124407808,
+          "working": 118378496,
+          "private_regions": 120995840,
+          "image_commit": 105951232,
+          "virtual": 4819603456,
+          "mapped_commit": 72597504,
+          "reserve": 4520058880,
+          "case": "4096-plain"
+        },
+        "saved-2": {
+          "phase": "saved-2",
+          "pid": 9960,
+          "private": 207716352,
+          "working": 183607296,
+          "private_regions": 204165120,
+          "image_commit": 105951232,
+          "virtual": 4865740800,
+          "mapped_commit": 72597504,
+          "reserve": 4483026944,
+          "case": "4096-plain"
+        },
+        "sent-undo-2": {
+          "phase": "sent-undo-2",
+          "pid": 9960,
+          "private": 140591104,
+          "working": 139206656,
+          "private_regions": 137166848,
+          "image_commit": 105951232,
+          "virtual": 4819603456,
+          "mapped_commit": 72597504,
+          "reserve": 4503887872,
+          "case": "4096-plain"
+        },
+        "undo-durable-2": {
+          "phase": "undo-durable-2",
+          "pid": 9960,
+          "private": 153145344,
+          "working": 146489344,
+          "private_regions": 149688320,
+          "image_commit": 105951232,
+          "virtual": 4836380672,
+          "mapped_commit": 72597504,
+          "reserve": 4508143616,
+          "case": "4096-plain"
+        },
+        "before-edit-3": {
+          "phase": "before-edit-3",
+          "pid": 9960,
+          "private": 101056512,
+          "working": 105619456,
+          "private_regions": 97673216,
+          "image_commit": 105951232,
+          "virtual": 4819603456,
+          "mapped_commit": 72597504,
+          "reserve": 4543381504,
+          "case": "4096-plain"
+        },
+        "sent-edit-3": {
+          "phase": "sent-edit-3",
+          "pid": 9960,
+          "private": 123465728,
+          "working": 121704448,
+          "private_regions": 120049664,
+          "image_commit": 105951232,
+          "virtual": 4819603456,
+          "mapped_commit": 72597504,
+          "reserve": 4521005056,
+          "case": "4096-plain"
+        },
+        "saved-3": {
+          "phase": "saved-3",
+          "pid": 9960,
+          "private": 156942336,
+          "working": 142848000,
+          "private_regions": 187162624,
+          "image_commit": 105951232,
+          "virtual": 4865740800,
+          "mapped_commit": 72597504,
+          "reserve": 4500029440,
+          "case": "4096-plain"
+        },
+        "sent-undo-3": {
+          "phase": "sent-undo-3",
+          "pid": 9960,
+          "private": 144076800,
+          "working": 142741504,
+          "private_regions": 140632064,
+          "image_commit": 105951232,
+          "virtual": 4819603456,
+          "mapped_commit": 72597504,
+          "reserve": 4500422656,
+          "case": "4096-plain"
+        },
+        "undo-durable-3": {
+          "phase": "undo-durable-3",
+          "pid": 9960,
+          "private": 207204352,
+          "working": 189087744,
+          "private_regions": 203657216,
+          "image_commit": 105951232,
+          "virtual": 4848963584,
+          "mapped_commit": 72597504,
+          "reserve": 4466757632,
+          "case": "4096-plain"
+        },
+        "before-selection": {
+          "phase": "before-selection",
+          "pid": 9960,
+          "private": 100134912,
+          "working": 105721856,
+          "private_regions": 96755712,
+          "image_commit": 105951232,
+          "virtual": 4819603456,
+          "mapped_commit": 72597504,
+          "reserve": 4544299008,
+          "case": "4096-plain"
+        },
+        "selected": {
+          "phase": "selected",
+          "pid": 9960,
+          "private": 186544128,
+          "working": 162631680,
+          "private_regions": 191414272,
+          "image_commit": 105951232,
+          "virtual": 4848963584,
+          "mapped_commit": 72597504,
+          "reserve": 4479000576,
+          "case": "4096-plain"
+        },
+        "copied": {
+          "phase": "copied",
+          "pid": 9960,
+          "private": 161755136,
+          "working": 161705984,
+          "private_regions": 158294016,
+          "image_commit": 105951232,
+          "virtual": 4819603456,
+          "mapped_commit": 72597504,
+          "reserve": 4482760704,
+          "case": "4096-plain"
+        },
+        "before-close": {
+          "phase": "before-close",
+          "pid": 9960,
+          "private": 217366528,
+          "working": 197971968,
+          "private_regions": 213803008,
+          "image_commit": 105951232,
+          "virtual": 4848963584,
+          "mapped_commit": 72597504,
+          "reserve": 4456611840,
+          "case": "4096-plain"
+        },
+        "closed": {
+          "phase": "closed",
+          "pid": 9960,
+          "private": 78573568,
+          "working": 85630976,
+          "private_regions": 75255808,
+          "image_commit": 105951232,
+          "virtual": 4802826240,
+          "mapped_commit": 72597504,
+          "reserve": 4549021696,
+          "case": "4096-plain"
+        },
+        "closed-5": {
+          "phase": "closed-5",
+          "pid": 9960,
+          "private": 53334016,
+          "working": 59793408,
+          "private_regions": 50057216,
+          "image_commit": 105951232,
+          "virtual": 4802826240,
+          "mapped_commit": 72597504,
+          "reserve": 4574220288,
+          "case": "4096-plain"
+        },
+        "closed-30": {
+          "phase": "closed-30",
+          "pid": 9960,
+          "private": 53334016,
+          "working": 55717888,
+          "private_regions": 50057216,
+          "image_commit": 105951232,
+          "virtual": 4802826240,
+          "mapped_commit": 72597504,
+          "reserve": 4574220288,
+          "case": "4096-plain"
+        },
+        "closed-120": {
+          "phase": "closed-120",
+          "pid": 9960,
+          "private": 53198848,
+          "working": 33906688,
+          "private_regions": 49922048,
+          "image_commit": 105951232,
+          "virtual": 4799680512,
+          "mapped_commit": 72597504,
+          "reserve": 4571209728,
+          "case": "4096-plain"
+        },
+        "replaced": {
+          "phase": "replaced",
+          "pid": 9960,
+          "private": 51470336,
+          "working": 70905856,
+          "private_regions": 46882816,
+          "image_commit": 151498752,
+          "virtual": 4908474368,
+          "mapped_commit": 120475648,
+          "reserve": 4589617152,
+          "case": "4096-plain"
+        },
+        "replaced-5": {
+          "phase": "replaced-5",
+          "pid": 9960,
+          "private": 50872320,
+          "working": 71921664,
+          "private_regions": 46288896,
+          "image_commit": 151498752,
+          "virtual": 4909457408,
+          "mapped_commit": 120475648,
+          "reserve": 4591194112,
+          "case": "4096-plain"
+        }
+      },
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "environment": "runnervmadfh8",
+      "near_checkpoint": {
+        "neutral": {
+          "working": 48549888,
+          "handles": 347,
+          "threads": 15,
+          "skew_ms": 0
+        },
+        "before-open": {
+          "working": 48541696,
+          "handles": 349,
+          "threads": 15,
+          "skew_ms": 0
+        },
+        "session-open": {
+          "working": 74334208,
+          "handles": 349,
+          "threads": 15,
+          "skew_ms": -15
+        },
+        "open-5": {
+          "working": 122507264,
+          "handles": 353,
+          "threads": 15,
+          "skew_ms": 0
+        },
+        "open-30": {
+          "working": 122408960,
+          "handles": 353,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "open-120": {
+          "working": 113913856,
+          "handles": 348,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "home": {
+          "working": 91652096,
+          "handles": 346,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "before-edit-1": {
+          "working": 91652096,
+          "handles": 346,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-edit-1": {
+          "working": 108617728,
+          "handles": 348,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "saved-1": {
+          "working": 127299584,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-undo-1": {
+          "working": 174407680,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "undo-durable-1": {
+          "working": 149344256,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "before-edit-2": {
+          "working": 104259584,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-edit-2": {
+          "working": 118378496,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "saved-2": {
+          "working": 176590848,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-undo-2": {
+          "working": 139206656,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "undo-durable-2": {
+          "working": 146489344,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "before-edit-3": {
+          "working": 114659328,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-edit-3": {
+          "working": 121704448,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "saved-3": {
+          "working": 161161216,
+          "handles": 354,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-undo-3": {
+          "working": 144453632,
+          "handles": 356,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "undo-durable-3": {
+          "working": 193282048,
+          "handles": 356,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "before-selection": {
+          "working": 105721856,
+          "handles": 356,
+          "threads": 11,
+          "skew_ms": -16
+        },
+        "selected": {
+          "working": 162631680,
+          "handles": 356,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "copied": {
+          "working": 161710080,
+          "handles": 356,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "before-close": {
+          "working": 197971968,
+          "handles": 356,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "closed": {
+          "working": 85630976,
+          "handles": 357,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "closed-5": {
+          "working": 59793408,
+          "handles": 357,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "closed-30": {
+          "working": 55717888,
+          "handles": 357,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "closed-120": {
+          "working": 33906688,
+          "handles": 350,
+          "threads": 8,
+          "skew_ms": 0
+        },
+        "replaced": {
+          "working": 70041600,
+          "handles": 695,
+          "threads": 21,
+          "skew_ms": 0
+        },
+        "replaced-5": {
+          "working": 71921664,
+          "handles": 695,
+          "threads": 21,
+          "skew_ms": 0
+        }
+      },
+      "interval_private_peaks": {
+        "open_first_five_s": 186343424,
+        "pre_edit": 230187008
+      }
+    },
+    "4096-formatted-2": {
+      "peak_private": 236605440,
+      "peak_utc": "2026-12-08T13:41:30.8306036Z",
+      "samples": 16374,
+      "median_gap_ms": 16,
+      "largest_gap_ms": 47,
+      "phases": {
+        "neutral": {
+          "phase": "neutral",
+          "pid": 8060,
+          "private": 40796160,
+          "working": 50614272,
+          "private_regions": 37724160,
+          "image_commit": 105725952,
+          "virtual": 4622946304,
+          "mapped_commit": 46301184,
+          "reserve": 4433195008,
+          "case": "4096-formatted"
+        },
+        "before-open": {
+          "phase": "before-open",
+          "pid": 8060,
+          "private": 40796160,
+          "working": 50630656,
+          "private_regions": 37724160,
+          "image_commit": 105725952,
+          "virtual": 4622946304,
+          "mapped_commit": 46301184,
+          "reserve": 4433195008,
+          "case": "4096-formatted"
+        },
+        "session-open": {
+          "phase": "session-open",
+          "pid": 8060,
+          "private": 64806912,
+          "working": 74326016,
+          "private_regions": 61681664,
+          "image_commit": 105725952,
+          "virtual": 4639723520,
+          "mapped_commit": 46301184,
+          "reserve": 4426014720,
+          "case": "4096-formatted"
+        },
+        "open-5": {
+          "phase": "open-5",
+          "pid": 8060,
+          "private": 108494848,
+          "working": 112640000,
+          "private_regions": 105193472,
+          "image_commit": 105725952,
+          "virtual": 4773138432,
+          "mapped_commit": 73613312,
+          "reserve": 4488605696,
+          "case": "4096-formatted"
+        },
+        "open-30": {
+          "phase": "open-30",
+          "pid": 8060,
+          "private": 108433408,
+          "working": 112541696,
+          "private_regions": 105132032,
+          "image_commit": 105725952,
+          "virtual": 4771041280,
+          "mapped_commit": 73613312,
+          "reserve": 4486569984,
+          "case": "4096-formatted"
+        },
+        "open-120": {
+          "phase": "open-120",
+          "pid": 8060,
+          "private": 112590848,
+          "working": 101441536,
+          "private_regions": 109281280,
+          "image_commit": 105725952,
+          "virtual": 4769992704,
+          "mapped_commit": 73613312,
+          "reserve": 4481372160,
+          "case": "4096-formatted"
+        },
+        "home": {
+          "phase": "home",
+          "pid": 8060,
+          "private": 99856384,
+          "working": 94560256,
+          "private_regions": 96534528,
+          "image_commit": 105725952,
+          "virtual": 4802498560,
+          "mapped_commit": 73613312,
+          "reserve": 4526624768,
+          "case": "4096-formatted"
+        },
+        "before-edit-1": {
+          "phase": "before-edit-1",
+          "pid": 8060,
+          "private": 99856384,
+          "working": 94560256,
+          "private_regions": 96534528,
+          "image_commit": 105725952,
+          "virtual": 4802498560,
+          "mapped_commit": 73613312,
+          "reserve": 4526624768,
+          "case": "4096-formatted"
+        },
+        "sent-edit-1": {
+          "phase": "sent-edit-1",
+          "pid": 8060,
+          "private": 119861248,
+          "working": 107012096,
+          "private_regions": 116506624,
+          "image_commit": 105725952,
+          "virtual": 4802498560,
+          "mapped_commit": 73613312,
+          "reserve": 4506652672,
+          "case": "4096-formatted"
+        },
+        "saved-1": {
+          "phase": "saved-1",
+          "pid": 8060,
+          "private": 168648704,
+          "working": 157900800,
+          "private_regions": 165199872,
+          "image_commit": 105951232,
+          "virtual": 4820566016,
+          "mapped_commit": 73613312,
+          "reserve": 4475801600,
+          "case": "4096-formatted"
+        },
+        "sent-undo-1": {
+          "phase": "sent-undo-1",
+          "pid": 8060,
+          "private": 163508224,
+          "working": 159670272,
+          "private_regions": 158507008,
+          "image_commit": 105951232,
+          "virtual": 4803788800,
+          "mapped_commit": 73613312,
+          "reserve": 4465717248,
+          "case": "4096-formatted"
+        },
+        "undo-durable-1": {
+          "phase": "undo-durable-1",
+          "pid": 8060,
+          "private": 209911808,
+          "working": 194637824,
+          "private_regions": 206385152,
+          "image_commit": 105951232,
+          "virtual": 4834197504,
+          "mapped_commit": 73613312,
+          "reserve": 4448247808,
+          "case": "4096-formatted"
+        },
+        "before-edit-2": {
+          "phase": "before-edit-2",
+          "pid": 8060,
+          "private": 103383040,
+          "working": 108236800,
+          "private_regions": 100032512,
+          "image_commit": 105951232,
+          "virtual": 4804837376,
+          "mapped_commit": 73613312,
+          "reserve": 4525240320,
+          "case": "4096-formatted"
+        },
+        "sent-edit-2": {
+          "phase": "sent-edit-2",
+          "pid": 8060,
+          "private": 123359232,
+          "working": 123269120,
+          "private_regions": 118890496,
+          "image_commit": 105951232,
+          "virtual": 4804837376,
+          "mapped_commit": 73613312,
+          "reserve": 4506382336,
+          "case": "4096-formatted"
+        },
+        "saved-2": {
+          "phase": "saved-2",
+          "pid": 8060,
+          "private": 225157120,
+          "working": 203153408,
+          "private_regions": 219262976,
+          "image_commit": 105951232,
+          "virtual": 4850974720,
+          "mapped_commit": 73613312,
+          "reserve": 4452147200,
+          "case": "4096-formatted"
+        },
+        "sent-undo-2": {
+          "phase": "sent-undo-2",
+          "pid": 8060,
+          "private": 165797888,
+          "working": 163741696,
+          "private_regions": 162295808,
+          "image_commit": 105951232,
+          "virtual": 4804837376,
+          "mapped_commit": 73613312,
+          "reserve": 4462977024,
+          "case": "4096-formatted"
+        },
+        "undo-durable-2": {
+          "phase": "undo-durable-2",
+          "pid": 8060,
+          "private": 213864448,
+          "working": 199663616,
+          "private_regions": 210333696,
+          "image_commit": 105951232,
+          "virtual": 4834197504,
+          "mapped_commit": 73613312,
+          "reserve": 4444299264,
+          "case": "4096-formatted"
+        },
+        "before-edit-3": {
+          "phase": "before-edit-3",
+          "pid": 8060,
+          "private": 108707840,
+          "working": 111661056,
+          "private_regions": 105345024,
+          "image_commit": 105951232,
+          "virtual": 4804837376,
+          "mapped_commit": 73613312,
+          "reserve": 4519927808,
+          "case": "4096-formatted"
+        },
+        "sent-edit-3": {
+          "phase": "sent-edit-3",
+          "pid": 8060,
+          "private": 121458688,
+          "working": 120102912,
+          "private_regions": 115810304,
+          "image_commit": 105951232,
+          "virtual": 4804837376,
+          "mapped_commit": 73613312,
+          "reserve": 4509462528,
+          "case": "4096-formatted"
+        },
+        "saved-3": {
+          "phase": "saved-3",
+          "pid": 8060,
+          "private": 213876736,
+          "working": 195420160,
+          "private_regions": 210341888,
+          "image_commit": 105951232,
+          "virtual": 4850974720,
+          "mapped_commit": 73613312,
+          "reserve": 4461068288,
+          "case": "4096-formatted"
+        },
+        "sent-undo-3": {
+          "phase": "sent-undo-3",
+          "pid": 8060,
+          "private": 122986496,
+          "working": 123793408,
+          "private_regions": 119582720,
+          "image_commit": 105951232,
+          "virtual": 4804837376,
+          "mapped_commit": 73613312,
+          "reserve": 4505690112,
+          "case": "4096-formatted"
+        },
+        "undo-durable-3": {
+          "phase": "undo-durable-3",
+          "pid": 8060,
+          "private": 191913984,
+          "working": 166699008,
+          "private_regions": 188411904,
+          "image_commit": 105951232,
+          "virtual": 4834197504,
+          "mapped_commit": 73613312,
+          "reserve": 4466221056,
+          "case": "4096-formatted"
+        },
+        "before-selection": {
+          "phase": "before-selection",
+          "pid": 8060,
+          "private": 150716416,
+          "working": 139886592,
+          "private_regions": 101163008,
+          "image_commit": 105951232,
+          "virtual": 4804837376,
+          "mapped_commit": 73613312,
+          "reserve": 4524109824,
+          "case": "4096-formatted"
+        },
+        "selected": {
+          "phase": "selected",
+          "pid": 8060,
+          "private": 131715072,
+          "working": 125157376,
+          "private_regions": 128339968,
+          "image_commit": 105951232,
+          "virtual": 4804837376,
+          "mapped_commit": 73613312,
+          "reserve": 4496932864,
+          "case": "4096-formatted"
+        },
+        "copied": {
+          "phase": "copied",
+          "pid": 8060,
+          "private": 179273728,
+          "working": 174632960,
+          "private_regions": 175828992,
+          "image_commit": 105951232,
+          "virtual": 4821614592,
+          "mapped_commit": 73613312,
+          "reserve": 4466221056,
+          "case": "4096-formatted"
+        },
+        "before-close": {
+          "phase": "before-close",
+          "pid": 8060,
+          "private": 229847040,
+          "working": 210665472,
+          "private_regions": 226304000,
+          "image_commit": 105951232,
+          "virtual": 4850974720,
+          "mapped_commit": 73613312,
+          "reserve": 4445106176,
+          "case": "4096-formatted"
+        },
+        "closed": {
+          "phase": "closed",
+          "pid": 8060,
+          "private": 103141376,
+          "working": 102739968,
+          "private_regions": 99819520,
+          "image_commit": 105951232,
+          "virtual": 4821614592,
+          "mapped_commit": 73613312,
+          "reserve": 4542230528,
+          "case": "4096-formatted"
+        },
+        "closed-5": {
+          "phase": "closed-5",
+          "pid": 8060,
+          "private": 53501952,
+          "working": 56238080,
+          "private_regions": 50237440,
+          "image_commit": 105951232,
+          "virtual": 4821614592,
+          "mapped_commit": 73613312,
+          "reserve": 4591812608,
+          "case": "4096-formatted"
+        },
+        "closed-30": {
+          "phase": "closed-30",
+          "pid": 8060,
+          "private": 53506048,
+          "working": 53551104,
+          "private_regions": 50241536,
+          "image_commit": 105951232,
+          "virtual": 4821614592,
+          "mapped_commit": 73613312,
+          "reserve": 4591808512,
+          "case": "4096-formatted"
+        },
+        "closed-120": {
+          "phase": "closed-120",
+          "pid": 8060,
+          "private": 53313536,
+          "working": 35389440,
+          "private_regions": 50053120,
+          "image_commit": 105951232,
+          "virtual": 4817420288,
+          "mapped_commit": 73613312,
+          "reserve": 4587802624,
+          "case": "4096-formatted"
+        },
+        "replaced": {
+          "phase": "replaced",
+          "pid": 8060,
+          "private": 52207616,
+          "working": 72708096,
+          "private_regions": 47636480,
+          "image_commit": 151498752,
+          "virtual": 4925091840,
+          "mapped_commit": 120381440,
+          "reserve": 4605575168,
+          "case": "4096-formatted"
+        },
+        "replaced-5": {
+          "phase": "replaced-5",
+          "pid": 8060,
+          "private": 50864128,
+          "working": 71335936,
+          "private_regions": 46297088,
+          "image_commit": 151498752,
+          "virtual": 4925091840,
+          "mapped_commit": 120381440,
+          "reserve": 4606914560,
+          "case": "4096-formatted"
+        }
+      },
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "environment": "runnervmadfh8",
+      "near_checkpoint": {
+        "neutral": {
+          "working": 50614272,
+          "handles": 342,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "before-open": {
+          "working": 70004736,
+          "handles": 346,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "session-open": {
+          "working": 73359360,
+          "handles": 346,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-5": {
+          "working": 112640000,
+          "handles": 355,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-30": {
+          "working": 112541696,
+          "handles": 355,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "open-120": {
+          "working": 101441536,
+          "handles": 349,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "home": {
+          "working": 94560256,
+          "handles": 347,
+          "threads": 10,
+          "skew_ms": -16
+        },
+        "before-edit-1": {
+          "working": 94560256,
+          "handles": 347,
+          "threads": 10,
+          "skew_ms": -16
+        },
+        "sent-edit-1": {
+          "working": 107012096,
+          "handles": 347,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-1": {
+          "working": 157900800,
+          "handles": 355,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-undo-1": {
+          "working": 159969280,
+          "handles": 357,
+          "threads": 11,
+          "skew_ms": 15
+        },
+        "undo-durable-1": {
+          "working": 196571136,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "before-edit-2": {
+          "working": 108236800,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "sent-edit-2": {
+          "working": 130248704,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "saved-2": {
+          "working": 203939840,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "sent-undo-2": {
+          "working": 163741696,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "undo-durable-2": {
+          "working": 205357056,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "before-edit-3": {
+          "working": 111661056,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "sent-edit-3": {
+          "working": 115912704,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "saved-3": {
+          "working": 195420160,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "sent-undo-3": {
+          "working": 123793408,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "undo-durable-3": {
+          "working": 158834688,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "before-selection": {
+          "working": 139886592,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "selected": {
+          "working": 125157376,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "copied": {
+          "working": 174632960,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "before-close": {
+          "working": 198803456,
+          "handles": 359,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "closed": {
+          "working": 102739968,
+          "handles": 360,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "closed-5": {
+          "working": 56238080,
+          "handles": 360,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "closed-30": {
+          "working": 53551104,
+          "handles": 360,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "closed-120": {
+          "working": 35389440,
+          "handles": 352,
+          "threads": 8,
+          "skew_ms": 0
+        },
+        "replaced": {
+          "working": 72663040,
+          "handles": 679,
+          "threads": 20,
+          "skew_ms": -16
+        },
+        "replaced-5": {
+          "working": 71335936,
+          "handles": 681,
+          "threads": 20,
+          "skew_ms": 0
+        }
+      },
+      "interval_private_peaks": {
+        "open_first_five_s": 171335680,
+        "pre_edit": 215318528
+      }
+    },
+    "100-plain-2": {
+      "peak_private": 49700864,
+      "peak_utc": "2026-12-08T13:43:50.8311278Z",
+      "samples": 509,
+      "median_gap_ms": 16.0,
+      "largest_gap_ms": 32,
+      "phases": {
+        "warm": {
+          "mapped_commit": 46301184,
+          "private": 39993344,
+          "private_regions": 36913152,
+          "working": 47751168,
+          "reserve": 4434006016,
+          "virtual": 4622946304,
+          "image_commit": 105725952,
+          "phase": "warm",
+          "case": "100-plain"
+        },
+        "accepted-open": {
+          "mapped_commit": 46301184,
+          "private": 39997440,
+          "private_regions": 36917248,
+          "working": 47796224,
+          "reserve": 4434001920,
+          "virtual": 4622946304,
+          "image_commit": 105725952,
+          "phase": "accepted-open",
+          "case": "100-plain"
+        },
+        "open-5": {
+          "mapped_commit": 72663040,
+          "private": 45318144,
+          "private_regions": 42168320,
+          "working": 52375552,
+          "reserve": 4429996032,
+          "virtual": 4650553344,
+          "image_commit": 105725952,
+          "phase": "open-5",
+          "case": "100-plain"
+        },
+        "closed": {
+          "mapped_commit": 72663040,
+          "private": 42618880,
+          "private_regions": 39473152,
+          "working": 50659328,
+          "reserve": 4432691200,
+          "virtual": 4650553344,
+          "image_commit": 105725952,
+          "phase": "closed",
+          "case": "100-plain"
+        }
+      },
+      "fixture": {
+        "kib": 100,
+        "style": "plain",
+        "bytes": 102400,
+        "lines": 4179,
+        "scalars": 96832,
+        "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+      },
+      "increment": 9707520
+    },
+    "4096-plain-3": {
+      "peak_private": 218931200,
+      "peak_utc": "2026-12-08T13:41:14.1011273Z",
+      "samples": 18680,
+      "median_gap_ms": 16,
+      "largest_gap_ms": 78,
+      "phases": {
+        "neutral": {
+          "private": 40927232,
+          "working": 50835456,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "neutral",
+          "case": "4096-plain",
+          "reserve": 4433051648,
+          "private_regions": 37847040,
+          "mapped_commit": 46321664,
+          "virtual": 4622946304
+        },
+        "before-open": {
+          "private": 40927232,
+          "working": 50851840,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "before-open",
+          "case": "4096-plain",
+          "reserve": 4433051648,
+          "private_regions": 37847040,
+          "mapped_commit": 46321664,
+          "virtual": 4622946304
+        },
+        "session-open": {
+          "private": 66871296,
+          "working": 75563008,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "session-open",
+          "case": "4096-plain",
+          "reserve": 4429996032,
+          "private_regions": 57679872,
+          "mapped_commit": 46321664,
+          "virtual": 4639723520
+        },
+        "open-5": {
+          "private": 95150080,
+          "working": 99987456,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "open-5",
+          "case": "4096-plain",
+          "reserve": 4535537664,
+          "private_regions": 91795456,
+          "mapped_commit": 72683520,
+          "virtual": 4805742592
+        },
+        "open-30": {
+          "private": 95080448,
+          "working": 99946496,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "open-30",
+          "case": "4096-plain",
+          "reserve": 4533506048,
+          "private_regions": 91729920,
+          "mapped_commit": 72683520,
+          "virtual": 4803645440
+        },
+        "open-120": {
+          "private": 95027200,
+          "working": 82907136,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "open-120",
+          "case": "4096-plain",
+          "reserve": 4532510720,
+          "private_regions": 91676672,
+          "mapped_commit": 72683520,
+          "virtual": 4802596864
+        },
+        "home": {
+          "private": 95084544,
+          "working": 91348992,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "home",
+          "case": "4096-plain",
+          "reserve": 4531404800,
+          "private_regions": 91734016,
+          "mapped_commit": 72683520,
+          "virtual": 4801548288
+        },
+        "before-edit-1": {
+          "private": 95084544,
+          "working": 91348992,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "before-edit-1",
+          "case": "4096-plain",
+          "reserve": 4531404800,
+          "private_regions": 91734016,
+          "mapped_commit": 72683520,
+          "virtual": 4801548288
+        },
+        "sent-edit-1": {
+          "private": 121126912,
+          "working": 107577344,
+          "pid": 2972,
+          "image_commit": 105725952,
+          "phase": "sent-edit-1",
+          "case": "4096-plain",
+          "reserve": 4509593600,
+          "private_regions": 113545216,
+          "mapped_commit": 72683520,
+          "virtual": 4801548288
+        },
+        "saved-1": {
+          "private": 204169216,
+          "working": 170196992,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "saved-1",
+          "case": "4096-plain",
+          "reserve": 4468674560,
+          "private_regions": 200617984,
+          "mapped_commit": 72683520,
+          "virtual": 4847927296
+        },
+        "sent-undo-1": {
+          "private": 149254144,
+          "working": 142331904,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "sent-undo-1",
+          "case": "4096-plain",
+          "reserve": 4477341696,
+          "private_regions": 145813504,
+          "mapped_commit": 72683520,
+          "virtual": 4801789952
+        },
+        "undo-durable-1": {
+          "private": 147464192,
+          "working": 142667776,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "undo-durable-1",
+          "case": "4096-plain",
+          "reserve": 4512694272,
+          "private_regions": 127238144,
+          "mapped_commit": 72683520,
+          "virtual": 4835344384
+        },
+        "before-edit-2": {
+          "private": 99287040,
+          "working": 99577856,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "before-edit-2",
+          "case": "4096-plain",
+          "reserve": 4544028672,
+          "private_regions": 95903744,
+          "mapped_commit": 72683520,
+          "virtual": 4818567168
+        },
+        "sent-edit-2": {
+          "private": 116154368,
+          "working": 111570944,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "sent-edit-2",
+          "case": "4096-plain",
+          "reserve": 4527185920,
+          "private_regions": 112746496,
+          "mapped_commit": 72683520,
+          "virtual": 4818567168
+        },
+        "saved-2": {
+          "private": 207032320,
+          "working": 183595008,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "saved-2",
+          "case": "4096-plain",
+          "reserve": 4482654208,
+          "private_regions": 203415552,
+          "mapped_commit": 72683520,
+          "virtual": 4864704512
+        },
+        "sent-undo-2": {
+          "private": 135241728,
+          "working": 132870144,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "sent-undo-2",
+          "case": "4096-plain",
+          "reserve": 4508106752,
+          "private_regions": 131825664,
+          "mapped_commit": 72683520,
+          "virtual": 4818567168
+        },
+        "undo-durable-2": {
+          "private": 189333504,
+          "working": 162099200,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "undo-durable-2",
+          "case": "4096-plain",
+          "reserve": 4509700096,
+          "private_regions": 147009536,
+          "mapped_commit": 72683520,
+          "virtual": 4847927296
+        },
+        "before-edit-3": {
+          "private": 99483648,
+          "working": 101613568,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "before-edit-3",
+          "case": "4096-plain",
+          "reserve": 4543827968,
+          "private_regions": 96104448,
+          "mapped_commit": 72683520,
+          "virtual": 4818567168
+        },
+        "sent-edit-3": {
+          "private": 118231040,
+          "working": 113729536,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "sent-edit-3",
+          "case": "4096-plain",
+          "reserve": 4528738304,
+          "private_regions": 111194112,
+          "mapped_commit": 72683520,
+          "virtual": 4818567168
+        },
+        "saved-3": {
+          "private": 201998336,
+          "working": 177364992,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "saved-3",
+          "case": "4096-plain",
+          "reserve": 4487622656,
+          "private_regions": 198447104,
+          "mapped_commit": 72683520,
+          "virtual": 4864704512
+        },
+        "sent-undo-3": {
+          "private": 148402176,
+          "working": 148553728,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "sent-undo-3",
+          "case": "4096-plain",
+          "reserve": 4494999552,
+          "private_regions": 144932864,
+          "mapped_commit": 72683520,
+          "virtual": 4818567168
+        },
+        "undo-durable-3": {
+          "private": 179892224,
+          "working": 166871040,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "undo-durable-3",
+          "case": "4096-plain",
+          "reserve": 4507594752,
+          "private_regions": 149114880,
+          "mapped_commit": 72683520,
+          "virtual": 4864704512
+        },
+        "before-selection": {
+          "private": 99487744,
+          "working": 101994496,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "before-selection",
+          "case": "4096-plain",
+          "reserve": 4543832064,
+          "private_regions": 96100352,
+          "mapped_commit": 72683520,
+          "virtual": 4818567168
+        },
+        "selected": {
+          "private": 207581184,
+          "working": 179617792,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "selected",
+          "case": "4096-plain",
+          "reserve": 4482060288,
+          "private_regions": 204009472,
+          "mapped_commit": 72683520,
+          "virtual": 4864704512
+        },
+        "copied": {
+          "private": 154296320,
+          "working": 154583040,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "copied",
+          "case": "4096-plain",
+          "reserve": 4489097216,
+          "private_regions": 150835200,
+          "mapped_commit": 72683520,
+          "virtual": 4818567168
+        },
+        "before-close": {
+          "private": 214867968,
+          "working": 189014016,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "before-close",
+          "case": "4096-plain",
+          "reserve": 4457992192,
+          "private_regions": 211300352,
+          "mapped_commit": 72683520,
+          "virtual": 4847927296
+        },
+        "closed": {
+          "private": 72462336,
+          "working": 77520896,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "closed",
+          "case": "4096-plain",
+          "reserve": 4554002432,
+          "private_regions": 69152768,
+          "mapped_commit": 72683520,
+          "virtual": 4801789952
+        },
+        "closed-5": {
+          "private": 52432896,
+          "working": 56946688,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "closed-5",
+          "case": "4096-plain",
+          "reserve": 4574003200,
+          "private_regions": 49152000,
+          "mapped_commit": 72683520,
+          "virtual": 4801789952
+        },
+        "closed-30": {
+          "private": 52432896,
+          "working": 53993472,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "closed-30",
+          "case": "4096-plain",
+          "reserve": 4574003200,
+          "private_regions": 49152000,
+          "mapped_commit": 72683520,
+          "virtual": 4801789952
+        },
+        "closed-120": {
+          "private": 52391936,
+          "working": 34455552,
+          "pid": 2972,
+          "image_commit": 105951232,
+          "phase": "closed-120",
+          "case": "4096-plain",
+          "reserve": 4572995584,
+          "private_regions": 49111040,
+          "mapped_commit": 72683520,
+          "virtual": 4800741376
+        },
+        "replaced": {
+          "private": 51712000,
+          "working": 72925184,
+          "pid": 2972,
+          "image_commit": 151498752,
+          "phase": "replaced",
+          "case": "4096-plain",
+          "reserve": 4588269568,
+          "private_regions": 47095808,
+          "mapped_commit": 119451648,
+          "virtual": 4906315776
+        },
+        "replaced-5": {
+          "private": 48812032,
+          "working": 69406720,
+          "pid": 2972,
+          "image_commit": 151498752,
+          "phase": "replaced-5",
+          "case": "4096-plain",
+          "reserve": 4591165440,
+          "private_regions": 44199936,
+          "mapped_commit": 119451648,
+          "virtual": 4906315776
+        }
+      },
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "environment": "runnervmadfh8",
+      "near_checkpoint": {
+        "neutral": {
+          "working": 50835456,
+          "handles": 343,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "before-open": {
+          "working": 50851840,
+          "handles": 347,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "session-open": {
+          "working": 59211776,
+          "handles": 347,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-5": {
+          "working": 99987456,
+          "handles": 351,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-30": {
+          "working": 99946496,
+          "handles": 351,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "open-120": {
+          "working": 82907136,
+          "handles": 347,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "home": {
+          "working": 91348992,
+          "handles": 345,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-edit-1": {
+          "working": 91348992,
+          "handles": 345,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-edit-1": {
+          "working": 107577344,
+          "handles": 345,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-1": {
+          "working": 170196992,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-undo-1": {
+          "working": 142331904,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "undo-durable-1": {
+          "working": 148566016,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-edit-2": {
+          "working": 99577856,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-edit-2": {
+          "working": 111570944,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-2": {
+          "working": 133332992,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-undo-2": {
+          "working": 132841472,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "undo-durable-2": {
+          "working": 148533248,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-edit-3": {
+          "working": 101613568,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-edit-3": {
+          "working": 116490240,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-3": {
+          "working": 160784384,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-undo-3": {
+          "working": 149999616,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "undo-durable-3": {
+          "working": 149372928,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-selection": {
+          "working": 102137856,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "selected": {
+          "working": 179617792,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "copied": {
+          "working": 154583040,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-close": {
+          "working": 189014016,
+          "handles": 355,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "closed": {
+          "working": 77520896,
+          "handles": 356,
+          "threads": 10,
+          "skew_ms": 15
+        },
+        "closed-5": {
+          "working": 56946688,
+          "handles": 356,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "closed-30": {
+          "working": 53993472,
+          "handles": 356,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "closed-120": {
+          "working": 34455552,
+          "handles": 352,
+          "threads": 9,
+          "skew_ms": 0
+        },
+        "replaced": {
+          "working": 72925184,
+          "handles": 679,
+          "threads": 19,
+          "skew_ms": 0
+        },
+        "replaced-5": {
+          "working": 69406720,
+          "handles": 679,
+          "threads": 19,
+          "skew_ms": -15
+        }
+      },
+      "interval_private_peaks": {
+        "open_first_five_s": 215621632,
+        "pre_edit": 215621632
+      }
+    },
+    "4096-formatted-3": {
+      "peak_private": 246009856,
+      "peak_utc": "2026-12-08T13:37:00.5344222Z",
+      "samples": 18828,
+      "median_gap_ms": 16,
+      "largest_gap_ms": 32,
+      "phases": {
+        "neutral": {
+          "private": 41070592,
+          "working": 51384320,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "neutral",
+          "case": "4096-formatted",
+          "reserve": 4437172224,
+          "private_regions": 37986304,
+          "mapped_commit": 46243840,
+          "virtual": 4627128320
+        },
+        "before-open": {
+          "private": 37474304,
+          "working": 48652288,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "before-open",
+          "case": "4096-formatted",
+          "reserve": 4440760320,
+          "private_regions": 34390016,
+          "mapped_commit": 46252032,
+          "virtual": 4627128320
+        },
+        "session-open": {
+          "private": 72536064,
+          "working": 81915904,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "session-open",
+          "case": "4096-formatted",
+          "reserve": 4439322624,
+          "private_regions": 69382144,
+          "mapped_commit": 46252032,
+          "virtual": 4660682752
+        },
+        "open-5": {
+          "private": 113610752,
+          "working": 120033280,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "open-5",
+          "case": "4096-formatted",
+          "reserve": 4483530752,
+          "private_regions": 110305280,
+          "mapped_commit": 73564160,
+          "virtual": 4773126144
+        },
+        "open-30": {
+          "private": 109350912,
+          "working": 115740672,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "open-30",
+          "case": "4096-formatted",
+          "reserve": 4485689344,
+          "private_regions": 106049536,
+          "mapped_commit": 73564160,
+          "virtual": 4771028992
+        },
+        "open-120": {
+          "private": 109301760,
+          "working": 101470208,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "open-120",
+          "case": "4096-formatted",
+          "reserve": 4484689920,
+          "private_regions": 106000384,
+          "mapped_commit": 73564160,
+          "virtual": 4769980416
+        },
+        "home": {
+          "private": 100802560,
+          "working": 95895552,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "home",
+          "case": "4096-formatted",
+          "reserve": 4508934144,
+          "private_regions": 97484800,
+          "mapped_commit": 73564160,
+          "virtual": 4785709056
+        },
+        "before-edit-1": {
+          "private": 100802560,
+          "working": 95895552,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "before-edit-1",
+          "case": "4096-formatted",
+          "reserve": 4508934144,
+          "private_regions": 97484800,
+          "mapped_commit": 73564160,
+          "virtual": 4785709056
+        },
+        "sent-edit-1": {
+          "private": 130158592,
+          "working": 118603776,
+          "pid": 8200,
+          "image_commit": 105725952,
+          "phase": "sent-edit-1",
+          "case": "4096-formatted",
+          "reserve": 4479537152,
+          "private_regions": 126881792,
+          "mapped_commit": 73564160,
+          "virtual": 4785709056
+        },
+        "saved-1": {
+          "private": 161771520,
+          "working": 158130176,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "saved-1",
+          "case": "4096-formatted",
+          "reserve": 4465930240,
+          "private_regions": 158330880,
+          "mapped_commit": 73564160,
+          "virtual": 4803776512
+        },
+        "sent-undo-1": {
+          "private": 159862784,
+          "working": 158932992,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "sent-undo-1",
+          "case": "4096-formatted",
+          "reserve": 4467830784,
+          "private_regions": 156430336,
+          "mapped_commit": 73564160,
+          "virtual": 4803776512
+        },
+        "undo-durable-1": {
+          "private": 210321408,
+          "working": 188944384,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "undo-durable-1",
+          "case": "4096-formatted",
+          "reserve": 4456652800,
+          "private_regions": 196968448,
+          "mapped_commit": 73564160,
+          "virtual": 4849913856
+        },
+        "before-edit-2": {
+          "private": 104243200,
+          "working": 108515328,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "before-edit-2",
+          "case": "4096-formatted",
+          "reserve": 4523372544,
+          "private_regions": 100888576,
+          "mapped_commit": 73564160,
+          "virtual": 4803776512
+        },
+        "sent-edit-2": {
+          "private": 126095360,
+          "working": 122691584,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "sent-edit-2",
+          "case": "4096-formatted",
+          "reserve": 4506562560,
+          "private_regions": 117698560,
+          "mapped_commit": 73564160,
+          "virtual": 4803776512
+        },
+        "saved-2": {
+          "private": 199372800,
+          "working": 171507712,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "saved-2",
+          "case": "4096-formatted",
+          "reserve": 4474548224,
+          "private_regions": 195850240,
+          "mapped_commit": 73564160,
+          "virtual": 4849913856
+        },
+        "sent-undo-2": {
+          "private": 153923584,
+          "working": 155201536,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "sent-undo-2",
+          "case": "4096-formatted",
+          "reserve": 4475973632,
+          "private_regions": 148287488,
+          "mapped_commit": 73564160,
+          "virtual": 4803776512
+        },
+        "undo-durable-2": {
+          "private": 208154624,
+          "working": 197890048,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "undo-durable-2",
+          "case": "4096-formatted",
+          "reserve": 4458598400,
+          "private_regions": 212848640,
+          "mapped_commit": 73564160,
+          "virtual": 4850962432
+        },
+        "before-edit-3": {
+          "private": 105254912,
+          "working": 108933120,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "before-edit-3",
+          "case": "4096-formatted",
+          "reserve": 4523405312,
+          "private_regions": 101904384,
+          "mapped_commit": 73564160,
+          "virtual": 4804825088
+        },
+        "sent-edit-3": {
+          "private": 131125248,
+          "working": 125575168,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "sent-edit-3",
+          "case": "4096-formatted",
+          "reserve": 4498415616,
+          "private_regions": 126894080,
+          "mapped_commit": 73564160,
+          "virtual": 4804825088
+        },
+        "saved-3": {
+          "private": 174694400,
+          "working": 158101504,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "saved-3",
+          "case": "4096-formatted",
+          "reserve": 4464644096,
+          "private_regions": 206802944,
+          "mapped_commit": 73564160,
+          "virtual": 4804825088
+        },
+        "sent-undo-3": {
+          "private": 158720000,
+          "working": 158990336,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "sent-undo-3",
+          "case": "4096-formatted",
+          "reserve": 4470013952,
+          "private_regions": 155295744,
+          "mapped_commit": 73564160,
+          "virtual": 4804825088
+        },
+        "undo-durable-3": {
+          "private": 159154176,
+          "working": 162111488,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "undo-durable-3",
+          "case": "4096-formatted",
+          "reserve": 4469592064,
+          "private_regions": 155717632,
+          "mapped_commit": 73564160,
+          "virtual": 4804825088
+        },
+        "before-selection": {
+          "private": 105390080,
+          "working": 110596096,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "before-selection",
+          "case": "4096-formatted",
+          "reserve": 4523274240,
+          "private_regions": 102035456,
+          "mapped_commit": 73564160,
+          "virtual": 4804825088
+        },
+        "selected": {
+          "private": 158973952,
+          "working": 148803584,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "selected",
+          "case": "4096-formatted",
+          "reserve": 4493094912,
+          "private_regions": 148992000,
+          "mapped_commit": 73564160,
+          "virtual": 4821602304
+        },
+        "copied": {
+          "private": 172523520,
+          "working": 172298240,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "copied",
+          "case": "4096-formatted",
+          "reserve": 4474052608,
+          "private_regions": 169082880,
+          "mapped_commit": 73564160,
+          "virtual": 4822650880
+        },
+        "before-close": {
+          "private": 246009856,
+          "working": 225677312,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "before-close",
+          "case": "4096-formatted",
+          "reserve": 4446846976,
+          "private_regions": 242425856,
+          "mapped_commit": 73564160,
+          "virtual": 4868788224
+        },
+        "closed": {
+          "private": 100032512,
+          "working": 104521728,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "closed",
+          "case": "4096-formatted",
+          "reserve": 4546420736,
+          "private_regions": 96714752,
+          "mapped_commit": 73564160,
+          "virtual": 4822650880
+        },
+        "closed-5": {
+          "private": 54341632,
+          "working": 62742528,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "closed-5",
+          "case": "4096-formatted",
+          "reserve": 4592062464,
+          "private_regions": 51073024,
+          "mapped_commit": 73564160,
+          "virtual": 4822650880
+        },
+        "closed-30": {
+          "private": 54341632,
+          "working": 57237504,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "closed-30",
+          "case": "4096-formatted",
+          "reserve": 4592062464,
+          "private_regions": 51073024,
+          "mapped_commit": 73564160,
+          "virtual": 4822650880
+        },
+        "closed-120": {
+          "private": 54124544,
+          "working": 36433920,
+          "pid": 8200,
+          "image_commit": 105951232,
+          "phase": "closed-120",
+          "case": "4096-formatted",
+          "reserve": 4587028480,
+          "private_regions": 50864128,
+          "mapped_commit": 73564160,
+          "virtual": 4817408000
+        },
+        "replaced": {
+          "private": 52609024,
+          "working": 72417280,
+          "pid": 8200,
+          "image_commit": 151498752,
+          "phase": "replaced",
+          "case": "4096-formatted",
+          "reserve": 4605239296,
+          "private_regions": 48017408,
+          "mapped_commit": 121446400,
+          "virtual": 4926201856
+        },
+        "replaced-5": {
+          "private": 51838976,
+          "working": 73195520,
+          "pid": 8200,
+          "image_commit": 151498752,
+          "phase": "replaced-5",
+          "case": "4096-formatted",
+          "reserve": 4606992384,
+          "private_regions": 47247360,
+          "mapped_commit": 121446400,
+          "virtual": 4927184896
+        }
+      },
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "environment": "runnervmadfh8",
+      "near_checkpoint": {
+        "neutral": {
+          "working": 51384320,
+          "handles": 347,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "before-open": {
+          "working": 48652288,
+          "handles": 349,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "session-open": {
+          "working": 81965056,
+          "handles": 351,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-5": {
+          "working": 120033280,
+          "handles": 355,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-30": {
+          "working": 115740672,
+          "handles": 355,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "open-120": {
+          "working": 101470208,
+          "handles": 352,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "home": {
+          "working": 95895552,
+          "handles": 350,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "before-edit-1": {
+          "working": 104452096,
+          "handles": 350,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "sent-edit-1": {
+          "working": 118603776,
+          "handles": 350,
+          "threads": 10,
+          "skew_ms": 0
+        },
+        "saved-1": {
+          "working": 193794048,
+          "handles": 360,
+          "threads": 11,
+          "skew_ms": -16
+        },
+        "sent-undo-1": {
+          "working": 158932992,
+          "handles": 360,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "undo-durable-1": {
+          "working": 173838336,
+          "handles": 360,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "before-edit-2": {
+          "working": 108515328,
+          "handles": 360,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-edit-2": {
+          "working": 117858304,
+          "handles": 360,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "saved-2": {
+          "working": 171507712,
+          "handles": 360,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "sent-undo-2": {
+          "working": 160210944,
+          "handles": 360,
+          "threads": 11,
+          "skew_ms": 0
+        },
+        "undo-durable-2": {
+          "working": 201994240,
+          "handles": 360,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "before-edit-3": {
+          "working": 108933120,
+          "handles": 362,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "sent-edit-3": {
+          "working": 124592128,
+          "handles": 362,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "saved-3": {
+          "working": 158101504,
+          "handles": 362,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "sent-undo-3": {
+          "working": 158990336,
+          "handles": 362,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "undo-durable-3": {
+          "working": 200585216,
+          "handles": 362,
+          "threads": 12,
+          "skew_ms": -16
+        },
+        "before-selection": {
+          "working": 110596096,
+          "handles": 362,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "selected": {
+          "working": 158760960,
+          "handles": 362,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "copied": {
+          "working": 172298240,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "before-close": {
+          "working": 225677312,
+          "handles": 362,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "closed": {
+          "working": 104521728,
+          "handles": 363,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "closed-5": {
+          "working": 62742528,
+          "handles": 365,
+          "threads": 13,
+          "skew_ms": 15
+        },
+        "closed-30": {
+          "working": 57237504,
+          "handles": 365,
+          "threads": 13,
+          "skew_ms": 0
+        },
+        "closed-120": {
+          "working": 36433920,
+          "handles": 352,
+          "threads": 8,
+          "skew_ms": 0
+        },
+        "replaced": {
+          "working": 72286208,
+          "handles": 693,
+          "threads": 21,
+          "skew_ms": 0
+        },
+        "replaced-5": {
+          "working": 73195520,
+          "handles": 699,
+          "threads": 21,
+          "skew_ms": 0
+        }
+      },
+      "interval_private_peaks": {
+        "open_first_five_s": 168415232,
+        "pre_edit": 220418048
+      }
+    },
+    "100-plain-3": {
+      "peak_private": 50683904,
+      "peak_utc": "2026-12-08T13:43:40.8037032Z",
+      "samples": 500,
+      "median_gap_ms": 16,
+      "largest_gap_ms": 32,
+      "phases": {
+        "warm": {
+          "working": 50831360,
+          "virtual": 4622946304,
+          "reserve": 4434747392,
+          "image_commit": 105725952,
+          "private_regions": 36151296,
+          "private": 39219200,
+          "mapped_commit": 46321664,
+          "phase": "warm",
+          "case": "100-plain"
+        },
+        "accepted-open": {
+          "working": 50880512,
+          "virtual": 4622946304,
+          "reserve": 4434722816,
+          "image_commit": 105725952,
+          "private_regions": 36175872,
+          "private": 39243776,
+          "mapped_commit": 46321664,
+          "phase": "accepted-open",
+          "case": "100-plain"
+        },
+        "open-5": {
+          "working": 52850688,
+          "virtual": 4650553344,
+          "reserve": 4430815232,
+          "image_commit": 105725952,
+          "private_regions": 41328640,
+          "private": 44466176,
+          "mapped_commit": 72683520,
+          "phase": "open-5",
+          "case": "100-plain"
+        },
+        "closed": {
+          "working": 51998720,
+          "virtual": 4650553344,
+          "reserve": 4430458880,
+          "image_commit": 105725952,
+          "private_regions": 41684992,
+          "private": 44826624,
+          "mapped_commit": 72683520,
+          "phase": "closed",
+          "case": "100-plain"
+        }
+      },
+      "fixture": {
+        "kib": 100,
+        "style": "plain",
+        "bytes": 102400,
+        "lines": 4179,
+        "scalars": 96832,
+        "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+      },
+      "increment": 11464704
+    },
+    "live-plain": {
+      "peak_live": 161899757,
+      "diagnostic_exe": "9e6d2b4d8238f6cdcdc8a7ba1fba78c925f1d26e9bd8dad66640a693696a0f59"
+    },
+    "live-formatted": {
+      "peak_live": 159553606,
+      "diagnostic_exe": "9e6d2b4d8238f6cdcdc8a7ba1fba78c925f1d26e9bd8dad66640a693696a0f59"
+    },
+    "lifecycle": {
+      "phases": {
+        "neutral": {
+          "working": 51306496,
+          "mapped_commit": 46223360,
+          "private_regions": 37924864,
+          "private": 41029632,
+          "case": "lifecycle",
+          "reserve": 4437254144,
+          "phase": "neutral",
+          "image_commit": 105725952,
+          "virtual": 4627128320
+        },
+        "before-open-1": {
+          "working": 48570368,
+          "mapped_commit": 46223360,
+          "private_regions": 34324480,
+          "private": 37429248,
+          "case": "lifecycle",
+          "reserve": 4440854528,
+          "phase": "before-open-1",
+          "image_commit": 105725952,
+          "virtual": 4627128320
+        },
+        "first-observed-frame-1": {
+          "working": 174235648,
+          "mapped_commit": 72585216,
+          "private_regions": 171438080,
+          "private": 174882816,
+          "case": "lifecycle",
+          "reserve": 4455981056,
+          "phase": "first-observed-frame-1",
+          "image_commit": 105725952,
+          "virtual": 4805730304
+        },
+        "open-settled-1": {
+          "working": 105488384,
+          "mapped_commit": 72585216,
+          "private_regions": 96595968,
+          "private": 99971072,
+          "case": "lifecycle",
+          "reserve": 4530823168,
+          "phase": "open-settled-1",
+          "image_commit": 105725952,
+          "virtual": 4805730304
+        },
+        "copy-only": {
+          "working": 165228544,
+          "mapped_commit": 72585216,
+          "private_regions": 157315072,
+          "private": 160780288,
+          "case": "lifecycle",
+          "reserve": 4486881280,
+          "phase": "copy-only",
+          "image_commit": 105725952,
+          "virtual": 4822507520
+        },
+        "closed-1": {
+          "working": 82112512,
+          "mapped_commit": 72585216,
+          "private_regions": 70381568,
+          "private": 73564160,
+          "case": "lifecycle",
+          "reserve": 4557037568,
+          "phase": "closed-1",
+          "image_commit": 105725952,
+          "virtual": 4805730304
+        },
+        "closed-1-5": {
+          "working": 62816256,
+          "mapped_commit": 72585216,
+          "private_regions": 50946048,
+          "private": 54235136,
+          "case": "lifecycle",
+          "reserve": 4576473088,
+          "phase": "closed-1-5",
+          "image_commit": 105725952,
+          "virtual": 4805730304
+        },
+        "before-open-2": {
+          "working": 62816256,
+          "mapped_commit": 72585216,
+          "private_regions": 50946048,
+          "private": 54235136,
+          "case": "lifecycle",
+          "reserve": 4576473088,
+          "phase": "before-open-2",
+          "image_commit": 105725952,
+          "virtual": 4805730304
+        },
+        "first-observed-frame-2": {
+          "working": 148852736,
+          "mapped_commit": 72585216,
+          "private_regions": 139157504,
+          "private": 142557184,
+          "case": "lifecycle",
+          "reserve": 4505038848,
+          "phase": "first-observed-frame-2",
+          "image_commit": 105725952,
+          "virtual": 4822507520
+        },
+        "open-settled-2": {
+          "working": 138207232,
+          "mapped_commit": 72585216,
+          "private_regions": 126312448,
+          "private": 129691648,
+          "case": "lifecycle",
+          "reserve": 4517883904,
+          "phase": "open-settled-2",
+          "image_commit": 105725952,
+          "virtual": 4822507520
+        },
+        "input-2": {
+          "working": 208318464,
+          "mapped_commit": 72585216,
+          "private_regions": 217141248,
+          "private": 220680192,
+          "case": "lifecycle",
+          "reserve": 4456415232,
+          "phase": "input-2",
+          "image_commit": 105725952,
+          "virtual": 4851867648
+        },
+        "checkpoint-2": {
+          "working": 240386048,
+          "mapped_commit": 72585216,
+          "private_regions": 248393728,
+          "private": 251985920,
+          "case": "lifecycle",
+          "reserve": 4441939968,
+          "phase": "checkpoint-2",
+          "image_commit": 105725952,
+          "virtual": 4868644864
+        },
+        "autosaved-2": {
+          "working": 134541312,
+          "mapped_commit": 72585216,
+          "private_regions": 125599744,
+          "private": 129040384,
+          "case": "lifecycle",
+          "reserve": 4518612992,
+          "phase": "autosaved-2",
+          "image_commit": 105951232,
+          "virtual": 4822749184
+        },
+        "restored-2": {
+          "working": 131694592,
+          "mapped_commit": 72585216,
+          "private_regions": 118255616,
+          "private": 125890560,
+          "case": "lifecycle",
+          "reserve": 4525957120,
+          "phase": "restored-2",
+          "image_commit": 105951232,
+          "virtual": 4822749184
+        },
+        "closed-2": {
+          "working": 76713984,
+          "mapped_commit": 72585216,
+          "private_regions": 63606784,
+          "private": 66936832,
+          "case": "lifecycle",
+          "reserve": 4563828736,
+          "phase": "closed-2",
+          "image_commit": 105951232,
+          "virtual": 4805971968
+        },
+        "closed-2-5": {
+          "working": 64086016,
+          "mapped_commit": 72585216,
+          "private_regions": 50106368,
+          "private": 53424128,
+          "case": "lifecycle",
+          "reserve": 4577329152,
+          "phase": "closed-2-5",
+          "image_commit": 105951232,
+          "virtual": 4805971968
+        },
+        "before-open-3": {
+          "working": 64086016,
+          "mapped_commit": 72585216,
+          "private_regions": 50106368,
+          "private": 53424128,
+          "case": "lifecycle",
+          "reserve": 4577329152,
+          "phase": "before-open-3",
+          "image_commit": 105951232,
+          "virtual": 4805971968
+        },
+        "first-observed-frame-3": {
+          "working": 200077312,
+          "mapped_commit": 72585216,
+          "private_regions": 211591168,
+          "private": 223547392,
+          "case": "lifecycle",
+          "reserve": 4461981696,
+          "phase": "first-observed-frame-3",
+          "image_commit": 105951232,
+          "virtual": 4852109312
+        },
+        "open-settled-3": {
+          "working": 111960064,
+          "mapped_commit": 72585216,
+          "private_regions": 101728256,
+          "private": 105144320,
+          "case": "lifecycle",
+          "reserve": 4542484480,
+          "phase": "open-settled-3",
+          "image_commit": 105951232,
+          "virtual": 4822749184
+        },
+        "input-3": {
+          "working": 188710912,
+          "mapped_commit": 72585216,
+          "private_regions": 200171520,
+          "private": 203911168,
+          "case": "lifecycle",
+          "reserve": 4473401344,
+          "phase": "input-3",
+          "image_commit": 105951232,
+          "virtual": 4852109312
+        },
+        "checkpoint-3": {
+          "working": 190660608,
+          "mapped_commit": 72585216,
+          "private_regions": 187375616,
+          "private": 190922752,
+          "case": "lifecycle",
+          "reserve": 4473614336,
+          "phase": "checkpoint-3",
+          "image_commit": 105951232,
+          "virtual": 4839526400
+        },
+        "autosaved-3": {
+          "working": 146178048,
+          "mapped_commit": 72585216,
+          "private_regions": 139943936,
+          "private": 143417344,
+          "case": "lifecycle",
+          "reserve": 4504268800,
+          "phase": "autosaved-3",
+          "image_commit": 105951232,
+          "virtual": 4822749184
+        },
+        "restored-3": {
+          "working": 145539072,
+          "mapped_commit": 72585216,
+          "private_regions": 135426048,
+          "private": 138883072,
+          "case": "lifecycle",
+          "reserve": 4508786688,
+          "phase": "restored-3",
+          "image_commit": 105951232,
+          "virtual": 4822749184
+        },
+        "closed-3": {
+          "working": 79433728,
+          "mapped_commit": 72585216,
+          "private_regions": 71368704,
+          "private": 69521408,
+          "case": "lifecycle",
+          "reserve": 4556066816,
+          "phase": "closed-3",
+          "image_commit": 105951232,
+          "virtual": 4805971968
+        },
+        "closed-3-5": {
+          "working": 64016384,
+          "mapped_commit": 72585216,
+          "private_regions": 50024448,
+          "private": 53334016,
+          "case": "lifecycle",
+          "reserve": 4575313920,
+          "phase": "closed-3-5",
+          "image_commit": 105951232,
+          "virtual": 4803874816
+        },
+        "replaced": {
+          "working": 88662016,
+          "mapped_commit": 120471552,
+          "private_regions": 47788032,
+          "private": 52445184,
+          "case": "lifecycle",
+          "reserve": 4589764608,
+          "phase": "replaced",
+          "image_commit": 151498752,
+          "virtual": 4909522944
+        },
+        "replaced-5": {
+          "working": 88158208,
+          "mapped_commit": 120471552,
+          "private_regions": 46276608,
+          "private": 50909184,
+          "case": "lifecycle",
+          "reserve": 4592259072,
+          "phase": "replaced-5",
+          "image_commit": 151498752,
+          "virtual": 4910505984
+        },
+        "replaced-30": {
+          "working": 88109056,
+          "mapped_commit": 120471552,
+          "private_regions": 46194688,
+          "private": 50827264,
+          "case": "lifecycle",
+          "reserve": 4590243840,
+          "phase": "replaced-30",
+          "image_commit": 151498752,
+          "virtual": 4908408832
+        },
+        "replaced-120": {
+          "working": 70070272,
+          "mapped_commit": 120446976,
+          "private_regions": 45756416,
+          "private": 50372608,
+          "case": "lifecycle",
+          "reserve": 4582293504,
+          "phase": "replaced-120",
+          "image_commit": 151498752,
+          "virtual": 4899995648
+        }
+      },
+      "peak_private": 251985920,
+      "peak_utc": "2026-12-08T13:35:01.1089993Z",
+      "samples": 10893,
+      "median_gap_ms": 16.0,
+      "largest_gap_ms": 94,
+      "near_checkpoint": {
+        "neutral": {
+          "working": 51306496,
+          "handles": 347,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "before-open-1": {
+          "working": 48570368,
+          "handles": 347,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "first-observed-frame-1": {
+          "working": 174235648,
+          "handles": 351,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-settled-1": {
+          "working": 105488384,
+          "handles": 351,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "copy-only": {
+          "working": 165228544,
+          "handles": 351,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "closed-1": {
+          "working": 82112512,
+          "handles": 352,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "closed-1-5": {
+          "working": 62816256,
+          "handles": 352,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "before-open-2": {
+          "working": 62816256,
+          "handles": 352,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "first-observed-frame-2": {
+          "working": 148852736,
+          "handles": 352,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-settled-2": {
+          "working": 138207232,
+          "handles": 352,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "input-2": {
+          "working": 208318464,
+          "handles": 352,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "checkpoint-2": {
+          "working": 240386048,
+          "handles": 353,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "autosaved-2": {
+          "working": 132628480,
+          "handles": 360,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "restored-2": {
+          "working": 140652544,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "closed-2": {
+          "working": 76713984,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "closed-2-5": {
+          "working": 64086016,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "before-open-3": {
+          "working": 64086016,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "first-observed-frame-3": {
+          "working": 206757888,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "open-settled-3": {
+          "working": 111960064,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "input-3": {
+          "working": 193142784,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "checkpoint-3": {
+          "working": 194134016,
+          "handles": 363,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "autosaved-3": {
+          "working": 146178048,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "restored-3": {
+          "working": 157851648,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "closed-3": {
+          "working": 84615168,
+          "handles": 362,
+          "threads": 14,
+          "skew_ms": 0
+        },
+        "closed-3-5": {
+          "working": 64016384,
+          "handles": 362,
+          "threads": 12,
+          "skew_ms": 0
+        },
+        "replaced": {
+          "working": 88473600,
+          "handles": 700,
+          "threads": 22,
+          "skew_ms": 0
+        },
+        "replaced-5": {
+          "working": 88158208,
+          "handles": 700,
+          "threads": 22,
+          "skew_ms": 0
+        },
+        "replaced-30": {
+          "working": 88109056,
+          "handles": 691,
+          "threads": 20,
+          "skew_ms": 0
+        },
+        "replaced-120": {
+          "working": 70070272,
+          "handles": 671,
+          "threads": 12,
+          "skew_ms": 0
+        }
+      },
+      "interval_private_peaks": {
+        "lifecycle_first_open": 185679872
+      }
+    },
+    "dense-baseline-1": {
+      "ms": [
+        96.6292,
+        108.354,
+        125.3341,
+        96.9891,
+        126.3419,
+        125.694,
+        95.2136,
+        110.7126,
+        126.7629,
+        112.4177,
+        94.5481,
+        111.0902,
+        124.7575,
+        125.0052,
+        110.7213
+      ],
+      "median": 111.0902,
+      "p95": 126.7629
+    },
+    "dense-candidate-2": {
+      "ms": [
+        89.2718,
+        96.3288,
+        125.0971,
+        139.5639,
+        110.9885,
+        110.9783,
+        130.0591,
+        111.257,
+        108.8085,
+        156.7796,
+        127.5199,
+        127.4484,
+        95.0333,
+        139.2397,
+        95.4234
+      ],
+      "median": 111.257,
+      "p95": 156.7796
+    },
+    "dense-candidate-3": {
+      "ms": [
+        111.2249,
+        110.3153,
+        110.6183,
+        156.2601,
+        109.1195,
+        121.7982,
+        111.3084,
+        124.7737,
+        97.0304,
+        142.365,
+        97.3186,
+        109.2262,
+        124.3143,
+        158.6002,
+        109.084
+      ],
+      "median": 111.2249,
+      "p95": 158.6002
+    },
+    "dense-baseline-4": {
+      "ms": [
+        157.1512,
+        140.1697,
+        128.4076,
+        144.6104,
+        127.7614,
+        110.4306,
+        110.6667,
+        78.6366,
+        110.3856,
+        121.2177,
+        142.5096,
+        127.6002,
+        108.7668,
+        258.666,
+        97.6538
+      ],
+      "median": 127.6002,
+      "p95": 258.666
+    }
+  }
+}
