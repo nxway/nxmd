@@ -5,10 +5,11 @@ param(
     [switch]$TypedBreak,
     [switch]$LocalLinks,
     [switch]$SystemMix,
+    [switch]$SystemLifetime,
     [ValidateSet("wiki","markdown")][string]$LocalFragment,
     [switch]$ImeProbe,
     [ValidateSet("table","marker")][string]$FindReveal,
-    [ValidateSet(10,100,1024,4096)][int]$FindKiB,
+    [ValidateSet(10,100,1024,4096,6144)][int]$FindKiB,
     [ValidateSet(100,250,1000,10000,50000)][int]$QuickOpenFiles,
     [ValidateSet(100,250,1000,10000,50000)][int]$VaultSearchFiles,
     [ValidateSet("exercise","oversized","span-control","span","rtl","desktop","desktop-overflow")][string]$TableFixture,
@@ -404,6 +405,7 @@ try {
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
     if ($LocalFragment) { . "$PSScriptRoot/windows-local-fragment.ps1"; return }
+    if ($SystemLifetime) { . "$PSScriptRoot/diagnostics/windows-lifetime.ps1"; return }
     if ($SystemMix) { . "$PSScriptRoot/diagnostics/windows-mix.ps1"; return }
     if ($LocalLinks) { . "$PSScriptRoot/windows-local-links.ps1"; return }
     if ($VaultSearchFiles) {

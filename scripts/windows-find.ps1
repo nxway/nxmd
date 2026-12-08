@@ -55,7 +55,8 @@ if ($FindReveal) {
     return
 }
 $queries=@();$reveals=@();$resources=@();$rapid=@()
-for($i=-2;$i -lt 12;$i++){
+$cycles=if($env:NXMD_STRESS_EXTENDED -eq '1'){48}else{12}
+for($i=-2;$i -lt $cycles;$i++){
     Key '^f'
     PasteFind 'no-such-S42-987';Ink 'empty'
     if($i -eq 0){$frame=Capture-Images 'find-empty.png';$frame.Dispose()}
@@ -81,8 +82,9 @@ for($i=-2;$i -lt 12;$i++){
     }else{
         Key '{ESC}';Ink 'empty'
     }
-    if($i -in -1,5,11){$resources+=Res ($i+1)}
+    if($i -eq -1 -or (($i+1)%6) -eq 0){$resources+=Res ($i+1)}
 }
+if($env:NXMD_STRESS_EXTENDED -eq '1'){Start-Sleep -Seconds 25;$resources+=Res $cycles}
 Key '^f';$frequent=[Diagnostics.Stopwatch]::StartNew()
 PasteFind 'STRASSE';Ink 'any';$frequentMs=$frequent.Elapsed.TotalMilliseconds
 Key '{ESC}';Ink 'empty'
