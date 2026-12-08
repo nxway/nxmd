@@ -372,3 +372,6 @@ fn cancelled_jump_leaves_history_and_durable_generation_alone(cx: &mut TestAppCo
         })
         .unwrap();
 }
+
+#[path = "../../scripts/diagnostics/image-publication.rs"]
+mod diagnostic_publication;

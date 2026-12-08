@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-08 · Revision 103
+Updated: 2026-12-08 · Revision 104
 
 **Your notes. Your files. Your machine.**
 
@@ -33,6 +33,12 @@ Evidence: [Stage 1 main CI #76](https://github.com/nxway/nxmd/actions/runs/46003
 The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c24148e37ba68` after reproducing a file result that followed a redirected alias, a repeating scroll request for an oversized caret, and a reachable caret reported unavailable at a fractional viewport edge. The corrected candidate passed final independent acceptance against main at `1a07d6f`. The clean integration preview differed from the candidate only in AGENTS.md, ROADMAP.md and README.md. All 236 workspace tests passed on the preview. Eight additional GPUI probes passed in each of three runs, including all three original blocker scenarios. The oversized caret stopped after one check, and the fractional-edge jump completed after two. F1 is DONE. The authorized merge at `b907631de28b35d3b908491d148b4ae2df8ca2d4` preserves the accepted Stage 3 commit and roadmap acceptance record `d5cab643b3772ceb8cc6f56268eb114f42901ae7`. Its production files, tests and workflows match the accepted candidate. Both Windows workflows passed on that merge. [Main Windows validation](https://github.com/nxway/nxmd/actions/runs/46484391514) · [Main native dialog validation](https://github.com/nxway/nxmd/actions/runs/46486860436). [Governance post-merge Windows validation](https://github.com/nxway/nxmd/actions/runs/46415270933)
 
 The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
+
+## Full-system diagnostic campaign
+
+The owner authorized cross-feature stress testing on accepted main `eaeba7f25ab5582e90d122bec162a4e568f7a470` after Sprint 4 closure. Four seeded GPUI runs checked 10,000 mixed operations. The exact Windows integration executable was exercised through 50,000 notes and 6 MiB documents. Controlled session-publication denial reproduced B08 (P2) with the note and recovery bytes preserved. A P3 test-reliability finding concerns the observation of a pending image task across catalog publication. The cause of the historical image assertion remains unresolved.
+
+Four matched returns released all 256 watched test-directory handles. Two subsequent native checkpoints missed their deadlines. The second showed a changed vault on screen while the persisted session still named the prior vault. Its cause and the final idle resource plateau remain unresolved. Existing F4 investigation thresholds and backlog dispositions continue to apply. Sprint 4 is DONE and S5 remains PLANNED. [Diagnostic report, capacity measurements and raw evidence](docs/full-system-torture-test.md)
 
 ## Execution order
 
@@ -579,3 +585,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 101 | Submitted the S4.5 selection-generation correction for independent acceptance. |
 | 2026-12-08 | 102 | Closed S4.5-IA-01 following independent corrective PASS and exact-package native validation. |
 | 2026-12-08 | 103 | Closed S4.5 and Sprint 4 after validating the fast-forward integration, locked suites and exact Windows package. S5 remains planned. |
+| 2026-12-08 | 104 | Recorded the owner-authorized full-system diagnostics, capacity profile, B08 reproduction, image-test finding and incomplete native lifecycle controls. |

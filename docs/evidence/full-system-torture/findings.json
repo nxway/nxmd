@@ -1,0 +1,39 @@
+{
+  "subject_main": "eaeba7f25ab5582e90d122bec162a4e568f7a470",
+  "package_source": "efaa766fbae47b00841156523f7420143d6d9f7f",
+  "package_executable_sha256": "402585a5b00e46afa61d97ddf068dc336c6aab206c974dfa3dd58230a6aeac13",
+  "campaign_disposition": "completed with exceptions",
+  "confirmed": [
+    {
+      "id": "B08",
+      "severity": "P2",
+      "affected_contract": "Portable workspace session publication and restart",
+      "reproduction": "Start with two tabs. Deny delete sharing on session.json using an open read handle. Close the active tab, release the handle, wait and restart without reseeding.",
+      "expected": "After writable access returns, durable workspace selection agrees with the completed close.",
+      "observed": "The old session survived and reopened the closed tab. Note, draft and lease manifest hashes were preserved.",
+      "frequency": "1/1 forced-denial launch; 1/1 writable control restored the new state.",
+      "earlier_baseline": "Previously confirmed on F4 production candidate 9c473f5f63c2b1ca4a824c40fbd91e57a16d188e.",
+      "evidence": ["faults/session-denied/evidence", "faults/session-writable/evidence", "https://github.com/nxway/nxmd/actions/runs/48053036503"],
+      "disposition": "Keep the accepted P2 follow-up to preserve unpublished session state, retry safely and make the orderly-close decision explicit."
+    },
+    {
+      "id": "diagnostic-pending-image-assertion",
+      "severity": "P3",
+      "affected_contract": "Intermediate task observation in the image navigation test",
+      "reproduction": "Schedule the image, trigger a measured image-catalog revision via the watcher before polling, then check first-poll task presence, decoded dimensions, caret receipt and source.",
+      "expected": "The existing intermediate predicate assumes a pending image task immediately after polling.",
+      "observed": "With the catalog revision barrier the first poll had no task; the stable-catalog control had one. Both reached 90 x 180 decoded geometry and a Visible receipt with the correct source and generation.",
+      "frequency": "Six unchanged current-baseline launches passed. Independent rebuilt current and prior baseline controls each observed both barrier-dependent outcomes.",
+      "earlier_baseline": "3186f7d2d96e5ac8cede1b169a50c5c4c767a8b8",
+      "evidence": ["local/image/main-isolated.log", "local/image/prior-isolated.log", "local/image/unchanged-1.log", "scripts/diagnostics/image-publication.rs"],
+      "disposition": "Test maintenance may synchronize the intermediate assertion with its intended catalog generation. Preserve the final image, byte and caret oracles. Original historical cause remains unknown."
+    }
+  ],
+  "unresolved_observations": [
+    {"name":"Missing row-click acknowledgment on third return", "frequency":"1/1 original fan-out control", "impact":"The session correctly changed vault; a single coordinate click did not open the target row before 15 seconds. State at dispatch was unobserved.", "evidence":"retirement/fanout/evidence"},
+    {"name":"Unforced visible-vault and persisted-session divergence", "frequency":"1/1 paint-qualified follow-up", "impact":"Third outbound switch installed the wide vault while the session still named the flat vault at 15 seconds. Underlying filesystem event and owner unobserved. Final matched-state idle plateau unavailable for both fan-out controls.", "evidence":"retirement2/fanout/evidence"},
+    {"name":"Gross handle and GUI-object steps", "impact":"All 256 test-directory handles retired on four matched returns. The gross counts include unresolved owners; the short matched Find and vault/window series do not establish an indefinite bound or explain the historical +8.", "evidence":"focused/lifetime/receipts/observed/plateaus.jsonl"},
+    {"name":"Historical white frame", "impact":"Native table screenshots passed and no whole-white 16-point frame was observed in eight post-restore samples. Frame timing cannot exclude an earlier transient.", "evidence":"focused/lifetime/receipts/observed/restore-frames.jsonl"},
+    {"name":"Native IME prerequisite", "impact":"English-only attempt failed with literal input; Japanese-configured native control passed. Both receipts retained.", "evidence":["windows/interactions/ImeProbe","focused/ime"]}
+  ]
+}

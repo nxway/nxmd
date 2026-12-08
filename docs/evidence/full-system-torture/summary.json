@@ -1,0 +1,2731 @@
+{
+  "latency_ms": {
+    "gpui/copy": {
+      "n": 668,
+      "p50": 12.663,
+      "p95": 19.922,
+      "p99": 45.453,
+      "maximum": 104.635
+    },
+    "gpui/append": {
+      "n": 650,
+      "p50": 3.272,
+      "p95": 4.948,
+      "p99": 7.361,
+      "maximum": 35.463
+    },
+    "gpui/save": {
+      "n": 600,
+      "p50": 1.744,
+      "p95": 3.495,
+      "p99": 6.708,
+      "maximum": 22.392
+    },
+    "gpui/replace": {
+      "n": 651,
+      "p50": 3.21,
+      "p95": 4.805,
+      "p99": 8.817,
+      "maximum": 41.016
+    },
+    "gpui/checkpoint": {
+      "n": 632,
+      "p50": 1.093,
+      "p95": 2.07,
+      "p99": 3.416,
+      "maximum": 12.389
+    },
+    "gpui/missing": {
+      "n": 592,
+      "p50": 3.26,
+      "p95": 4.964,
+      "p99": 7.279,
+      "maximum": 35.465
+    },
+    "gpui/find": {
+      "n": 616,
+      "p50": 21.823,
+      "p95": 33.822,
+      "p99": 50.675,
+      "maximum": 82.268
+    },
+    "gpui/supersede": {
+      "n": 637,
+      "p50": 6.258,
+      "p95": 9.99,
+      "p99": 24.129,
+      "maximum": 39.555
+    },
+    "gpui/redo": {
+      "n": 664,
+      "p50": 3.391,
+      "p95": 7.201,
+      "p99": 11.868,
+      "maximum": 35.215
+    },
+    "gpui/history": {
+      "n": 592,
+      "p50": 18.68,
+      "p95": 27.523,
+      "p99": 50.665,
+      "maximum": 77.158
+    },
+    "gpui/picker": {
+      "n": 668,
+      "p50": 20.902,
+      "p95": 30.343,
+      "p99": 47.719,
+      "maximum": 72.159
+    },
+    "gpui/open": {
+      "n": 596,
+      "p50": 4.257,
+      "p95": 6.424,
+      "p99": 9.17,
+      "maximum": 11.314
+    },
+    "gpui/caret": {
+      "n": 588,
+      "p50": 3.183,
+      "p95": 4.855,
+      "p99": 7.589,
+      "maximum": 14.512
+    },
+    "gpui/prepend": {
+      "n": 614,
+      "p50": 3.308,
+      "p95": 5.03,
+      "p99": 7.43,
+      "maximum": 27.774
+    },
+    "gpui/undo": {
+      "n": 613,
+      "p50": 6.398,
+      "p95": 9.509,
+      "p99": 20.772,
+      "maximum": 47.222
+    },
+    "gpui/same": {
+      "n": 619,
+      "p50": 3.086,
+      "p95": 4.707,
+      "p99": 6.989,
+      "maximum": 35.047
+    },
+    "quick/100/openFilterDismissMs": {
+      "n": 20,
+      "p50": 439.476,
+      "p95": 478.5,
+      "p99": null,
+      "maximum": 484.756
+    },
+    "quick/100/queryToPresentedMs": {
+      "n": 20,
+      "p50": 84.974,
+      "p95": 102.281,
+      "p99": null,
+      "maximum": 103.959
+    },
+    "quick/50000/openFilterDismissMs": {
+      "n": 20,
+      "p50": 469.095,
+      "p95": 554.007,
+      "p99": null,
+      "maximum": 614.303
+    },
+    "quick/50000/queryToPresentedMs": {
+      "n": 20,
+      "p50": 101.889,
+      "p95": 137.536,
+      "p99": null,
+      "maximum": 149.481
+    },
+    "quick/1000/openFilterDismissMs": {
+      "n": 20,
+      "p50": 445.249,
+      "p95": 493.47,
+      "p99": null,
+      "maximum": 552.13
+    },
+    "quick/1000/queryToPresentedMs": {
+      "n": 20,
+      "p50": 83.697,
+      "p95": 113.618,
+      "p99": null,
+      "maximum": 117.685
+    },
+    "quick/10000/openFilterDismissMs": {
+      "n": 20,
+      "p50": 442.195,
+      "p95": 487.58,
+      "p99": null,
+      "maximum": 506.439
+    },
+    "quick/10000/queryToPresentedMs": {
+      "n": 20,
+      "p50": 85.484,
+      "p95": 102.276,
+      "p99": null,
+      "maximum": 117.051
+    },
+    "focused/larger/receipts/observed/queryMs": {
+      "n": 12,
+      "p50": 323.969,
+      "p95": null,
+      "p99": null,
+      "maximum": 547.322
+    },
+    "focused/larger/receipts/observed/rapidMs": {
+      "n": 12,
+      "p50": 583.717,
+      "p95": null,
+      "p99": null,
+      "maximum": 642.737
+    },
+    "focused/larger/receipts/observed/revealMs": {
+      "n": 12,
+      "p50": 122.941,
+      "p95": null,
+      "p99": null,
+      "maximum": 177.75
+    },
+    "focused/larger/receipts/observed/editToHighlightMs": {
+      "n": 1,
+      "p50": 401.545,
+      "p95": null,
+      "p99": null,
+      "maximum": 401.545
+    },
+    "focused/larger/receipts/observed/frequentToHighlightMs": {
+      "n": 1,
+      "p50": 373.2,
+      "p95": null,
+      "p99": null,
+      "maximum": 373.2
+    },
+    "focused/find100/receipts/observed/queryMs": {
+      "n": 48,
+      "p50": 82.339,
+      "p95": 115.104,
+      "p99": null,
+      "maximum": 145.066
+    },
+    "focused/find100/receipts/observed/rapidMs": {
+      "n": 48,
+      "p50": 346.679,
+      "p95": 407.456,
+      "p99": null,
+      "maximum": 410.465
+    },
+    "focused/find100/receipts/observed/revealMs": {
+      "n": 48,
+      "p50": 98.263,
+      "p95": 138.543,
+      "p99": null,
+      "maximum": 156.114
+    },
+    "focused/find100/receipts/observed/editToHighlightMs": {
+      "n": 1,
+      "p50": 82.961,
+      "p95": null,
+      "p99": null,
+      "maximum": 82.961
+    },
+    "focused/find100/receipts/observed/frequentToHighlightMs": {
+      "n": 1,
+      "p50": 134.715,
+      "p95": null,
+      "p99": null,
+      "maximum": 134.715
+    },
+    "focused/find4096/receipts/observed/queryMs": {
+      "n": 48,
+      "p50": 249.294,
+      "p95": 305.297,
+      "p99": null,
+      "maximum": 360.314
+    },
+    "focused/find4096/receipts/observed/rapidMs": {
+      "n": 48,
+      "p50": 505.509,
+      "p95": 633.386,
+      "p99": null,
+      "maximum": 663.53
+    },
+    "focused/find4096/receipts/observed/revealMs": {
+      "n": 48,
+      "p50": 110.724,
+      "p95": 139.096,
+      "p99": null,
+      "maximum": 146.603
+    },
+    "focused/find4096/receipts/observed/editToHighlightMs": {
+      "n": 1,
+      "p50": 308.381,
+      "p95": null,
+      "p99": null,
+      "maximum": 308.381
+    },
+    "focused/find4096/receipts/observed/frequentToHighlightMs": {
+      "n": 1,
+      "p50": 340.843,
+      "p95": null,
+      "p99": null,
+      "maximum": 340.843
+    },
+    "windows/complex/FindKiB-4096/queryMs": {
+      "n": 12,
+      "p50": 176.229,
+      "p95": null,
+      "p99": null,
+      "maximum": 287.943
+    },
+    "windows/complex/FindKiB-4096/rapidMs": {
+      "n": 12,
+      "p50": 498.842,
+      "p95": null,
+      "p99": null,
+      "maximum": 556.59
+    },
+    "windows/complex/FindKiB-4096/revealMs": {
+      "n": 12,
+      "p50": 111.395,
+      "p95": null,
+      "p99": null,
+      "maximum": 139.906
+    },
+    "windows/complex/FindKiB-4096/editToHighlightMs": {
+      "n": 1,
+      "p50": 256.905,
+      "p95": null,
+      "p99": null,
+      "maximum": 256.905
+    },
+    "windows/complex/FindKiB-4096/frequentToHighlightMs": {
+      "n": 1,
+      "p50": 208.849,
+      "p95": null,
+      "p99": null,
+      "maximum": 208.849
+    },
+    "scan/1000/first scan, existing OS cache/completedPublicationMs": {
+      "n": 1,
+      "p50": 549,
+      "p95": null,
+      "p99": null,
+      "maximum": 549
+    },
+    "scan/1000/first scan, existing OS cache/firstPublicationMs": {
+      "n": 1,
+      "p50": 123,
+      "p95": null,
+      "p99": null,
+      "maximum": 123
+    },
+    "scan/1000/first scan, existing OS cache/endToObservedMs": {
+      "n": 1,
+      "p50": 632.745,
+      "p95": null,
+      "p99": null,
+      "maximum": 632.745
+    },
+    "scan/1000/first scan, existing OS cache/firstObservedRowMs": {
+      "n": 1,
+      "p50": 239.283,
+      "p95": null,
+      "p99": null,
+      "maximum": 239.283
+    },
+    "scan/1000/empty/completedPublicationMs": {
+      "n": 6,
+      "p50": 550.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 750
+    },
+    "scan/1000/empty/endToObservedMs": {
+      "n": 6,
+      "p50": 670.704,
+      "p95": null,
+      "p99": null,
+      "maximum": 863.963
+    },
+    "scan/1000/dense/completedPublicationMs": {
+      "n": 6,
+      "p50": 550.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 592
+    },
+    "scan/1000/dense/firstPublicationMs": {
+      "n": 6,
+      "p50": 123.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 126
+    },
+    "scan/1000/dense/endToObservedMs": {
+      "n": 6,
+      "p50": 626.827,
+      "p95": null,
+      "p99": null,
+      "maximum": 672.736
+    },
+    "scan/1000/dense/firstObservedRowMs": {
+      "n": 6,
+      "p50": 243.625,
+      "p95": null,
+      "p99": null,
+      "maximum": 268.201
+    },
+    "scan/1000/supersession/completedPublicationMs": {
+      "n": 6,
+      "p50": 546.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 573
+    },
+    "scan/1000/supersession/firstPublicationMs": {
+      "n": 6,
+      "p50": 120.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 123
+    },
+    "scan/1000/supersession/endToObservedMs": {
+      "n": 6,
+      "p50": 634.985,
+      "p95": null,
+      "p99": null,
+      "maximum": 654.203
+    },
+    "scan/1000/supersession/firstObservedRowMs": {
+      "n": 6,
+      "p50": 269.758,
+      "p95": null,
+      "p99": null,
+      "maximum": 279.997
+    },
+    "scan/10000/first scan, existing OS cache/completedPublicationMs": {
+      "n": 1,
+      "p50": 4752,
+      "p95": null,
+      "p99": null,
+      "maximum": 4752
+    },
+    "scan/10000/first scan, existing OS cache/firstPublicationMs": {
+      "n": 1,
+      "p50": 122,
+      "p95": null,
+      "p99": null,
+      "maximum": 122
+    },
+    "scan/10000/first scan, existing OS cache/endToObservedMs": {
+      "n": 1,
+      "p50": 4863.52,
+      "p95": null,
+      "p99": null,
+      "maximum": 4863.52
+    },
+    "scan/10000/first scan, existing OS cache/firstObservedRowMs": {
+      "n": 1,
+      "p50": 267.984,
+      "p95": null,
+      "p99": null,
+      "maximum": 267.984
+    },
+    "scan/10000/empty/completedPublicationMs": {
+      "n": 6,
+      "p50": 4574.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 4831
+    },
+    "scan/10000/empty/endToObservedMs": {
+      "n": 6,
+      "p50": 4685.504,
+      "p95": null,
+      "p99": null,
+      "maximum": 4959.281
+    },
+    "scan/10000/dense/completedPublicationMs": {
+      "n": 6,
+      "p50": 4584.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 4628
+    },
+    "scan/10000/dense/firstPublicationMs": {
+      "n": 6,
+      "p50": 123.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 125
+    },
+    "scan/10000/dense/endToObservedMs": {
+      "n": 6,
+      "p50": 4674.148,
+      "p95": null,
+      "p99": null,
+      "maximum": 4714.252
+    },
+    "scan/10000/dense/firstObservedRowMs": {
+      "n": 6,
+      "p50": 261.134,
+      "p95": null,
+      "p99": null,
+      "maximum": 269.548
+    },
+    "scan/10000/supersession/completedPublicationMs": {
+      "n": 6,
+      "p50": 4590.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 4788
+    },
+    "scan/10000/supersession/firstPublicationMs": {
+      "n": 6,
+      "p50": 121.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 125
+    },
+    "scan/10000/supersession/endToObservedMs": {
+      "n": 6,
+      "p50": 4670.227,
+      "p95": null,
+      "p99": null,
+      "maximum": 4842.722
+    },
+    "scan/10000/supersession/firstObservedRowMs": {
+      "n": 6,
+      "p50": 250.973,
+      "p95": null,
+      "p99": null,
+      "maximum": 280.138
+    },
+    "scan/100/first scan, existing OS cache/completedPublicationMs": {
+      "n": 1,
+      "p50": 291,
+      "p95": null,
+      "p99": null,
+      "maximum": 291
+    },
+    "scan/100/first scan, existing OS cache/firstPublicationMs": {
+      "n": 1,
+      "p50": 122,
+      "p95": null,
+      "p99": null,
+      "maximum": 122
+    },
+    "scan/100/first scan, existing OS cache/endToObservedMs": {
+      "n": 1,
+      "p50": 543.065,
+      "p95": null,
+      "p99": null,
+      "maximum": 543.065
+    },
+    "scan/100/first scan, existing OS cache/firstObservedRowMs": {
+      "n": 1,
+      "p50": 528.756,
+      "p95": null,
+      "p99": null,
+      "maximum": 528.756
+    },
+    "scan/100/empty/completedPublicationMs": {
+      "n": 6,
+      "p50": 138.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 155
+    },
+    "scan/100/empty/endToObservedMs": {
+      "n": 6,
+      "p50": 257.003,
+      "p95": null,
+      "p99": null,
+      "maximum": 326.49
+    },
+    "scan/100/dense/completedPublicationMs": {
+      "n": 6,
+      "p50": 134.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 167
+    },
+    "scan/100/dense/firstPublicationMs": {
+      "n": 6,
+      "p50": 121.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 124
+    },
+    "scan/100/dense/endToObservedMs": {
+      "n": 6,
+      "p50": 255.495,
+      "p95": null,
+      "p99": null,
+      "maximum": 263.156
+    },
+    "scan/100/dense/firstObservedRowMs": {
+      "n": 6,
+      "p50": 252.748,
+      "p95": null,
+      "p99": null,
+      "maximum": 261.166
+    },
+    "scan/100/supersession/completedPublicationMs": {
+      "n": 6,
+      "p50": 132.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 141
+    },
+    "scan/100/supersession/firstPublicationMs": {
+      "n": 6,
+      "p50": 121.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 124
+    },
+    "scan/100/supersession/endToObservedMs": {
+      "n": 6,
+      "p50": 253.445,
+      "p95": null,
+      "p99": null,
+      "maximum": 255.061
+    },
+    "scan/100/supersession/firstObservedRowMs": {
+      "n": 6,
+      "p50": 251.144,
+      "p95": null,
+      "p99": null,
+      "maximum": 253.135
+    },
+    "scan/50000/first scan, existing OS cache/completedPublicationMs": {
+      "n": 1,
+      "p50": 21985,
+      "p95": null,
+      "p99": null,
+      "maximum": 21985
+    },
+    "scan/50000/first scan, existing OS cache/firstPublicationMs": {
+      "n": 1,
+      "p50": 120,
+      "p95": null,
+      "p99": null,
+      "maximum": 120
+    },
+    "scan/50000/first scan, existing OS cache/endToObservedMs": {
+      "n": 1,
+      "p50": 22081.325,
+      "p95": null,
+      "p99": null,
+      "maximum": 22081.325
+    },
+    "scan/50000/first scan, existing OS cache/firstObservedRowMs": {
+      "n": 1,
+      "p50": 282.673,
+      "p95": null,
+      "p99": null,
+      "maximum": 282.673
+    },
+    "scan/50000/empty/completedPublicationMs": {
+      "n": 6,
+      "p50": 22199.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 22827
+    },
+    "scan/50000/empty/endToObservedMs": {
+      "n": 6,
+      "p50": 22303.95,
+      "p95": null,
+      "p99": null,
+      "maximum": 22965.613
+    },
+    "scan/50000/dense/completedPublicationMs": {
+      "n": 6,
+      "p50": 22552.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 27426
+    },
+    "scan/50000/dense/firstPublicationMs": {
+      "n": 6,
+      "p50": 123.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 126
+    },
+    "scan/50000/dense/endToObservedMs": {
+      "n": 6,
+      "p50": 22624.853,
+      "p95": null,
+      "p99": null,
+      "maximum": 27486.355
+    },
+    "scan/50000/dense/firstObservedRowMs": {
+      "n": 6,
+      "p50": 234.298,
+      "p95": null,
+      "p99": null,
+      "maximum": 271.062
+    },
+    "scan/50000/supersession/completedPublicationMs": {
+      "n": 6,
+      "p50": 22382.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 26909
+    },
+    "scan/50000/supersession/firstPublicationMs": {
+      "n": 6,
+      "p50": 120.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 124
+    },
+    "scan/50000/supersession/endToObservedMs": {
+      "n": 6,
+      "p50": 22453.461,
+      "p95": null,
+      "p99": null,
+      "maximum": 27008.475
+    },
+    "scan/50000/supersession/firstObservedRowMs": {
+      "n": 6,
+      "p50": 241.349,
+      "p95": null,
+      "p99": null,
+      "maximum": 280.942
+    },
+    "retirement/traversal/receipts/history/^{ENTER}": {
+      "n": 42,
+      "p50": 46.723,
+      "p95": 65.363,
+      "p99": null,
+      "maximum": 143.976
+    },
+    "retirement/traversal/receipts/history/^%{LEFT}": {
+      "n": 21,
+      "p50": 77.891,
+      "p95": 100.623,
+      "p99": null,
+      "maximum": 162.923
+    },
+    "retirement/traversal/receipts/history/^%{RIGHT}": {
+      "n": 21,
+      "p50": 71.661,
+      "p95": 101.59,
+      "p99": null,
+      "maximum": 102.908
+    },
+    "retirement2/traversal/receipts/history/^{ENTER}": {
+      "n": 42,
+      "p50": 47.613,
+      "p95": 65.754,
+      "p99": null,
+      "maximum": 72.097
+    },
+    "retirement2/traversal/receipts/history/^%{LEFT}": {
+      "n": 21,
+      "p50": 70.856,
+      "p95": 102.667,
+      "p99": null,
+      "maximum": 115.385
+    },
+    "retirement2/traversal/receipts/history/^%{RIGHT}": {
+      "n": 21,
+      "p50": 64.57,
+      "p95": 94.868,
+      "p99": null,
+      "maximum": 96.28
+    },
+    "scan/1000/warm_completions": {
+      "n": 18,
+      "p50": 549.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 750
+    },
+    "scan/1000/heartbeat": {
+      "n": 261,
+      "p50": 0.093,
+      "p95": 2.676,
+      "p99": 13.026,
+      "maximum": 32.734
+    },
+    "scan/10000/warm_completions": {
+      "n": 18,
+      "p50": 4583.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 4831
+    },
+    "scan/10000/heartbeat": {
+      "n": 2582,
+      "p50": 0.079,
+      "p95": 1.801,
+      "p99": 4.618,
+      "maximum": 35.332
+    },
+    "scan/100/warm_completions": {
+      "n": 18,
+      "p50": 134.5,
+      "p95": null,
+      "p99": null,
+      "maximum": 167
+    },
+    "scan/100/heartbeat": {
+      "n": 39,
+      "p50": 0.075,
+      "p95": 1.236,
+      "p99": null,
+      "maximum": 1.575
+    },
+    "scan/50000/warm_completions": {
+      "n": 18,
+      "p50": 22425.0,
+      "p95": null,
+      "p99": null,
+      "maximum": 27426
+    },
+    "scan/50000/heartbeat": {
+      "n": 13191,
+      "p50": 0.071,
+      "p95": 1.663,
+      "p99": 4.19,
+      "maximum": 18.02
+    },
+    "native/redoCopyMs": {
+      "n": 24,
+      "p50": 189.851,
+      "p95": 221.926,
+      "p99": null,
+      "maximum": 234.347
+    },
+    "native/checkpointMs": {
+      "n": 24,
+      "p50": 585.154,
+      "p95": 681.226,
+      "p99": null,
+      "maximum": 695.285
+    },
+    "native/inputCopyMs": {
+      "n": 24,
+      "p50": 126.603,
+      "p95": 144.551,
+      "p99": null,
+      "maximum": 220.978
+    },
+    "native/undoCopyMs": {
+      "n": 24,
+      "p50": 197.825,
+      "p95": 236.757,
+      "p99": null,
+      "maximum": 269.75
+    },
+    "native/explicitSaveAckMs": {
+      "n": 24,
+      "p50": 46.66,
+      "p95": 66.171,
+      "p99": null,
+      "maximum": 66.179
+    }
+  },
+  "mixed_counts": {
+    "run-20261208": {
+      "attempt": 2500,
+      "verified": 2357,
+      "rejected_expected": 143,
+      "unverified": 0
+    },
+    "run-44071": {
+      "attempt": 2500,
+      "verified": 2351,
+      "rejected_expected": 149,
+      "unverified": 0
+    },
+    "run-71237": {
+      "attempt": 2500,
+      "verified": 2350,
+      "rejected_expected": 150,
+      "unverified": 0
+    },
+    "run-90001": {
+      "attempt": 2500,
+      "verified": 2350,
+      "rejected_expected": 150,
+      "unverified": 0
+    }
+  },
+  "catalog": {
+    "catalog-10000": [
+      {
+        "event": "catalog",
+        "fixture": "d4b8ab50ea4fef6ec7c680875232e2b6b2c76da7e2b73ae1cc4304cdc49ead52",
+        "bytes": 1349296,
+        "count": 10000,
+        "root_ms": 5,
+        "ready_ms": 231
+      },
+      {
+        "event": "search",
+        "count": 10000,
+        "scanned": 10000,
+        "batches": 157,
+        "hits": 32,
+        "first_ms": 47,
+        "done_ms": 1464
+      },
+      {
+        "event": "create",
+        "count": 10000,
+        "ms": 213
+      },
+      {
+        "event": "rename",
+        "count": 10000,
+        "ms": 224
+      },
+      {
+        "event": "delete",
+        "count": 10000,
+        "ms": 216
+      }
+    ],
+    "catalog-50000": [
+      {
+        "event": "catalog",
+        "fixture": "620f122dc79a5a6978e8c7007765e1f2e44618dde7a546c5a5c5151bf93490d7",
+        "bytes": 6781954,
+        "count": 50000,
+        "root_ms": 6,
+        "ready_ms": 1208
+      },
+      {
+        "event": "search",
+        "count": 50000,
+        "scanned": 50000,
+        "batches": 783,
+        "hits": 158,
+        "first_ms": 54,
+        "done_ms": 6797
+      },
+      {
+        "event": "create",
+        "count": 50000,
+        "ms": 249
+      },
+      {
+        "event": "rename",
+        "count": 50000,
+        "ms": 270
+      },
+      {
+        "event": "delete",
+        "count": 50000,
+        "ms": 243
+      }
+    ],
+    "catalog-100": [
+      {
+        "event": "catalog",
+        "fixture": "865f272e5f2792644657c9744d108250e5119982c12cc4eea1c6db86f9004438",
+        "bytes": 18946,
+        "count": 100,
+        "root_ms": 5,
+        "ready_ms": 21
+      },
+      {
+        "event": "search",
+        "count": 100,
+        "scanned": 100,
+        "batches": 2,
+        "hits": 1,
+        "first_ms": 12,
+        "done_ms": 19
+      },
+      {
+        "event": "create",
+        "count": 100,
+        "ms": 203
+      },
+      {
+        "event": "rename",
+        "count": 100,
+        "ms": 203
+      },
+      {
+        "event": "delete",
+        "count": 100,
+        "ms": 202
+      }
+    ],
+    "catalog-1000": [
+      {
+        "event": "catalog",
+        "fixture": "21ddbe4a48cc629b40566b5b12dc899c387f559e9310d6eefd0ab752fbd04dd2",
+        "bytes": 138593,
+        "count": 1000,
+        "root_ms": 6,
+        "ready_ms": 36
+      },
+      {
+        "event": "search",
+        "count": 1000,
+        "scanned": 1000,
+        "batches": 16,
+        "hits": 4,
+        "first_ms": 13,
+        "done_ms": 147
+      },
+      {
+        "event": "create",
+        "count": 1000,
+        "ms": 202
+      },
+      {
+        "event": "rename",
+        "count": 1000,
+        "ms": 202
+      },
+      {
+        "event": "delete",
+        "count": 1000,
+        "ms": 210
+      }
+    ]
+  },
+  "native_attempts": {
+    "windows/catalog": [
+      {
+        "scenario": "QuickOpenFiles 100",
+        "start": "2026-12-08T11:38:01.9283276Z",
+        "end": "2026-12-08T11:38:24.0757395Z",
+        "exit": 0
+      },
+      {
+        "scenario": "QuickOpenFiles 1000",
+        "start": "2026-12-08T11:38:24.0879092Z",
+        "end": "2026-12-08T11:38:43.0969147Z",
+        "exit": 0
+      },
+      {
+        "scenario": "QuickOpenFiles 10000",
+        "start": "2026-12-08T11:38:43.0996871Z",
+        "end": "2026-12-08T11:39:18.3742947Z",
+        "exit": 0
+      },
+      {
+        "scenario": "QuickOpenFiles 50000",
+        "start": "2026-12-08T11:39:18.3754284Z",
+        "end": "2026-12-08T11:40:32.3324851Z",
+        "exit": 0
+      }
+    ],
+    "windows/recovery": [
+      {
+        "end": "2026-12-08T11:40:28.7072897Z",
+        "scenario": "default",
+        "start": "2026-12-08T11:38:01.9089837Z",
+        "exit": 0
+      },
+      {
+        "end": "2026-12-08T11:40:36.0497004Z",
+        "scenario": "LocalFragment markdown",
+        "start": "2026-12-08T11:40:28.7262148Z",
+        "exit": 0
+      }
+    ],
+    "windows/scan": [
+      {
+        "exit": 0,
+        "end": "2026-12-08T11:38:35.9233672Z",
+        "scenario": "VaultSearchFiles 100",
+        "start": "2026-12-08T11:38:07.1314424Z"
+      },
+      {
+        "exit": 0,
+        "end": "2026-12-08T11:39:08.7268022Z",
+        "scenario": "VaultSearchFiles 1000",
+        "start": "2026-12-08T11:38:35.9363784Z"
+      },
+      {
+        "exit": 0,
+        "end": "2026-12-08T11:41:20.024457Z",
+        "scenario": "VaultSearchFiles 10000",
+        "start": "2026-12-08T11:39:08.7295122Z"
+      },
+      {
+        "exit": 0,
+        "end": "2026-12-08T11:50:44.3669274Z",
+        "scenario": "VaultSearchFiles 50000",
+        "start": "2026-12-08T11:41:20.0260789Z"
+      }
+    ],
+    "windows/mix": [
+      {
+        "scenario": "SystemMix",
+        "start": "2026-12-08T11:38:01.3272758Z",
+        "exit": 0,
+        "end": "2026-12-08T11:38:38.4939651Z"
+      },
+      {
+        "scenario": "VaultActivation keyboard",
+        "start": "2026-12-08T11:38:38.5073704Z",
+        "exit": 0,
+        "end": "2026-12-08T11:38:46.9233729Z"
+      },
+      {
+        "scenario": "VaultActivation paired",
+        "start": "2026-12-08T11:38:46.9260644Z",
+        "exit": 0,
+        "end": "2026-12-08T11:38:54.7370551Z"
+      }
+    ],
+    "windows/complex": [
+      {
+        "start": "2026-12-08T11:37:59.7913255Z",
+        "scenario": "FindKiB 4096",
+        "exit": 0,
+        "end": "2026-12-08T11:38:30.8946504Z"
+      },
+      {
+        "start": "2026-12-08T11:38:30.9048427Z",
+        "scenario": "FindReveal table",
+        "exit": 0,
+        "end": "2026-12-08T11:38:35.9860451Z"
+      },
+      {
+        "start": "2026-12-08T11:38:35.988698Z",
+        "scenario": "TableFixture rtl",
+        "exit": 0,
+        "end": "2026-12-08T11:38:43.2320392Z"
+      }
+    ],
+    "windows/interactions": [
+      {
+        "exit": 1,
+        "end": "2026-12-08T11:39:13.1399389Z",
+        "start": "2026-12-08T11:38:59.4772087Z",
+        "scenario": "ImeProbe"
+      },
+      {
+        "exit": 0,
+        "end": "2026-12-08T11:39:27.5136775Z",
+        "start": "2026-12-08T11:39:13.1985012Z",
+        "scenario": "LocalLinks"
+      },
+      {
+        "exit": 0,
+        "end": "2026-12-08T11:39:42.5399445Z",
+        "start": "2026-12-08T11:39:27.5164688Z",
+        "scenario": "SelectionEnding CRLF"
+      },
+      {
+        "exit": 0,
+        "end": "2026-12-08T11:39:49.4227479Z",
+        "start": "2026-12-08T11:39:42.5408216Z",
+        "scenario": "TableFixture desktop-overflow"
+      }
+    ]
+  },
+  "storage_churn": {
+    "attempted": 512,
+    "completed": 212,
+    "rejected": 300,
+    "unverified": 0
+  },
+  "packaged_mixed": {
+    "attempted": 96,
+    "completed": 96,
+    "rejected": 0,
+    "unverified": 0
+  },
+  "crash_boundaries": [
+    {
+      "cut": "published-1",
+      "staging_size_observed": null,
+      "generation": 1,
+      "disk_sha256": "1720ba68326f7df8c153d6dbb236f3f417bb4eedab87477d3ffe3efea7de341f",
+      "dirty_sha256": "c8e8b22d9080caa7ee83f400adbf17b597f4dbd9bde39f9b98d0baa4afb345f8",
+      "pid": 5789
+    },
+    {
+      "cut": "before-2",
+      "staging_size_observed": null,
+      "generation": 1,
+      "disk_sha256": "1720ba68326f7df8c153d6dbb236f3f417bb4eedab87477d3ffe3efea7de341f",
+      "dirty_sha256": "c8e8b22d9080caa7ee83f400adbf17b597f4dbd9bde39f9b98d0baa4afb345f8",
+      "pid": 5791
+    },
+    {
+      "cut": "checkpoint-staging",
+      "staging_size_observed": 0,
+      "generation": 1,
+      "disk_sha256": "1720ba68326f7df8c153d6dbb236f3f417bb4eedab87477d3ffe3efea7de341f",
+      "dirty_sha256": "c8e8b22d9080caa7ee83f400adbf17b597f4dbd9bde39f9b98d0baa4afb345f8",
+      "pid": 5793
+    },
+    {
+      "cut": "published-2",
+      "staging_size_observed": null,
+      "generation": 2,
+      "disk_sha256": "1720ba68326f7df8c153d6dbb236f3f417bb4eedab87477d3ffe3efea7de341f",
+      "dirty_sha256": "5020e5c05ff8f45ebd3b46e7c889c5b044a4b6beb6d50f5b4db14af6e12e61b8",
+      "pid": 5795
+    },
+    {
+      "cut": "save-staging",
+      "staging_size_observed": 0,
+      "generation": 2,
+      "disk_sha256": "1720ba68326f7df8c153d6dbb236f3f417bb4eedab87477d3ffe3efea7de341f",
+      "dirty_sha256": "5020e5c05ff8f45ebd3b46e7c889c5b044a4b6beb6d50f5b4db14af6e12e61b8",
+      "pid": 5797
+    },
+    {
+      "cut": "saved",
+      "staging_size_observed": null,
+      "generation": 2,
+      "disk_sha256": "5020e5c05ff8f45ebd3b46e7c889c5b044a4b6beb6d50f5b4db14af6e12e61b8",
+      "dirty_sha256": "5020e5c05ff8f45ebd3b46e7c889c5b044a4b6beb6d50f5b4db14af6e12e61b8",
+      "pid": 5799
+    },
+    {
+      "cut": "retired",
+      "staging_size_observed": null,
+      "generation": null,
+      "disk_sha256": "5020e5c05ff8f45ebd3b46e7c889c5b044a4b6beb6d50f5b4db14af6e12e61b8",
+      "dirty_sha256": null,
+      "pid": 5801
+    }
+  ],
+  "live_imports": [
+    {
+      "closedState": {
+        "cycle": 100,
+        "handles": 621,
+        "threads": 12,
+        "private": 54001664,
+        "working": 52527104
+      },
+      "publishedSessionMs": 378.434,
+      "firstMatchingFrameMs": 332.8281,
+      "clipboardAckMs": 516.0852,
+      "source": "bcb5e1652cee7f42c47009d79a8da21acfef54906287d45fcd76ab1064d4a51b",
+      "count": 100
+    },
+    {
+      "closedState": {
+        "cycle": 1000,
+        "handles": 877,
+        "threads": 12,
+        "private": 58880000,
+        "working": 57532416
+      },
+      "publishedSessionMs": 591.7469,
+      "firstMatchingFrameMs": 473.0187,
+      "clipboardAckMs": 730.3352,
+      "source": "daa56d646029893a365deb82519400e91cf4d59173587619766fe9ad101e95ce",
+      "count": 1000
+    },
+    {
+      "closedState": {
+        "cycle": 10000,
+        "handles": 1175,
+        "threads": 13,
+        "private": 63184896,
+        "working": 61927424
+      },
+      "publishedSessionMs": 894.6603,
+      "firstMatchingFrameMs": 882.6869,
+      "clipboardAckMs": 1019.7809,
+      "source": "7f6f39f88ec019015fc9fdc02e95e13720aefffb347385beec204a32c2793d57",
+      "count": 10000
+    },
+    {
+      "closedState": {
+        "cycle": 50000,
+        "handles": 1587,
+        "threads": 14,
+        "private": 56807424,
+        "working": 70123520
+      },
+      "publishedSessionMs": 2524.2556,
+      "firstMatchingFrameMs": 2499.1872,
+      "clipboardAckMs": 2649.1255,
+      "source": "9b4a7cba4e6db32ef0ad5e0eb6fbaec301757c9bb7465bbc43e519c8b30d4f2d",
+      "count": 50000
+    }
+  ],
+  "vault_window_plateaus": [
+    {
+      "cpu_ms": 453.125,
+      "private": 39174144,
+      "user": 18,
+      "utc": "2026-12-08T11:43:22.807007Z",
+      "gdi": 46,
+      "stage": "warm",
+      "pid": 8164,
+      "working": 50384896,
+      "threads": 14,
+      "handles": 371
+    },
+    {
+      "cpu_ms": 5796.875,
+      "private": 45625344,
+      "user": 44,
+      "utc": "2026-12-08T11:43:34.3455092Z",
+      "gdi": 72,
+      "stage": "closed-1",
+      "pid": 8164,
+      "working": 86110208,
+      "threads": 25,
+      "handles": 771
+    },
+    {
+      "cpu_ms": 8015.625,
+      "private": 45727744,
+      "user": 44,
+      "utc": "2026-12-08T11:43:45.2978494Z",
+      "gdi": 72,
+      "stage": "closed-2",
+      "pid": 8164,
+      "working": 86142976,
+      "threads": 25,
+      "handles": 778
+    },
+    {
+      "cpu_ms": 10093.75,
+      "private": 45711360,
+      "user": 44,
+      "utc": "2026-12-08T11:43:56.128151Z",
+      "gdi": 72,
+      "stage": "closed-3",
+      "pid": 8164,
+      "working": 86237184,
+      "threads": 25,
+      "handles": 780
+    },
+    {
+      "cpu_ms": 17312.5,
+      "private": 45957120,
+      "user": 45,
+      "utc": "2026-12-08T11:44:05.9763375Z",
+      "gdi": 72,
+      "stage": "closed-4",
+      "pid": 8164,
+      "working": 86425600,
+      "threads": 25,
+      "handles": 788
+    },
+    {
+      "cpu_ms": 22250.0,
+      "private": 46489600,
+      "user": 45,
+      "utc": "2026-12-08T11:44:15.7421633Z",
+      "gdi": 72,
+      "stage": "closed-5",
+      "pid": 8164,
+      "working": 86827008,
+      "threads": 25,
+      "handles": 796
+    },
+    {
+      "cpu_ms": 24187.5,
+      "private": 46354432,
+      "user": 45,
+      "utc": "2026-12-08T11:44:26.7503412Z",
+      "gdi": 72,
+      "stage": "closed-6",
+      "pid": 8164,
+      "working": 86716416,
+      "threads": 23,
+      "handles": 798
+    },
+    {
+      "cpu_ms": 25875.0,
+      "private": 46424064,
+      "user": 45,
+      "utc": "2026-12-08T11:44:37.5202646Z",
+      "gdi": 72,
+      "stage": "closed-7",
+      "pid": 8164,
+      "working": 86667264,
+      "threads": 23,
+      "handles": 799
+    },
+    {
+      "cpu_ms": 27640.625,
+      "private": 46448640,
+      "user": 45,
+      "utc": "2026-12-08T11:44:48.3172863Z",
+      "gdi": 72,
+      "stage": "closed-8",
+      "pid": 8164,
+      "working": 86523904,
+      "threads": 23,
+      "handles": 798
+    },
+    {
+      "cpu_ms": 27640.625,
+      "private": 46313472,
+      "user": 43,
+      "utc": "2026-12-08T11:45:13.3658818Z",
+      "gdi": 72,
+      "stage": "idle",
+      "pid": 8164,
+      "working": 86429696,
+      "threads": 20,
+      "handles": 782
+    }
+  ],
+  "process_counters": {
+    "focused/lifetime/receipts/observed/resources.csv": {
+      "samples": 116,
+      "private_bytes": {
+        "first": 40071168,
+        "last": 46325760,
+        "peak": 50544640
+      },
+      "working_set_bytes": {
+        "first": 49696768,
+        "last": 86441984,
+        "peak": 91856896
+      },
+      "handles": {
+        "first": 365,
+        "last": 782,
+        "peak": 974
+      },
+      "threads": {
+        "first": 14,
+        "last": 20,
+        "peak": 26
+      },
+      "user": {
+        "first": 17,
+        "last": 43,
+        "peak": 155
+      },
+      "gdi": {
+        "first": 46,
+        "last": 72,
+        "peak": 172
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 248635,
+        "peak": 248635
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 16983,
+        "peak": 16983
+      },
+      "seconds": 114.979,
+      "cpu_median": 6.096361848574238,
+      "cpu_mean": 23.75477261065064,
+      "cpu_peak": 268.1547619047619,
+      "max_sample_gap_ms": 1017
+    },
+    "focused/larger/receipts/observed/resources.csv": {
+      "samples": 32,
+      "private_bytes": {
+        "first": 63995904,
+        "last": 100077568,
+        "peak": 118661120
+      },
+      "working_set_bytes": {
+        "first": 74199040,
+        "last": 113389568,
+        "peak": 127381504
+      },
+      "handles": {
+        "first": 365,
+        "last": 389,
+        "peak": 389
+      },
+      "threads": {
+        "first": 14,
+        "last": 15,
+        "peak": 16
+      },
+      "user": {
+        "first": 17,
+        "last": 20,
+        "peak": 20
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 12583180,
+        "last": 157286703,
+        "peak": 157286703
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 25236501,
+        "peak": 25236501
+      },
+      "seconds": 30.986,
+      "cpu_median": 141.71597633136093,
+      "cpu_mean": 136.85858129477828,
+      "cpu_peak": 287.15415019762844,
+      "max_sample_gap_ms": 1018
+    },
+    "focused/ime/receipts/observed/resources.csv": {
+      "samples": 34,
+      "private_bytes": {
+        "first": 39464960,
+        "last": 44019712,
+        "peak": 44920832
+      },
+      "working_set_bytes": {
+        "first": 48828416,
+        "last": 64675840,
+        "peak": 65343488
+      },
+      "handles": {
+        "first": 363,
+        "last": 444,
+        "peak": 480
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 16
+      },
+      "user": {
+        "first": 18,
+        "last": 26,
+        "peak": 65
+      },
+      "gdi": {
+        "first": 46,
+        "last": 61,
+        "peak": 180
+      },
+      "read_bytes": {
+        "first": 298,
+        "last": 823,
+        "peak": 823
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 3649,
+        "peak": 3649
+      },
+      "seconds": 32.991,
+      "cpu_median": 10.770750988142293,
+      "cpu_mean": 16.38628716922797,
+      "cpu_peak": 64.321608040201,
+      "max_sample_gap_ms": 1014
+    },
+    "focused/find100/receipts/observed/resources.csv": {
+      "samples": 87,
+      "private_bytes": {
+        "first": 42835968,
+        "last": 40402944,
+        "peak": 54493184
+      },
+      "working_set_bytes": {
+        "first": 52092928,
+        "last": 53272576,
+        "peak": 53272576
+      },
+      "handles": {
+        "first": 365,
+        "last": 383,
+        "peak": 383
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 16
+      },
+      "user": {
+        "first": 17,
+        "last": 21,
+        "peak": 21
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 205068,
+        "last": 4813075,
+        "peak": 4813075
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 310370,
+        "peak": 310370
+      },
+      "seconds": 85.988,
+      "cpu_median": 112.50240419469095,
+      "cpu_mean": 79.91696515792901,
+      "cpu_peak": 151.80360721442884,
+      "max_sample_gap_ms": 1021
+    },
+    "focused/find4096/receipts/observed/resources.csv": {
+      "samples": 109,
+      "private_bytes": {
+        "first": 56324096,
+        "last": 75190272,
+        "peak": 86032384
+      },
+      "working_set_bytes": {
+        "first": 67174400,
+        "last": 90566656,
+        "peak": 97525760
+      },
+      "handles": {
+        "first": 363,
+        "last": 385,
+        "peak": 387
+      },
+      "threads": {
+        "first": 14,
+        "last": 15,
+        "peak": 16
+      },
+      "user": {
+        "first": 16,
+        "last": 22,
+        "peak": 22
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 8388876,
+        "last": 260047144,
+        "peak": 260047144
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 16825019,
+        "peak": 16825019
+      },
+      "seconds": 107.985,
+      "cpu_median": 150.93996274537898,
+      "cpu_mean": 114.94559429550401,
+      "cpu_peak": 195.1048951048951,
+      "max_sample_gap_ms": 1027
+    },
+    "faults/imports/imports/resources.csv": {
+      "samples": 40,
+      "private_bytes": {
+        "first": 40779776,
+        "last": 55402496,
+        "peak": 62435328
+      },
+      "working_set_bytes": {
+        "first": 49594368,
+        "last": 69586944,
+        "peak": 69586944
+      },
+      "handles": {
+        "first": 365,
+        "last": 1587,
+        "peak": 1587
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 14
+      },
+      "user": {
+        "first": 17,
+        "last": 19,
+        "peak": 19
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 1791,
+        "peak": 1791
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 2225,
+        "peak": 2225
+      },
+      "seconds": 39.004,
+      "cpu_median": 0.0,
+      "cpu_mean": 11.457799200082043,
+      "cpu_peak": 99.69604863221885,
+      "max_sample_gap_ms": 1024
+    },
+    "windows/catalog/QuickOpenFiles-100/resources.csv": {
+      "samples": 17,
+      "private_bytes": {
+        "first": 42217472,
+        "last": 41603072,
+        "peak": 56594432
+      },
+      "working_set_bytes": {
+        "first": 52072448,
+        "last": 55152640,
+        "peak": 55152640
+      },
+      "handles": {
+        "first": 574,
+        "last": 593,
+        "peak": 593
+      },
+      "threads": {
+        "first": 14,
+        "last": 16,
+        "peak": 16
+      },
+      "user": {
+        "first": 16,
+        "last": 20,
+        "peak": 20
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 994,
+        "peak": 994
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 2725,
+        "peak": 2725
+      },
+      "seconds": 15.986,
+      "cpu_median": 142.7739558719429,
+      "cpu_mean": 100.48167146252972,
+      "cpu_peak": 163.81048387096774,
+      "max_sample_gap_ms": 1017
+    },
+    "windows/catalog/QuickOpenFiles-50000/resources.csv": {
+      "samples": 17,
+      "private_bytes": {
+        "first": 39473152,
+        "last": 45666304,
+        "peak": 61997056
+      },
+      "working_set_bytes": {
+        "first": 49135616,
+        "last": 58322944,
+        "peak": 61554688
+      },
+      "handles": {
+        "first": 407,
+        "last": 591,
+        "peak": 591
+      },
+      "threads": {
+        "first": 15,
+        "last": 15,
+        "peak": 15
+      },
+      "user": {
+        "first": 17,
+        "last": 19,
+        "peak": 19
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 1100,
+        "peak": 1100
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 2725,
+        "peak": 2725
+      },
+      "seconds": 15.987,
+      "cpu_median": 143.30186975260966,
+      "cpu_mean": 143.57290298367423,
+      "cpu_peak": 238.45391476709614,
+      "max_sample_gap_ms": 1027
+    },
+    "windows/catalog/QuickOpenFiles-1000/resources.csv": {
+      "samples": 16,
+      "private_bytes": {
+        "first": 41041920,
+        "last": 40947712,
+        "peak": 56172544
+      },
+      "working_set_bytes": {
+        "first": 53669888,
+        "last": 53518336,
+        "peak": 53899264
+      },
+      "handles": {
+        "first": 576,
+        "last": 591,
+        "peak": 591
+      },
+      "threads": {
+        "first": 14,
+        "last": 15,
+        "peak": 15
+      },
+      "user": {
+        "first": 17,
+        "last": 19,
+        "peak": 19
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 1016,
+        "peak": 1016
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 2725,
+        "peak": 2725
+      },
+      "seconds": 14.994,
+      "cpu_median": 136.37245392822504,
+      "cpu_mean": 106.29585167400293,
+      "cpu_peak": 169.15219611848826,
+      "max_sample_gap_ms": 1031
+    },
+    "windows/catalog/QuickOpenFiles-10000/resources.csv": {
+      "samples": 16,
+      "private_bytes": {
+        "first": 40267776,
+        "last": 42733568,
+        "peak": 57884672
+      },
+      "working_set_bytes": {
+        "first": 49942528,
+        "last": 55296000,
+        "peak": 55296000
+      },
+      "handles": {
+        "first": 503,
+        "last": 593,
+        "peak": 593
+      },
+      "threads": {
+        "first": 14,
+        "last": 16,
+        "peak": 16
+      },
+      "user": {
+        "first": 16,
+        "last": 20,
+        "peak": 20
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 1016,
+        "peak": 1016
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 2725,
+        "peak": 2725
+      },
+      "seconds": 15.002,
+      "cpu_median": 141.16465863453814,
+      "cpu_mean": 113.21823756832423,
+      "cpu_peak": 157.4612403100775,
+      "max_sample_gap_ms": 1032
+    },
+    "windows/recovery/default/resources.csv": {
+      "samples": 46,
+      "private_bytes": {
+        "first": 40792064,
+        "last": 66080768,
+        "peak": 67411968
+      },
+      "working_set_bytes": {
+        "first": 49631232,
+        "last": 114262016,
+        "peak": 117534720
+      },
+      "handles": {
+        "first": 368,
+        "last": 825,
+        "peak": 939
+      },
+      "threads": {
+        "first": 14,
+        "last": 24,
+        "peak": 25
+      },
+      "user": {
+        "first": 17,
+        "last": 47,
+        "peak": 162
+      },
+      "gdi": {
+        "first": 46,
+        "last": 77,
+        "peak": 190
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 327153,
+        "peak": 327153
+      },
+      "write_bytes": {
+        "first": 1183,
+        "last": 83798,
+        "peak": 83798
+      },
+      "seconds": 44.976,
+      "cpu_median": 25.4841997961264,
+      "cpu_mean": 62.32435076485237,
+      "cpu_peak": 353.1,
+      "max_sample_gap_ms": 1010
+    },
+    "windows/recovery/LocalFragment-markdown/resources.csv": {
+      "samples": 6,
+      "private_bytes": {
+        "first": 39636992,
+        "last": 39305216,
+        "peak": 39636992
+      },
+      "working_set_bytes": {
+        "first": 48234496,
+        "last": 49917952,
+        "peak": 50073600
+      },
+      "handles": {
+        "first": 368,
+        "last": 375,
+        "peak": 375
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 14
+      },
+      "user": {
+        "first": 16,
+        "last": 18,
+        "peak": 18
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 343,
+        "last": 403,
+        "peak": 403
+      },
+      "write_bytes": {
+        "first": 1193,
+        "last": 1653,
+        "peak": 1653
+      },
+      "seconds": 5.0,
+      "cpu_median": 1.4970059880239521,
+      "cpu_mean": 15.0,
+      "cpu_peak": 72.47983870967742,
+      "max_sample_gap_ms": 1004
+    },
+    "windows/scan/VaultSearchFiles-1000/resources.csv": {
+      "samples": 29,
+      "private_bytes": {
+        "first": 40996864,
+        "last": 38662144,
+        "peak": 54784000
+      },
+      "working_set_bytes": {
+        "first": 52805632,
+        "last": 51519488,
+        "peak": 55037952
+      },
+      "handles": {
+        "first": 506,
+        "last": 518,
+        "peak": 521
+      },
+      "threads": {
+        "first": 14,
+        "last": 16,
+        "peak": 16
+      },
+      "user": {
+        "first": 18,
+        "last": 20,
+        "peak": 20
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 10385615,
+        "peak": 10385615
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 9606,
+        "peak": 9606
+      },
+      "seconds": 27.986,
+      "cpu_median": 163.39266569841533,
+      "cpu_mean": 112.55627813906953,
+      "cpu_peak": 279.6222664015905,
+      "max_sample_gap_ms": 1019
+    },
+    "windows/scan/VaultSearchFiles-10000/resources.csv": {
+      "samples": 110,
+      "private_bytes": {
+        "first": 39628800,
+        "last": 40329216,
+        "peak": 54837248
+      },
+      "working_set_bytes": {
+        "first": 46206976,
+        "last": 51818496,
+        "peak": 60178432
+      },
+      "handles": {
+        "first": 443,
+        "last": 516,
+        "peak": 521
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 16
+      },
+      "user": {
+        "first": 15,
+        "last": 21,
+        "peak": 21
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 329,
+        "last": 44095280,
+        "peak": 44095280
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 9652,
+        "peak": 9652
+      },
+      "seconds": 108.976,
+      "cpu_median": 257.3293172690763,
+      "cpu_mean": 226.33974453090588,
+      "cpu_peak": 324.20948616600793,
+      "max_sample_gap_ms": 1021
+    },
+    "windows/scan/VaultSearchFiles-100/resources.csv": {
+      "samples": 22,
+      "private_bytes": {
+        "first": 42213376,
+        "last": 38559744,
+        "peak": 57372672
+      },
+      "working_set_bytes": {
+        "first": 51277824,
+        "last": 52436992,
+        "peak": 54063104
+      },
+      "handles": {
+        "first": 502,
+        "last": 512,
+        "peak": 512
+      },
+      "threads": {
+        "first": 14,
+        "last": 17,
+        "peak": 17
+      },
+      "user": {
+        "first": 16,
+        "last": 20,
+        "peak": 20
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 6983760,
+        "peak": 6983760
+      },
+      "write_bytes": {
+        "first": 1183,
+        "last": 9584,
+        "peak": 9584
+      },
+      "seconds": 20.978,
+      "cpu_median": 7.6171875,
+      "cpu_mean": 47.66898655734579,
+      "cpu_peak": 263.81909547738695,
+      "max_sample_gap_ms": 1024
+    },
+    "windows/scan/VaultSearchFiles-50000/resources.csv": {
+      "samples": 475,
+      "private_bytes": {
+        "first": 39419904,
+        "last": 46927872,
+        "peak": 61001728
+      },
+      "working_set_bytes": {
+        "first": 49188864,
+        "last": 25886720,
+        "peak": 66449408
+      },
+      "handles": {
+        "first": 399,
+        "last": 519,
+        "peak": 522
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 15
+      },
+      "user": {
+        "first": 17,
+        "last": 22,
+        "peak": 22
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 194201673,
+        "peak": 194201673
+      },
+      "write_bytes": {
+        "first": 1183,
+        "last": 9676,
+        "peak": 9676
+      },
+      "seconds": 474.001,
+      "cpu_median": 263.28986960882645,
+      "cpu_mean": 254.20895736506884,
+      "cpu_peak": 301.50753768844226,
+      "max_sample_gap_ms": 1063
+    },
+    "windows/mix/SystemMix/resources.csv": {
+      "samples": 32,
+      "private_bytes": {
+        "first": 39858176,
+        "last": 49025024,
+        "peak": 51810304
+      },
+      "working_set_bytes": {
+        "first": 49586176,
+        "last": 57597952,
+        "peak": 57782272
+      },
+      "handles": {
+        "first": 368,
+        "last": 396,
+        "peak": 397
+      },
+      "threads": {
+        "first": 14,
+        "last": 17,
+        "peak": 18
+      },
+      "user": {
+        "first": 17,
+        "last": 22,
+        "peak": 22
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 7411,
+        "peak": 7411
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 17114,
+        "peak": 17114
+      },
+      "seconds": 30.987,
+      "cpu_median": 135.63672260612043,
+      "cpu_mean": 141.39155129570466,
+      "cpu_peak": 295.1515151515152,
+      "max_sample_gap_ms": 1019
+    },
+    "windows/mix/VaultActivation-keyboard/resources.csv": {
+      "samples": 6,
+      "private_bytes": {
+        "first": 40022016,
+        "last": 60010496,
+        "peak": 60051456
+      },
+      "working_set_bytes": {
+        "first": 49995776,
+        "last": 58908672,
+        "peak": 58908672
+      },
+      "handles": {
+        "first": 504,
+        "last": 508,
+        "peak": 508
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 14
+      },
+      "user": {
+        "first": 17,
+        "last": 18,
+        "peak": 18
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 55960658,
+        "peak": 55960658
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 1958,
+        "peak": 1958
+      },
+      "seconds": 4.993,
+      "cpu_median": 0.0,
+      "cpu_mean": 45.36350891247747,
+      "cpu_peak": 126.75350701402806,
+      "max_sample_gap_ms": 1010
+    },
+    "windows/mix/VaultActivation-paired/resources.csv": {
+      "samples": 6,
+      "private_bytes": {
+        "first": 39895040,
+        "last": 60715008,
+        "peak": 60727296
+      },
+      "working_set_bytes": {
+        "first": 49786880,
+        "last": 60104704,
+        "peak": 60104704
+      },
+      "handles": {
+        "first": 504,
+        "last": 508,
+        "peak": 509
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 14
+      },
+      "user": {
+        "first": 17,
+        "last": 18,
+        "peak": 18
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 390,
+        "last": 48009066,
+        "peak": 48009066
+      },
+      "write_bytes": {
+        "first": 1183,
+        "last": 1854,
+        "peak": 1854
+      },
+      "seconds": 4.997,
+      "cpu_median": 1.5920398009950247,
+      "cpu_mean": 75.98559135481288,
+      "cpu_peak": 291.28672745694024,
+      "max_sample_gap_ms": 1014
+    },
+    "windows/complex/FindReveal-table/resources.csv": {
+      "samples": 4,
+      "private_bytes": {
+        "first": 39424000,
+        "last": 36524032,
+        "peak": 39424000
+      },
+      "working_set_bytes": {
+        "first": 48062464,
+        "last": 45162496,
+        "peak": 48062464
+      },
+      "handles": {
+        "first": 366,
+        "last": 366,
+        "peak": 366
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 14
+      },
+      "user": {
+        "first": 17,
+        "last": 17,
+        "peak": 17
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 544,
+        "last": 682,
+        "peak": 682
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 1185,
+        "peak": 1185
+      },
+      "seconds": 2.995,
+      "cpu_median": 0.0,
+      "cpu_mean": 0.0,
+      "cpu_peak": 0.0,
+      "max_sample_gap_ms": 1010
+    },
+    "windows/complex/TableFixture-rtl/resources.csv": {
+      "samples": 6,
+      "private_bytes": {
+        "first": 40480768,
+        "last": 54431744,
+        "peak": 54431744
+      },
+      "working_set_bytes": {
+        "first": 49598464,
+        "last": 51847168,
+        "peak": 51847168
+      },
+      "handles": {
+        "first": 368,
+        "last": 383,
+        "peak": 383
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 14
+      },
+      "user": {
+        "first": 17,
+        "last": 19,
+        "peak": 19
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 450,
+        "last": 1815,
+        "peak": 1815
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 3637,
+        "peak": 3637
+      },
+      "seconds": 4.992,
+      "cpu_median": 0.0,
+      "cpu_mean": 14.082532051282051,
+      "cpu_peak": 52.125506072874494,
+      "max_sample_gap_ms": 1016
+    },
+    "windows/complex/FindKiB-4096/resources.csv": {
+      "samples": 27,
+      "private_bytes": {
+        "first": 96034816,
+        "last": 62746624,
+        "peak": 96034816
+      },
+      "working_set_bytes": {
+        "first": 106074112,
+        "last": 79056896,
+        "peak": 106074112
+      },
+      "handles": {
+        "first": 368,
+        "last": 390,
+        "peak": 390
+      },
+      "threads": {
+        "first": 14,
+        "last": 17,
+        "peak": 17
+      },
+      "user": {
+        "first": 17,
+        "last": 21,
+        "peak": 21
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 8388876,
+        "last": 75497747,
+        "peak": 75497747
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 12630618,
+        "peak": 12630618
+      },
+      "seconds": 25.985,
+      "cpu_median": 115.42815358510572,
+      "cpu_mean": 108.47796805849529,
+      "cpu_peak": 215.08097165991904,
+      "max_sample_gap_ms": 1015
+    },
+    "windows/interactions/SelectionEnding-CRLF/resources.csv": {
+      "samples": 13,
+      "private_bytes": {
+        "first": 39399424,
+        "last": 34902016,
+        "peak": 49700864
+      },
+      "working_set_bytes": {
+        "first": 48025600,
+        "last": 47243264,
+        "peak": 48025600
+      },
+      "handles": {
+        "first": 364,
+        "last": 385,
+        "peak": 385
+      },
+      "threads": {
+        "first": 14,
+        "last": 15,
+        "peak": 15
+      },
+      "user": {
+        "first": 17,
+        "last": 19,
+        "peak": 19
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 356,
+        "last": 1140,
+        "peak": 1140
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 4320,
+        "peak": 4320
+      },
+      "seconds": 11.999,
+      "cpu_median": 21.66949300174501,
+      "cpu_mean": 80.34002833569464,
+      "cpu_peak": 292.78557114228454,
+      "max_sample_gap_ms": 1013
+    },
+    "windows/interactions/TableFixture-desktop-overflow/resources.csv": {
+      "samples": 5,
+      "private_bytes": {
+        "first": 39841792,
+        "last": 51654656,
+        "peak": 52731904
+      },
+      "working_set_bytes": {
+        "first": 48635904,
+        "last": 54579200,
+        "peak": 54788096
+      },
+      "handles": {
+        "first": 366,
+        "last": 371,
+        "peak": 371
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 14
+      },
+      "user": {
+        "first": 17,
+        "last": 18,
+        "peak": 18
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 672,
+        "last": 1076,
+        "peak": 1076
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 1404,
+        "peak": 1404
+      },
+      "seconds": 3.994,
+      "cpu_median": 5.554866898533502,
+      "cpu_mean": 5.883825738607912,
+      "cpu_peak": 12.254901960784313,
+      "max_sample_gap_ms": 1020
+    },
+    "windows/interactions/LocalLinks/resources.csv": {
+      "samples": 12,
+      "private_bytes": {
+        "first": 35651584,
+        "last": 42045440,
+        "peak": 42045440
+      },
+      "working_set_bytes": {
+        "first": 45789184,
+        "last": 51834880,
+        "peak": 51884032
+      },
+      "handles": {
+        "first": 367,
+        "last": 378,
+        "peak": 378
+      },
+      "threads": {
+        "first": 14,
+        "last": 17,
+        "peak": 17
+      },
+      "user": {
+        "first": 17,
+        "last": 20,
+        "peak": 20
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 444,
+        "last": 13004,
+        "peak": 13004
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 21670,
+        "peak": 21670
+      },
+      "seconds": 10.994,
+      "cpu_median": 210.8761329305136,
+      "cpu_mean": 150.50936874658905,
+      "cpu_peak": 283.63095238095235,
+      "max_sample_gap_ms": 1009
+    },
+    "windows/interactions/ImeProbe/resources.csv": {
+      "samples": 8,
+      "private_bytes": {
+        "first": 35717120,
+        "last": 38973440,
+        "peak": 38998016
+      },
+      "working_set_bytes": {
+        "first": 45965312,
+        "last": 50266112,
+        "peak": 50282496
+      },
+      "handles": {
+        "first": 364,
+        "last": 378,
+        "peak": 379
+      },
+      "threads": {
+        "first": 14,
+        "last": 14,
+        "peak": 14
+      },
+      "user": {
+        "first": 16,
+        "last": 18,
+        "peak": 18
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 298,
+        "last": 386,
+        "peak": 386
+      },
+      "write_bytes": {
+        "first": 1185,
+        "last": 2570,
+        "peak": 2570
+      },
+      "seconds": 6.977,
+      "cpu_median": 6.212424849699398,
+      "cpu_mean": 10.30528880607711,
+      "cpu_peak": 27.876984126984127,
+      "max_sample_gap_ms": 1008
+    },
+    "faults/dense/evidence/4096-plain.csv": {
+      "samples": 132,
+      "private_bytes": {
+        "first": 99581952,
+        "last": 157970432,
+        "peak": 650002432
+      },
+      "working_set_bytes": {
+        "first": 103464960,
+        "last": 155140096,
+        "peak": 625491968
+      },
+      "handles": {
+        "first": 350,
+        "last": 355,
+        "peak": 356
+      },
+      "threads": {
+        "first": 14,
+        "last": 10,
+        "peak": 14
+      },
+      "user": {
+        "first": 17,
+        "last": 18,
+        "peak": 18
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 4194818,
+        "last": 364905410,
+        "peak": 364905410
+      },
+      "write_bytes": {
+        "first": 1288,
+        "last": 51705116,
+        "peak": 51705116
+      },
+      "seconds": 131.006,
+      "cpu_median": 0.0,
+      "cpu_mean": 3.661664351251088,
+      "cpu_peak": 55.759429153924565,
+      "max_sample_gap_ms": 1015
+    },
+    "faults/dense/evidence/4096-formatted.csv": {
+      "samples": 132,
+      "private_bytes": {
+        "first": 65388544,
+        "last": 164196352,
+        "peak": 393543680
+      },
+      "working_set_bytes": {
+        "first": 76562432,
+        "last": 170520576,
+        "peak": 396312576
+      },
+      "handles": {
+        "first": 349,
+        "last": 358,
+        "peak": 359
+      },
+      "threads": {
+        "first": 14,
+        "last": 11,
+        "peak": 14
+      },
+      "user": {
+        "first": 18,
+        "last": 19,
+        "peak": 19
+      },
+      "gdi": {
+        "first": 46,
+        "last": 46,
+        "peak": 46
+      },
+      "read_bytes": {
+        "first": 4194542,
+        "last": 369099445,
+        "peak": 369099445
+      },
+      "write_bytes": {
+        "first": 1288,
+        "last": 51705118,
+        "peak": 51705118
+      },
+      "seconds": 131.007,
+      "cpu_median": 0.0,
+      "cpu_mean": 3.447144045738014,
+      "cpu_peak": 51.755265797392184,
+      "max_sample_gap_ms": 1029
+    }
+  }
+}

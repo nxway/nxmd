@@ -51,7 +51,7 @@ try {
                 $ink -ge 8
             }finally{$g.Dispose();$bmp.Dispose()}
         } 'flat vault first Explorer row painted'
-        Click-Row 0 '00.md' 
+        Click-Row 0 '00.md'
         Copy-All 'owner flat'
         Start-Sleep -Seconds 3
         $after=Observe "flat-$cycle"

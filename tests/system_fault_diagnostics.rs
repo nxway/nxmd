@@ -175,3 +175,148 @@ fn torture_fault_boundaries() {
         writeln!(journal,"{}",serde_json::json!({"cut":cut,"staging_size_observed":observed_size,"generation":generation,"disk_sha256":recovery::fingerprint(&disk),"dirty_sha256":drafts.first().map(|c|recovery::fingerprint(c.draft.text.as_bytes())),"pid":child.0.id()})).unwrap();
     }
 }
+
+/// Randomize occupancy, filenames and operations while the real catalog watches the same vault.
+#[test]
+#[ignore = "opt-in storage, catalog and held document lifetime model"]
+fn torture_vault_churn() {
+    use std::collections::{BTreeMap, BTreeSet};
+    let root = tempfile::tempdir().unwrap();
+    let vault = Vault::open(root.path()).unwrap();
+    for dir in ["one", "two", "東京"] {
+        vault.create(Path::new(dir), true).unwrap();
+    }
+    let catalog = nxmd::catalog::Catalog::new(vault.clone());
+    let mut files = BTreeMap::<PathBuf, String>::new();
+    let mut trash = BTreeMap::<PathBuf, String>::new();
+    let mut rng = 48920381u64;
+    let mut out = fs::File::create_new(std::env::var_os("NXMD_JOURNAL").unwrap()).unwrap();
+    for step in 0..512 {
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        let name = |n: u64| {
+            PathBuf::from(["one", "two", "東京"][(n % 3) as usize])
+                .join(format!("Café-{}.md", (n / 3) % 8))
+        };
+        let path = name(rng >> 8);
+        let dest = name(rng >> 32);
+        let token = format!("\u{feff}# {step}\r\n[[Café-0#東京]]\n**שָׁלוֹם** | 👩‍💻 | e\u{301}\n");
+        let kind = if !files.contains_key(&path) {
+            "create"
+        } else {
+            [
+                "save",
+                "copy",
+                "move",
+                "trash",
+                "conflict",
+                "replaced-handle",
+                "create",
+            ][rng as usize % 7]
+        };
+        let mut rejected = false;
+        writeln!(
+            out,
+            "{}",
+            serde_json::json!({"state":"attempt","step":step,"op":kind,"from":path,"to":dest})
+        )
+        .unwrap();
+        match kind {
+            "create" => {
+                let r = vault.create(&path, false);
+                if files.contains_key(&path) {
+                    assert!(r.is_err());
+                    rejected = true
+                } else {
+                    r.unwrap();
+                    files.insert(path.clone(), String::new());
+                }
+            }
+            "save" => {
+                let mut d = vault.load(&path).unwrap();
+                assert_eq!(files[&path], d.text);
+                d.text = token.clone();
+                vault.save(&mut d).unwrap();
+                files.insert(path.clone(), token);
+            }
+            "copy" | "move" => {
+                let r = if kind == "copy" {
+                    vault.save_copy(&dest, &files[&path])
+                } else {
+                    vault.move_note(&path, &dest)
+                };
+                if files.contains_key(&dest) {
+                    assert!(r.is_err(), "overwrote destination {step}");
+                    rejected = true
+                } else {
+                    r.unwrap();
+                    let bytes = if kind == "move" {
+                        files.remove(&path).unwrap()
+                    } else {
+                        files[&path].clone()
+                    };
+                    files.insert(dest, bytes);
+                }
+            }
+            "trash" => {
+                let p = vault.trash(&path).unwrap();
+                assert!(trash.insert(p, files.remove(&path).unwrap()).is_none());
+            }
+            "conflict" => {
+                let mut d = vault.load(&path).unwrap();
+                d.text.push_str("unsaved");
+                fs::write(root.path().join(&path), token.as_bytes()).unwrap();
+                files.insert(path.clone(), token);
+                assert!(vault.save(&mut d).is_err());
+                rejected = true;
+            }
+            "replaced-handle" => {
+                let d = vault.load(&path).unwrap();
+                let handle = vault.open_move_source(&path).unwrap();
+                // Atomically substitute identical bytes under a NEW file identity.
+                let staging = tempfile::NamedTempFile::new_in(root.path()).unwrap();
+                fs::write(staging.path(), files[&path].as_bytes()).unwrap();
+                staging.persist(root.path().join(&path)).unwrap();
+                assert!(
+                    vault
+                        .move_document(&d, &handle, Path::new("trap.md"))
+                        .is_err()
+                );
+                assert!(!root.path().join("trap.md").exists());
+                rejected = true;
+            }
+            _ => unreachable!(),
+        }
+        let mut seen = BTreeMap::new();
+        for dir in ["one", "two", "東京"] {
+            for e in fs::read_dir(root.path().join(dir)).unwrap().flatten() {
+                seen.insert(
+                    PathBuf::from(dir).join(e.file_name()),
+                    fs::read_to_string(e.path()).unwrap(),
+                );
+            }
+        }
+        assert_eq!(seen, files, "step {step}");
+        writeln!(out,"{}",serde_json::json!({"step":step,"state":if rejected{"rejected_expected"}else{"verified"},"live":files.len(),"trash":trash.len()})).unwrap();
+    }
+    for (p, s) in &trash {
+        assert_eq!(fs::read(p).unwrap(), s.as_bytes());
+    }
+    let start = Instant::now();
+    loop {
+        let c = catalog.snapshot();
+        let actual: BTreeSet<_> = c
+            .directories
+            .values()
+            .flat_map(|r| r.iter())
+            .filter(|e| !e.directory)
+            .map(|e| e.path.clone())
+            .collect();
+        if c.ready && actual == files.keys().cloned().collect() {
+            break;
+        }
+        assert!(start.elapsed() < Duration::from_secs(8));
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
