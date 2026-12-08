@@ -1,0 +1,57 @@
+name: Isolated paired decoration-capacity experiment
+on:
+  push:
+    branches: [diagnostics/memory-ownership-profiling]
+    paths: ['.github/workflows/memory-experiment.yml','scripts/memory/decoration_experiment.py']
+permissions: {contents: read}
+jobs:
+  attribution:
+    runs-on: windows-latest
+    timeout-minutes: 65
+    env:
+      CARGO_BUILD_JOBS: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: eaeba7f25ab5582e90d122bec162a4e568f7a470
+          path: probe
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build a separate tagged diagnostic executable
+        shell: pwsh
+        run: |
+          New-Item -Type Directory package,receipts | Out-Null
+          python scripts/memory/inject.py probe
+          if($LASTEXITCODE){throw 'Probe injection failed'}
+          cargo fetch --locked --manifest-path probe/Cargo.toml
+          if($LASTEXITCODE){throw 'Fetch locked registry dependency'}
+          $gpui=(Get-Item "$env:USERPROFILE/.cargo/registry/src/*/gpui-pre-0.3.12").FullName
+          python scripts/memory/decoration_experiment.py probe $gpui
+          if($LASTEXITCODE){throw 'Isolated capacity experiment failed'}
+          cargo build --locked --release --manifest-path probe/Cargo.toml
+          if($LASTEXITCODE){throw 'Probe build failed'}
+          Copy-Item probe/target/release/nxmd.exe package/
+          $hash=(Get-FileHash package/nxmd.exe).Hash
+          git rev-parse HEAD | Set-Content package/commit.txt
+          @{diagnostic=$true;source='eaeba7f25ab5582e90d122bec162a4e568f7a470'; driver=$env:GITHUB_SHA; exe=$hash;rust=(rustc -Vv)} | ConvertTo-Json > receipts/build.json
+      - name: Verify two independent document workloads
+        shell: pwsh
+        run: |
+          $env:F4_LC_PACKAGE_SHA=$env:GITHUB_SHA
+          $env:F4_LC_PACKAGE_HASH=(Get-FileHash package/nxmd.exe).Hash
+          $fail=$false
+          foreach($mode in @('reference','compact')){
+            if($mode -eq 'compact'){$env:NXMD_EXPERIMENT_COMPACT='1'}
+            foreach($style in @('plain','formatted')){
+            $env:F4_EVIDENCE_DIRECTORY="receipts/$mode-$style"
+            pwsh -STA -NoProfile -File scripts/memory/tagged-win.ps1 -Style $style
+            if($LASTEXITCODE){$fail=$true}
+          }
+          }
+          if($fail){throw 'Review partial receipts'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-capacity-experiment
+          path: receipts
+          retention-days: 30
