@@ -43,13 +43,13 @@ The memory counter tracks outstanding bytes requested through Rust's global allo
 
 ## Supplemental replay
 
-The permission-denial case requires an unprivileged Linux account with write access to its scratch vault. After building and preserving the primary binaries, append `checkpoint-fault.rs` to each disposable `src/ui/find_tests.rs`. Rebuild the same host test target with the same Cargo command and copy the executable to `$labdir/bin/$mode-fault-host`. Then run the supplemental driver.
+The permission-denial case requires an unprivileged Linux account with write access to its scratch vault. The primary host test binaries already include the fault case. Run the supplemental driver after the primary comparison.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/perf05/supplement.py "$labdir/bin" "$labdir/extra"
 ```
 
-For the additional Linux x86-64 bulk timing pass, copy `bulk-timing.rs` to `vendor/zorite-editor/src/perf05_bulk.rs` in each disposable subject. Append `#[cfg(test)] mod perf05_bulk;` to each subject's editor lib.rs. Repeat the editor build with the extra Cargo argument `--config 'profile.test.package.zorite-editor.opt-level=2'`. Copy the resulting tests to `$labdir/bin/$mode-opt-editor`. The timer records both elapsed time and Linux thread CPU time for the editor methods. The GPUI dependencies retain their original test profile.
+For the additional Linux x86-64 bulk timing pass, repeat the editor build with the extra Cargo argument `--config 'profile.test.package.zorite-editor.opt-level=2'`. Copy the resulting tests to `$labdir/bin/$mode-opt-editor`. The timer records both elapsed time and Linux thread CPU time for the editor methods. The GPUI dependencies retain their original test profile.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/perf05/bulk.py "$labdir/bin" "$labdir/bulk"

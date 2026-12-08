@@ -17,16 +17,22 @@ def prepare(subject, mode):
         if expected != (subject / path).read_bytes():
             raise ValueError(f"{path} differs from accepted base")
     if mode == "hybrid":
-        subprocess.run(
-            ["git", "apply", str(HERE / "hybrid.patch")], cwd=subject, check=True
-        )
+        for patch in ("hybrid.patch", "source-transition.patch"):
+            subprocess.run(["git", "apply", str(HERE / patch)], cwd=subject, check=True)
     (lib.parent / "perf05_probe.rs").write_text(
         (HERE / "probe.rs").read_text() + (HERE / f"{mode}-size.rs").read_text()
     )
+    for module, source in [
+        ("perf05_bulk", "bulk-timing.rs"),
+        ("perf05_cross", "preedit-command.rs"),
+    ]:
+        (lib.parent / f"{module}.rs").write_bytes((HERE / source).read_bytes())
     with lib.open("a") as out:
-        out.write("\n#[cfg(test)]\nmod perf05_probe;\n")
+        for module in ("perf05_probe", "perf05_bulk", "perf05_cross"):
+            out.write(f"\n#[cfg(test)]\nmod {module};\n")
     with (subject / "src/ui/find_tests.rs").open("a") as out:
-        out.write("\n" + (HERE / "workspace.rs").read_text())
+        for source in ("workspace.rs", "checkpoint-fault.rs"):
+            out.write("\n" + (HERE / source).read_text())
 
 
 if __name__ == "__main__":

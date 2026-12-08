@@ -84,6 +84,11 @@ def measure(args):
                     env,
                     out / f"{mode}-command.log",
                 )
+                for name in (
+                    "perf05_format_while_composing",
+                    "perf05_builder_after_undo",
+                ):
+                    run(files[kind], name, env, out / f"{mode}-{name}.log")
             run(files[kind], "", env, out / f"{mode}-{kind}-suite.log", suite=True)
     measurements = []
     for kib in (100, 256, 1024, 4096):

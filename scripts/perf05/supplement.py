@@ -17,7 +17,7 @@ path = out / "tiny.md"
 path.write_bytes(fixture(64))
 meta = {"fixture_bytes": 64, "sha256": digest(path), "fault_binaries": {}}
 for mode in ("snapshot", "hybrid"):
-    binary = (args.binaries / f"{mode}-fault-host").resolve()
+    binary = (args.binaries / f"{mode}-host").resolve()
     meta["fault_binaries"][mode] = digest(binary)
     run(
         binary,

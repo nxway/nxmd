@@ -1,0 +1,81 @@
+--- a/vendor/zorite-editor/src/lib.rs
++++ b/vendor/zorite-editor/src/lib.rs
+@@ -356,6 +356,16 @@
+         }
+     }
+ 
++    fn materialize(&mut self, text: &str) {
++        if let Self::Splices(edits) = self {
++            let mut original = text.to_owned();
++            for edit in edits.iter().rev() {
++                original.replace_range(edit.at..edit.at + edit.remove, &edit.put);
++            }
++            *self = Self::Whole(original);
++        }
++    }
++
+     fn record(&mut self, text: &str, range: &Range<usize>, added: usize) {
+         let Self::Splices(edits) = self else { return };
+         // Contiguous typing can be undone by removing one continuous range.
+@@ -369,11 +379,7 @@
+         // fraction of the source. Materialize the exact beginning of the group.
+         let touched = range.len().saturating_add(added);
+         if edits.len() >= 64 || (touched >= 64 * 1024 && touched >= text.len() / 2) {
+-            let mut original = text.to_owned();
+-            for edit in edits.iter().rev() {
+-                original.replace_range(edit.at..edit.at + edit.remove, &edit.put);
+-            }
+-            *self = Self::Whole(original);
++            self.materialize(text);
+         } else {
+             edits.push(Inverse {
+                 at: range.start,
+@@ -1462,6 +1468,7 @@
+ 
+     /// Builder: start with the given text (caret at the start).
+     pub fn with_text(mut self, text: impl Into<String>) -> Self {
++        self.materialize_neighbors();
+         self.table_scroll_x.clear();
+         self.shape_caches.region_cols.get_mut().take();
+         *self.shape_caches.table_metrics.get_mut() = TableMeasurements::default();
+@@ -3613,6 +3620,18 @@
+         self.redo_stack.clear();
+     }
+ 
++    // A source change outside an edit can strand relative offsets on either stack.
++    // Materializing each immediate destination re-establishes the original source
++    // before deeper entries can be reached. Existing whole entries need no work.
++    fn materialize_neighbors(&mut self) {
++        let source = self.composition.as_ref().map_or(&self.content, |c| &c.before.content);
++        for stack in [&mut self.undo_stack, &mut self.redo_stack] {
++            if let Some(entry) = stack.last_mut() {
++                entry.bytes.materialize(source);
++            }
++        }
++    }
++
+     fn record_inverse(&mut self, range: &Range<usize>, added: usize) {
+         self.undo_stack.last_mut().expect("edit transaction").bytes
+             .record(&self.content, range, added);
+@@ -3637,6 +3656,9 @@
+ 
+     // Legacy multi-step commands manage their own source mutation and completion.
+     fn record_edit(&mut self, range: &Range<usize>, new_text: &str) {
++        if self.composition.is_some() {
++            self.materialize_neighbors();
++        }
+         self.invalidate_content();
+         self.record_input_history(range, new_text);
+     }
+@@ -3662,6 +3684,11 @@
+         };
+         if !coalesce {
+             self.begin_history(None);
++            if self.composition.is_some() {
++                // A legacy command records displayed provisional bytes. Cancellation
++                // can restore completely different committed bytes before Undo.
++                self.undo_stack.last_mut().unwrap().bytes = HistoryBytes::Whole(self.content.clone());
++            }
+         }
+         self.record_inverse(range, new_text.len());
+         self.last_edit = kind;
