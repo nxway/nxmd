@@ -1,0 +1,49 @@
+name: Windows live allocation retirement
+on:
+  push:
+    branches: [diagnostics/memory-ownership-profiling]
+    paths: ['.github/workflows/memory-retained.yml','scripts/memory/periodic.py']
+permissions: {contents: read}
+jobs:
+  attribution:
+    runs-on: windows-latest
+    timeout-minutes: 65
+    env:
+      CARGO_BUILD_JOBS: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: eaeba7f25ab5582e90d122bec162a4e568f7a470
+          path: probe
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build a separate tagged diagnostic executable
+        shell: pwsh
+        run: |
+          New-Item -Type Directory package,receipts | Out-Null
+          python scripts/memory/inject.py probe
+          if($LASTEXITCODE){throw 'Probe injection failed'}
+          python scripts/memory/periodic.py probe
+          if($LASTEXITCODE){throw 'Periodic observer failed'}
+          cargo build --locked --release --manifest-path probe/Cargo.toml
+          if($LASTEXITCODE){throw 'Probe build failed'}
+          Copy-Item probe/target/release/nxmd.exe package/
+          $hash=(Get-FileHash package/nxmd.exe).Hash
+          git rev-parse HEAD | Set-Content package/commit.txt
+          @{diagnostic=$true;source='eaeba7f25ab5582e90d122bec162a4e568f7a470'; driver=$env:GITHUB_SHA; exe=$hash;rust=(rustc -Vv)} | ConvertTo-Json > receipts/build.json
+      - name: Verify two independent document workloads
+        shell: pwsh
+        run: |
+          $env:F4_LC_PACKAGE_SHA=$env:GITHUB_SHA
+          $env:F4_LC_PACKAGE_HASH=(Get-FileHash package/nxmd.exe).Hash
+          $env:F4_EVIDENCE_DIRECTORY='receipts/lifetimes'
+          New-Item -Type Directory -Force $env:F4_EVIDENCE_DIRECTORY | Out-Null
+          $env:NXMD_HEAP_TRACE=Join-Path (Resolve-Path $env:F4_EVIDENCE_DIRECTORY) 'heap.jsonl'
+          pwsh -STA -NoProfile -File scripts/memory/heap-lifecycle.ps1 -Lane lifecycle
+          if($LASTEXITCODE){throw 'Review lifecycle receipt'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-retained-allocations
+          path: receipts
+          retention-days: 30
