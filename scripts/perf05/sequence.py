@@ -9,7 +9,7 @@ from pathlib import Path
 
 INITIAL = "\ufeffA\r\nאe\u0301👩‍💻\n".encode()
 ATOMS = ["A", "界", "e\u0301", "👩‍💻", "🇯🇵", "א", " "]
-TOKEN = re.compile(r"👩‍💻|🇯🇵|e\u0301|\r\n|.", re.S)
+TOKEN = re.compile(r"👩‍💻|🇯🇵|e\u0301|\r\n|.", re.DOTALL)
 
 
 def boundaries(text):

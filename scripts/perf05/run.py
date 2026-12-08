@@ -24,7 +24,9 @@ def run(binary, name, env, log, *, suite=False):
     else:
         args += [name, "--nocapture", "--test-threads=1"]
     with log.open("w") as stream:
-        result = subprocess.run(args, env=env, stdout=stream, stderr=subprocess.STDOUT)
+        result = subprocess.run(
+            args, env=env, stdout=stream, stderr=subprocess.STDOUT, check=False
+        )
     receipt = log.read_text()
     if result.returncode or (
         "; 0 failed;" not in receipt
