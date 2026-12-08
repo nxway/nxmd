@@ -55,6 +55,7 @@ jobs:
         env:
           CASES: ${{ matrix.cases }}
           LANE: ${{ matrix.lane }}
+          GATES: ${{ inputs.gates }}
         run: ./scripts/paired/compare.ps1
       - if: always()
         uses: actions/upload-artifact@v4

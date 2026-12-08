@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
 $env:MEMORY_LAB = (Resolve-Path memory).Path
 $env:F4_RESUMED_AUDIT = '1'
 $env:PYTHONDONTWRITEBYTECODE = '1'
@@ -15,6 +16,7 @@ if ($screen.Width -ne 1024 -or $screen.Height -ne 768) { throw "Controlled deskt
 python scripts/paired/adapt.py
 if ($LASTEXITCODE) {throw 'Pinned source adaptation failed'}
 $incomplete = @()
+$targets = @()
 foreach ($case in $cases) {
     $kind,$size,$style = $case.Split('-',3)
     $order = if ($lane -eq 2) { @('candidate','baseline') } else { @('baseline','candidate') }
@@ -46,10 +48,16 @@ foreach ($case in $cases) {
         } catch {
             $outcome = $_.Exception.Message
             $incomplete += "$case/$side"
+            Write-Host "::error title=$case $side native driver::$outcome"
             $_ | Out-String | Set-Content (Join-Path $dir 'error.txt')
         } finally {
             @{case=$case;side=$side;order=[array]::IndexOf($order,$side);lane=$lane;start=$start.ToString('o');end=[DateTime]::UtcNow.ToString('o');machine=$machine;status=$outcome;exe=$pin.exe;zip=$pin.zip;commit=$pin.commit;artifact=$pin.artifact;lab=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content (Join-Path $dir 'status.json')
         }
+        if ($kind -eq 'peak' -and $outcome -ceq 'complete') {
+            python scripts/paired/peak.py $case $side $env:GATES
+            if ($LASTEXITCODE) {$targets += "$case/$side"}
+        }
     }
 }
+if ($targets.Count) {throw "Individual acquisition gates or receipts failed: $($targets -join ', ')"}
 if ($incomplete.Count) {throw "Incomplete controls: $($incomplete -join ', ')"}

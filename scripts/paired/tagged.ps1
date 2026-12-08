@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
 $dir = New-Item -ItemType Directory evidence
 $owned = Join-Path $dir.FullName 'overlay.patch'
 $lab = (git rev-parse HEAD).Trim()
@@ -40,6 +41,9 @@ foreach ($style in $styles) {
     pwsh -STA -NoProfile -File memory/scripts/memory/tagged-win.ps1 -Style $style
     $driverExit = $LASTEXITCODE
     python scripts/paired/tagged_score.py evidence $style $driverExit $env:GATES
-    if ($LASTEXITCODE -or $driverExit) { $failed += $style }
+    if ($LASTEXITCODE -or $driverExit) {
+        Write-Host "::error title=Tagged allocation $env:SIDE/$style::See the per-fixture high-water mark and source receipt above."
+        $failed += $style
+    }
 }
 if ($failed.Count) {throw "Failed tagged controls: $($failed -join ', ')"}
