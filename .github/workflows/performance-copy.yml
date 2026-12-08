@@ -1,0 +1,39 @@
+name: Diagnostic full clipboard and retirement
+on:
+  push:
+    branches: [diagnostics/performance-initiative]
+    paths: ['.github/workflows/performance-copy.yml', 'scripts/initiative/copy.ps1']
+permissions: {contents: read, actions: read}
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix: {lane: [1,2,3]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: a4ae70e64e192b2a39eb23a4c4251aa82067510c, path: lab}
+      - uses: actions/download-artifact@v4
+        with:
+          name: disposable-instrumented-package
+          run-id: 48123077335
+          github-token: ${{ github.token }}
+          path: package
+      - shell: pwsh
+        run: |
+          $env:INIT_LAB=(Resolve-Path lab).Path
+          $env:F4_LC_PACKAGE_SHA='05c77e86f3d082f8c8fe89ea601a24b46f8aa630'
+          $env:F4_LC_PACKAGE_HASH='8906d7e8e10c97cb379889dc3f46f66d5356290e5fa5d7759173a7c0e6170430'
+          $lane=${{ matrix.lane }}
+          $modes=if($lane -eq 2){@('exact','base')}else{@('base','exact')}
+          foreach($mode in $modes){
+            if($mode -ceq 'exact'){$env:NXMD_EXACT_ROW_EXPERIMENT='1'}else{Remove-Item Env:NXMD_EXACT_ROW_EXPERIMENT -ErrorAction SilentlyContinue}
+            $env:F4_EVIDENCE_DIRECTORY="evidence/$mode"
+            pwsh -STA -NoProfile -File scripts/initiative/copy.ps1 -Lane $lane
+            if($LASTEXITCODE){throw "$mode failed"}
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'copy-${{ matrix.lane }}', path: evidence}
