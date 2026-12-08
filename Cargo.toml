@@ -44,6 +44,7 @@ lto = "thin"
 strip = true
 
 [patch.crates-io]
+gpui-pre = { path = "vendor/gpui-pre" }
 gpui-pre-windows = { path = "vendor/gpui-pre-windows" }
 zorite-editor = { path = "vendor/zorite-editor" }
 

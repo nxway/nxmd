@@ -226,3 +226,10 @@ jobs:
         with:
           name: vault-search-${{ matrix.files }}-${{ github.sha }}
           path: search-results
+
+  decoration-controls:
+    if: github.ref == 'refs/heads/performance/gpui-decoration-capacity'
+    needs: build
+    uses: ./.github/workflows/decoration-controls.yml
+    with:
+      artifact: ${{ needs.build.outputs.package }}

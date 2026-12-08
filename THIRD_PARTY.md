@@ -58,6 +58,11 @@ Rust code, Rust standard-library code and Windows backend shaders are included
 in it. The runtime import list and the locked Windows dependency tree ship with
 the package.
 
+nxmd also ships a local Apache-2.0 patch to gpui-pre 0.3.12. In
+`src/text_system.rs`, nxmd changed the initial capacity of the per-line
+decoration vector. Its source archive, checksum and update procedure are
+recorded in [the patch notes](https://github.com/nxway/nxmd/blob/performance/gpui-decoration-capacity/docs/gpui-decoration-capacity.md).
+
 The local gpui-pre-windows 0.3.12 fork carries Zed Industries' Apache-2.0
 license. nxmd changed dialog.rs, gpui_windows.rs, platform.rs and window.rs,
 and added picker.rs. Those changes cover keyboard ordering, OLE drop-target

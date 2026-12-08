@@ -1,0 +1,9 @@
+# GPUI decoration storage
+
+nxmd uses the published Apache-2.0 gpui-pre 0.3.12 source under `vendor/gpui-pre`. The workspace Cargo patch replaces the registry source for this single package. The complete archive includes its original manifest, license, tests and examples. The package identifies Zed revision `d2a4fb6ded7c470be25d1541281da3882495b65b`. [Crate archive](https://static.crates.io/crates/gpui-pre/gpui-pre-0.3.12.crate) · [Measured allocation evidence](https://github.com/nxway/nxmd/blob/a4ae70e64e192b2a39eb23a4c4251aa82067510c/docs/memory-ownership-profiling.md)
+
+The upstream archive has SHA-256 `29db89613527079737f53752eab27fb65c9a7dd94979256c65a0e590c9fd34d8`. Extract it in a temporary directory and compare its enclosing folder with `vendor/gpui-pre` using `git diff --no-index`. The sole source delta is the initial allocation in `WindowTextSystem::shape_text` in `src/text_system.rs`. An empty logical line reserves zero elements. A nonempty line reserves one. Every emitted run goes through the original merge/push loop, including growth for richly styled lines. GPUI stores the result in the same wrapped line. The packaged dependency notices include the upstream Apache license.
+
+Published gpui-pre versions 0.3.13 through 0.3.16 use `Vec::new()` at this site. Their first push can allocate more than one element. They also change the dependency snapshot. At the next separately approved GPUI update, compare the emitted runs, remeasure the controlled workloads, and retire the Cargo patch and snapshot if the upstream implementation satisfies the memory and rendering contracts. [0.3.13 source](https://docs.rs/crate/gpui-pre/0.3.13/source/src/text_system.rs)
+
+The release package is measured externally. Separate diagnostics may instrument a disposable source checkout. The shipping executable uses the compact capacity unconditionally.
