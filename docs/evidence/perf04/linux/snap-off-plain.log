@@ -1,0 +1,28 @@
+
+running 1 test
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 5205205px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=0 limit=5204939 scale=2
+DELTA y=-5204899
+SNAP actual=0 proposed=-5204899 painted=0 proposed_paint=-5204899 old_f64=0 proposed_f64=-5204899
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204899 limit=5204939 scale=2
+DELTA y=-0.3000183
+SNAP actual=-5204899 proposed=-5204899.5 painted=-5204899 proposed_paint=-5204899 old_f64=-5204899 proposed_f64=-5204899.5
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204899.5 limit=5204939 scale=2
+DELTA y=-0.3000183
+SNAP actual=-5204899.5 proposed=-5204900 painted=-5204899 proposed_paint=-5204900 old_f64=-5204899.5 proposed_f64=-5204900
+REJECT reveal_position line 326
+RECEIPT Unavailable byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 306.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -5204899.5px } limit=Point { x: 0px, y: 5204939px }
+
+thread 'ui::navigation::navigation_tests::perf04_strict_eof' (65002) panicked at src/ui/navigation_tests.rs:1307:13:
+assertion `left == right` failed
+  left: Unavailable
+ right: Visible
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test ui::navigation::navigation_tests::perf04_strict_eof ... FAILED
+
+failures:
+
+failures:
+    ui::navigation::navigation_tests::perf04_strict_eof
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 71 filtered out; finished in 19.43s
+

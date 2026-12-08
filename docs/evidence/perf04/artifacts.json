@@ -1,0 +1,90 @@
+[
+  {
+    "name": "eof-baseline-formatted",
+    "id": 16202107035,
+    "size_in_bytes": 597424,
+    "digest": "sha256:aceb218f8a5f5eec329ede9cd77cc51a4d7ffa7a898198b686b445902852679f",
+    "workflow_run": 48135448942,
+    "driver": "48abf6e6a9cfe6bcd18b0e789b7a0f2413041fbc"
+  },
+  {
+    "name": "eof-candidate-plain",
+    "id": 16201911202,
+    "size_in_bytes": 654549,
+    "digest": "sha256:ac2a7d8449cfb0020f4eb6e62cbb3af4c964131dedfe572cef70d4fe8b01f1c1",
+    "workflow_run": 48135448942,
+    "driver": "48abf6e6a9cfe6bcd18b0e789b7a0f2413041fbc"
+  },
+  {
+    "name": "eof-candidate-formatted",
+    "id": 16201627004,
+    "size_in_bytes": 635229,
+    "digest": "sha256:06219373120d80233106a30039a6d52314213169dc3bacad7fd7811ee9f1e437",
+    "workflow_run": 48135448942,
+    "driver": "48abf6e6a9cfe6bcd18b0e789b7a0f2413041fbc"
+  },
+  {
+    "name": "eof-candidate-formatted",
+    "id": 16199904244,
+    "size_in_bytes": 590019,
+    "digest": "sha256:bd6bc561c7e97ed7b1aa58c1b8464a6158100a7378b9f911d73b5cc8fab81fa6",
+    "workflow_run": 48135448942,
+    "driver": "48abf6e6a9cfe6bcd18b0e789b7a0f2413041fbc"
+  },
+  {
+    "name": "eof-baseline-plain",
+    "id": 16199634354,
+    "size_in_bytes": 660039,
+    "digest": "sha256:0de745d20ff6080887d92a8c5da9cc0288a6d47311bdd639d69a5ef5d803655d",
+    "workflow_run": 48135448942,
+    "driver": "48abf6e6a9cfe6bcd18b0e789b7a0f2413041fbc"
+  },
+  {
+    "name": "eof-candidate-formatted",
+    "id": 16202497322,
+    "size_in_bytes": 784654,
+    "digest": "sha256:db8c67a7186da5bde540466957be5c0c5107640316ae333c620b6854ca25918e",
+    "workflow_run": 48136640300,
+    "driver": "985b1e2f95c14e0af8a457df8913da36c533ab75"
+  },
+  {
+    "name": "eof-baseline-formatted",
+    "id": 16202068548,
+    "size_in_bytes": 867717,
+    "digest": "sha256:f365f01fab227a76fdd272c5e19a9129a14eeac32cb3a05fcfa5b2d432efcf46",
+    "workflow_run": 48136640300,
+    "driver": "985b1e2f95c14e0af8a457df8913da36c533ab75"
+  },
+  {
+    "name": "eof-baseline-plain",
+    "id": 16200843728,
+    "size_in_bytes": 801479,
+    "digest": "sha256:f0eede472991cc65d4b24276fdde38f5bb3bd2a11a44718995712df62c54174f",
+    "workflow_run": 48136640300,
+    "driver": "985b1e2f95c14e0af8a457df8913da36c533ab75"
+  },
+  {
+    "name": "eof-candidate-plain",
+    "id": 16200793367,
+    "size_in_bytes": 882337,
+    "digest": "sha256:c1ec5bb4c306fd16e63ad8c94a65a2a1ded7026c6e77353ddf31eaedddca3002",
+    "workflow_run": 48136640300,
+    "driver": "985b1e2f95c14e0af8a457df8913da36c533ab75"
+  },
+  {
+    "name": "eof-candidate-plain",
+    "id": 16202158862,
+    "size_in_bytes": 1621271,
+    "digest": "sha256:77c282d3224a9af0e831d9b4d50acb7d056236246098a62328eb2aa6c56cc714",
+    "workflow_run": 48137100934,
+    "driver": "6e6acb4c599dddd104144c0d84f728fa6ca207c5"
+  },
+  {
+    "name": "eof-baseline-plain",
+    "id": 16201113134,
+    "size_in_bytes": 1766854,
+    "digest": "sha256:098dd0f2715242f7bb347221694203804bc66837cff7a3332cf4888c98384e83",
+    "workflow_run": 48137100934,
+    "driver": "6e6acb4c599dddd104144c0d84f728fa6ca207c5"
+  }
+]

@@ -1,0 +1,42 @@
+
+running 1 test
+FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 127364.15px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=0 limit=127098.5 scale=2
+DELTA y=-127058.25
+FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 305.64688px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-127058.5 limit=127098.5 scale=2
+DELTA y=0
+RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 305.64688px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127058.5px } limit=Point { x: 0px, y: 127098.5px }
+{"anchor":102400,"jump_ns":262074047,"top":305.64688,"bottom":331.7469}
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126936.5px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-127058.5 limit=127098.5 scale=2
+DELTA y=127018.5
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2
+DELTA y=0
+RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }
+{"anchor":0,"jump_ns":212307413,"top":82,"bottom":108.1}
+FRAME byte=102400 row=4178 row_h=26.1 caret=None viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2
+DELTA y=-127216.05
+FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 265.64688px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2
+DELTA y=0
+RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 265.64688px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127098.5px } limit=Point { x: 0px, y: 127098.5px }
+{"anchor":102400,"jump_ns":191865772,"top":265.64688,"bottom":291.7469}
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126976.5px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2
+DELTA y=127058.5
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2
+DELTA y=0
+RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }
+{"anchor":0,"jump_ns":409164725,"top":82,"bottom":108.1}
+FRAME byte=102400 row=4178 row_h=26.1 caret=None viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2
+DELTA y=-127216.05
+FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 265.64688px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2
+DELTA y=0
+RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 265.64688px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127098.5px } limit=Point { x: 0px, y: 127098.5px }
+{"anchor":102400,"jump_ns":195350438,"top":265.64688,"bottom":291.7469}
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126976.5px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2
+DELTA y=127058.5
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2
+DELTA y=0
+RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }
+{"anchor":0,"jump_ns":247452355,"top":82,"bottom":108.1}
+test ui::navigation::navigation_tests::perf04_strict_eof ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 71 filtered out; finished in 2.15s
+

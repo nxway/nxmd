@@ -1,0 +1,114 @@
+{
+  "4096-plain": {
+    "rows": 171195,
+    "source": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+    "mask": "287276a156da870ed113d4eb714bb091055cf12c2b1841cefeacafc0fc06df64",
+    "rowwiseUpperNonempty": 114130,
+    "blockOptions": {
+      "8": {
+        "blocks": 21400,
+        "noProtectedRow": 21400,
+        "upperNonemptyRows": 114130
+      },
+      "16": {
+        "blocks": 10700,
+        "noProtectedRow": 10700,
+        "upperNonemptyRows": 114130
+      },
+      "64": {
+        "blocks": 2675,
+        "noProtectedRow": 2675,
+        "upperNonemptyRows": 114130
+      },
+      "256": {
+        "blocks": 669,
+        "noProtectedRow": 669,
+        "upperNonemptyRows": 114130
+      }
+    }
+  },
+  "4096-formatted": {
+    "rows": 171195,
+    "source": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+    "mask": "bbfd97ded92c41ab4f0db904770907b249501e9ceab4b2ef1003e913b4458815",
+    "rowwiseUpperNonempty": 28534,
+    "blockOptions": {
+      "8": {
+        "blocks": 21400,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "16": {
+        "blocks": 10700,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "64": {
+        "blocks": 2675,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "256": {
+        "blocks": 669,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      }
+    }
+  },
+  "256-rtl": {
+    "rows": 2081,
+    "source": "7bc72c3e90a1332984dba02b68f10c68211daa636abc4ee25bd70d2a52dd1af6",
+    "mask": "2f9495c7471d7c46a9670d9cf2262e9fa2f447f08f8de79839252b38b91f7d8a",
+    "rowwiseUpperNonempty": 0,
+    "blockOptions": {
+      "8": {
+        "blocks": 261,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "16": {
+        "blocks": 131,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "64": {
+        "blocks": 33,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "256": {
+        "blocks": 9,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      }
+    }
+  },
+  "256-distinct": {
+    "rows": 10701,
+    "source": "43245e95bcc3a66b27f40dee5d0e9a9fda82012a547403642b9a22b845942c4d",
+    "mask": "4a2bd33df7bb33633ac416944a59c73254a9490a2289c209c9a81d1c467b9241",
+    "rowwiseUpperNonempty": 1785,
+    "blockOptions": {
+      "8": {
+        "blocks": 1338,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "16": {
+        "blocks": 669,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "64": {
+        "blocks": 168,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      },
+      "256": {
+        "blocks": 42,
+        "noProtectedRow": 0,
+        "upperNonemptyRows": 0
+      }
+    }
+  }
+}

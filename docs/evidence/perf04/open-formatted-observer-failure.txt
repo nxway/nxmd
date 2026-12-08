@@ -1,0 +1,1 @@
+FAIL: Exception calling "GetText" with "0" argument(s): "Requested Clipboard operation did not succeed."

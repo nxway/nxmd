@@ -1,0 +1,25 @@
+
+running 1 test
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 6400204px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=0 limit=6399938 scale=2
+DELTA y=-6399898
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-6399898 limit=6399938 scale=2
+DELTA y=-0.3000183
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-6399898.5 limit=6399938 scale=2
+DELTA y=-0.3000183
+REJECT reveal_position line 314
+RECEIPT Unavailable byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 306.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -6399898.5px } limit=Point { x: 0px, y: 6399938px }
+
+thread 'ui::navigation::navigation_tests::perf04_strict_eof' (58207) panicked at src/ui/navigation_tests.rs:1288:13:
+assertion `left == right` failed
+  left: Unavailable
+ right: Visible
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test ui::navigation::navigation_tests::perf04_strict_eof ... FAILED
+
+failures:
+
+failures:
+    ui::navigation::navigation_tests::perf04_strict_eof
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 71 filtered out; finished in 15.11s
+

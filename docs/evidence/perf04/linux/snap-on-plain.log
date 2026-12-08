@@ -1,0 +1,52 @@
+
+running 1 test
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 5205205px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=0 limit=5204939 scale=2
+DELTA y=-5204899
+SNAP actual=0 proposed=-5204899 painted=0 proposed_paint=-5204899 old_f64=0 proposed_f64=-5204899
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204899 limit=5204939 scale=2
+DELTA y=-0.3000183
+SNAP actual=-5204899 proposed=-5204899.5 painted=-5204899 proposed_paint=-5204899 old_f64=-5204899 proposed_f64=-5204899.5
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 305.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204900 limit=5204939 scale=2
+DELTA y=0
+RECEIPT Visible byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 305.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -5204900px } limit=Point { x: 0px, y: 5204939px }
+{"anchor":4194304,"jump_ns":11907295245,"top":305.2,"bottom":331.30002}
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -5204778px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204900 limit=5204939 scale=2
+DELTA y=5204860
+SNAP actual=-5204900 proposed=-40 painted=-5204900 proposed_paint=-40 old_f64=-5204900 proposed_f64=-40
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=5204939 scale=2
+DELTA y=0
+RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 5204939px }
+{"anchor":0,"jump_ns":10408599920,"top":82,"bottom":108.1}
+FRAME byte=4194304 row=171194 row_h=26.1 caret=None viewport=(259,82,780,332) offset=-40 limit=5204939 scale=2
+DELTA y=-5205031
+SNAP actual=-40 proposed=-5205071 painted=-40 proposed_paint=-5205071 old_f64=-40 proposed_f64=-5205071
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 266.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204939 limit=5204939 scale=2
+DELTA y=0
+RECEIPT Visible byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 266.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -5204939px } limit=Point { x: 0px, y: 5204939px }
+{"anchor":4194304,"jump_ns":12615032723,"top":266.2,"bottom":292.30002}
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -5204817px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204939 limit=5204939 scale=2
+DELTA y=5204899
+SNAP actual=-5204939 proposed=-40 painted=-5204939 proposed_paint=-40 old_f64=-5204939 proposed_f64=-40
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=5204939 scale=2
+DELTA y=0
+test ui::navigation::navigation_tests::perf04_strict_eof has been running for over 60 seconds
+RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 5204939px }
+{"anchor":0,"jump_ns":9220503291,"top":82,"bottom":108.1}
+FRAME byte=4194304 row=171194 row_h=26.1 caret=None viewport=(259,82,780,332) offset=-40 limit=5204939 scale=2
+DELTA y=-5205031
+SNAP actual=-40 proposed=-5205071 painted=-40 proposed_paint=-5205071 old_f64=-40 proposed_f64=-5205071
+FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 266.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204939 limit=5204939 scale=2
+DELTA y=0
+RECEIPT Visible byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 266.2px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -5204939px } limit=Point { x: 0px, y: 5204939px }
+{"anchor":4194304,"jump_ns":10912310195,"top":266.2,"bottom":292.30002}
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -5204817px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-5204939 limit=5204939 scale=2
+DELTA y=5204899
+SNAP actual=-5204939 proposed=-40 painted=-5204939 proposed_paint=-40 old_f64=-5204939 proposed_f64=-40
+FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=5204939 scale=2
+DELTA y=0
+RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px × 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 5204939px }
+{"anchor":0,"jump_ns":10081492849,"top":82,"bottom":108.1}
+test ui::navigation::navigation_tests::perf04_strict_eof ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 71 filtered out; finished in 81.52s
+

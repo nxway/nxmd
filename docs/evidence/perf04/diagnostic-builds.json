@@ -1,0 +1,16 @@
+{
+  "machine": "x86_64",
+  "system": "6.18.64",
+  "cpuQuota": "200000 100000",
+  "memLimit": "8589934592",
+  "optimization": "Cargo test, opt-level 0, executable tests, no debug symbols, --locked --offline, one build job",
+  "digests": {
+    "baseline": "beae5755103aad6c0caa461334217f9a70d0c75f59ac10434e6aecc11962d668",
+    "candidate": "3719eda5855a53c6a4328dbf2a48a7b166450e4f50f80b34f42ea399da71550b",
+    "candidate-snap": "f6168d6d2879fe51ffe35f61769f8786c37bd572f5a8395dcd50e810bfdea7e2"
+  },
+  "versions": {
+    "baseline": "eaeba7f25ab5582e90d122bec162a4e568f7a470",
+    "candidate": "87165227fec4bfec7616d21b75007fe9c8a50362"
+  }
+}
