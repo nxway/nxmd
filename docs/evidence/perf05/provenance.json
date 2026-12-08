@@ -1,0 +1,167 @@
+{
+  "accepted": "eaeba7f25ab5582e90d122bec162a4e568f7a470",
+  "experiment": "97c8f26b23fe4120ef7aafd451befcfe89c3c1eb",
+  "supplement": "cdf4f3d932b3911dc86c8cc85714bcafdaab7a53",
+  "cache_build": "efaa766fbae47b00841156523f7420143d6d9f7f",
+  "lockfile_sha256": "5677128b716d075c6d10ce1dbc9ea8ed5a1ccae468f0d623f8cbdbc9668668a3",
+  "experiment_patch_sha256": "b34f294bcdc00032a656eeb2f723e0a06266dca7a9b4f5c2a03e40d7bd393022",
+  "archived_model_sha256": "6b5dc47d17e677c302eab6f01879b5cd9b996d12e39df327b55c304488c7b0d2",
+  "toolchain": [
+    "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "binary: rustc",
+    "commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "commit-date: 2026-10-13",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.99.1",
+    "LLVM version: 23.1.1"
+  ],
+  "direct_cargo_artifacts": {
+    "zorite-editor-b1f96ccdd6b46d48": {
+      "gpui_bidi": {
+        "cargo_fingerprint": "cb67b5ca7f89ab99",
+        "artifact": "libgpui_bidi-14160843252ac3a6.rlib",
+        "sha256": "9b2d89e90089b104ffe03c9e63a21e9d268c7ab168844bdc7dafd4e4721c4a74"
+      },
+      "gpui": {
+        "cargo_fingerprint": "dc3f9366501cbeb0",
+        "artifact": "libgpui-c950f68120ce9eb4.rlib",
+        "sha256": "31b342c917775e99148bde533ae5c1d246c6ace0e993dceda3ee2a07781a77e0"
+      },
+      "zorite_markdown": {
+        "cargo_fingerprint": "d7ebe1cdad9f1b05",
+        "artifact": "libzorite_markdown-90f0932e9631d08b.rlib",
+        "sha256": "92484d5c2fcef55424d949412ca91a7d7319fbec4ec9224bc420b8a5ed082295"
+      },
+      "gpui_platform": {
+        "cargo_fingerprint": "33187844faa67d26",
+        "artifact": "libgpui_platform-bf6fece5b706e42c.rlib",
+        "sha256": "8fb2461cb269be863281155e62bbf8fba24c7c2d087d21651e7bb27089024b69"
+      },
+      "unicase": {
+        "cargo_fingerprint": "d0f4cf3a929eb54f",
+        "artifact": "libunicase-6620edfb2dafa4f1.rlib",
+        "sha256": "0f4f4ef19f3272ce5043bc4481ef5862cece4e953652f602b0cef0d1b8bab06d"
+      },
+      "unicode_segmentation": {
+        "cargo_fingerprint": "0e40c59d6e010b5a",
+        "artifact": "libunicode_segmentation-75e5e93a2d208175.rlib",
+        "sha256": "efc276844472ce010ea00b20c5e571978bf200552fde71a3d6cb34103b5e6dd4"
+      }
+    },
+    "zorite-editor-7ba17b289970a83e": {
+      "gpui_bidi": {
+        "cargo_fingerprint": "dd3b126ccb0aa673",
+        "artifact": "libgpui_bidi-990dbd956316d8d8.rlib",
+        "sha256": "75350778b1b404bb2ee37fab477b1c1be8a034366fe5f19ae0288ba3ead2a46f"
+      },
+      "gpui": {
+        "cargo_fingerprint": "d3f7d64300e6e429",
+        "artifact": "libgpui-cd446417899c9654.rlib",
+        "sha256": "90481c0102260604b7cfb6ad1dc6f5dad67b451861d489d2cc74193790d64412"
+      },
+      "zorite_markdown": {
+        "cargo_fingerprint": "d7ebe1cdad9f1b05",
+        "artifact": "libzorite_markdown-90f0932e9631d08b.rlib",
+        "sha256": "92484d5c2fcef55424d949412ca91a7d7319fbec4ec9224bc420b8a5ed082295"
+      },
+      "unicase": {
+        "cargo_fingerprint": "d0f4cf3a929eb54f",
+        "artifact": "libunicase-6620edfb2dafa4f1.rlib",
+        "sha256": "0f4f4ef19f3272ce5043bc4481ef5862cece4e953652f602b0cef0d1b8bab06d"
+      },
+      "unicode_segmentation": {
+        "cargo_fingerprint": "0e40c59d6e010b5a",
+        "artifact": "libunicode_segmentation-75e5e93a2d208175.rlib",
+        "sha256": "efc276844472ce010ea00b20c5e571978bf200552fde71a3d6cb34103b5e6dd4"
+      }
+    },
+    "nxmd-62d287ba496320a6": {
+      "image": {
+        "cargo_fingerprint": "47fc1a1f7f70e6be",
+        "artifact": "libimage-e2a6fb3c9adecf56.rlib",
+        "sha256": "8f4e1d71bfca600c3d000f636dfa7e269c0b05ec505c7512e51923e44a06ac72"
+      },
+      "gpui": {
+        "cargo_fingerprint": "d3f7d64300e6e429",
+        "artifact": "libgpui-cd446417899c9654.rlib",
+        "sha256": "90481c0102260604b7cfb6ad1dc6f5dad67b451861d489d2cc74193790d64412"
+      },
+      "serde": {
+        "cargo_fingerprint": "f859f6a92bba7369",
+        "artifact": "libserde-a180e372b5f46a74.rlib",
+        "sha256": "09ebb732638c568e3a295479d57a492786f50d434cdf1f79198ddf6d0b027494"
+      },
+      "percent_encoding": {
+        "cargo_fingerprint": "ac352fbdcf164ba9",
+        "artifact": "libpercent_encoding-793ea09e40af30b1.rlib",
+        "sha256": "15aedcd77eb15ced3044a09e118db13d4cd47236f86f4fa8e2b1559cb837e6de"
+      },
+      "log": {
+        "cargo_fingerprint": "80f0876a635af1b2",
+        "artifact": "liblog-8caac09184f5f44b.rlib",
+        "sha256": "fad997bf56f244328406d255f7c8a416d368458ac4cbe2be984417327b7e9a98"
+      },
+      "rustix": {
+        "cargo_fingerprint": "6a589640a2e94e8a",
+        "artifact": "librustix-cd2740ca61171038.rlib",
+        "sha256": "3a61ac60c0bedea0e56c39c1cd6883816780722e18c4c52e9b2ea793de505d0f"
+      },
+      "serde_json": {
+        "cargo_fingerprint": "50c63c043f0c0541",
+        "artifact": "libserde_json-bd726cea7334c36b.rlib",
+        "sha256": "5d5fb94400d66c95dbd61c14b1abfd209335fae4cd340e5c4ee58925d311b67c"
+      },
+      "zorite_markdown": {
+        "cargo_fingerprint": "d7ebe1cdad9f1b05",
+        "artifact": "libzorite_markdown-90f0932e9631d08b.rlib",
+        "sha256": "92484d5c2fcef55424d949412ca91a7d7319fbec4ec9224bc420b8a5ed082295"
+      },
+      "gpui_platform": {
+        "cargo_fingerprint": "07c5e973af99deac",
+        "artifact": "libgpui_platform-bc595a2e72b270d6.rlib",
+        "sha256": "46836ad1b3a28d3c243d0f36cb9dff971dc8e6c76f1335d608cd64bbe05c3dd0"
+      },
+      "tempfile": {
+        "cargo_fingerprint": "e0df14c2b671cca1",
+        "artifact": "libtempfile-11571063a80673eb.rlib",
+        "sha256": "a847307005566f9317f250e468a2df9d46d115d7067864ad3c1331aec7400f51"
+      },
+      "sha2": {
+        "cargo_fingerprint": "350007b6a4be61a1",
+        "artifact": "libsha2-844da70d7c241353.rlib",
+        "sha256": "cdff88d46fe8ef76aad0a785bc6fa8542ad63f667e84fdb3abc42a3bf4ce437b"
+      },
+      "unicase": {
+        "cargo_fingerprint": "d0f4cf3a929eb54f",
+        "artifact": "libunicase-6620edfb2dafa4f1.rlib",
+        "sha256": "0f4f4ef19f3272ce5043bc4481ef5862cece4e953652f602b0cef0d1b8bab06d"
+      },
+      "anyhow": {
+        "cargo_fingerprint": "f54f970e9709f8e3",
+        "artifact": "libanyhow-258f332b27dff75e.rlib",
+        "sha256": "0a0fd415074bbb996b406f25639d2ed0b96f02f105a69310b17f68bead7a6fd1"
+      },
+      "nxmd": {
+        "cargo_fingerprint": "ba352bd872dd61de",
+        "artifact": "libnxmd-a763b4bd0f5f58de.rlib",
+        "sha256": "84be879b8bc1aa6aa3ba9df11092ae7199a5f1f6796ef927829b112a475b8d36"
+      },
+      "dunce": {
+        "cargo_fingerprint": "75908faa04170d46",
+        "artifact": "libdunce-d7a21f9ee1d2f35d.rlib",
+        "sha256": "0696a87ff22c9a95c319d1b87885a3cb39d73b77b61baccc3913dc9aaf13d4d2"
+      },
+      "notify": {
+        "cargo_fingerprint": "6b95f3768150a248",
+        "artifact": "libnotify-7ca3b410d2bca7ed.rlib",
+        "sha256": "d9aa1890fd07dbf285478249bf3f4b2c3783d13f13fa96937e7a63319b2a65d8"
+      }
+    }
+  },
+  "snapshot_editor_library_for_host_sha256": "ba42369453a102ae64cbf87f670cbd4f44fa70b96fee11eef0bb32f1c965e0a0",
+  "hybrid_editor_library_for_host_sha256": "9e0117664aa732dbb8acf5ca1fc3c13eb34f5aae80d08673f3ef77d35a2607f2",
+  "corrected_experiment": "4096c4ba1744fd8a9684034eb2606b9d64de9ff8",
+  "source_transition_patch_sha256": "3cef8d96609d7ccab8979872bc40fe61133fa2ddafd1ac068a05460f0a284b0d",
+  "first_experimental_cross_failure_binary_sha256": "31ba01d6e95b144e5343ea2c7509a3ccfd2eeb9dff520d2e0e32c19e7646bfa8",
+  "original_cross_reference_binary_sha256": "7fc911afb317ba744c1d7dba8e57139fef1c0492cdc095906b9d0359b937a8a6"
+}

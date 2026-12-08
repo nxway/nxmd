@@ -1,0 +1,38 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "memory_limit": "8589934592",
+  "cpu_quota": "200000 100000",
+  "affinity": [
+    0,
+    1,
+    2
+  ],
+  "artifacts": {
+    "snapshot": {
+      "editor": "21c1c76fde9bb785f0a8a6726c582b6f3c73309d4dd673b3a66ba87387ff84f6",
+      "host": "e988edfc267418e37e3972ca5b70c20104c61b5694e8442eb308fb11afb33453"
+    },
+    "hybrid": {
+      "editor": "f02b41b2c4fc75200bb0d1bf672ddd0d96f0edc0135edda6ae275dce5256af3d",
+      "host": "9cd49cf356d60768850b38eeec8d95269ccda4a213a2cee90233cdcc65e432d3"
+    }
+  },
+  "sequence_sha256": "39605ecbc553bde079d0b5cc7a90803e9e3657bd33d0da7fa3bc578692cce90a",
+  "sequence_counts": {
+    "command": 398,
+    "undo": 379,
+    "redo": 384,
+    "select": 143,
+    "native": 236,
+    "mark": 196,
+    "commit": 23,
+    "cancel": 29
+  },
+  "fixtures": {
+    "100": "9f646ae541869645432b7ecc9b887161c6c0ae739336b1063c4b0405bb57cd70",
+    "256": "dd62eb076a487a20be9b05d6b6762af078c550faecc552ddf9da261ef06a3fc2",
+    "1024": "3b7867c82b0b8c1a17a0e2843e077af9c08a7b53279a1b522f98dba5f6a2a077",
+    "4096": "0358915d190b2bd2d12fccbdff74a11361178ff57149cb1d5cc99edd9b9ce8a5"
+  }
+}

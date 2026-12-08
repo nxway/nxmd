@@ -1,0 +1,790 @@
+{
+  "100": {
+    "snapshot": {
+      "stage": "saturated",
+      "memory": [
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 204800,
+          "history_heap": 26243072,
+          "process_live_rust": 29094514,
+          "rss_anon_kib": 28204
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 204800,
+          "history_heap": 26243072,
+          "process_live_rust": 29094514,
+          "rss_anon_kib": 28208
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 204800,
+          "history_heap": 26243072,
+          "process_live_rust": 29094514,
+          "rss_anon_kib": 28208
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 204800,
+          "history_heap": 26243072,
+          "process_live_rust": 29094514,
+          "rss_anon_kib": 28208
+        }
+      ],
+      "timings": {
+        "edit": [
+          {
+            "p50_us": 34.7365,
+            "p95_us": 258.941
+          },
+          {
+            "p50_us": 33.0835,
+            "p95_us": 92.847
+          },
+          {
+            "p50_us": 32.463,
+            "p95_us": 55.161
+          },
+          {
+            "p50_us": 32.543,
+            "p95_us": 50.955
+          }
+        ],
+        "undo": [
+          {
+            "p50_us": 3.6405,
+            "p95_us": 5.999
+          },
+          {
+            "p50_us": 3.665,
+            "p95_us": 6.81
+          },
+          {
+            "p50_us": 3.525,
+            "p95_us": 5.799
+          },
+          {
+            "p50_us": 3.5705,
+            "p95_us": 4.446
+          }
+        ],
+        "redo": [
+          {
+            "p50_us": 3.6405,
+            "p95_us": 4.116
+          },
+          {
+            "p50_us": 3.6355,
+            "p95_us": 4.236
+          },
+          {
+            "p50_us": 3.566,
+            "p95_us": 6.921
+          },
+          {
+            "p50_us": 3.625,
+            "p95_us": 4.157
+          }
+        ]
+      },
+      "live_rust_growth": [
+        26484352,
+        26484352,
+        26484352,
+        26484352
+      ]
+    },
+    "hybrid": {
+      "stage": "saturated",
+      "memory": [
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 204800,
+          "history_heap": 55424,
+          "process_live_rust": 2906864,
+          "rss_anon_kib": 2764
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 204800,
+          "history_heap": 55424,
+          "process_live_rust": 2906864,
+          "rss_anon_kib": 2764
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 204800,
+          "history_heap": 55424,
+          "process_live_rust": 2906864,
+          "rss_anon_kib": 2764
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 204800,
+          "history_heap": 55424,
+          "process_live_rust": 2906864,
+          "rss_anon_kib": 2764
+        }
+      ],
+      "timings": {
+        "edit": [
+          {
+            "p50_us": 2.0585,
+            "p95_us": 3.094
+          },
+          {
+            "p50_us": 2.073,
+            "p95_us": 3.806
+          },
+          {
+            "p50_us": 2.108,
+            "p95_us": 3.275
+          },
+          {
+            "p50_us": 2.038,
+            "p95_us": 3.224
+          }
+        ],
+        "undo": [
+          {
+            "p50_us": 1.923,
+            "p95_us": 2.794
+          },
+          {
+            "p50_us": 1.983,
+            "p95_us": 3.405
+          },
+          {
+            "p50_us": 2.013,
+            "p95_us": 2.884
+          },
+          {
+            "p50_us": 1.9025,
+            "p95_us": 2.764
+          }
+        ],
+        "redo": [
+          {
+            "p50_us": 1.893,
+            "p95_us": 3.005
+          },
+          {
+            "p50_us": 2.028,
+            "p95_us": 3.996
+          },
+          {
+            "p50_us": 1.928,
+            "p95_us": 2.924
+          },
+          {
+            "p50_us": 1.9275,
+            "p95_us": 3.265
+          }
+        ]
+      },
+      "live_rust_growth": [
+        296848,
+        296704,
+        296704,
+        296704
+      ]
+    }
+  },
+  "256": {
+    "snapshot": {
+      "stage": "saturated",
+      "memory": [
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 524288,
+          "history_heap": 67137536,
+          "process_live_rust": 70787698,
+          "rss_anon_kib": 68612
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 524288,
+          "history_heap": 67137536,
+          "process_live_rust": 70787698,
+          "rss_anon_kib": 68612
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 524288,
+          "history_heap": 67137536,
+          "process_live_rust": 70787698,
+          "rss_anon_kib": 68612
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 524288,
+          "history_heap": 67137536,
+          "process_live_rust": 70787698,
+          "rss_anon_kib": 68612
+        }
+      ],
+      "timings": {
+        "edit": [
+          {
+            "p50_us": 182.7845,
+            "p95_us": 1358.26
+          },
+          {
+            "p50_us": 83.7785,
+            "p95_us": 172.473
+          },
+          {
+            "p50_us": 85.3755,
+            "p95_us": 184.952
+          },
+          {
+            "p50_us": 82.081,
+            "p95_us": 165.433
+          }
+        ],
+        "undo": [
+          {
+            "p50_us": 7.6015,
+            "p95_us": 14.071
+          },
+          {
+            "p50_us": 7.521,
+            "p95_us": 11.357
+          },
+          {
+            "p50_us": 7.531,
+            "p95_us": 20.2
+          },
+          {
+            "p50_us": 7.641,
+            "p95_us": 14.952
+          }
+        ],
+        "redo": [
+          {
+            "p50_us": 7.721,
+            "p95_us": 24.536
+          },
+          {
+            "p50_us": 7.6765,
+            "p95_us": 12.969
+          },
+          {
+            "p50_us": 7.6715,
+            "p95_us": 13.91
+          },
+          {
+            "p50_us": 7.792,
+            "p95_us": 15.363
+          }
+        ]
+      },
+      "live_rust_growth": [
+        67698304,
+        67698304,
+        67698304,
+        67698304
+      ]
+    },
+    "hybrid": {
+      "stage": "saturated",
+      "memory": [
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 524288,
+          "history_heap": 55424,
+          "process_live_rust": 3705584,
+          "rss_anon_kib": 3116
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 524288,
+          "history_heap": 55424,
+          "process_live_rust": 3705584,
+          "rss_anon_kib": 3120
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 524288,
+          "history_heap": 55424,
+          "process_live_rust": 3705584,
+          "rss_anon_kib": 3116
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 524288,
+          "history_heap": 55424,
+          "process_live_rust": 3705584,
+          "rss_anon_kib": 3120
+        }
+      ],
+      "timings": {
+        "edit": [
+          {
+            "p50_us": 2.704,
+            "p95_us": 7.922
+          },
+          {
+            "p50_us": 2.534,
+            "p95_us": 5.307
+          },
+          {
+            "p50_us": 2.3435,
+            "p95_us": 4.917
+          },
+          {
+            "p50_us": 2.368,
+            "p95_us": 4.938
+          }
+        ],
+        "undo": [
+          {
+            "p50_us": 2.238,
+            "p95_us": 5.048
+          },
+          {
+            "p50_us": 2.2835,
+            "p95_us": 4.727
+          },
+          {
+            "p50_us": 2.213,
+            "p95_us": 4.868
+          },
+          {
+            "p50_us": 2.354,
+            "p95_us": 5.008
+          }
+        ],
+        "redo": [
+          {
+            "p50_us": 2.193,
+            "p95_us": 4.777
+          },
+          {
+            "p50_us": 2.253,
+            "p95_us": 4.837
+          },
+          {
+            "p50_us": 2.219,
+            "p95_us": 4.667
+          },
+          {
+            "p50_us": 2.3335,
+            "p95_us": 4.857
+          }
+        ]
+      },
+      "live_rust_growth": [
+        616192,
+        616192,
+        616192,
+        616192
+      ]
+    }
+  },
+  "1024": {
+    "snapshot": {
+      "stage": "saturated",
+      "memory": [
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 2097152,
+          "history_heap": 268464128,
+          "process_live_rust": 276046450,
+          "rss_anon_kib": 267532
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 2097152,
+          "history_heap": 268464128,
+          "process_live_rust": 276046450,
+          "rss_anon_kib": 267532
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 2097152,
+          "history_heap": 268464128,
+          "process_live_rust": 276046450,
+          "rss_anon_kib": 267532
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 2097152,
+          "history_heap": 268464128,
+          "process_live_rust": 276046450,
+          "rss_anon_kib": 267532
+        }
+      ],
+      "timings": {
+        "edit": [
+          {
+            "p50_us": 1616.79,
+            "p95_us": 28387.844
+          },
+          {
+            "p50_us": 2159.9845,
+            "p95_us": 4265.901
+          },
+          {
+            "p50_us": 411.8015,
+            "p95_us": 677.497
+          },
+          {
+            "p50_us": 616.283,
+            "p95_us": 7559.289
+          }
+        ],
+        "undo": [
+          {
+            "p50_us": 31.8015,
+            "p95_us": 126.567
+          },
+          {
+            "p50_us": 33.985,
+            "p95_us": 65.306
+          },
+          {
+            "p50_us": 34.086,
+            "p95_us": 61.461
+          },
+          {
+            "p50_us": 29.709,
+            "p95_us": 50.955
+          }
+        ],
+        "redo": [
+          {
+            "p50_us": 28.872,
+            "p95_us": 76.202
+          },
+          {
+            "p50_us": 35.0765,
+            "p95_us": 58.015
+          },
+          {
+            "p50_us": 31.907,
+            "p95_us": 61.49
+          },
+          {
+            "p50_us": 28.497,
+            "p95_us": 49.733
+          }
+        ]
+      },
+      "live_rust_growth": [
+        270597760,
+        270597760,
+        270597760,
+        270597760
+      ]
+    },
+    "hybrid": {
+      "stage": "saturated",
+      "memory": [
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 2097152,
+          "history_heap": 55424,
+          "process_live_rust": 7637744,
+          "rss_anon_kib": 5808
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 2097152,
+          "history_heap": 55424,
+          "process_live_rust": 7637744,
+          "rss_anon_kib": 5808
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 2097152,
+          "history_heap": 55424,
+          "process_live_rust": 7637744,
+          "rss_anon_kib": 5808
+        },
+        {
+          "undo": 256,
+          "redo": 0,
+          "source_capacity": 2097152,
+          "history_heap": 55424,
+          "process_live_rust": 7637744,
+          "rss_anon_kib": 5808
+        }
+      ],
+      "timings": {
+        "edit": [
+          {
+            "p50_us": 12.974,
+            "p95_us": 22.412
+          },
+          {
+            "p50_us": 12.368,
+            "p95_us": 17.106
+          },
+          {
+            "p50_us": 15.899,
+            "p95_us": 24.106
+          },
+          {
+            "p50_us": 13.0545,
+            "p95_us": 53.038
+          }
+        ],
+        "undo": [
+          {
+            "p50_us": 13.029,
+            "p95_us": 17.967
+          },
+          {
+            "p50_us": 12.038,
+            "p95_us": 22.173
+          },
+          {
+            "p50_us": 18.0065,
+            "p95_us": 24.646
+          },
+          {
+            "p50_us": 12.784,
+            "p95_us": 22.283
+          }
+        ],
+        "redo": [
+          {
+            "p50_us": 12.6535,
+            "p95_us": 19.059
+          },
+          {
+            "p50_us": 12.954,
+            "p95_us": 24.216
+          },
+          {
+            "p50_us": 17.491,
+            "p95_us": 22.543
+          },
+          {
+            "p50_us": 12.644,
+            "p95_us": 22.052
+          }
+        ]
+      },
+      "live_rust_growth": [
+        2189056,
+        2189056,
+        2189056,
+        2189056
+      ]
+    }
+  },
+  "4096": {
+    "snapshot": {
+      "stage": "large",
+      "memory": [
+        {
+          "undo": 1,
+          "redo": 0,
+          "source_capacity": 4194304,
+          "history_heap": 4194688,
+          "process_live_rust": 19056782,
+          "rss_anon_kib": 26744
+        },
+        {
+          "undo": 1,
+          "redo": 0,
+          "source_capacity": 4194304,
+          "history_heap": 4194688,
+          "process_live_rust": 19056782,
+          "rss_anon_kib": 26744
+        },
+        {
+          "undo": 1,
+          "redo": 0,
+          "source_capacity": 4194304,
+          "history_heap": 4194688,
+          "process_live_rust": 19056782,
+          "rss_anon_kib": 26744
+        },
+        {
+          "undo": 1,
+          "redo": 0,
+          "source_capacity": 4194304,
+          "history_heap": 4194688,
+          "process_live_rust": 19056782,
+          "rss_anon_kib": 26744
+        }
+      ],
+      "timings": {
+        "replace": [
+          {
+            "p50_us": 85447.2465,
+            "p95_us": 107181.247
+          },
+          {
+            "p50_us": 79000.1465,
+            "p95_us": 110248.838
+          },
+          {
+            "p50_us": 89032.677,
+            "p95_us": 244793.305
+          },
+          {
+            "p50_us": 88852.4575,
+            "p95_us": 191354.251
+          }
+        ],
+        "undo_large": [
+          {
+            "p50_us": 403.2935,
+            "p95_us": 1521.95
+          },
+          {
+            "p50_us": 446.7325,
+            "p95_us": 28484.535
+          },
+          {
+            "p50_us": 473.377,
+            "p95_us": 66620.652
+          },
+          {
+            "p50_us": 409.903,
+            "p95_us": 8567.934
+          }
+        ],
+        "redo_large": [
+          {
+            "p50_us": 190.5655,
+            "p95_us": 407.62
+          },
+          {
+            "p50_us": 217.5455,
+            "p95_us": 13926.372
+          },
+          {
+            "p50_us": 247.805,
+            "p95_us": 31531.019
+          },
+          {
+            "p50_us": 230.134,
+            "p95_us": 8451.022
+          }
+        ]
+      }
+    },
+    "hybrid": {
+      "stage": "large",
+      "memory": [
+        {
+          "undo": 1,
+          "redo": 0,
+          "source_capacity": 4194304,
+          "history_heap": 4194752,
+          "process_live_rust": 19056844,
+          "rss_anon_kib": 18552
+        },
+        {
+          "undo": 1,
+          "redo": 0,
+          "source_capacity": 4194304,
+          "history_heap": 4194752,
+          "process_live_rust": 19056844,
+          "rss_anon_kib": 18552
+        },
+        {
+          "undo": 1,
+          "redo": 0,
+          "source_capacity": 4194304,
+          "history_heap": 4194752,
+          "process_live_rust": 19056844,
+          "rss_anon_kib": 18552
+        },
+        {
+          "undo": 1,
+          "redo": 0,
+          "source_capacity": 4194304,
+          "history_heap": 4194752,
+          "process_live_rust": 19056844,
+          "rss_anon_kib": 18548
+        }
+      ],
+      "timings": {
+        "replace": [
+          {
+            "p50_us": 137445.4195,
+            "p95_us": 180295.152
+          },
+          {
+            "p50_us": 161340.8565,
+            "p95_us": 372398.526
+          },
+          {
+            "p50_us": 89406.4485,
+            "p95_us": 151526.673
+          },
+          {
+            "p50_us": 85309.1565,
+            "p95_us": 295830.739
+          }
+        ],
+        "undo_large": [
+          {
+            "p50_us": 18.602,
+            "p95_us": 250.519
+          },
+          {
+            "p50_us": 23.3395,
+            "p95_us": 214.085
+          },
+          {
+            "p50_us": 16.0235,
+            "p95_us": 1723.788
+          },
+          {
+            "p50_us": 11.983,
+            "p95_us": 1669.207
+          }
+        ],
+        "redo_large": [
+          {
+            "p50_us": 14.036,
+            "p95_us": 78.326
+          },
+          {
+            "p50_us": 18.968,
+            "p95_us": 96.933
+          },
+          {
+            "p50_us": 9.975,
+            "p95_us": 2098.089
+          },
+          {
+            "p50_us": 11.1315,
+            "p95_us": 4336.604
+          }
+        ]
+      }
+    }
+  }
+}
