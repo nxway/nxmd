@@ -35,10 +35,20 @@ $report=[ordered]@{
  originalSourceBytes=(Get-Item $note).Length
 }
 $report | ConvertTo-Json | Set-Content (Join-Path $resultDir 'observed.json')
-EofKey '^{END}';Start-Sleep -Seconds 3;EofShot 'direct-end'
+# Establish editor focus and the top position before asking the exact package to visit EOF.
+[NativeSmoke]::Click($mainWindow,400,155)
+EofKey '^{HOME}';Start-Sleep -Seconds 1;EofShot 'before-end'
+EofKey '^{END}';Start-Sleep -Seconds 4;EofShot 'direct-end'
 # Send exactly one departure (a different explorer row), a single Back, then a single Forward.
 Open-EditorFixture 1 'Target.md'
 Wait-ImageCondition { (EofPath) -ceq 'Target.md' } 'Target did not open'
+# Drop the background source editor. Back must reopen the hash-bound closed target.
+[NativeSmoke]::MiddleClick($mainWindow,370,22)
+Wait-ImageCondition {
+    $ss=(Read-SmokeSnapshot (Join-Path $config 'session.json')) | ConvertFrom-Json
+    $ss.tabs.Count -eq 1 -and $ss.tabs[0] -ceq 'Target.md'
+} 'Background source did not close'
+$report.closedBeforeBack=$true
 Start-Sleep -Milliseconds 500
 EofKey '^%{LEFT}'
 Wait-ImageCondition { (EofPath) -ceq 'Smoke.md' } 'Back did not reopen source tab'
@@ -48,8 +58,16 @@ EofShot 'history-end'
 EofKey '^+{HOME}'
 [Windows.Forms.Clipboard]::SetText('sentinel')
 EofKey '^c'
-Wait-ImageCondition { [Windows.Forms.Clipboard]::GetText() -cne 'sentinel' } 'Endpoint source copy timed out'
-$clip=[Windows.Forms.Clipboard]::GetText()
+# Observe publication after one Copy. The native clipboard may be exclusively held briefly.
+$clip=$null
+$timer=[Diagnostics.Stopwatch]::StartNew()
+do {
+    try { $clip=[Windows.Forms.Clipboard]::GetText() }
+    catch [System.Runtime.InteropServices.ExternalException] { $clip=$null }
+    if ($clip -and $clip -cne 'sentinel') { break }
+    Start-Sleep -Milliseconds 80
+} while ($timer.Elapsed.TotalSeconds -lt 20)
+if(!$clip -or $clip -ceq 'sentinel'){throw 'Endpoint source copy timed out'}
 $report.copyAll=($clip -ceq $text)
 $report.clipboardBytes=[Text.Encoding]::UTF8.GetByteCount($clip)
 $report | ConvertTo-Json | Set-Content (Join-Path $resultDir 'observed.json')
