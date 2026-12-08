@@ -2,10 +2,9 @@
 import argparse
 import re
 import shutil
-import subprocess
 from pathlib import Path
 src=Path(__file__).resolve().parent
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('checkout',type=Path);p.add_argument('--compact',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('checkout',type=Path);a=p.parse_args()
 root=a.checkout.resolve()
 assert root!=src.parents[1] and root.is_dir()
 def change(path,func):

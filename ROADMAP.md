@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-08 · Revision 104
+Updated: 2026-12-08 · Revision 105
 
 **Your notes. Your files. Your machine.**
 
@@ -39,6 +39,10 @@ The deferred responsive-table branch contains the historical release-preparation
 The owner authorized cross-feature stress testing on accepted main `eaeba7f25ab5582e90d122bec162a4e568f7a470` after Sprint 4 closure. Four seeded GPUI runs checked 10,000 mixed operations. The exact Windows integration executable was exercised through 50,000 notes and 6 MiB documents. Controlled session-publication denial reproduced B08 (P2) with the note and recovery bytes preserved. A P3 test-reliability finding concerns the observation of a pending image task across catalog publication. The cause of the historical image assertion remains unresolved.
 
 Four matched returns released all 256 watched test-directory handles. Two subsequent native checkpoints missed their deadlines. The second showed a changed vault on screen while the persisted session still named the prior vault. Its cause and the final idle resource plateau remain unresolved. Existing F4 investigation thresholds and backlog dispositions continue to apply. Sprint 4 is DONE and S5 remains PLANNED. [Diagnostic report, capacity measurements and raw evidence](docs/full-system-torture-test.md)
+
+## Document memory investigation
+
+The owner authorized allocation attribution on accepted main `eaeba7f25ab5582e90d122bec162a4e568f7a470`. Six fresh shipping processes reproduced the 4 MiB memory spike before typing. Most of the plain-text peak came from reserving 32 decoration records for each of 171,195 wrapped lines. An isolated Windows capacity experiment reduced the plain whole-process peak from 713.7 to 216.6 MiB while preserving the checked source, clipboard and Undo results. Allocator retention and native private commit are reported separately from reachable Rust payload. The report proposes a narrow follow-up for owner decision. Existing F4 conditions and B01 remain in force. [Profiling report, reproducible measurements and traces](docs/memory-ownership-profiling.md)
 
 ## Execution order
 
@@ -586,3 +590,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-08 | 102 | Closed S4.5-IA-01 following independent corrective PASS and exact-package native validation. |
 | 2026-12-08 | 103 | Closed S4.5 and Sprint 4 after validating the fast-forward integration, locked suites and exact Windows package. S5 remains planned. |
 | 2026-12-08 | 104 | Recorded the owner-authorized full-system diagnostics, capacity profile, B08 reproduction, image-test finding and incomplete native lifecycle controls. |
+| 2026-12-08 | 105 | Recorded measured document memory ownership, six production reproductions, isolated capacity experiments and proposed future retest targets. |

@@ -1,10 +1,8 @@
 """Private dependency copy, capacity-only experiment. Never edit the user's Cargo registry."""
 import argparse
-import hashlib
 from pathlib import Path
 import shutil
 import re
-import tomllib
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('checkout',type=Path);p.add_argument('registry_source',type=Path)
@@ -39,3 +37,6 @@ s=s.replace(marker,'''{
              crate::memdiag::line(format_args!("{{\\"unique_rows\\":{},\\"runs_used\\":{used},\\"runs_capacity\\":{available},\\"run_size\\":{elem}}}",u.len()));
           }
           '''+marker);p.write_text(s)
+# The projection integration test includes the editor's syntax module by source path.
+# Re-export the same owner API when this module is compiled inside that test crate.
+with (root/'tests/editor_projection.rs').open('a') as f:f.write('\nuse zorite_editor::memdiag;\n')

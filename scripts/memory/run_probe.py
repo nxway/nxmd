@@ -4,7 +4,6 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 import time
 from fixture import generate
 
@@ -36,6 +35,10 @@ for case in a.cases:
                 reason='RSS or time guard';proc.terminate();break
             time.sleep(.025)
         code=proc.wait()
+    verified="test result: ok. 1 passed;" in (dest/'process.log').read_text(errors='replace')
+    if not verified and code==0:
+        code=2
+        reason="test filter executed no successful probe"
     import hashlib
     (dest/'receipt.json').write_text(json.dumps(dict(case=case,exit=code,stop_reason=reason,
         elapsed=time.monotonic()-start,sha256=hashlib.sha256(note.read_bytes()).hexdigest(),
