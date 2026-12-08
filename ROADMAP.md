@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-08 · Revision 108
+Updated: 2026-12-08 · Revision 109
 
 **Your notes. Your files. Your machine.**
 
@@ -47,6 +47,10 @@ The owner authorized research on `diagnostics/performance-initiative` from accep
 | PERF-05 | Lossless Undo storage | Separate high-risk authorization and complete edit-history equivalence |
 | PERF-06 | Revision-aware incremental work | Full recomputation oracle, including cross-line and alias changes |
 | PERF-07 | I/O, CPU and native-resource efficiency | Existing byte verification, recovery and F4 conditions |
+
+**Research outcome.** PERF-02 is the next proposed production task after PERF-01 independent PASS, integration and separate implementation authorization. In the 4 MiB plain/formatted Windows trials, exact row reservation reduced the largest sampled private peaks from 231.4/236.9 MiB to 186.2/188.0 MiB. All 316 distinct locked regressions passed in both experimental modes. The proposal defines paired memory, latency, correctness and retirement gates. [Engineering report and decision gates](docs/performance-initiative.md) · [Measured results](docs/evidence/performance-initiative) · [Replay](scripts/initiative/README.md)
+
+After PERF-02, rank a single sparse widget channel and revision-bound line-index experiments ahead of lossless Undo and general cold-layout representation changes. The large-EOF reveal observation affects both reference and cold experimental modes. Retain its failing receipts and require native qualification before a cold-layout proposal. Periodic verification remains byte-exact. F4 monitoring, existing backlog dispositions and S5's separate authorization gate continue to apply.
 
 ## Execution order
 
@@ -594,3 +598,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-08 | 102 | Closed S4.5-IA-01 following independent corrective PASS and exact-package native validation. |
 | 2026-12-08 | 103 | Closed S4.5 and Sprint 4 after validating the fast-forward integration, locked suites and exact Windows package. S5 remains planned. |
 | 2026-12-08 | 108 | Authorized the diagnostic performance initiative. Revisions 104–107 remain on their respective evidence branches. |
+| 2026-12-08 | 109 | Recorded performance research results, comparative resource measurements and the proposed two-stage PERF-02 specification. |

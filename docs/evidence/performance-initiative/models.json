@@ -1,0 +1,70 @@
+{
+  "differential": {
+    "seed": 140719,
+    "steps": 1650,
+    "compared": "committed bytes, selection+direction, both depths, byte-line starts after each event",
+    "counts": {
+      "isolated": 300,
+      "edit": 258,
+      "multi": 134,
+      "cancel": 116,
+      "ime": 162,
+      "branch": 131,
+      "selection": 138,
+      "undo": 135,
+      "coalesce": 126,
+      "redo": 150
+    },
+    "max_depth": 256,
+    "last_sha256": "715f78a9e67ca1a8baaf8d626135286722b1dd50d8af899ad53251d69cbaa1a5"
+  },
+  "snap_bytes": 26247040,
+  "delta_bytes": 256,
+  "index": {
+    "10": [
+      0.337927,
+      0.046589
+    ],
+    "100": [
+      3.329922,
+      0.522569
+    ],
+    "1024": [
+      34.12352,
+      5.631952
+    ],
+    "4096": [
+      166.155683,
+      28.741827
+    ]
+  },
+  "io": {
+    "100": [
+      0.5702595,
+      1.9307530000000002
+    ],
+    "4": [
+      0.39377,
+      11.331102999999999
+    ]
+  },
+  "io_controls": {
+    "head": [
+      false,
+      false
+    ],
+    "tail": [
+      false,
+      false
+    ],
+    "truncate": [
+      false,
+      false
+    ],
+    "extend": [
+      false,
+      false
+    ],
+    "missing": "both raised"
+  }
+}

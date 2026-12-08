@@ -1,0 +1,2834 @@
+[
+  {
+    "case": "100-plain",
+    "mode": "base",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 100,
+      "style": "plain",
+      "bytes": 102400,
+      "lines": 4179,
+      "scalars": 96832,
+      "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+    },
+    "environment": {
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "runner": "20261129.326.1",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "machine": "runnervmadfh8",
+      "locale": "en-US",
+      "run": "48123077335",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      }
+    },
+    "phases": {
+      "neutral": {
+        "phase": "neutral",
+        "handles": 348,
+        "private": 41115648,
+        "cpu": 421.875,
+        "threads": 14,
+        "ws": 51924992
+      },
+      "session-open": {
+        "phase": "session-open",
+        "handles": 350,
+        "private": 41672704,
+        "cpu": 421.875,
+        "threads": 14,
+        "ws": 52510720
+      },
+      "settled": {
+        "phase": "settled",
+        "handles": 354,
+        "private": 47517696,
+        "cpu": 562.5,
+        "threads": 14,
+        "ws": 56164352
+      },
+      "edited": {
+        "phase": "edited",
+        "handles": 364,
+        "private": 52051968,
+        "cpu": 2937.5,
+        "threads": 15,
+        "ws": 61808640
+      },
+      "page-keys-sent": {
+        "phase": "page-keys-sent",
+        "handles": 364,
+        "private": 52215808,
+        "cpu": 3187.5,
+        "threads": 15,
+        "ws": 62038016
+      },
+      "closed-5": {
+        "phase": "closed-5",
+        "handles": 365,
+        "private": 45518848,
+        "cpu": 3265.625,
+        "threads": 15,
+        "ws": 55930880
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        167.3224,
+        157.9261,
+        174.4796,
+        218.7202,
+        152.6841
+      ],
+      "undo-save": [
+        124.6486,
+        126.7533,
+        127.0225,
+        92.5267,
+        129.1815
+      ],
+      "full-copy": [
+        151.6022
+      ]
+    },
+    "open_session_ms": 27.3863,
+    "shape_ms": 109.6944,
+    "cold_realloc": 110,
+    "realloc_ms": 0.4718,
+    "sampled_private_peak": 52969472,
+    "rust_peak": 7657212,
+    "sampler_median_step": 16,
+    "samples": 610,
+    "cpu_ms": 2843.75,
+    "handle_delta": 17,
+    "peak_ws": 62144512,
+    "first_row_buffers": 2326528,
+    "sparse_slots": 8192
+  },
+  {
+    "case": "256-distinct",
+    "mode": "base",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 256,
+      "style": "distinct",
+      "bytes": 262144,
+      "lines": 10701,
+      "scalars": 247880,
+      "sha256": "43245e95bcc3a66b27f40dee5d0e9a9fda82012a547403642b9a22b845942c4d"
+    },
+    "environment": {
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "machine": "runnervmadfh8",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "locale": "en-US",
+      "runner": "20261129.326.1",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "run": "48123077335",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      }
+    },
+    "phases": {
+      "neutral": {
+        "threads": 14,
+        "ws": 51343360,
+        "handles": 346,
+        "cpu": 375.0,
+        "private": 40992768,
+        "phase": "neutral"
+      },
+      "session-open": {
+        "threads": 14,
+        "ws": 53592064,
+        "handles": 348,
+        "cpu": 390.625,
+        "private": 43188224,
+        "phase": "session-open"
+      },
+      "settled": {
+        "threads": 14,
+        "ws": 68956160,
+        "handles": 354,
+        "cpu": 687.5,
+        "private": 61337600,
+        "phase": "settled"
+      },
+      "edited": {
+        "threads": 14,
+        "ws": 71323648,
+        "handles": 364,
+        "cpu": 3218.75,
+        "private": 60612608,
+        "phase": "edited"
+      },
+      "page-keys-sent": {
+        "threads": 15,
+        "ws": 90697728,
+        "handles": 366,
+        "cpu": 3578.125,
+        "private": 80949248,
+        "phase": "page-keys-sent"
+      },
+      "closed-5": {
+        "threads": 15,
+        "ws": 58023936,
+        "handles": 367,
+        "cpu": 3656.25,
+        "private": 47239168,
+        "phase": "closed-5"
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        159.5652,
+        203.4445,
+        172.6601,
+        171.9101,
+        157.7515
+      ],
+      "undo-save": [
+        121.7877,
+        127.1241,
+        111.8141,
+        126.8327,
+        120.8147
+      ],
+      "full-copy": [
+        145.9634
+      ]
+    },
+    "open_session_ms": 31.2088,
+    "shape_ms": 119.9895,
+    "cold_realloc": 120,
+    "realloc_ms": 1.0719,
+    "sampled_private_peak": 80965632,
+    "rust_peak": 32626530,
+    "sampler_median_step": 16,
+    "samples": 628,
+    "cpu_ms": 3281.25,
+    "handle_delta": 21,
+    "peak_ws": 90812416,
+    "first_row_buffers": 4653056,
+    "sparse_slots": 16384
+  },
+  {
+    "case": "256-paragraph",
+    "mode": "base",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 256,
+      "style": "paragraph",
+      "bytes": 262144,
+      "lines": 167,
+      "scalars": 262144,
+      "sha256": "4b7dc4c2d4847f7bb41b857eca6c30ecfc781db2f8d306909f3de16fbe7dd9c6"
+    },
+    "environment": {
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "locale": "en-US",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "run": "48123077335",
+      "machine": "runnervmadfh8",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "runner": "20261129.326.1"
+    },
+    "phases": {
+      "neutral": {
+        "cpu": 390.625,
+        "threads": 14,
+        "phase": "neutral",
+        "private": 41091072,
+        "handles": 348,
+        "ws": 51421184
+      },
+      "session-open": {
+        "cpu": 406.25,
+        "threads": 14,
+        "phase": "session-open",
+        "private": 43163648,
+        "handles": 348,
+        "ws": 53596160
+      },
+      "settled": {
+        "cpu": 546.875,
+        "threads": 14,
+        "phase": "settled",
+        "private": 41586688,
+        "handles": 350,
+        "ws": 52056064
+      },
+      "edited": {
+        "cpu": 2828.125,
+        "threads": 14,
+        "phase": "edited",
+        "private": 43261952,
+        "handles": 358,
+        "ws": 54587392
+      },
+      "page-keys-sent": {
+        "cpu": 3031.25,
+        "threads": 14,
+        "phase": "page-keys-sent",
+        "private": 45678592,
+        "handles": 358,
+        "ws": 56918016
+      },
+      "closed-5": {
+        "cpu": 3109.375,
+        "threads": 14,
+        "phase": "closed-5",
+        "private": 41459712,
+        "handles": 359,
+        "ws": 53792768
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        156.1019,
+        174.1709,
+        175.7596,
+        185.3569,
+        218.1441
+      ],
+      "undo-save": [
+        139.7035,
+        94.8525,
+        113.2269,
+        97.032,
+        119.423
+      ],
+      "full-copy": [
+        256.3783
+      ]
+    },
+    "open_session_ms": 30.1051,
+    "shape_ms": 4.2835,
+    "cold_realloc": 60,
+    "realloc_ms": 0.0499,
+    "sampled_private_peak": 45678592,
+    "rust_peak": 6446982,
+    "sampler_median_step": 16.0,
+    "samples": 647,
+    "cpu_ms": 2718.75,
+    "handle_delta": 11,
+    "peak_ws": 57020416,
+    "first_row_buffers": 72704,
+    "sparse_slots": 256
+  },
+  {
+    "case": "256-rtl",
+    "mode": "base",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 256,
+      "style": "rtl",
+      "bytes": 262144,
+      "lines": 2081,
+      "scalars": 168544,
+      "sha256": "7bc72c3e90a1332984dba02b68f10c68211daa636abc4ee25bd70d2a52dd1af6"
+    },
+    "environment": {
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "run": "48123077335",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "runner": "20261129.326.1",
+      "locale": "en-US",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "machine": "runnervmadfh8",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      }
+    },
+    "phases": {
+      "neutral": {
+        "handles": 348,
+        "cpu": 437.5,
+        "ws": 51273728,
+        "phase": "neutral",
+        "private": 40943616,
+        "threads": 14
+      },
+      "session-open": {
+        "handles": 348,
+        "cpu": 468.75,
+        "ws": 55111680,
+        "phase": "session-open",
+        "private": 44605440,
+        "threads": 14
+      },
+      "settled": {
+        "handles": 348,
+        "cpu": 593.75,
+        "ws": 61153280,
+        "phase": "settled",
+        "private": 49618944,
+        "threads": 14
+      },
+      "edited": {
+        "handles": 364,
+        "cpu": 2906.25,
+        "ws": 55668736,
+        "phase": "edited",
+        "private": 44998656,
+        "threads": 17
+      },
+      "page-keys-sent": {
+        "handles": 364,
+        "cpu": 3203.125,
+        "ws": 56487936,
+        "phase": "page-keys-sent",
+        "private": 46551040,
+        "threads": 17
+      },
+      "closed-5": {
+        "handles": 365,
+        "cpu": 3281.25,
+        "ws": 52404224,
+        "phase": "closed-5",
+        "private": 41988096,
+        "threads": 17
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        172.0773,
+        190.4307,
+        184.9019,
+        129.8231,
+        217.0154
+      ],
+      "undo-save": [
+        108.5837,
+        113.9973,
+        110.2114,
+        81.9662,
+        125.966
+      ],
+      "full-copy": [
+        169.5609
+      ]
+    },
+    "open_session_ms": 31.7407,
+    "shape_ms": 40.6794,
+    "cold_realloc": 100,
+    "realloc_ms": 0.3987,
+    "sampled_private_peak": 55910400,
+    "rust_peak": 15187424,
+    "sampler_median_step": 16,
+    "samples": 636,
+    "cpu_ms": 2843.75,
+    "handle_delta": 17,
+    "peak_ws": 65458176,
+    "first_row_buffers": 1163264,
+    "sparse_slots": 4096
+  },
+  {
+    "case": "4096-formatted",
+    "mode": "base",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 4096,
+      "style": "formatted",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+    },
+    "environment": {
+      "run": "48123077335",
+      "machine": "runnervmadfh8",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "locale": "en-US",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "runner": "20261129.326.1",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630"
+    },
+    "phases": {
+      "neutral": {
+        "cpu": 359.375,
+        "threads": 14,
+        "phase": "neutral",
+        "ws": 51007488,
+        "private": 40685568,
+        "handles": 348
+      },
+      "session-open": {
+        "cpu": 406.25,
+        "threads": 14,
+        "phase": "session-open",
+        "ws": 84836352,
+        "private": 75579392,
+        "handles": 348
+      },
+      "settled": {
+        "cpu": 609.375,
+        "threads": 14,
+        "phase": "settled",
+        "ws": 118870016,
+        "private": 113565696,
+        "handles": 356
+      },
+      "edited": {
+        "cpu": 3812.5,
+        "threads": 15,
+        "phase": "edited",
+        "ws": 194805760,
+        "private": 211234816,
+        "handles": 366
+      },
+      "page-keys-sent": {
+        "cpu": 4343.75,
+        "threads": 15,
+        "phase": "page-keys-sent",
+        "ws": 192532480,
+        "private": 182710272,
+        "handles": 366
+      },
+      "closed-5": {
+        "cpu": 4437.5,
+        "threads": 15,
+        "phase": "closed-5",
+        "ws": 63471616,
+        "private": 53329920,
+        "handles": 367
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        283.1002,
+        251.0053,
+        260.1808,
+        296.4891,
+        264.7369
+      ],
+      "undo-save": [
+        170.9117,
+        223.9929,
+        220.905,
+        179.1448,
+        200.3791
+      ],
+      "full-copy": [
+        253.2914
+      ]
+    },
+    "open_session_ms": 57.2608,
+    "shape_ms": 104.0363,
+    "cold_realloc": 160,
+    "realloc_ms": 9.5529,
+    "sampled_private_peak": 236716032,
+    "rust_peak": 159555301,
+    "sampler_median_step": 16.0,
+    "samples": 729,
+    "cpu_ms": 4078.125,
+    "handle_delta": 19,
+    "peak_ws": 228139008,
+    "first_row_buffers": 74448896,
+    "sparse_slots": 262144
+  },
+  {
+    "case": "4096-plain",
+    "mode": "base",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 4096,
+      "style": "plain",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+    },
+    "environment": {
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "machine": "runnervmadfh8",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "locale": "en-US",
+      "run": "48123077335",
+      "runner": "20261129.326.1",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      }
+    },
+    "phases": {
+      "neutral": {
+        "cpu": 359.375,
+        "ws": 51273728,
+        "phase": "neutral",
+        "handles": 346,
+        "private": 40927232,
+        "threads": 14
+      },
+      "session-open": {
+        "cpu": 406.25,
+        "ws": 79507456,
+        "phase": "session-open",
+        "handles": 346,
+        "private": 71581696,
+        "threads": 14
+      },
+      "settled": {
+        "cpu": 750.0,
+        "ws": 103849984,
+        "phase": "settled",
+        "handles": 354,
+        "private": 99393536,
+        "threads": 14
+      },
+      "edited": {
+        "cpu": 4375.0,
+        "ws": 164671488,
+        "phase": "edited",
+        "handles": 362,
+        "private": 155746304,
+        "threads": 14
+      },
+      "page-keys-sent": {
+        "cpu": 4609.375,
+        "ws": 200249344,
+        "phase": "page-keys-sent",
+        "handles": 362,
+        "private": 210141184,
+        "threads": 14
+      },
+      "closed-5": {
+        "cpu": 4812.5,
+        "ws": 61136896,
+        "phase": "closed-5",
+        "handles": 363,
+        "private": 51634176,
+        "threads": 14
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        423.9956,
+        322.4743,
+        271.5601,
+        325.6996,
+        322.7641
+      ],
+      "undo-save": [
+        213.4979,
+        241.4619,
+        232.0833,
+        190.5645,
+        247.5978
+      ],
+      "full-copy": [
+        133.8367
+      ]
+    },
+    "open_session_ms": 41.1219,
+    "shape_ms": 155.7969,
+    "cold_realloc": 160,
+    "realloc_ms": 8.8579,
+    "sampled_private_peak": 232390656,
+    "rust_peak": 161914809,
+    "sampler_median_step": 16,
+    "samples": 758,
+    "cpu_ms": 4453.125,
+    "handle_delta": 17,
+    "peak_ws": 215535616,
+    "first_row_buffers": 74448896,
+    "sparse_slots": 262144
+  },
+  {
+    "case": "100-plain",
+    "mode": "exact",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 100,
+      "style": "plain",
+      "bytes": 102400,
+      "lines": 4179,
+      "scalars": 96832,
+      "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+    },
+    "environment": {
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "runner": "20261129.326.1",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "run": "48123077335",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "machine": "runnervmadfh8",
+      "locale": "en-US",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      }
+    },
+    "phases": {
+      "neutral": {
+        "cpu": 375.0,
+        "handles": 347,
+        "threads": 14,
+        "ws": 51376128,
+        "phase": "neutral",
+        "private": 41123840
+      },
+      "session-open": {
+        "cpu": 437.5,
+        "handles": 352,
+        "threads": 14,
+        "ws": 57069568,
+        "phase": "session-open",
+        "private": 50597888
+      },
+      "settled": {
+        "cpu": 562.5,
+        "handles": 354,
+        "threads": 14,
+        "ws": 52506624,
+        "phase": "settled",
+        "private": 45117440
+      },
+      "edited": {
+        "cpu": 2781.25,
+        "handles": 362,
+        "threads": 14,
+        "ws": 54837248,
+        "phase": "edited",
+        "private": 47947776
+      },
+      "page-keys-sent": {
+        "cpu": 3046.875,
+        "handles": 362,
+        "threads": 14,
+        "ws": 55713792,
+        "phase": "page-keys-sent",
+        "private": 48820224
+      },
+      "closed-5": {
+        "cpu": 3171.875,
+        "handles": 363,
+        "threads": 14,
+        "ws": 52219904,
+        "phase": "closed-5",
+        "private": 44347392
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        187.8488,
+        156.2901,
+        187.7831,
+        140.7646,
+        173.2591
+      ],
+      "undo-save": [
+        108.3961,
+        111.2365,
+        126.7378,
+        81.2228,
+        129.3597
+      ],
+      "full-copy": [
+        153.1135
+      ]
+    },
+    "open_session_ms": 33.3196,
+    "shape_ms": 5.4458,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 50597888,
+    "rust_peak": 6437104,
+    "sampler_median_step": 16.0,
+    "samples": 637,
+    "cpu_ms": 2796.875,
+    "handle_delta": 16,
+    "peak_ws": 57122816,
+    "first_row_buffers": 1186836,
+    "sparse_slots": 4179
+  },
+  {
+    "case": "256-distinct",
+    "mode": "exact",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 256,
+      "style": "distinct",
+      "bytes": 262144,
+      "lines": 10701,
+      "scalars": 247880,
+      "sha256": "43245e95bcc3a66b27f40dee5d0e9a9fda82012a547403642b9a22b845942c4d"
+    },
+    "environment": {
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "locale": "en-US",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "runner": "20261129.326.1",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "run": "48123077335",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "machine": "runnervmadfh8"
+    },
+    "phases": {
+      "neutral": {
+        "ws": 51253248,
+        "phase": "neutral",
+        "cpu": 406.25,
+        "threads": 14,
+        "private": 40976384,
+        "handles": 346
+      },
+      "session-open": {
+        "ws": 53702656,
+        "phase": "session-open",
+        "cpu": 437.5,
+        "threads": 14,
+        "private": 44793856,
+        "handles": 348
+      },
+      "settled": {
+        "ws": 70000640,
+        "phase": "settled",
+        "cpu": 640.625,
+        "threads": 14,
+        "private": 62451712,
+        "handles": 354
+      },
+      "edited": {
+        "ws": 74391552,
+        "phase": "edited",
+        "cpu": 3109.375,
+        "threads": 15,
+        "private": 65097728,
+        "handles": 366
+      },
+      "page-keys-sent": {
+        "ws": 86990848,
+        "phase": "page-keys-sent",
+        "cpu": 3421.875,
+        "threads": 15,
+        "private": 78094336,
+        "handles": 366
+      },
+      "closed-5": {
+        "ws": 54792192,
+        "phase": "closed-5",
+        "cpu": 3515.625,
+        "threads": 15,
+        "private": 45592576,
+        "handles": 367
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        181.7332,
+        186.6453,
+        172.5715,
+        156.734,
+        170.3791
+      ],
+      "undo-save": [
+        125.9944,
+        155.9992,
+        111.3153,
+        96.5102,
+        105.9037
+      ],
+      "full-copy": [
+        158.7211
+      ]
+    },
+    "open_session_ms": 30.8187,
+    "shape_ms": 119.5226,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 78094336,
+    "rust_peak": 30444981,
+    "sampler_median_step": 16.0,
+    "samples": 633,
+    "cpu_ms": 3109.375,
+    "handle_delta": 21,
+    "peak_ws": 87089152,
+    "first_row_buffers": 3039084,
+    "sparse_slots": 10701
+  },
+  {
+    "case": "256-paragraph",
+    "mode": "exact",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 256,
+      "style": "paragraph",
+      "bytes": 262144,
+      "lines": 167,
+      "scalars": 262144,
+      "sha256": "4b7dc4c2d4847f7bb41b857eca6c30ecfc781db2f8d306909f3de16fbe7dd9c6"
+    },
+    "environment": {
+      "runner": "20261129.326.1",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "machine": "runnervmadfh8",
+      "run": "48123077335",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "locale": "en-US"
+    },
+    "phases": {
+      "neutral": {
+        "cpu": 328.125,
+        "threads": 14,
+        "phase": "neutral",
+        "handles": 346,
+        "ws": 51294208,
+        "private": 40955904
+      },
+      "session-open": {
+        "cpu": 359.375,
+        "threads": 14,
+        "phase": "session-open",
+        "handles": 346,
+        "ws": 53358592,
+        "private": 43008000
+      },
+      "settled": {
+        "cpu": 437.5,
+        "threads": 14,
+        "phase": "settled",
+        "handles": 348,
+        "ws": 51179520,
+        "private": 39903232
+      },
+      "edited": {
+        "cpu": 2765.625,
+        "threads": 14,
+        "phase": "edited",
+        "handles": 358,
+        "ws": 53747712,
+        "private": 43458560
+      },
+      "page-keys-sent": {
+        "cpu": 3015.625,
+        "threads": 14,
+        "phase": "page-keys-sent",
+        "handles": 358,
+        "ws": 55828480,
+        "private": 44359680
+      },
+      "closed-5": {
+        "cpu": 3093.75,
+        "threads": 14,
+        "phase": "closed-5",
+        "handles": 359,
+        "ws": 53043200,
+        "private": 40177664
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        203.177,
+        143.1351,
+        142.73,
+        202.8124,
+        154.9138
+      ],
+      "undo-save": [
+        92.061,
+        96.0884,
+        128.1854,
+        96.6632,
+        133.8987
+      ],
+      "full-copy": [
+        287.8479
+      ]
+    },
+    "open_session_ms": 33.0457,
+    "shape_ms": 4.4339,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 44380160,
+    "rust_peak": 6442202,
+    "sampler_median_step": 16,
+    "samples": 632,
+    "cpu_ms": 2765.625,
+    "handle_delta": 13,
+    "peak_ws": 55951360,
+    "first_row_buffers": 47428,
+    "sparse_slots": 167
+  },
+  {
+    "case": "256-rtl",
+    "mode": "exact",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 256,
+      "style": "rtl",
+      "bytes": 262144,
+      "lines": 2081,
+      "scalars": 168544,
+      "sha256": "7bc72c3e90a1332984dba02b68f10c68211daa636abc4ee25bd70d2a52dd1af6"
+    },
+    "environment": {
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "locale": "en-US",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "machine": "runnervmadfh8",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "runner": "20261129.326.1",
+      "run": "48123077335",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}"
+    },
+    "phases": {
+      "neutral": {
+        "ws": 51355648,
+        "threads": 14,
+        "handles": 344,
+        "private": 41054208,
+        "cpu": 312.5,
+        "phase": "neutral"
+      },
+      "session-open": {
+        "ws": 56573952,
+        "threads": 14,
+        "handles": 344,
+        "private": 46235648,
+        "cpu": 328.125,
+        "phase": "session-open"
+      },
+      "settled": {
+        "ws": 52850688,
+        "threads": 14,
+        "handles": 348,
+        "private": 42393600,
+        "cpu": 531.25,
+        "phase": "settled"
+      },
+      "edited": {
+        "ws": 57065472,
+        "threads": 16,
+        "handles": 362,
+        "private": 46891008,
+        "cpu": 2906.25,
+        "phase": "edited"
+      },
+      "page-keys-sent": {
+        "ws": 55971840,
+        "threads": 16,
+        "handles": 362,
+        "private": 43741184,
+        "cpu": 3140.625,
+        "phase": "page-keys-sent"
+      },
+      "closed-5": {
+        "ws": 52686848,
+        "threads": 16,
+        "handles": 363,
+        "private": 41881600,
+        "cpu": 3218.75,
+        "phase": "closed-5"
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        187.4748,
+        124.1339,
+        187.8725,
+        188.542,
+        154.7301
+      ],
+      "undo-save": [
+        94.6431,
+        111.7362,
+        125.9839,
+        94.4561,
+        112.805
+      ],
+      "full-copy": [
+        167.8518
+      ]
+    },
+    "open_session_ms": 30.0743,
+    "shape_ms": 39.687,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 54587392,
+    "rust_peak": 14568888,
+    "sampler_median_step": 16,
+    "samples": 628,
+    "cpu_ms": 2906.25,
+    "handle_delta": 19,
+    "peak_ws": 65044480,
+    "first_row_buffers": 591004,
+    "sparse_slots": 2081
+  },
+  {
+    "case": "4096-formatted",
+    "mode": "exact",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 4096,
+      "style": "formatted",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+    },
+    "environment": {
+      "run": "48123077335",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "machine": "runnervmadfh8",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "locale": "en-US",
+      "runner": "20261129.326.1",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      }
+    },
+    "phases": {
+      "neutral": {
+        "phase": "neutral",
+        "private": 41082880,
+        "ws": 51372032,
+        "handles": 346,
+        "threads": 14,
+        "cpu": 328.125
+      },
+      "session-open": {
+        "phase": "session-open",
+        "private": 75456512,
+        "ws": 84684800,
+        "handles": 346,
+        "threads": 14,
+        "cpu": 375.0
+      },
+      "settled": {
+        "phase": "settled",
+        "private": 108572672,
+        "ws": 115658752,
+        "handles": 352,
+        "threads": 14,
+        "cpu": 578.125
+      },
+      "edited": {
+        "phase": "edited",
+        "private": 175546368,
+        "ws": 185204736,
+        "handles": 366,
+        "threads": 15,
+        "cpu": 3890.625
+      },
+      "page-keys-sent": {
+        "phase": "page-keys-sent",
+        "private": 163934208,
+        "ws": 173715456,
+        "handles": 366,
+        "threads": 15,
+        "cpu": 4375.0
+      },
+      "closed-5": {
+        "phase": "closed-5",
+        "private": 53137408,
+        "ws": 62488576,
+        "handles": 367,
+        "threads": 15,
+        "cpu": 4515.625
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        317.5653,
+        260.719,
+        301.0212,
+        219.3452,
+        290.1427
+      ],
+      "undo-save": [
+        191.2914,
+        130.3877,
+        204.3628,
+        193.8209,
+        184.7033
+      ],
+      "full-copy": [
+        230.0495
+      ]
+    },
+    "open_session_ms": 52.7085,
+    "shape_ms": 76.9962,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 197165056,
+    "rust_peak": 129972350,
+    "sampler_median_step": 16.0,
+    "samples": 727,
+    "cpu_ms": 4187.5,
+    "handle_delta": 21,
+    "peak_ws": 201060352,
+    "first_row_buffers": 48619380,
+    "sparse_slots": 171195
+  },
+  {
+    "case": "4096-plain",
+    "mode": "exact",
+    "lane": "paired-1",
+    "fixture": {
+      "kib": 4096,
+      "style": "plain",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+    },
+    "environment": {
+      "machine": "runnervmadfh8",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "locale": "en-US",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "runner": "20261129.326.1",
+      "run": "48123077335",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}"
+    },
+    "phases": {
+      "neutral": {
+        "handles": 346,
+        "ws": 51245056,
+        "threads": 14,
+        "private": 40906752,
+        "phase": "neutral",
+        "cpu": 406.25
+      },
+      "session-open": {
+        "handles": 348,
+        "ws": 79425536,
+        "threads": 14,
+        "private": 71507968,
+        "phase": "session-open",
+        "cpu": 453.125
+      },
+      "settled": {
+        "handles": 352,
+        "ws": 101478400,
+        "threads": 14,
+        "private": 94126080,
+        "phase": "settled",
+        "cpu": 828.125
+      },
+      "edited": {
+        "handles": 362,
+        "ws": 149942272,
+        "threads": 14,
+        "private": 141066240,
+        "phase": "edited",
+        "cpu": 4500.0
+      },
+      "page-keys-sent": {
+        "handles": 362,
+        "ws": 148561920,
+        "threads": 14,
+        "private": 139702272,
+        "phase": "page-keys-sent",
+        "cpu": 4843.75
+      },
+      "closed-5": {
+        "handles": 363,
+        "ws": 61935616,
+        "threads": 14,
+        "private": 52330496,
+        "phase": "closed-5",
+        "cpu": 4984.375
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        369.6447,
+        290.6226,
+        315.6692,
+        300.003,
+        285.0358
+      ],
+      "undo-save": [
+        222.0449,
+        264.7913,
+        236.8042,
+        208.7467,
+        226.9759
+      ],
+      "full-copy": [
+        249.1892
+      ]
+    },
+    "open_session_ms": 52.7784,
+    "shape_ms": 165.963,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 180961280,
+    "rust_peak": 131697764,
+    "sampler_median_step": 16,
+    "samples": 714,
+    "cpu_ms": 4578.125,
+    "handle_delta": 17,
+    "peak_ws": 187449344,
+    "first_row_buffers": 48619380,
+    "sparse_slots": 171195
+  },
+  {
+    "case": "100-plain",
+    "mode": "base",
+    "lane": "paired-2",
+    "fixture": {
+      "kib": 100,
+      "style": "plain",
+      "bytes": 102400,
+      "lines": 4179,
+      "scalars": 96832,
+      "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+    },
+    "environment": {
+      "locale": "en-US",
+      "cpu": {
+        "Name": "AMD EPYC 7763 64-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "run": "48123077335",
+      "machine": "runnervmadfh8",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "runner": "20261129.326.1"
+    },
+    "phases": {
+      "neutral": {
+        "handles": 347,
+        "private": 40951808,
+        "phase": "neutral",
+        "ws": 51183616,
+        "cpu": 359.375,
+        "threads": 14
+      },
+      "session-open": {
+        "handles": 352,
+        "private": 52396032,
+        "phase": "session-open",
+        "ws": 58490880,
+        "cpu": 390.625,
+        "threads": 14
+      },
+      "settled": {
+        "handles": 352,
+        "private": 46391296,
+        "phase": "settled",
+        "ws": 53325824,
+        "cpu": 531.25,
+        "threads": 14
+      },
+      "edited": {
+        "handles": 362,
+        "private": 50962432,
+        "phase": "edited",
+        "ws": 58347520,
+        "cpu": 3312.5,
+        "threads": 14
+      },
+      "page-keys-sent": {
+        "handles": 362,
+        "private": 51847168,
+        "phase": "page-keys-sent",
+        "ws": 59375616,
+        "cpu": 3609.375,
+        "threads": 14
+      },
+      "closed-5": {
+        "handles": 363,
+        "private": 44417024,
+        "phase": "closed-5",
+        "ws": 53125120,
+        "cpu": 3687.5,
+        "threads": 14
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        204.2932,
+        173.7939,
+        124.7627,
+        154.3154,
+        159.1022
+      ],
+      "undo-save": [
+        123.1967,
+        97.0313,
+        95.7808,
+        126.4097,
+        109.9897
+      ],
+      "full-copy": [
+        153.0323
+      ]
+    },
+    "open_session_ms": 36.369,
+    "shape_ms": 5.9699,
+    "cold_realloc": 110,
+    "realloc_ms": 0.5845,
+    "sampled_private_peak": 52547584,
+    "rust_peak": 7656764,
+    "sampler_median_step": 16,
+    "samples": 628,
+    "cpu_ms": 3328.125,
+    "handle_delta": 16,
+    "peak_ws": 59600896,
+    "first_row_buffers": 2326528,
+    "sparse_slots": 8192
+  },
+  {
+    "case": "4096-formatted",
+    "mode": "base",
+    "lane": "paired-2",
+    "fixture": {
+      "kib": 4096,
+      "style": "formatted",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+    },
+    "environment": {
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "runner": "20261129.326.1",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "cpu": {
+        "Name": "AMD EPYC 7763 64-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "machine": "runnervmadfh8",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "locale": "en-US",
+      "run": "48123077335"
+    },
+    "phases": {
+      "neutral": {
+        "ws": 51134464,
+        "cpu": 453.125,
+        "phase": "neutral",
+        "threads": 13,
+        "handles": 346,
+        "private": 40755200
+      },
+      "session-open": {
+        "ws": 83316736,
+        "cpu": 484.375,
+        "phase": "session-open",
+        "threads": 13,
+        "handles": 346,
+        "private": 73871360
+      },
+      "settled": {
+        "ws": 118509568,
+        "cpu": 734.375,
+        "phase": "settled",
+        "threads": 13,
+        "handles": 354,
+        "private": 113520640
+      },
+      "edited": {
+        "ws": 210518016,
+        "cpu": 4406.25,
+        "phase": "edited",
+        "threads": 13,
+        "handles": 364,
+        "private": 217698304
+      },
+      "page-keys-sent": {
+        "ws": 203026432,
+        "cpu": 5031.25,
+        "phase": "page-keys-sent",
+        "threads": 13,
+        "handles": 364,
+        "private": 199630848
+      },
+      "closed-5": {
+        "ws": 61251584,
+        "cpu": 5265.625,
+        "phase": "closed-5",
+        "threads": 13,
+        "handles": 365,
+        "private": 53161984
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        329.8873,
+        342.4635,
+        376.0053,
+        340.5538,
+        357.0078
+      ],
+      "undo-save": [
+        187.0891,
+        172.1149,
+        238.3688,
+        197.9472,
+        211.7289
+      ],
+      "full-copy": [
+        311.7151
+      ]
+    },
+    "open_session_ms": 61.2425,
+    "shape_ms": 114.8263,
+    "cold_realloc": 160,
+    "realloc_ms": 10.5714,
+    "sampled_private_peak": 247980032,
+    "rust_peak": 159554570,
+    "sampler_median_step": 16,
+    "samples": 750,
+    "cpu_ms": 4812.5,
+    "handle_delta": 19,
+    "peak_ws": 234565632,
+    "first_row_buffers": 74448896,
+    "sparse_slots": 262144
+  },
+  {
+    "case": "4096-plain",
+    "mode": "base",
+    "lane": "paired-2",
+    "fixture": {
+      "kib": 4096,
+      "style": "plain",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+    },
+    "environment": {
+      "runner": "20261129.326.1",
+      "cpu": {
+        "Name": "AMD EPYC 7763 64-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "machine": "runnervmadfh8",
+      "locale": "en-US",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "run": "48123077335",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      }
+    },
+    "phases": {
+      "neutral": {
+        "phase": "neutral",
+        "handles": 346,
+        "ws": 51261440,
+        "private": 40939520,
+        "threads": 14,
+        "cpu": 390.625
+      },
+      "session-open": {
+        "phase": "session-open",
+        "handles": 348,
+        "ws": 78954496,
+        "private": 70680576,
+        "threads": 14,
+        "cpu": 453.125
+      },
+      "settled": {
+        "phase": "settled",
+        "handles": 352,
+        "ws": 128675840,
+        "private": 125386752,
+        "threads": 14,
+        "cpu": 796.875
+      },
+      "edited": {
+        "phase": "edited",
+        "handles": 362,
+        "ws": 165072896,
+        "private": 188039168,
+        "threads": 14,
+        "cpu": 5000.0
+      },
+      "page-keys-sent": {
+        "phase": "page-keys-sent",
+        "handles": 362,
+        "ws": 171044864,
+        "private": 167649280,
+        "threads": 14,
+        "cpu": 5359.375
+      },
+      "closed-5": {
+        "phase": "closed-5",
+        "handles": 363,
+        "ws": 62013440,
+        "private": 53395456,
+        "threads": 14,
+        "cpu": 5578.125
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        443.0986,
+        381.5552,
+        353.7711,
+        418.6683,
+        401.3489
+      ],
+      "undo-save": [
+        228.7567,
+        313.787,
+        185.037,
+        274.829,
+        279.2594
+      ],
+      "full-copy": [
+        195.9258
+      ]
+    },
+    "open_session_ms": 55.2664,
+    "shape_ms": 181.5732,
+    "cold_realloc": 160,
+    "realloc_ms": 9.9229,
+    "sampled_private_peak": 242593792,
+    "rust_peak": 161918509,
+    "sampler_median_step": 16,
+    "samples": 750,
+    "cpu_ms": 5187.5,
+    "handle_delta": 17,
+    "peak_ws": 229056512,
+    "first_row_buffers": 74448896,
+    "sparse_slots": 262144
+  },
+  {
+    "case": "100-plain",
+    "mode": "exact",
+    "lane": "paired-2",
+    "fixture": {
+      "kib": 100,
+      "style": "plain",
+      "bytes": 102400,
+      "lines": 4179,
+      "scalars": 96832,
+      "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+    },
+    "environment": {
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "runner": "20261129.326.1",
+      "cpu": {
+        "Name": "AMD EPYC 7763 64-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "run": "48123077335",
+      "machine": "runnervmadfh8",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "locale": "en-US"
+    },
+    "phases": {
+      "neutral": {
+        "handles": 348,
+        "ws": 51822592,
+        "cpu": 578.125,
+        "phase": "neutral",
+        "threads": 14,
+        "private": 41119744
+      },
+      "session-open": {
+        "handles": 350,
+        "ws": 52559872,
+        "cpu": 593.75,
+        "phase": "session-open",
+        "threads": 14,
+        "private": 42651648
+      },
+      "settled": {
+        "handles": 352,
+        "ws": 55119872,
+        "cpu": 859.375,
+        "phase": "settled",
+        "threads": 14,
+        "private": 46133248
+      },
+      "edited": {
+        "handles": 362,
+        "ws": 58175488,
+        "cpu": 3640.625,
+        "phase": "edited",
+        "threads": 14,
+        "private": 49680384
+      },
+      "page-keys-sent": {
+        "handles": 362,
+        "ws": 58408960,
+        "cpu": 3953.125,
+        "phase": "page-keys-sent",
+        "threads": 14,
+        "private": 49958912
+      },
+      "closed-5": {
+        "handles": 363,
+        "ws": 54747136,
+        "cpu": 4062.5,
+        "phase": "closed-5",
+        "threads": 14,
+        "private": 45318144
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        167.0652,
+        174.1568,
+        156.1589,
+        173.7006,
+        204.0758
+      ],
+      "undo-save": [
+        139.1794,
+        97.5344,
+        126.636,
+        110.663,
+        126.0315
+      ],
+      "full-copy": [
+        218.6331
+      ]
+    },
+    "open_session_ms": 31.9471,
+    "shape_ms": 125.1557,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 51322880,
+    "rust_peak": 6436312,
+    "sampler_median_step": 16,
+    "samples": 624,
+    "cpu_ms": 3484.375,
+    "handle_delta": 15,
+    "peak_ws": 59445248,
+    "first_row_buffers": 1186836,
+    "sparse_slots": 4179
+  },
+  {
+    "case": "4096-formatted",
+    "mode": "exact",
+    "lane": "paired-2",
+    "fixture": {
+      "kib": 4096,
+      "style": "formatted",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+    },
+    "environment": {
+      "runner": "20261129.326.1",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "cpu": {
+        "Name": "AMD EPYC 7763 64-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "machine": "runnervmadfh8",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "locale": "en-US",
+      "run": "48123077335"
+    },
+    "phases": {
+      "neutral": {
+        "threads": 14,
+        "ws": 51204096,
+        "phase": "neutral",
+        "cpu": 375.0,
+        "handles": 345,
+        "private": 40026112
+      },
+      "session-open": {
+        "threads": 14,
+        "ws": 83759104,
+        "phase": "session-open",
+        "cpu": 515.625,
+        "handles": 347,
+        "private": 74358784
+      },
+      "settled": {
+        "threads": 14,
+        "ws": 115675136,
+        "phase": "settled",
+        "cpu": 750.0,
+        "handles": 356,
+        "private": 107540480
+      },
+      "edited": {
+        "threads": 15,
+        "ws": 155648000,
+        "phase": "edited",
+        "cpu": 4656.25,
+        "handles": 366,
+        "private": 149274624
+      },
+      "page-keys-sent": {
+        "threads": 15,
+        "ws": 174231552,
+        "phase": "page-keys-sent",
+        "cpu": 5187.5,
+        "handles": 366,
+        "private": 179523584
+      },
+      "closed-5": {
+        "threads": 15,
+        "ws": 62984192,
+        "phase": "closed-5",
+        "cpu": 5406.25,
+        "handles": 367,
+        "private": 52305920
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        341.4707,
+        272.0969,
+        409.3412,
+        361.488,
+        473.6474
+      ],
+      "undo-save": [
+        257.5843,
+        266.4813,
+        281.8999,
+        293.5117,
+        297.1462
+      ],
+      "full-copy": [
+        445.265
+      ]
+    },
+    "open_session_ms": 80.1363,
+    "shape_ms": 374.1448,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 194064384,
+    "rust_peak": 129972325,
+    "sampler_median_step": 16,
+    "samples": 802,
+    "cpu_ms": 5031.25,
+    "handle_delta": 22,
+    "peak_ws": 198082560,
+    "first_row_buffers": 48619380,
+    "sparse_slots": 171195
+  },
+  {
+    "case": "4096-plain",
+    "mode": "exact",
+    "lane": "paired-2",
+    "fixture": {
+      "kib": 4096,
+      "style": "plain",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+    },
+    "environment": {
+      "locale": "en-US",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "runner": "20261129.326.1",
+      "cpu": {
+        "Name": "AMD EPYC 7763 64-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "run": "48123077335",
+      "machine": "runnervmadfh8",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      }
+    },
+    "phases": {
+      "neutral": {
+        "threads": 14,
+        "handles": 346,
+        "phase": "neutral",
+        "cpu": 390.625,
+        "private": 41046016,
+        "ws": 51359744
+      },
+      "session-open": {
+        "threads": 14,
+        "handles": 346,
+        "phase": "session-open",
+        "cpu": 437.5,
+        "private": 71421952,
+        "ws": 79327232
+      },
+      "settled": {
+        "threads": 14,
+        "handles": 352,
+        "phase": "settled",
+        "cpu": 734.375,
+        "private": 120799232,
+        "ws": 128147456
+      },
+      "edited": {
+        "threads": 14,
+        "handles": 362,
+        "phase": "edited",
+        "cpu": 4515.625,
+        "private": 165527552,
+        "ws": 171614208
+      },
+      "page-keys-sent": {
+        "threads": 14,
+        "handles": 362,
+        "phase": "page-keys-sent",
+        "cpu": 4875.0,
+        "private": 167374848,
+        "ws": 173948928
+      },
+      "closed-5": {
+        "threads": 14,
+        "handles": 363,
+        "phase": "closed-5",
+        "cpu": 5031.25,
+        "private": 52518912,
+        "ws": 61919232
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        392.3261,
+        360.1535,
+        346.6212,
+        332.885,
+        372.2006
+      ],
+      "undo-save": [
+        189.2796,
+        213.8581,
+        242.9021,
+        195.5088,
+        236.9793
+      ],
+      "full-copy": [
+        235.5576
+      ]
+    },
+    "open_session_ms": 49.9059,
+    "shape_ms": 182.8953,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 194019328,
+    "rust_peak": 131704312,
+    "sampler_median_step": 16,
+    "samples": 748,
+    "cpu_ms": 4640.625,
+    "handle_delta": 17,
+    "peak_ws": 193368064,
+    "first_row_buffers": 48619380,
+    "sparse_slots": 171195
+  },
+  {
+    "case": "100-plain",
+    "mode": "base",
+    "lane": "paired-3",
+    "fixture": {
+      "kib": 100,
+      "style": "plain",
+      "bytes": 102400,
+      "lines": 4179,
+      "scalars": 96832,
+      "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+    },
+    "environment": {
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "run": "48123077335",
+      "locale": "en-US",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "machine": "runnervmadfh8",
+      "runner": "20261129.326.1",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630"
+    },
+    "phases": {
+      "neutral": {
+        "ws": 51879936,
+        "phase": "neutral",
+        "cpu": 593.75,
+        "threads": 14,
+        "private": 41164800,
+        "handles": 344
+      },
+      "session-open": {
+        "ws": 52465664,
+        "phase": "session-open",
+        "cpu": 625.0,
+        "threads": 14,
+        "private": 41652224,
+        "handles": 346
+      },
+      "settled": {
+        "ws": 55586816,
+        "phase": "settled",
+        "cpu": 921.875,
+        "threads": 14,
+        "private": 46616576,
+        "handles": 352
+      },
+      "edited": {
+        "ws": 61624320,
+        "phase": "edited",
+        "cpu": 3500.0,
+        "threads": 14,
+        "private": 52453376,
+        "handles": 362
+      },
+      "page-keys-sent": {
+        "ws": 62275584,
+        "phase": "page-keys-sent",
+        "cpu": 3781.25,
+        "threads": 14,
+        "private": 52776960,
+        "handles": 362
+      },
+      "closed-5": {
+        "ws": 56299520,
+        "phase": "closed-5",
+        "cpu": 3906.25,
+        "threads": 14,
+        "private": 45572096,
+        "handles": 363
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        165.8119,
+        156.0467,
+        187.2452,
+        175.439,
+        172.9572
+      ],
+      "undo-save": [
+        93.7259,
+        97.4213,
+        124.5737,
+        108.3304,
+        92.3376
+      ],
+      "full-copy": [
+        137.4822
+      ]
+    },
+    "open_session_ms": 32.5876,
+    "shape_ms": 137.7144,
+    "cold_realloc": 110,
+    "realloc_ms": 0.5074,
+    "sampled_private_peak": 52776960,
+    "rust_peak": 7657212,
+    "sampler_median_step": 16.0,
+    "samples": 619,
+    "cpu_ms": 3312.5,
+    "handle_delta": 19,
+    "peak_ws": 62365696,
+    "first_row_buffers": 2326528,
+    "sparse_slots": 8192
+  },
+  {
+    "case": "4096-formatted",
+    "mode": "base",
+    "lane": "paired-3",
+    "fixture": {
+      "kib": 4096,
+      "style": "formatted",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+    },
+    "environment": {
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "runner": "20261129.326.1",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "locale": "en-US",
+      "machine": "runnervmadfh8",
+      "run": "48123077335"
+    },
+    "phases": {
+      "neutral": {
+        "phase": "neutral",
+        "handles": 346,
+        "ws": 51388416,
+        "threads": 14,
+        "private": 41115648,
+        "cpu": 468.75
+      },
+      "session-open": {
+        "phase": "session-open",
+        "handles": 346,
+        "ws": 84692992,
+        "threads": 14,
+        "private": 75485184,
+        "cpu": 515.625
+      },
+      "settled": {
+        "phase": "settled",
+        "handles": 356,
+        "ws": 118853632,
+        "threads": 14,
+        "private": 113594368,
+        "cpu": 734.375
+      },
+      "edited": {
+        "phase": "edited",
+        "handles": 366,
+        "ws": 172503040,
+        "threads": 15,
+        "private": 165847040,
+        "cpu": 4421.875
+      },
+      "page-keys-sent": {
+        "phase": "page-keys-sent",
+        "handles": 366,
+        "ws": 233730048,
+        "threads": 15,
+        "private": 248393728,
+        "cpu": 4906.25
+      },
+      "closed-5": {
+        "phase": "closed-5",
+        "handles": 367,
+        "ws": 63426560,
+        "threads": 15,
+        "private": 53428224,
+        "cpu": 5015.625
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        376.1313,
+        337.6362,
+        324.284,
+        302.3701,
+        363.9509
+      ],
+      "undo-save": [
+        209.3406,
+        207.2367,
+        211.6245,
+        179.207,
+        283.0021
+      ],
+      "full-copy": [
+        313.4577
+      ]
+    },
+    "open_session_ms": 64.7427,
+    "shape_ms": 130.9565,
+    "cold_realloc": 160,
+    "realloc_ms": 11.1913,
+    "sampled_private_peak": 248393728,
+    "rust_peak": 159555106,
+    "sampler_median_step": 16.0,
+    "samples": 743,
+    "cpu_ms": 4546.875,
+    "handle_delta": 21,
+    "peak_ws": 233730048,
+    "first_row_buffers": 74448896,
+    "sparse_slots": 262144
+  },
+  {
+    "case": "4096-plain",
+    "mode": "base",
+    "lane": "paired-3",
+    "fixture": {
+      "kib": 4096,
+      "style": "plain",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+    },
+    "environment": {
+      "runner": "20261129.326.1",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "locale": "en-US",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "machine": "runnervmadfh8",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "run": "48123077335"
+    },
+    "phases": {
+      "neutral": {
+        "threads": 14,
+        "cpu": 546.875,
+        "phase": "neutral",
+        "ws": 51195904,
+        "private": 40951808,
+        "handles": 346
+      },
+      "session-open": {
+        "threads": 14,
+        "cpu": 593.75,
+        "phase": "session-open",
+        "ws": 79785984,
+        "private": 71815168,
+        "handles": 350
+      },
+      "settled": {
+        "threads": 14,
+        "cpu": 1093.75,
+        "phase": "settled",
+        "ws": 103854080,
+        "private": 99438592,
+        "handles": 352
+      },
+      "edited": {
+        "threads": 14,
+        "cpu": 5312.5,
+        "phase": "edited",
+        "ws": 148205568,
+        "private": 143966208,
+        "handles": 362
+      },
+      "page-keys-sent": {
+        "threads": 14,
+        "cpu": 5703.125,
+        "phase": "page-keys-sent",
+        "ws": 177045504,
+        "private": 168853504,
+        "handles": 362
+      },
+      "closed-5": {
+        "threads": 14,
+        "cpu": 5828.125,
+        "phase": "closed-5",
+        "ws": 63422464,
+        "private": 53710848,
+        "handles": 363
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        418.0885,
+        410.874,
+        382.0303,
+        361.3745,
+        381.1329
+      ],
+      "undo-save": [
+        250.3975,
+        316.7173,
+        257.7378,
+        297.0863,
+        302.721
+      ],
+      "full-copy": [
+        266.8253
+      ]
+    },
+    "open_session_ms": 51.4636,
+    "shape_ms": 198.5947,
+    "cold_realloc": 160,
+    "realloc_ms": 10.3906,
+    "sampled_private_peak": 227438592,
+    "rust_peak": 161913993,
+    "sampler_median_step": 16.0,
+    "samples": 769,
+    "cpu_ms": 5281.25,
+    "handle_delta": 17,
+    "peak_ws": 213164032,
+    "first_row_buffers": 74448896,
+    "sparse_slots": 262144
+  },
+  {
+    "case": "100-plain",
+    "mode": "exact",
+    "lane": "paired-3",
+    "fixture": {
+      "kib": 100,
+      "style": "plain",
+      "bytes": 102400,
+      "lines": 4179,
+      "scalars": 96832,
+      "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae"
+    },
+    "environment": {
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "machine": "runnervmadfh8",
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "locale": "en-US",
+      "runner": "20261129.326.1",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "run": "48123077335",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430"
+    },
+    "phases": {
+      "neutral": {
+        "threads": 14,
+        "phase": "neutral",
+        "ws": 51130368,
+        "private": 40837120,
+        "handles": 346,
+        "cpu": 453.125
+      },
+      "session-open": {
+        "threads": 14,
+        "phase": "session-open",
+        "ws": 56049664,
+        "private": 49528832,
+        "handles": 350,
+        "cpu": 484.375
+      },
+      "settled": {
+        "threads": 14,
+        "phase": "settled",
+        "ws": 52596736,
+        "private": 46030848,
+        "handles": 354,
+        "cpu": 656.25
+      },
+      "edited": {
+        "threads": 14,
+        "phase": "edited",
+        "ws": 54685696,
+        "private": 46919680,
+        "handles": 362,
+        "cpu": 3234.375
+      },
+      "page-keys-sent": {
+        "threads": 15,
+        "phase": "page-keys-sent",
+        "ws": 55635968,
+        "private": 48820224,
+        "handles": 362,
+        "cpu": 3531.25
+      },
+      "closed-5": {
+        "threads": 15,
+        "phase": "closed-5",
+        "ws": 52256768,
+        "private": 44417024,
+        "handles": 365,
+        "cpu": 3656.25
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        148.1313,
+        172.4073,
+        205.115,
+        173.3032,
+        157.1088
+      ],
+      "undo-save": [
+        123.3159,
+        109.4029,
+        140.6738,
+        126.6697,
+        113.3639
+      ],
+      "full-copy": [
+        150.9408
+      ]
+    },
+    "open_session_ms": 38.7424,
+    "shape_ms": 6.2979,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 50561024,
+    "rust_peak": 6435584,
+    "sampler_median_step": 16.0,
+    "samples": 619,
+    "cpu_ms": 3203.125,
+    "handle_delta": 19,
+    "peak_ws": 57126912,
+    "first_row_buffers": 1186836,
+    "sparse_slots": 4179
+  },
+  {
+    "case": "4096-formatted",
+    "mode": "exact",
+    "lane": "paired-3",
+    "fixture": {
+      "kib": 4096,
+      "style": "formatted",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+    },
+    "environment": {
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "machine": "runnervmadfh8",
+      "runner": "20261129.326.1",
+      "run": "48123077335",
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "locale": "en-US"
+    },
+    "phases": {
+      "neutral": {
+        "phase": "neutral",
+        "threads": 14,
+        "handles": 348,
+        "private": 40914944,
+        "ws": 51236864,
+        "cpu": 593.75
+      },
+      "session-open": {
+        "phase": "session-open",
+        "threads": 14,
+        "handles": 348,
+        "private": 75444224,
+        "ws": 84701184,
+        "cpu": 656.25
+      },
+      "settled": {
+        "phase": "settled",
+        "threads": 14,
+        "handles": 356,
+        "private": 108531712,
+        "ws": 115609600,
+        "cpu": 859.375
+      },
+      "edited": {
+        "phase": "edited",
+        "threads": 15,
+        "handles": 366,
+        "private": 150945792,
+        "ws": 159891456,
+        "cpu": 4796.875
+      },
+      "page-keys-sent": {
+        "phase": "page-keys-sent",
+        "threads": 15,
+        "handles": 366,
+        "private": 164884480,
+        "ws": 174276608,
+        "cpu": 5343.75
+      },
+      "closed-5": {
+        "phase": "closed-5",
+        "threads": 15,
+        "handles": 367,
+        "private": 51515392,
+        "ws": 61939712,
+        "cpu": 5531.25
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        306.8057,
+        326.8321,
+        335.4067,
+        342.6931,
+        320.4599
+      ],
+      "undo-save": [
+        201.0145,
+        198.5983,
+        205.0912,
+        245.9455,
+        213.8421
+      ],
+      "full-copy": [
+        279.5548
+      ]
+    },
+    "open_session_ms": 66.1493,
+    "shape_ms": 99.5304,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 192335872,
+    "rust_peak": 129972326,
+    "sampler_median_step": 16,
+    "samples": 728,
+    "cpu_ms": 4937.5,
+    "handle_delta": 19,
+    "peak_ws": 201662464,
+    "first_row_buffers": 48619380,
+    "sparse_slots": 171195
+  },
+  {
+    "case": "4096-plain",
+    "mode": "exact",
+    "lane": "paired-3",
+    "fixture": {
+      "kib": 4096,
+      "style": "plain",
+      "bytes": 4194304,
+      "lines": 171195,
+      "scalars": 3966048,
+      "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+    },
+    "environment": {
+      "gpu": {
+        "Name": "Microsoft Hyper-V Video",
+        "DriverVersion": "10.0.26100.1150",
+        "CurrentRefreshRate": 1
+      },
+      "locale": "en-US",
+      "machine": "runnervmadfh8",
+      "cpu": {
+        "Name": "AMD EPYC 9V74 80-Core Processor                ",
+        "NumberOfLogicalProcessors": 4
+      },
+      "screen": "{X=0,Y=0,Width=1024,Height=768}",
+      "commit": "05c77e86f3d082f8c8fe89ea601a24b46f8aa630",
+      "os": {
+        "Caption": "Microsoft Windows Server 2025 Datacenter",
+        "Version": "10.0.26100",
+        "TotalVisibleMemorySize": 16771836
+      },
+      "run": "48123077335",
+      "runner": "20261129.326.1",
+      "hash": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430"
+    },
+    "phases": {
+      "neutral": {
+        "phase": "neutral",
+        "handles": 346,
+        "threads": 14,
+        "private": 40943616,
+        "ws": 51261440,
+        "cpu": 484.375
+      },
+      "session-open": {
+        "phase": "session-open",
+        "handles": 348,
+        "threads": 14,
+        "private": 71610368,
+        "ws": 79515648,
+        "cpu": 515.625
+      },
+      "settled": {
+        "phase": "settled",
+        "handles": 352,
+        "threads": 14,
+        "private": 120705024,
+        "ws": 128036864,
+        "cpu": 890.625
+      },
+      "edited": {
+        "phase": "edited",
+        "handles": 362,
+        "threads": 14,
+        "private": 151273472,
+        "ws": 153341952,
+        "cpu": 4625.0
+      },
+      "page-keys-sent": {
+        "phase": "page-keys-sent",
+        "handles": 362,
+        "threads": 14,
+        "private": 166543360,
+        "ws": 163078144,
+        "cpu": 5031.25
+      },
+      "closed-5": {
+        "phase": "closed-5",
+        "handles": 363,
+        "threads": 14,
+        "private": 53325824,
+        "ws": 61825024,
+        "cpu": 5234.375
+      }
+    },
+    "times_ms": {
+      "edit-select-copy": [
+        407.3162,
+        303.0451,
+        414.8983,
+        315.2391,
+        354.2014
+      ],
+      "undo-save": [
+        170.6306,
+        195.4985,
+        232.8775,
+        171.0109,
+        168.5465
+      ],
+      "full-copy": [
+        242.6828
+      ]
+    },
+    "open_session_ms": 54.0901,
+    "shape_ms": 208.1675,
+    "cold_realloc": 0,
+    "realloc_ms": 0.0,
+    "sampled_private_peak": 195244032,
+    "rust_peak": 131703520,
+    "sampler_median_step": 16,
+    "samples": 756,
+    "cpu_ms": 4750.0,
+    "handle_delta": 17,
+    "peak_ws": 198561792,
+    "first_row_buffers": 48619380,
+    "sparse_slots": 171195
+  }
+]

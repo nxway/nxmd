@@ -1,0 +1,1302 @@
+{
+  "copy": [
+    {
+      "lane": "copy-1",
+      "mode": "base",
+      "phases": [
+        {
+          "private": 41095168,
+          "cpu": 437.5,
+          "phase": "neutral",
+          "handles": 347,
+          "drafts": 0,
+          "cycle": 0,
+          "threads": 14,
+          "working": 51802112
+        },
+        {
+          "private": 45572096,
+          "cpu": 4765.625,
+          "phase": "closed-5",
+          "handles": 362,
+          "drafts": 0,
+          "cycle": 1,
+          "threads": 14,
+          "working": 55848960
+        },
+        {
+          "private": 46632960,
+          "cpu": 8656.25,
+          "phase": "closed-5",
+          "handles": 362,
+          "drafts": 0,
+          "cycle": 2,
+          "threads": 14,
+          "working": 57864192
+        },
+        {
+          "private": 46837760,
+          "cpu": 12171.875,
+          "phase": "closed-5",
+          "handles": 362,
+          "drafts": 0,
+          "cycle": 3,
+          "threads": 16,
+          "working": 58834944
+        },
+        {
+          "private": 46772224,
+          "cpu": 12468.75,
+          "phase": "closed-30",
+          "handles": 362,
+          "drafts": 0,
+          "cycle": 3,
+          "threads": 14,
+          "working": 58757120
+        }
+      ],
+      "samples": [
+        {
+          "rep": 0,
+          "through_end_ms": 242.5709,
+          "cycle": 1,
+          "clipboard_ms": 209.145
+        },
+        {
+          "rep": 1,
+          "through_end_ms": 377.0029,
+          "cycle": 1,
+          "clipboard_ms": 341.9153
+        },
+        {
+          "rep": 2,
+          "through_end_ms": 267.4619,
+          "cycle": 1,
+          "clipboard_ms": 249.571
+        },
+        {
+          "rep": 3,
+          "through_end_ms": 267.8993,
+          "cycle": 1,
+          "clipboard_ms": 237.0554
+        },
+        {
+          "rep": 4,
+          "through_end_ms": 266.6311,
+          "cycle": 1,
+          "clipboard_ms": 236.6995
+        },
+        {
+          "rep": 5,
+          "through_end_ms": 266.1826,
+          "cycle": 1,
+          "clipboard_ms": 233.1638
+        },
+        {
+          "rep": 0,
+          "through_end_ms": 301.9508,
+          "cycle": 2,
+          "clipboard_ms": 265.5208
+        },
+        {
+          "rep": 1,
+          "through_end_ms": 331.0983,
+          "cycle": 2,
+          "clipboard_ms": 297.0966
+        },
+        {
+          "rep": 2,
+          "through_end_ms": 266.2414,
+          "cycle": 2,
+          "clipboard_ms": 247.5431
+        },
+        {
+          "rep": 3,
+          "through_end_ms": 283.15,
+          "cycle": 2,
+          "clipboard_ms": 248.5047
+        },
+        {
+          "rep": 4,
+          "through_end_ms": 252.4371,
+          "cycle": 2,
+          "clipboard_ms": 205.5522
+        },
+        {
+          "rep": 5,
+          "through_end_ms": 251.909,
+          "cycle": 2,
+          "clipboard_ms": 218.4342
+        },
+        {
+          "rep": 0,
+          "through_end_ms": 223.3016,
+          "cycle": 3,
+          "clipboard_ms": 199.4086
+        },
+        {
+          "rep": 1,
+          "through_end_ms": 314.7104,
+          "cycle": 3,
+          "clipboard_ms": 296.8723
+        },
+        {
+          "rep": 2,
+          "through_end_ms": 250.4348,
+          "cycle": 3,
+          "clipboard_ms": 233.0635
+        },
+        {
+          "rep": 3,
+          "through_end_ms": 283.418,
+          "cycle": 3,
+          "clipboard_ms": 252.3145
+        },
+        {
+          "rep": 4,
+          "through_end_ms": 269.4967,
+          "cycle": 3,
+          "clipboard_ms": 234.5856
+        },
+        {
+          "rep": 5,
+          "through_end_ms": 331.0225,
+          "cycle": 3,
+          "clipboard_ms": 304.6077
+        }
+      ]
+    },
+    {
+      "lane": "copy-1",
+      "mode": "exact",
+      "phases": [
+        {
+          "working": 51499008,
+          "private": 41197568,
+          "cycle": 0,
+          "handles": 344,
+          "drafts": 0,
+          "threads": 14,
+          "phase": "neutral",
+          "cpu": 359.375
+        },
+        {
+          "working": 54075392,
+          "private": 45502464,
+          "cycle": 1,
+          "handles": 362,
+          "drafts": 0,
+          "threads": 14,
+          "phase": "closed-5",
+          "cpu": 3812.5
+        },
+        {
+          "working": 54960128,
+          "private": 45584384,
+          "cycle": 2,
+          "handles": 364,
+          "drafts": 0,
+          "threads": 15,
+          "phase": "closed-5",
+          "cpu": 7390.625
+        },
+        {
+          "working": 54538240,
+          "private": 45654016,
+          "cycle": 3,
+          "handles": 364,
+          "drafts": 0,
+          "threads": 16,
+          "phase": "closed-5",
+          "cpu": 10937.5
+        },
+        {
+          "working": 54472704,
+          "private": 45592576,
+          "cycle": 3,
+          "handles": 366,
+          "drafts": 0,
+          "threads": 14,
+          "phase": "closed-30",
+          "cpu": 11234.375
+        }
+      ],
+      "samples": [
+        {
+          "cycle": 1,
+          "clipboard_ms": 182.7391,
+          "through_end_ms": 217.7674,
+          "rep": 0
+        },
+        {
+          "cycle": 1,
+          "clipboard_ms": 323.1984,
+          "through_end_ms": 357.844,
+          "rep": 1
+        },
+        {
+          "cycle": 1,
+          "clipboard_ms": 191.482,
+          "through_end_ms": 222.0301,
+          "rep": 2
+        },
+        {
+          "cycle": 1,
+          "clipboard_ms": 262.698,
+          "through_end_ms": 296.3141,
+          "rep": 3
+        },
+        {
+          "cycle": 1,
+          "clipboard_ms": 173.9448,
+          "through_end_ms": 204.2024,
+          "rep": 4
+        },
+        {
+          "cycle": 1,
+          "clipboard_ms": 206.8175,
+          "through_end_ms": 250.6208,
+          "rep": 5
+        },
+        {
+          "cycle": 2,
+          "clipboard_ms": 232.6185,
+          "through_end_ms": 267.5555,
+          "rep": 0
+        },
+        {
+          "cycle": 2,
+          "clipboard_ms": 221.2949,
+          "through_end_ms": 283.8,
+          "rep": 1
+        },
+        {
+          "cycle": 2,
+          "clipboard_ms": 158.0559,
+          "through_end_ms": 204.6316,
+          "rep": 2
+        },
+        {
+          "cycle": 2,
+          "clipboard_ms": 185.9221,
+          "through_end_ms": 220.1507,
+          "rep": 3
+        },
+        {
+          "cycle": 2,
+          "clipboard_ms": 176.8609,
+          "through_end_ms": 219.1202,
+          "rep": 4
+        },
+        {
+          "cycle": 2,
+          "clipboard_ms": 172.1123,
+          "through_end_ms": 206.2275,
+          "rep": 5
+        },
+        {
+          "cycle": 3,
+          "clipboard_ms": 169.4063,
+          "through_end_ms": 203.0955,
+          "rep": 0
+        },
+        {
+          "cycle": 3,
+          "clipboard_ms": 234.2546,
+          "through_end_ms": 267.3048,
+          "rep": 1
+        },
+        {
+          "cycle": 3,
+          "clipboard_ms": 172.9252,
+          "through_end_ms": 206.8271,
+          "rep": 2
+        },
+        {
+          "cycle": 3,
+          "clipboard_ms": 171.0926,
+          "through_end_ms": 205.2669,
+          "rep": 3
+        },
+        {
+          "cycle": 3,
+          "clipboard_ms": 200.3325,
+          "through_end_ms": 221.8698,
+          "rep": 4
+        },
+        {
+          "cycle": 3,
+          "clipboard_ms": 214.3689,
+          "through_end_ms": 264.5589,
+          "rep": 5
+        }
+      ]
+    },
+    {
+      "lane": "copy-2",
+      "mode": "base",
+      "phases": [
+        {
+          "private": 40845312,
+          "phase": "neutral",
+          "cpu": 421.875,
+          "drafts": 0,
+          "threads": 14,
+          "handles": 347,
+          "working": 51150848,
+          "cycle": 0
+        },
+        {
+          "private": 45379584,
+          "phase": "closed-5",
+          "cpu": 2828.125,
+          "drafts": 0,
+          "threads": 14,
+          "handles": 362,
+          "working": 53993472,
+          "cycle": 1
+        },
+        {
+          "private": 45658112,
+          "phase": "closed-5",
+          "cpu": 5406.25,
+          "drafts": 0,
+          "threads": 14,
+          "handles": 362,
+          "working": 54407168,
+          "cycle": 2
+        },
+        {
+          "private": 45740032,
+          "phase": "closed-5",
+          "cpu": 7703.125,
+          "drafts": 0,
+          "threads": 14,
+          "handles": 362,
+          "working": 54431744,
+          "cycle": 3
+        },
+        {
+          "private": 45678592,
+          "phase": "closed-30",
+          "cpu": 7812.5,
+          "drafts": 0,
+          "threads": 12,
+          "handles": 362,
+          "working": 54296576,
+          "cycle": 3
+        }
+      ],
+      "samples": [
+        {
+          "through_end_ms": 249.211,
+          "clipboard_ms": 209.5161,
+          "cycle": 1,
+          "rep": 0
+        },
+        {
+          "through_end_ms": 192.3617,
+          "clipboard_ms": 163.6212,
+          "cycle": 1,
+          "rep": 1
+        },
+        {
+          "through_end_ms": 263.4336,
+          "clipboard_ms": 238.1772,
+          "cycle": 1,
+          "rep": 2
+        },
+        {
+          "through_end_ms": 298.7559,
+          "clipboard_ms": 242.6534,
+          "cycle": 1,
+          "rep": 3
+        },
+        {
+          "through_end_ms": 252.1194,
+          "clipboard_ms": 230.5957,
+          "cycle": 1,
+          "rep": 4
+        },
+        {
+          "through_end_ms": 283.2008,
+          "clipboard_ms": 237.04,
+          "cycle": 1,
+          "rep": 5
+        },
+        {
+          "through_end_ms": 242.1445,
+          "clipboard_ms": 210.9056,
+          "cycle": 2,
+          "rep": 0
+        },
+        {
+          "through_end_ms": 299.2176,
+          "clipboard_ms": 257.8322,
+          "cycle": 2,
+          "rep": 1
+        },
+        {
+          "through_end_ms": 268.9202,
+          "clipboard_ms": 226.9471,
+          "cycle": 2,
+          "rep": 2
+        },
+        {
+          "through_end_ms": 143.3088,
+          "clipboard_ms": 130.3014,
+          "cycle": 2,
+          "rep": 3
+        },
+        {
+          "through_end_ms": 265.9524,
+          "clipboard_ms": 238.2641,
+          "cycle": 2,
+          "rep": 4
+        },
+        {
+          "through_end_ms": 265.8811,
+          "clipboard_ms": 217.7257,
+          "cycle": 2,
+          "rep": 5
+        },
+        {
+          "through_end_ms": 273.1177,
+          "clipboard_ms": 226.542,
+          "cycle": 3,
+          "rep": 0
+        },
+        {
+          "through_end_ms": 206.4953,
+          "clipboard_ms": 179.7374,
+          "cycle": 3,
+          "rep": 1
+        },
+        {
+          "through_end_ms": 265.8155,
+          "clipboard_ms": 224.6356,
+          "cycle": 3,
+          "rep": 2
+        },
+        {
+          "through_end_ms": 252.8726,
+          "clipboard_ms": 214.8377,
+          "cycle": 3,
+          "rep": 3
+        },
+        {
+          "through_end_ms": 224.0553,
+          "clipboard_ms": 211.3054,
+          "cycle": 3,
+          "rep": 4
+        },
+        {
+          "through_end_ms": 280.2235,
+          "clipboard_ms": 238.7848,
+          "cycle": 3,
+          "rep": 5
+        }
+      ]
+    },
+    {
+      "lane": "copy-2",
+      "mode": "exact",
+      "phases": [
+        {
+          "phase": "neutral",
+          "cycle": 0,
+          "handles": 347,
+          "cpu": 421.875,
+          "drafts": 0,
+          "private": 40865792,
+          "working": 51560448,
+          "threads": 14
+        },
+        {
+          "phase": "closed-5",
+          "cycle": 1,
+          "handles": 362,
+          "cpu": 2953.125,
+          "drafts": 0,
+          "private": 46477312,
+          "working": 55074816,
+          "threads": 14
+        },
+        {
+          "phase": "closed-5",
+          "cycle": 2,
+          "handles": 362,
+          "cpu": 5156.25,
+          "drafts": 0,
+          "private": 46477312,
+          "working": 56532992,
+          "threads": 14
+        },
+        {
+          "phase": "closed-5",
+          "cycle": 3,
+          "handles": 362,
+          "cpu": 7468.75,
+          "drafts": 0,
+          "private": 46460928,
+          "working": 57806848,
+          "threads": 12
+        },
+        {
+          "phase": "closed-30",
+          "cycle": 3,
+          "handles": 362,
+          "cpu": 7578.125,
+          "drafts": 0,
+          "private": 46460928,
+          "working": 57712640,
+          "threads": 12
+        }
+      ],
+      "samples": [
+        {
+          "cycle": 1,
+          "through_end_ms": 237.659,
+          "clipboard_ms": 216.3456,
+          "rep": 0
+        },
+        {
+          "cycle": 1,
+          "through_end_ms": 1295.5676,
+          "clipboard_ms": 1255.0536,
+          "rep": 1
+        },
+        {
+          "cycle": 1,
+          "through_end_ms": 252.3066,
+          "clipboard_ms": 211.3739,
+          "rep": 2
+        },
+        {
+          "cycle": 1,
+          "through_end_ms": 124.194,
+          "clipboard_ms": 91.0295,
+          "rep": 3
+        },
+        {
+          "cycle": 1,
+          "through_end_ms": 269.9533,
+          "clipboard_ms": 227.0066,
+          "rep": 4
+        },
+        {
+          "cycle": 1,
+          "through_end_ms": 236.6051,
+          "clipboard_ms": 203.5464,
+          "rep": 5
+        },
+        {
+          "cycle": 2,
+          "through_end_ms": 256.9769,
+          "clipboard_ms": 216.2842,
+          "rep": 0
+        },
+        {
+          "cycle": 2,
+          "through_end_ms": 189.4511,
+          "clipboard_ms": 147.7592,
+          "rep": 1
+        },
+        {
+          "cycle": 2,
+          "through_end_ms": 254.4101,
+          "clipboard_ms": 226.7832,
+          "rep": 2
+        },
+        {
+          "cycle": 2,
+          "through_end_ms": 171.4044,
+          "clipboard_ms": 130.647,
+          "rep": 3
+        },
+        {
+          "cycle": 2,
+          "through_end_ms": 236.112,
+          "clipboard_ms": 205.2289,
+          "rep": 4
+        },
+        {
+          "cycle": 2,
+          "through_end_ms": 206.5893,
+          "clipboard_ms": 191.2851,
+          "rep": 5
+        },
+        {
+          "cycle": 3,
+          "through_end_ms": 252.431,
+          "clipboard_ms": 211.0721,
+          "rep": 0
+        },
+        {
+          "cycle": 3,
+          "through_end_ms": 1247.6432,
+          "clipboard_ms": 1210.0865,
+          "rep": 1
+        },
+        {
+          "cycle": 3,
+          "through_end_ms": 283.738,
+          "clipboard_ms": 241.9799,
+          "rep": 2
+        },
+        {
+          "cycle": 3,
+          "through_end_ms": 125.9352,
+          "clipboard_ms": 99.426,
+          "rep": 3
+        },
+        {
+          "cycle": 3,
+          "through_end_ms": 252.2191,
+          "clipboard_ms": 205.1631,
+          "rep": 4
+        },
+        {
+          "cycle": 3,
+          "through_end_ms": 239.0888,
+          "clipboard_ms": 211.1021,
+          "rep": 5
+        }
+      ]
+    },
+    {
+      "lane": "copy-3",
+      "mode": "base",
+      "phases": [
+        {
+          "handles": 347,
+          "cpu": 421.875,
+          "threads": 13,
+          "private": 38420480,
+          "working": 49131520,
+          "drafts": 0,
+          "cycle": 0,
+          "phase": "neutral"
+        },
+        {
+          "handles": 362,
+          "cpu": 3234.375,
+          "threads": 13,
+          "private": 45678592,
+          "working": 56803328,
+          "drafts": 0,
+          "cycle": 1,
+          "phase": "closed-5"
+        },
+        {
+          "handles": 362,
+          "cpu": 5953.125,
+          "threads": 13,
+          "private": 46653440,
+          "working": 56926208,
+          "drafts": 0,
+          "cycle": 2,
+          "phase": "closed-5"
+        },
+        {
+          "handles": 364,
+          "cpu": 8703.125,
+          "threads": 13,
+          "private": 46813184,
+          "working": 56217600,
+          "drafts": 0,
+          "cycle": 3,
+          "phase": "closed-5"
+        },
+        {
+          "handles": 364,
+          "cpu": 8812.5,
+          "threads": 13,
+          "private": 46813184,
+          "working": 56217600,
+          "drafts": 0,
+          "cycle": 3,
+          "phase": "closed-30"
+        }
+      ],
+      "samples": [
+        {
+          "through_end_ms": 214.8498,
+          "rep": 0,
+          "clipboard_ms": 167.6794,
+          "cycle": 1
+        },
+        {
+          "through_end_ms": 363.3988,
+          "rep": 1,
+          "clipboard_ms": 326.8145,
+          "cycle": 1
+        },
+        {
+          "through_end_ms": 223.1585,
+          "rep": 2,
+          "clipboard_ms": 180.0458,
+          "cycle": 1
+        },
+        {
+          "through_end_ms": 253.362,
+          "rep": 3,
+          "clipboard_ms": 215.3973,
+          "cycle": 1
+        },
+        {
+          "through_end_ms": 202.452,
+          "rep": 4,
+          "clipboard_ms": 180.5908,
+          "cycle": 1
+        },
+        {
+          "through_end_ms": 204.3876,
+          "rep": 5,
+          "clipboard_ms": 171.8543,
+          "cycle": 1
+        },
+        {
+          "through_end_ms": 167.9439,
+          "rep": 0,
+          "clipboard_ms": 145.9026,
+          "cycle": 2
+        },
+        {
+          "through_end_ms": 251.1954,
+          "rep": 1,
+          "clipboard_ms": 213.9742,
+          "cycle": 2
+        },
+        {
+          "through_end_ms": 187.7839,
+          "rep": 2,
+          "clipboard_ms": 166.8904,
+          "cycle": 2
+        },
+        {
+          "through_end_ms": 205.1956,
+          "rep": 3,
+          "clipboard_ms": 160.2439,
+          "cycle": 2
+        },
+        {
+          "through_end_ms": 205.517,
+          "rep": 4,
+          "clipboard_ms": 181.8117,
+          "cycle": 2
+        },
+        {
+          "through_end_ms": 204.2758,
+          "rep": 5,
+          "clipboard_ms": 171.7554,
+          "cycle": 2
+        },
+        {
+          "through_end_ms": 190.3409,
+          "rep": 0,
+          "clipboard_ms": 156.2082,
+          "cycle": 3
+        },
+        {
+          "through_end_ms": 235.2408,
+          "rep": 1,
+          "clipboard_ms": 198.3947,
+          "cycle": 3
+        },
+        {
+          "through_end_ms": 1223.1295,
+          "rep": 2,
+          "clipboard_ms": 1194.3427,
+          "cycle": 3
+        },
+        {
+          "through_end_ms": 221.4286,
+          "rep": 3,
+          "clipboard_ms": 185.9706,
+          "cycle": 3
+        },
+        {
+          "through_end_ms": 219.7936,
+          "rep": 4,
+          "clipboard_ms": 167.2419,
+          "cycle": 3
+        },
+        {
+          "through_end_ms": 173.0025,
+          "rep": 5,
+          "clipboard_ms": 139.8807,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "lane": "copy-3",
+      "mode": "exact",
+      "phases": [
+        {
+          "working": 51351552,
+          "threads": 14,
+          "phase": "neutral",
+          "handles": 345,
+          "cycle": 0,
+          "private": 41029632,
+          "cpu": 328.125,
+          "drafts": 0
+        },
+        {
+          "working": 52707328,
+          "threads": 14,
+          "phase": "closed-5",
+          "handles": 362,
+          "cycle": 1,
+          "private": 44244992,
+          "cpu": 3062.5,
+          "drafts": 0
+        },
+        {
+          "working": 53444608,
+          "threads": 14,
+          "phase": "closed-5",
+          "handles": 362,
+          "cycle": 2,
+          "private": 45211648,
+          "cpu": 5343.75,
+          "drafts": 0
+        },
+        {
+          "working": 53678080,
+          "threads": 14,
+          "phase": "closed-5",
+          "handles": 362,
+          "cycle": 3,
+          "private": 45543424,
+          "cpu": 7968.75,
+          "drafts": 0
+        },
+        {
+          "working": 53653504,
+          "threads": 12,
+          "phase": "closed-30",
+          "handles": 362,
+          "cycle": 3,
+          "private": 45490176,
+          "cpu": 8031.25,
+          "drafts": 0
+        }
+      ],
+      "samples": [
+        {
+          "rep": 0,
+          "through_end_ms": 245.6229,
+          "cycle": 1,
+          "clipboard_ms": 224.3187
+        },
+        {
+          "rep": 1,
+          "through_end_ms": 235.3089,
+          "cycle": 1,
+          "clipboard_ms": 203.3568
+        },
+        {
+          "rep": 2,
+          "through_end_ms": 263.6415,
+          "cycle": 1,
+          "clipboard_ms": 226.756
+        },
+        {
+          "rep": 3,
+          "through_end_ms": 238.827,
+          "cycle": 1,
+          "clipboard_ms": 216.5151
+        },
+        {
+          "rep": 4,
+          "through_end_ms": 189.5839,
+          "cycle": 1,
+          "clipboard_ms": 166.5922
+        },
+        {
+          "rep": 5,
+          "through_end_ms": 252.5065,
+          "cycle": 1,
+          "clipboard_ms": 226.7524
+        },
+        {
+          "rep": 0,
+          "through_end_ms": 164.0548,
+          "cycle": 2,
+          "clipboard_ms": 140.1927
+        },
+        {
+          "rep": 1,
+          "through_end_ms": 234.6112,
+          "cycle": 2,
+          "clipboard_ms": 181.1057
+        },
+        {
+          "rep": 2,
+          "through_end_ms": 250.2361,
+          "cycle": 2,
+          "clipboard_ms": 214.1959
+        },
+        {
+          "rep": 3,
+          "through_end_ms": 268.4253,
+          "cycle": 2,
+          "clipboard_ms": 244.3219
+        },
+        {
+          "rep": 4,
+          "through_end_ms": 251.6839,
+          "cycle": 2,
+          "clipboard_ms": 228.4796
+        },
+        {
+          "rep": 5,
+          "through_end_ms": 293.163,
+          "cycle": 2,
+          "clipboard_ms": 236.248
+        },
+        {
+          "rep": 0,
+          "through_end_ms": 299.2212,
+          "cycle": 3,
+          "clipboard_ms": 242.4791
+        },
+        {
+          "rep": 1,
+          "through_end_ms": 176.9037,
+          "cycle": 3,
+          "clipboard_ms": 151.029
+        },
+        {
+          "rep": 2,
+          "through_end_ms": 199.6231,
+          "cycle": 3,
+          "clipboard_ms": 163.442
+        },
+        {
+          "rep": 3,
+          "through_end_ms": 237.3516,
+          "cycle": 3,
+          "clipboard_ms": 200.5961
+        },
+        {
+          "rep": 4,
+          "through_end_ms": 297.0963,
+          "cycle": 3,
+          "clipboard_ms": 239.1051
+        },
+        {
+          "rep": 5,
+          "through_end_ms": 267.8777,
+          "cycle": 3,
+          "clipboard_ms": 224.5702
+        }
+      ]
+    }
+  ],
+  "paint": [
+    {
+      "kib": "painted-100",
+      "mode": "base",
+      "data": {
+        "revealMs": [
+          105.4054,
+          109.426,
+          107.5023,
+          93.178,
+          78.7757,
+          77.4273,
+          109.7209,
+          77.0685,
+          79.0074,
+          108.1675,
+          109.8923,
+          123.5941
+        ],
+        "frequentToHighlightMs": 164.9545,
+        "bytes": 102400,
+        "editToHighlightMs": 82.5959,
+        "rapidMs": [
+          358.6499,
+          324.7008,
+          365.9459,
+          288.2556,
+          359.7797,
+          331.0656,
+          326.1396,
+          374.3912,
+          328.9567,
+          306.7132,
+          342.6807,
+          327.0627
+        ],
+        "queryMs": [
+          81.3198,
+          65.1752,
+          83.4286,
+          83.8878,
+          83.7339,
+          68.0462,
+          68.4347,
+          99.5768,
+          96.6112,
+          100.0183,
+          79.1561,
+          96.1015
+        ],
+        "closed": [
+          {
+            "private": 53800960,
+            "working": 52228096,
+            "threads": 14,
+            "handles": 369,
+            "cycle": 0
+          },
+          {
+            "private": 37232640,
+            "working": 51384320,
+            "threads": 15,
+            "handles": 371,
+            "cycle": 6
+          },
+          {
+            "private": 39329792,
+            "working": 52523008,
+            "threads": 15,
+            "handles": 371,
+            "cycle": 12
+          }
+        ],
+        "sha256": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430"
+      }
+    },
+    {
+      "kib": "painted-100",
+      "mode": "exact",
+      "data": {
+        "revealMs": [
+          121.3011,
+          110.7474,
+          62.5296,
+          123.5977,
+          97.0278,
+          110.6013,
+          97.1126,
+          75.9441,
+          78.3569,
+          62.8576,
+          113.709,
+          107.6982
+        ],
+        "frequentToHighlightMs": 84.6805,
+        "bytes": 102400,
+        "editToHighlightMs": 143.3217,
+        "rapidMs": [
+          342.2854,
+          339.4462,
+          314.0953,
+          310.7751,
+          325.5278,
+          310.4856,
+          343.7568,
+          452.6462,
+          353.3703,
+          341.7674,
+          242.6846,
+          220.7433
+        ],
+        "queryMs": [
+          82.4093,
+          69.1115,
+          83.8689,
+          104.7422,
+          80.5572,
+          99.7912,
+          102.1333,
+          83.6385,
+          67.4231,
+          84.3302,
+          66.1071,
+          70.9464
+        ],
+        "closed": [
+          {
+            "private": 53329920,
+            "working": 50913280,
+            "threads": 16,
+            "handles": 373,
+            "cycle": 0
+          },
+          {
+            "private": 38547456,
+            "working": 50814976,
+            "threads": 16,
+            "handles": 373,
+            "cycle": 6
+          },
+          {
+            "private": 39550976,
+            "working": 50946048,
+            "threads": 17,
+            "handles": 375,
+            "cycle": 12
+          }
+        ],
+        "sha256": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430"
+      }
+    },
+    {
+      "kib": "painted-4096",
+      "mode": "base",
+      "data": {
+        "bytes": 4194304,
+        "closed": [
+          {
+            "private": 81985536,
+            "cycle": 0,
+            "working": 82509824,
+            "threads": 14,
+            "handles": 369
+          },
+          {
+            "private": 69025792,
+            "cycle": 6,
+            "working": 84680704,
+            "threads": 14,
+            "handles": 374
+          },
+          {
+            "private": 67121152,
+            "cycle": 12,
+            "working": 82423808,
+            "threads": 14,
+            "handles": 374
+          }
+        ],
+        "revealMs": [
+          101.6668,
+          174.7954,
+          106.922,
+          107.2141,
+          91.5922,
+          72.9833,
+          103.1437,
+          91.3609,
+          93.7031,
+          90.9297,
+          76.6872,
+          90.9986
+        ],
+        "rapidMs": [
+          499.0708,
+          503.9713,
+          501.5606,
+          473.9632,
+          439.3947,
+          473.585,
+          497.0943,
+          457.2874,
+          453.4822,
+          454.733,
+          453.3173,
+          433.0729
+        ],
+        "queryMs": [
+          242.8496,
+          287.7717,
+          242.9869,
+          211.4169,
+          209.6843,
+          209.1327,
+          209.7312,
+          227.0933,
+          240.5149,
+          195.2699,
+          211.3542,
+          225.589
+        ],
+        "editToHighlightMs": 255.2874,
+        "frequentToHighlightMs": 256.8489,
+        "sha256": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430"
+      }
+    },
+    {
+      "kib": "painted-4096",
+      "mode": "exact",
+      "data": {
+        "bytes": 4194304,
+        "closed": [
+          {
+            "private": 66613248,
+            "cycle": 0,
+            "working": 68562944,
+            "threads": 14,
+            "handles": 369
+          },
+          {
+            "private": 61816832,
+            "cycle": 6,
+            "working": 78458880,
+            "threads": 16,
+            "handles": 373
+          },
+          {
+            "private": 63332352,
+            "cycle": 12,
+            "working": 79855616,
+            "threads": 17,
+            "handles": 375
+          }
+        ],
+        "revealMs": [
+          98.2502,
+          79.0999,
+          104.1035,
+          91.4499,
+          90.7307,
+          90.8057,
+          107.3,
+          78.112,
+          73.6993,
+          103.7498,
+          109.3279,
+          92.899
+        ],
+        "rapidMs": [
+          530.7539,
+          428.6145,
+          424.1803,
+          523.4939,
+          411.6492,
+          390.4739,
+          442.3526,
+          518.4893,
+          487.1104,
+          442.4279,
+          501.8361,
+          469.5205
+        ],
+        "queryMs": [
+          226.4439,
+          222.1689,
+          211.7516,
+          241.5255,
+          228.3119,
+          228.184,
+          206.4282,
+          218.8219,
+          241.0673,
+          262.0913,
+          240.361,
+          242.9869
+        ],
+        "editToHighlightMs": 225.7304,
+        "frequentToHighlightMs": 274.1931,
+        "sha256": "8906D7E8E10C97CB379889DC3F46F66D5356290E5FA5D7759173A7C0E6170430"
+      }
+    }
+  ]
+}

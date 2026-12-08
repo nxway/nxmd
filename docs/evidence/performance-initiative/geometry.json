@@ -1,0 +1,52 @@
+{
+  "0-crlf": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": true
+  },
+  "0-edgeplus": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": true
+  },
+  "0-empty": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": true
+  },
+  "0-one": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": true
+  },
+  "0-rich": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": true
+  },
+  "10-plain": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": true
+  },
+  "16-unbroken": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": true
+  },
+  "4096-formatted": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": false
+  },
+  "4096-plain": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": false
+  },
+  "64-unicode": {
+    "passes": 9,
+    "same": true,
+    "fully_hashed": true
+  }
+}

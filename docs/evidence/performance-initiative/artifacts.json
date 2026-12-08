@@ -1,0 +1,74 @@
+[
+  {
+    "run": 48123077335,
+    "id": 16196667308,
+    "name": "paired-2",
+    "digest": "sha256:411049da946cc3c74f6c6fcf066d12f3794946542d3042776c99e6543a871c80",
+    "size": 159061,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48123077335/artifacts/16196667308"
+  },
+  {
+    "run": 48123077335,
+    "id": 16196262331,
+    "name": "paired-1",
+    "digest": "sha256:a67f51b447de4c004de4a6eeb9553878922dc6975758f8e66948f6d5fb5154e6",
+    "size": 303320,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48123077335/artifacts/16196262331"
+  },
+  {
+    "run": 48123077335,
+    "id": 16196194195,
+    "name": "disposable-instrumented-package",
+    "digest": "sha256:026e22be36fe6ad4ebc8b091bb75e578f738524190f8fc3b29cfc3733f7b1dd9",
+    "size": 7614315,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48123077335/artifacts/16196194195"
+  },
+  {
+    "run": 48123077335,
+    "id": 16194954160,
+    "name": "paired-3",
+    "digest": "sha256:5a8aba0a96f5b187e22b8252a824521f861fc7a4cccabd1fe9c64efbf2e9bc01",
+    "size": 157874,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48123077335/artifacts/16194954160"
+  },
+  {
+    "run": 48125098830,
+    "id": 16196727312,
+    "name": "painted-4096",
+    "digest": "sha256:517b188734f6277c7d4c9f21bb48830a8fcee4b6c436f0baaa65421eefc4f794",
+    "size": 919510,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48125098830/artifacts/16196727312"
+  },
+  {
+    "run": 48125098830,
+    "id": 16195274739,
+    "name": "painted-100",
+    "digest": "sha256:3fe32733360dd0897a909f06d966ce3ca47031b273fecd3afde2a9d54022287b",
+    "size": 919470,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48125098830/artifacts/16195274739"
+  },
+  {
+    "run": 48125404207,
+    "id": 16197821702,
+    "name": "copy-3",
+    "digest": "sha256:d7ad7338ca31a999ab39620109cec739e16c90e6f152777827c34f59166f27ca",
+    "size": 6094,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48125404207/artifacts/16197821702"
+  },
+  {
+    "run": 48125404207,
+    "id": 16196917124,
+    "name": "copy-2",
+    "digest": "sha256:db98b54b2795189356903d6ccc8bfc66554d2d2bb2d26df3bbd2dc76cd38bbf9",
+    "size": 6113,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48125404207/artifacts/16196917124"
+  },
+  {
+    "run": 48125404207,
+    "id": 16196433169,
+    "name": "copy-1",
+    "digest": "sha256:19f69e2dd080c6893f1fc0558f9b25ff22237a77b897e85636fbd93e01b2e24f",
+    "size": 6093,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48125404207/artifacts/16196433169"
+  }
+]

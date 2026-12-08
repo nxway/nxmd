@@ -1,0 +1,21 @@
+
+running 1 test
+find-scan prose bytes=10200 median_us=44 max_us=85
+find-scan mixed bytes=10224 median_us=346 max_us=528
+find-scan tables bytes=10212 median_us=251 max_us=306
+find-scan dense bytes=10230 median_us=65 max_us=77
+find-scan prose bytes=102357 median_us=454 max_us=611
+find-scan mixed bytes=102384 median_us=3277 max_us=3663
+find-scan tables bytes=102396 median_us=2496 max_us=2586
+find-scan dense bytes=102399 median_us=664 max_us=668
+find-scan prose bytes=1048560 median_us=4995 max_us=5544
+find-scan mixed bytes=1048560 median_us=37082 max_us=40122
+find-scan tables bytes=1048570 median_us=40157 max_us=52121
+find-scan dense bytes=1048575 median_us=11692 max_us=11861
+find-scan prose bytes=4194291 median_us=21941 max_us=55801
+find-scan mixed bytes=4194288 median_us=207312 max_us=244991
+find-scan tables bytes=4194280 median_us=159742 max_us=209692
+find-scan dense bytes=4194300 median_us=46824 max_us=56449
+test literal_find::tests::find_latency_matrix ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 5.43s
