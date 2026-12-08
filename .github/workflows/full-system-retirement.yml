@@ -1,0 +1,54 @@
+name: Retirement and navigation timing controls
+on:
+  push:
+    branches: [diagnostics/full-system-torture-test]
+    paths: ['.github/workflows/full-system-retirement.yml', 'scripts/diagnostics/windows-fanout.ps1']
+permissions: {contents: read, actions: read}
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 26
+    strategy:
+      max-parallel: 5
+      fail-fast: false
+      matrix:
+        lane: [fanout, traversal]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract accepted integration ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory receipts | Out-Null
+          curl.exe -fsSL --oauth2-bearer $env:GH_TOKEN https://api.github.com/repos/nxway/nxmd/actions/artifacts/16134982776/zip -o package.zip
+          if ($LASTEXITCODE) {throw 'Artifact download failed'}
+          $zip = @(Get-Item package.zip)
+          if ($zip.Count -ne 1 -or (Get-FileHash $zip[0]).Hash -ine '0725d0118db6490eab9b89bd9518830b3b5ea7052c6b123ded6942effe29a324') {throw 'ZIP mismatch'}
+          Expand-Archive $zip[0] unpacked
+          $exe = @(Get-ChildItem unpacked -Filter nxmd.exe -Recurse)
+          if ($exe.Count -ne 1 -or (Get-FileHash $exe[0]).Hash -ine '402585a5b00e46afa61d97ddf068dc336c6aab206c974dfa3dd58230a6aeac13') {throw 'EXE mismatch'}
+          $commit=(Get-Content unpacked/commit.txt -Raw).Trim()
+          if ($commit -cne 'efaa766fbae47b00841156523f7420143d6d9f7f') {throw 'source mismatch'}
+          "DIAG_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+          @{stamp=$commit; archive=(Get-FileHash $zip[0]).Hash; exe=(Get-FileHash $exe[0]).Hash; cpu=(Get-CimInstance Win32_Processor).Name; logical=$env:NUMBER_OF_PROCESSORS;os=[Environment]::OSVersion.VersionString; ram=(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory; image=$env:ImageVersion;driver=(git rev-parse HEAD)} | ConvertTo-Json > receipts/provenance.json
+      - name: Exercise storage or timing contract on the verified executable
+        env:
+          LANE: ${{ matrix.lane }}
+          F4_LC_PACKAGE_SHA: efaa766fbae47b00841156523f7420143d6d9f7f
+          F4_LC_PACKAGE_HASH: 402585a5b00e46afa61d97ddf068dc336c6aab206c974dfa3dd58230a6aeac13
+        shell: pwsh
+        run: |
+          Move-Item unpacked package
+          switch ($env:LANE) {
+            fanout { ./scripts/diagnostics/windows-fanout.ps1 }
+            traversal { $env:NXMD_STRESS_CLOCK='1'; ./scripts/windows-smoke.ps1 -Executable ./package/nxmd.exe -LocalLinks -ResultDirectory receipts/history }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retire-${{ matrix.lane }}-${{ github.run_attempt }}
+          path: |
+            receipts
+            evidence
+          retention-days: 30

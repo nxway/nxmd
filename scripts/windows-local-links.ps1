@@ -7,12 +7,19 @@ public static class LinkInput {
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags,int x,int y,uint data,uint extra);
 }
 '@
-function LinkKey([string]$key) { [Windows.Forms.SendKeys]::SendWait($key) }
+function LinkKey([string]$key) {
+    if ($env:NXMD_STRESS_CLOCK) {$script:linkBegin=[Diagnostics.Stopwatch]::StartNew();$script:linkGesture=$key}
+    [Windows.Forms.SendKeys]::SendWait($key)
+}
 function Wait-LinkPath([string]$name) {
     Wait-ImageCondition {
         $state=(Read-SmokeSnapshot (Join-Path $config 'session.json'))|ConvertFrom-Json
         $state.tabs[$state.active] -ceq $name
     } "Navigation did not select $name"
+    if ($env:NXMD_STRESS_CLOCK) {
+        @{key=$script:linkGesture;path=$name;ms=$script:linkBegin.Elapsed.TotalMilliseconds} |
+            ConvertTo-Json -Compress >> (Join-Path $resultDir 'path-ack.jsonl')
+    }
 }
 function Back-ToSource {
     LinkKey '^{HOME}'
