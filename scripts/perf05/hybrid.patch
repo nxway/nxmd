@@ -1,0 +1,206 @@
+--- a/vendor/zorite-editor/src/lib.rs
++++ b/vendor/zorite-editor/src/lib.rs
+@@ -312,6 +312,76 @@
+     content: String,
+     selection: Range<usize>,
+     reversed: bool,
++}
++
++// Diagnostic PERF-05. One side is owned by history and one by the live source.
++// Each inverse is expressed in the coordinate space after its original edit.
++struct Inverse {
++    at: usize,
++    remove: usize,
++    put: String,
++}
++
++struct UndoEntry {
++    selection: Range<usize>,
++    reversed: bool,
++    bytes: HistoryBytes,
++}
++
++enum HistoryBytes {
++    Splices(Vec<Inverse>),
++    Whole(String),
++}
++
++impl Inverse {
++    fn apply(&mut self, text: &mut String) {
++        let range = self.at..self.at + self.remove;
++        let removed = text[range.clone()].to_owned();
++        text.replace_range(range, &self.put);
++        self.remove = self.put.len();
++        self.put = removed;
++    }
++}
++
++impl HistoryBytes {
++    fn exchange(&mut self, text: &mut String) {
++        match self {
++            Self::Whole(saved) => std::mem::swap(saved, text),
++            Self::Splices(edits) => {
++                for edit in edits.iter_mut().rev() {
++                    edit.apply(text);
++                }
++                edits.reverse();
++            }
++        }
++    }
++
++    fn record(&mut self, text: &str, range: &Range<usize>, added: usize) {
++        let Self::Splices(edits) = self else { return };
++        // Contiguous typing can be undone by removing one continuous range.
++        if range.is_empty() && let Some(previous) = edits.last_mut()
++            && previous.put.is_empty() && previous.at + previous.remove == range.start
++        {
++            previous.remove += added;
++            return;
++        }
++        // Bounded replay and targeted fallback for a transaction touching a large
++        // fraction of the source. Materialize the exact beginning of the group.
++        let touched = range.len().saturating_add(added);
++        if edits.len() >= 64 || (touched >= 64 * 1024 && touched >= text.len() / 2) {
++            let mut original = text.to_owned();
++            for edit in edits.iter().rev() {
++                original.replace_range(edit.at..edit.at + edit.remove, &edit.put);
++            }
++            *self = Self::Whole(original);
++        } else {
++            edits.push(Inverse {
++                at: range.start,
++                remove: added,
++                put: text[range.clone()].to_owned(),
++            });
++        }
++    }
+ }
+ 
+ struct Composition {
+@@ -840,8 +910,8 @@
+     /// repaints the delete handles when it changes.
+     table_hover_cell: Option<(usize, usize)>,
+     selection_pointer: Option<Point<Pixels>>,
+-    undo_stack: Vec<Snapshot>,
+-    redo_stack: Vec<Snapshot>,
++    undo_stack: Vec<UndoEntry>,
++    redo_stack: Vec<UndoEntry>,
+     last_edit: EditKind,
+     /// Whether the last content edit was a single typed grapheme or a single-char
+     /// backspace — the only edits auto-pairing should react to, so programmatic /
+@@ -1505,10 +1575,11 @@
+             } else {
+                 // A native IME commit restores the original directional selection on
+                 // undo. An independent command uses the ordinary collapsed snapshot.
+-                let before = composition
++                let placement = composition
+                     .filter(|_| policy == CommitPolicy::NativeInput)
+-                    .map_or_else(|| self.snapshot(), |c| c.before);
+-                self.push_undo(before);
++                    .map(|c| (c.before.selection, c.before.reversed));
++                self.begin_history(placement);
++                self.record_inverse(&range, text.len());
+             }
+             self.content.replace_range(range.clone(), text);
+             self.remap_diagnostics(&range, text.len());
+@@ -3482,9 +3553,9 @@
+             cx.notify();
+             return;
+         }
+-        if let Some(prev) = self.undo_stack.pop() {
+-            self.redo_stack.push(self.snapshot());
+-            self.restore(prev);
++        if let Some(mut prev) = self.undo_stack.pop() {
++            self.exchange_history(&mut prev, true);
++            self.redo_stack.push(prev);
+             self.follow_caret = Some(RevealProgress::default());
+             self.last_edit = EditKind::Other;
+             cx.emit(EditorEvent::Changed);
+@@ -3497,9 +3568,9 @@
+             cx.notify();
+             return;
+         }
+-        if let Some(next) = self.redo_stack.pop() {
+-            self.undo_stack.push(self.selection_snapshot());
+-            self.restore(next);
++        if let Some(mut next) = self.redo_stack.pop() {
++            self.exchange_history(&mut next, false);
++            self.undo_stack.push(next);
+             self.follow_caret = Some(RevealProgress::default());
+             self.last_edit = EditKind::Other;
+             cx.emit(EditorEvent::Changed);
+@@ -3507,11 +3578,16 @@
+         }
+     }
+ 
+-    fn snapshot(&self) -> Snapshot {
+-        let mut snapshot = self.selection_snapshot();
+-        snapshot.selection.start = snapshot.selection.end;
+-        snapshot.reversed = false;
+-        snapshot
++    fn exchange_history(&mut self, entry: &mut UndoEntry, collapse: bool) {
++        entry.bytes.exchange(&mut self.content);
++        let outgoing = if collapse {
++            self.selected_range.end..self.selected_range.end
++        } else {
++            self.selected_range.clone()
++        };
++        let selection = std::mem::replace(&mut entry.selection, outgoing);
++        let reversed = std::mem::replace(&mut entry.reversed, !collapse && self.selection_reversed);
++        self.after_restore(selection, reversed);
+     }
+ 
+     fn selection_snapshot(&self) -> Snapshot {
+@@ -3522,19 +3598,35 @@
+         }
+     }
+ 
+-    fn push_undo(&mut self, before: Snapshot) {
+-        self.undo_stack.push(before);
++    fn begin_history(&mut self, placement: Option<(Range<usize>, bool)>) {
++        let (selection, reversed) = placement.unwrap_or_else(|| {
++            (self.selected_range.end..self.selected_range.end, false)
++        });
++        self.undo_stack.push(UndoEntry {
++            selection,
++            reversed,
++            bytes: HistoryBytes::Splices(Vec::new()),
++        });
+         if self.undo_stack.len() > UNDO_LIMIT {
+             self.undo_stack.remove(0);
+         }
+         self.redo_stack.clear();
+     }
+ 
++    fn record_inverse(&mut self, range: &Range<usize>, added: usize) {
++        self.undo_stack.last_mut().expect("edit transaction").bytes
++            .record(&self.content, range, added);
++    }
++
+     fn restore(&mut self, s: Snapshot) {
++        self.content = s.content;
++        self.after_restore(s.selection, s.reversed);
++    }
++
++    fn after_restore(&mut self, selection: Range<usize>, reversed: bool) {
+         self.invalidate_content();
+-        self.content = s.content;
+-        self.set_selected_range(self.editable_range(s.selection));
+-        self.selection_reversed = s.reversed;
++        self.set_selected_range(self.editable_range(selection));
++        self.selection_reversed = reversed;
+         self.marked_range = None;
+         self.last_edit_keystroke = false;
+         // Spans index the old text; a restore can move every byte after the
+@@ -3569,8 +3661,9 @@
+             _ => false,
+         };
+         if !coalesce {
+-            self.push_undo(self.snapshot());
+-        }
++            self.begin_history(None);
++        }
++        self.record_inverse(range, new_text.len());
+         self.last_edit = kind;
+         // A keystroke is one typed grapheme (incl. typed over a selection — that's
+         // an auto-pair "wrap") or a single-char backspace. Multi-char edits (paste,
