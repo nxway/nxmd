@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-08 · Revision 103
+Updated: 2026-12-08 · Revision 108
 
 **Your notes. Your files. Your machine.**
 
@@ -33,6 +33,20 @@ Evidence: [Stage 1 main CI #76](https://github.com/nxway/nxmd/actions/runs/46003
 The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c24148e37ba68` after reproducing a file result that followed a redirected alias, a repeating scroll request for an oversized caret, and a reachable caret reported unavailable at a fractional viewport edge. The corrected candidate passed final independent acceptance against main at `1a07d6f`. The clean integration preview differed from the candidate only in AGENTS.md, ROADMAP.md and README.md. All 236 workspace tests passed on the preview. Eight additional GPUI probes passed in each of three runs, including all three original blocker scenarios. The oversized caret stopped after one check, and the fractional-edge jump completed after two. F1 is DONE. The authorized merge at `b907631de28b35d3b908491d148b4ae2df8ca2d4` preserves the accepted Stage 3 commit and roadmap acceptance record `d5cab643b3772ceb8cc6f56268eb114f42901ae7`. Its production files, tests and workflows match the accepted candidate. Both Windows workflows passed on that merge. [Main Windows validation](https://github.com/nxway/nxmd/actions/runs/46484391514) · [Main native dialog validation](https://github.com/nxway/nxmd/actions/runs/46486860436). [Governance post-merge Windows validation](https://github.com/nxway/nxmd/actions/runs/46415270933)
 
 The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
+
+## Performance initiative — experimental investigation
+
+The owner authorized research on `diagnostics/performance-initiative` from accepted main `eaeba7f25ab5582e90d122bec162a4e568f7a470`. PERF-01 is awaiting independent acceptance and integration. Only disposable experimental builds may use its candidate in the meantime. [Stress campaign](https://github.com/nxway/nxmd/blob/80283d71617217872e0d33121726cc6c9885ab47/docs/full-system-torture-test.md) · [Ownership report](https://github.com/nxway/nxmd/blob/a4ae70e64e192b2a39eb23a4c4251aa82067510c/docs/memory-ownership-profiling.md) · [PERF-01 candidate submission](https://github.com/nxway/nxmd/blob/94506e69b1d2cdee139db21d8577cabd6946bb68/docs/gpui-decoration-validation.md)
+
+| Package | Research scope | Gate |
+|---|---|---|
+| PERF-01 | Compact GPUI decorations | Existing independent acceptance and main validation |
+| PERF-02 | Capacity of the ten existing layout row arrays | Experiment, then separate two-stage production authorization |
+| PERF-03 | Sparse optional row channels | Representation equivalence and density-dependent lookup cost |
+| PERF-04 | Cold measurement and offscreen glyph ownership | Exact global geometry and scroll/reveal latency |
+| PERF-05 | Lossless Undo storage | Separate high-risk authorization and complete edit-history equivalence |
+| PERF-06 | Revision-aware incremental work | Full recomputation oracle, including cross-line and alias changes |
+| PERF-07 | I/O, CPU and native-resource efficiency | Existing byte verification, recovery and F4 conditions |
 
 ## Execution order
 
@@ -579,3 +593,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-07 | 101 | Submitted the S4.5 selection-generation correction for independent acceptance. |
 | 2026-12-08 | 102 | Closed S4.5-IA-01 following independent corrective PASS and exact-package native validation. |
 | 2026-12-08 | 103 | Closed S4.5 and Sprint 4 after validating the fast-forward integration, locked suites and exact Windows package. S5 remains planned. |
+| 2026-12-08 | 108 | Authorized the diagnostic performance initiative. Revisions 104–107 remain on their respective evidence branches. |
