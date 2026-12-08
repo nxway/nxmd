@@ -47,6 +47,7 @@ use gpui::{
 use unicode_segmentation::UnicodeSegmentation;
 
 mod markdown_syntax;
+mod worker_probe;
 mod image_embed;
 pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
 
@@ -1516,7 +1517,28 @@ impl EditorState {
         if changed || had_preedit {
             // Resolving preedit to the original bytes changes only the display
             // revision. The durable event below is conditional on source bytes.
+            // Only this path supplies a single splice against the displayed revision.
+            // IME restoration, full replacement, history and multi-command edits rebuild.
+            let prior = if !had_preedit && crate::worker_probe::mode() == "incremental"
+                && !(range.start == 0 && text.len() == self.content.len())
+            {
+                self.index.take().map(|starts| (self.content_gen, starts))
+            } else {
+                None
+            };
             self.invalidate_content();
+            if let Some((revision, mut starts)) = prior
+                && revision.checked_add(1) == Some(self.content_gen)
+            {
+                let left = starts.partition_point(|&start| start <= range.start);
+                let right = starts.partition_point(|&start| start <= range.end);
+                for start in &mut starts[right..] {
+                    *start = (*start - range.end) + range.start + text.len();
+                }
+                starts.splice(left..right, text.match_indices('\n').map(|(i, _)| range.start + i + 1));
+                self.index.set(starts).unwrap();
+                crate::worker_probe::event("patched", self.content_gen, 1);
+            }
             if !typing {
                 self.last_edit = EditKind::Other;
                 self.last_edit_keystroke = false;
@@ -2181,6 +2203,13 @@ impl EditorState {
         {
             return data.clone();
         }
+        let _timer = crate::worker_probe::Timer::new("scan", self.content_gen);
+        let data = std::rc::Rc::new(self.recompute_structure(crate::worker_probe::mode() == "shared-lines"));
+        *self.scan_cache.borrow_mut() = Some((self.content_gen, data.clone()));
+        data
+    }
+
+    fn recompute_structure(&self, share_lines: bool) -> ScanData {
         let lines: Vec<&str> = self.content.split('\n').collect();
         let mut fence_odd = Vec::with_capacity(lines.len());
         let mut odd = false;
@@ -2190,18 +2219,32 @@ impl EditorState {
                 odd = !odd;
             }
         }
-        let data = std::rc::Rc::new(ScanData {
+        ScanData {
             generation: self.content_gen,
             ordered: markdown_syntax::ordered_numbers(&lines),
-            tables: markdown_syntax::table_regions(&self.content),
-            mermaid: markdown_syntax::mermaid_blocks(&self.content),
-            math: markdown_syntax::math_regions(&self.content),
-            props: markdown_syntax::property_regions(&self.content),
-            alert_folds: markdown_syntax::alert_fold_regions(&self.content),
+            tables: if share_lines { markdown_syntax::table_regions_in(&lines) } else { markdown_syntax::table_regions(&self.content) },
+            mermaid: if share_lines { markdown_syntax::mermaid_blocks_in(&lines) } else { markdown_syntax::mermaid_blocks(&self.content) },
+            math: if share_lines { markdown_syntax::math_regions_in(&lines) } else { markdown_syntax::math_regions(&self.content) },
+            props: if share_lines { markdown_syntax::property_regions_in(&lines) } else { markdown_syntax::property_regions(&self.content) },
+            alert_folds: if share_lines { markdown_syntax::alert_fold_regions_in(&lines) } else { markdown_syntax::alert_fold_regions(&self.content) },
             fence_odd,
-        });
-        *self.scan_cache.borrow_mut() = Some((self.content_gen, data.clone()));
-        data
+        }
+    }
+
+    pub fn worker_rows_current(&self) -> bool {
+        self.has_current_rows() && !self.layout.line_tops.is_empty()
+    }
+
+    pub fn worker_history(&mut self, redo: bool, w: &mut Window, cx: &mut Context<Self>) {
+        if redo { self.redo(&Redo, w, cx); } else { self.undo(&Undo, w, cx); }
+    }
+
+    /// Diagnostic-only oracle executed outside performance measurements.
+    pub fn check_worker_oracles(&self) {
+        let expected = std::iter::once(0).chain(self.content.bytes().enumerate()
+            .filter_map(|(i, b)| (b == b'\n').then_some(i + 1))).collect::<Vec<_>>();
+        assert_eq!(self.line_starts(), expected);
+        assert_eq!(*self.scan_data(), self.recompute_structure(false));
     }
 
     /// The wrap-row count of logical line `row` (1 when unrecorded).
@@ -5146,6 +5189,7 @@ impl EditorState {
     /// after a `\n`). Always has at least one entry.
     fn line_starts(&self) -> &[usize] {
         self.index.get_or_init(|| {
+            let _timer = crate::worker_probe::Timer::new("index", self.content_gen);
             let mut starts = vec![0];
             starts.extend(self.content.match_indices('\n').map(|(i, _)| i + 1));
             starts
@@ -7922,6 +7966,7 @@ pub type ScrollCompensatorFn = std::rc::Rc<dyn Fn(Pixels, &mut Window, &mut App)
 /// recomputed all of these on every call (twice a frame before the shape
 /// memo); now they rebuild only when the content actually changes, and the
 /// caret-driven table ops + auto-replace reuse the same scan.
+#[derive(Debug, PartialEq)]
 pub(crate) struct ScanData {
     /// The `content_gen` this scan was built for — cache keys use this
     /// instead of rehashing content.

@@ -1250,3 +1250,6 @@ fn returning_before_paint_revokes_only_the_superseded_placement(cx: &mut TestApp
         }).unwrap();
     }
 }
+
+#[path = "worker_navigation_tests.rs"]
+mod workers;

@@ -119,6 +119,7 @@ pub struct Workspace {
     sidebar_width: f32,
     resizing: bool,
     next_external_check: Instant,
+    worker_poll_scratch: Option<Vec<u8>>,
     tree_scroll: UniformListScrollHandle,
     document_scroll: ScrollHandle,
     dialog_busy: bool,
@@ -212,6 +213,8 @@ impl Workspace {
             sidebar_width: session.sidebar_width.clamp(190., 380.),
             resizing: false,
             next_external_check: Instant::now(),
+            worker_poll_scratch: (std::env::var("NXMD_WORKER_MODE").as_deref() == Ok("scratch"))
+                .then(|| vec![0; 64 * 1024]),
             tree_scroll: UniformListScrollHandle::default(),
             document_scroll: ScrollHandle::new(),
             dialog_busy: false,
@@ -578,7 +581,7 @@ impl Workspace {
                 && self.tabs[i].issue.is_none()
                 && let (Some(v), TabContent::Markdown { doc, .. }) =
                     (&self.vault, &self.tabs[i].content)
-                && let Err(e) = v.verify(doc)
+                && let Err(e) = v.verify_poll(doc, self.worker_poll_scratch.as_deref_mut())
             {
                 let message = format!("{e:#}");
                 self.tabs[i].issue = Some(message.clone());

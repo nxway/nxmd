@@ -350,6 +350,7 @@ impl Element for EditorElement {
                 && m.selection == selection
                 && m.font_size == font_size
         });
+        crate::worker_probe::event("memo", editor.content_gen, usize::from(memo.is_some()));
         let ShapedDoc {
             line_tops,
             layout_height: _,
@@ -2825,6 +2826,7 @@ fn shape_document(
     // height 0 like a folded callout's body.
     folded_headings: &std::collections::HashSet<String>,
 ) -> ShapedDoc {
+    let _timer = crate::worker_probe::Timer::new("shape", editor.content_gen);
     let mut out = ShapedDoc::default();
     // Grid rows still publish their real, unwrapped source geometry. Within this
     // shaping pass the window, font and palette are fixed. Identical raw rows

@@ -70,7 +70,7 @@ impl Batch {
         disk: bool,
         at: impl Fn(usize) -> DocumentRequest,
     ) {
-        let Some(m) = LiteralMatches::scan(text, query, || token.load(Ordering::Relaxed)) else {
+        let Some(m) = nxmd::worker_profile::time(2, || LiteralMatches::scan(text, query, || token.load(Ordering::Relaxed))) else {
             return;
         };
         self.counts.files += 1;
@@ -113,7 +113,7 @@ pub(super) struct DiskNotes {
 }
 impl DiskNotes {
     pub fn new(snapshot: &Snapshot, live: HashSet<PathBuf>, reader: SnapshotReader) -> Self {
-        let dirs: BTreeMap<_, _> = snapshot.directories.clone();
+        let dirs: BTreeMap<_, _> = nxmd::worker_profile::time(3, || snapshot.directories.clone());
         Self {
             dirs: dirs.into_values(),
             rows: Default::default(),

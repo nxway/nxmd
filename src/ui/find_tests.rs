@@ -621,3 +621,41 @@ fn oversized_and_wrapped_find_hits_settle(cx: &mut TestAppContext) {
         assert_eq!(ia_bands(&f, cx), bands);
     }
 }
+
+#[gpui::test]
+#[ignore = "same-revision immutable worker source and exact results"]
+fn worker_find_owner(cx: &mut TestAppContext) {
+    let line = "Straße zz 👩‍💻\r\n";
+    let source = line.repeat(3500);
+    assert!(source.len() > 64*1024);
+    let f = Fixture::new(cx, &source);
+    f.keys(cx, "ctrl-f");
+    let mut snapshot = None;
+    for (q,matched) in [("STRASSE", "Straße"), ("👩", "👩‍💻"), ("zz","zz")] {
+        let start = Instant::now();
+        f.paste(cx,q);
+        cx.run_until_parked();
+        let elapsed = start.elapsed();
+        f.view.update(cx, |s,_,_| {
+            let p = s.find.as_ref().unwrap();
+            let text = &p.snapshot.as_ref().unwrap().1;
+            assert_eq!(text.as_ref(),source);
+            if let Some(old) = &snapshot { assert!(Arc::ptr_eq(text,old)); }
+            snapshot = Some(text.clone());
+            assert_eq!(p.matches.len(),3500);
+            for (i,(offset,exact)) in source.match_indices(matched).enumerate() {
+                assert_eq!(p.matches.range(i),Some(offset..offset+exact.len()));
+            }
+            println!("find {q} {} {} {}",source.len(),p.matches.len(),elapsed.as_nanos());
+        }).unwrap();
+    }
+    let old = snapshot.unwrap();
+    f.view.update(cx,|_,_,cx| f.doc.update(cx,|e,cx| e.replace_range(0..0,"zz",cx))).unwrap();
+    cx.run_until_parked();
+    f.view.update(cx,|s,_,_| {
+        let p = s.find.as_ref().unwrap();
+        assert_eq!(p.matches.len(),3501);
+        assert!(!Arc::ptr_eq(&old,&p.snapshot.as_ref().unwrap().1));
+        assert_eq!(p.matches.range(0),Some(0..2));
+    }).unwrap();
+}

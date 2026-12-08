@@ -116,3 +116,78 @@ fn vault_search_cache_matrix(cx: &mut TestAppContext) {
         );
     }
 }
+
+#[gpui::test]
+#[ignore = "bounded real catalog and complete vault scan with exact Unicode result oracle"]
+fn worker_catalog_and_search(cx: &mut TestAppContext) {
+    use std::collections::BTreeMap;
+    let f = Fixture::new(cx);
+    let root = tempfile::tempdir().unwrap();
+    let count = 512;
+    let mut expected = BTreeMap::new();
+    let mut manifest = String::new();
+    for i in 0..count {
+        let path = PathBuf::from(format!("g{:02}/n{i:04}.md", i % 32));
+        fs::create_dir_all(root.path().join(path.parent().unwrap())).unwrap();
+        let body = format!("# {i}\r\nStraße · 東京 · e\u{301} · 👩‍💻\r\nzz Straße{}", " ".repeat(i % 200));
+        manifest.push_str(&format!("{} {}\n",path.display(), nxmd::recovery::fingerprint(body.as_bytes())));
+        fs::write(root.path().join(&path), &body).unwrap();
+        expected.insert(path, body);
+    }
+    let start = Instant::now();
+    let reader = f.view.update(cx, |s,w,cx| {
+        s.install_vault(Vault::open(root.path()).unwrap(),w,cx);
+        s.snapshot_reader().unwrap()
+    }).unwrap();
+    let snapshot = || f.view;
+    let catalog = loop {
+        let snap = snapshot().update(cx, |s,_,_| s.catalog.as_ref().unwrap().snapshot()).unwrap();
+        if snap.ready { break snap; }
+        assert!(start.elapsed() < Duration::from_secs(8));
+        std::thread::sleep(Duration::from_millis(1));
+    };
+    println!("catalog {} {} {}", catalog.directories.len(), start.elapsed().as_nanos(), nxmd::recovery::fingerprint(manifest.as_bytes()));
+    let wanted = catalog.directories.values().flat_map(|rows| rows.iter()).filter_map(|row| {
+        expected.get(&row.path).map(|body| body.match_indices("Straße").map(|(i,m)| (row.path.clone(),i..i+m.len())).collect::<Vec<_>>())
+    }).flatten().collect::<Vec<_>>();
+    assert_eq!(wanted.len(), count*2);
+    for trial in 0..12 {
+        nxmd::worker_profile::reset();
+        let start = Instant::now();
+        let mut disk = DiskNotes::new(&catalog, Default::default(), reader.clone());
+        let mut hits = vec![];
+        let (mut files, mut matches,mut skipped) = (0,0,0);
+        let token = Ticket::default();
+        loop {
+            let (batch,done) = disk.batch("STRASSE",ROW_LIMIT-hits.len(),&token);
+            files += batch.counts.files;
+            matches += batch.counts.matches;
+            skipped += batch.counts.skipped;
+            hits.extend(batch.hits);
+            if done {break;}
+        }
+        let ns = start.elapsed().as_nanos();
+        let [read,hash,matcher,clone] = nxmd::worker_profile::finish();
+        assert_eq!((files, matches, skipped, hits.len()), (count, count*2, 0, ROW_LIMIT));
+        for (i,(hit,(path,range))) in hits.iter().zip(&wanted).enumerate() {
+            assert_eq!(hit.path.as_ref(),path);
+            assert_eq!(&hit.range,range);
+            assert_eq!(hit.line,2+i%2);
+            assert_eq!(&hit.snippet[hit.ink.clone()],"Straße");
+        }
+        println!("search {trial} {ns} {read} {hash} {matcher} {clone} {files} {matches} {}",hits.len());
+    }
+    let old = catalog.clone();
+    fs::write(root.path().join("g00/new.md"), "new").unwrap();
+    let start = Instant::now();
+    let fresh = loop {
+        let snap = f.view.update(cx, |s,_,_| s.catalog.as_ref().unwrap().snapshot()).unwrap();
+        if snap.directories.get(Path::new("g00")).is_some_and(|v| v.iter().any(|e| e.path.ends_with("new.md"))) { break snap; }
+        assert!(start.elapsed() < Duration::from_secs(8));
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    let shared = fresh.directories.iter().filter(|(k,entries)| Arc::ptr_eq(&old.directories[*k],entries)).count();
+    assert_eq!(shared + 1, fresh.directories.len());
+    assert!(old.directories[Path::new("g00")].iter().all(|e|!e.path.ends_with("new.md")));
+    println!("ownership {} {} {} {}",fresh.directories.len(), shared, start.elapsed().as_nanos(), Arc::ptr_eq(&old.images,&fresh.images));
+}

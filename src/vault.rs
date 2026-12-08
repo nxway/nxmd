@@ -303,12 +303,35 @@ impl Vault {
         )
     }
     pub fn verify(&self, doc: &Document) -> Result<()> {
+        self.verify_poll(doc, None)
+    }
+
+    /// Diagnostic path for comparing allocation policies during the periodic poll.
+    pub fn verify_poll(&self, doc: &Document, scratch: Option<&mut [u8]>) -> Result<()> {
         let path = self.resolve(&doc.path)?;
         #[cfg(windows)]
         crate::windows_save::check_pending(&path)?;
-        let bytes =
-            fs::read(path).with_context(|| format!("Cannot read {}", doc.path.display()))?;
-        if bytes != doc.baseline {
+        let same = (|| -> std::io::Result<bool> {
+            let Some(scratch) = scratch else {
+                return Ok(fs::read(path)? == doc.baseline);
+            };
+            assert!(!scratch.is_empty());
+            let mut file = fs::File::open(path)?;
+            let mut offset = 0usize;
+            let mut equal = true;
+            loop {
+                let read = match file.read(scratch) {
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                    result => result?,
+                };
+                if read == 0 { break; }
+                let end = offset.saturating_add(read);
+                equal &= doc.baseline.get(offset..end) == Some(&scratch[..read]);
+                offset = end;
+            }
+            Ok(equal && offset == doc.baseline.len())
+        })().with_context(|| format!("Cannot read {}", doc.path.display()))?;
+        if !same {
             bail!("External change detected in {}", doc.path.display())
         }
         Ok(())

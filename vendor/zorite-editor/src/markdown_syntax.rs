@@ -1549,12 +1549,16 @@ pub(crate) fn alert_kind(body: &str) -> Option<AlertKind> {
 /// whether it's folded (`-`). Body lines of a folded region collapse in the
 /// WYSIWYG view unless the caret is inside (reveal-on-caret).
 pub(crate) fn alert_fold_regions(content: &str) -> Vec<(Range<usize>, bool)> {
+    let lines: Vec<&str> = content.split('\n').collect();
+    alert_fold_regions_in(&lines)
+}
+
+pub(crate) fn alert_fold_regions_in(lines: &[&str]) -> Vec<(Range<usize>, bool)> {
     // `Some(fold)` when the line is an alert marker; fold = its fold char.
     fn marker_fold(line: &str) -> Option<Option<bool>> {
         let p = blockquote_prefix(line)?;
         alert_prefix(&line[p..]).map(|(_, _, fold)| fold)
     }
-    let lines: Vec<&str> = content.split('\n').collect();
     let mut out = Vec::new();
     let mut i = 0;
     while i < lines.len() {
@@ -1767,6 +1771,10 @@ pub(crate) fn line_scale(line: &str) -> f32 {
 /// lines between the fences, joined). Used to render the block as a diagram.
 pub(crate) fn mermaid_blocks(content: &str) -> Vec<(Range<usize>, String)> {
     let lines: Vec<&str> = content.split('\n').collect();
+    mermaid_blocks_in(&lines)
+}
+
+pub(crate) fn mermaid_blocks_in(lines: &[&str]) -> Vec<(Range<usize>, String)> {
     let mut out = Vec::new();
     let mut i = 0;
     while i < lines.len() {
@@ -1843,7 +1851,7 @@ pub(crate) fn math_align_marker(line: &str) -> Option<MathAlign> {
 
 /// A detected `$$…$$` block: its line range (both fences), the LaTeX between them, its
 /// alignment, and the optional `<!-- math:ALIGN -->` marker line directly above it.
-#[derive(Clone)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct MathRegion {
     pub range: Range<usize>,
     pub source: String,
@@ -1853,6 +1861,10 @@ pub(crate) struct MathRegion {
 
 pub(crate) fn math_regions(content: &str) -> Vec<MathRegion> {
     let lines: Vec<&str> = content.split('\n').collect();
+    math_regions_in(&lines)
+}
+
+pub(crate) fn math_regions_in(lines: &[&str]) -> Vec<MathRegion> {
     let mut out = Vec::new();
     let mut in_code = false;
     let mut i = 0;
@@ -2159,7 +2171,7 @@ pub(crate) fn table_style_marker(line: &str) -> Option<TableStyle> {
 /// A detected GFM table region: the half-open range of logical line indices it
 /// spans (header, separator, then body rows) and its per-column alignment, plus
 /// an optional `<!-- table:STYLE -->` marker line directly above it.
-#[derive(Clone)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct TableRegion {
     pub lines: Range<usize>,
     pub aligns: Vec<Align>,
@@ -2181,6 +2193,10 @@ pub(crate) struct TableRegion {
 /// (`| --- | :--: |`), then any further row lines. Returns regions in order.
 pub(crate) fn table_regions(content: &str) -> Vec<TableRegion> {
     let lines: Vec<&str> = content.split('\n').collect();
+    table_regions_in(&lines)
+}
+
+pub(crate) fn table_regions_in(lines: &[&str]) -> Vec<TableRegion> {
     let mut out = Vec::new();
     let mut i = 0;
     while i + 1 < lines.len() {
@@ -2249,6 +2265,10 @@ pub(crate) fn is_table_row(line: &str) -> bool {
 /// Returns line-index ranges in order.
 pub(crate) fn property_regions(content: &str) -> Vec<Range<usize>> {
     let lines: Vec<&str> = content.split('\n').collect();
+    property_regions_in(&lines)
+}
+
+pub(crate) fn property_regions_in(lines: &[&str]) -> Vec<Range<usize>> {
     let mut out = Vec::new();
     let mut in_fence = false;
     let mut i = 0;

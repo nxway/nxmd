@@ -14,3 +14,4 @@ mod windows_save;
 mod note_move;
 
 pub mod portable;
+pub mod worker_profile;

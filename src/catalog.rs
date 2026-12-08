@@ -241,6 +241,8 @@ fn remove(v: &Vault, dir: &Path, state: &mut Snapshot, watcher: &mut Option<Reco
     }
 }
 fn publish(state: &mut Snapshot, out: &Mutex<Arc<Snapshot>>, images_changed: bool) {
+    let measure = std::env::var_os("NXMD_WORKER_PHASES").is_some();
+    let start = measure.then(Instant::now);
     if images_changed {
         let mut index = ImageIndex::new();
         for entries in state.directories.values() {
@@ -259,5 +261,10 @@ fn publish(state: &mut Snapshot, out: &Mutex<Arc<Snapshot>>, images_changed: boo
     }
     state.ready = true;
     state.revision += 1;
+    let clone_started = measure.then(Instant::now);
     *out.lock().unwrap() = Arc::new(state.clone());
+    if let (Some(start), Some(clone_started)) = (start, clone_started) {
+        println!("publication {} {} {} {} {}", state.revision, state.directories.len(),
+            images_changed, start.elapsed().as_nanos(), clone_started.elapsed().as_nanos());
+    }
 }

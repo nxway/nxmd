@@ -67,12 +67,13 @@ impl SnapshotReader {
         path: &Path,
         limit: usize,
     ) -> anyhow::Result<FileSnapshot> {
-        self.snapshot(self.vault.read_catalog_snapshot(path, limit)?)
+        let bytes = nxmd::worker_profile::time(0, || self.vault.read_catalog_snapshot(path, limit))?;
+        self.snapshot(bytes)
     }
 
     fn snapshot(&self, (target, bytes): (PathBuf, Vec<u8>)) -> anyhow::Result<FileSnapshot> {
         let text = String::from_utf8(bytes).context("Note is not UTF-8")?;
-        let fingerprint = nxmd::recovery::fingerprint(text.as_bytes());
+        let fingerprint = nxmd::worker_profile::time(1, || nxmd::recovery::fingerprint(text.as_bytes()));
         Ok(FileSnapshot {
             vault: self.id,
             target,
