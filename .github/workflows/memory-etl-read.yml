@@ -1,0 +1,32 @@
+name: Decode retained shipping heap events
+on:
+  push:
+    branches: [diagnostics/memory-ownership-profiling]
+    paths: ['.github/workflows/memory-etl-read.yml','scripts/memory/etl_reduce.py']
+permissions: {contents: read, actions: read}
+jobs:
+  decode:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48063003596
+          artifact-ids: 16168513564
+          path: capture
+      - shell: pwsh
+        run: |
+          New-Item -Type Directory receipts | Out-Null
+          $etl=(Get-ChildItem capture -Recurse -Filter allocation.etl).FullName
+          (Get-FileHash $etl).Hash > receipts/etl-sha256.txt
+          tracerpt $etl -of XML -o $env:RUNNER_TEMP/nxmd.xml -y -summary receipts/summary.txt
+          if($LASTEXITCODE){throw 'ETW decode failed'}
+          python scripts/memory/etl_reduce.py $env:RUNNER_TEMP/nxmd.xml receipts/provider.json
+          if($LASTEXITCODE){throw 'Provider reducer failed'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: decoded-etw
+          path: receipts
