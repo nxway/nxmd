@@ -39,6 +39,13 @@ $report | ConvertTo-Json | Set-Content (Join-Path $resultDir 'observed.json')
 [NativeSmoke]::Click($mainWindow,400,155)
 EofKey '^{HOME}';Start-Sleep -Seconds 1;EofShot 'before-end'
 EofKey '^{END}';Start-Sleep -Seconds 4;EofShot 'direct-end'
+if($env:NXMD_EOF_KEYBOARD_OBSERVER) {
+    # Two additional captures leave the app untouched until after the shipping watchdog.
+    Start-Sleep -Seconds 6; EofShot 'direct-10s'
+    Start-Sleep -Seconds 7; EofShot 'direct-17s'
+    EofKey '{LEFT}';Start-Sleep -Seconds 2;EofShot 'after-left'
+    EofKey '{RIGHT}';Start-Sleep -Seconds 2;EofShot 'after-right'
+}
 # Send exactly one departure (a different explorer row), a single Back, then a single Forward.
 Open-EditorFixture 1 'Target.md'
 Wait-ImageCondition { (EofPath) -ceq 'Target.md' } 'Target did not open'

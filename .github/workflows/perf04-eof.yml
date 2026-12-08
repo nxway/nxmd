@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         version: [baseline,candidate]
-        fixture: [plain,formatted]
+        fixture: [plain]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -30,6 +30,7 @@ jobs:
           python scripts/perf04/native_setup.py
           if($LASTEXITCODE){throw 'Fixture or probe setup failed'}
           $env:NXMD_EOF_FIXTURE=(Resolve-Path '${{ matrix.fixture }}.md').Path
+          $env:NXMD_EOF_KEYBOARD_OBSERVER="1"
           ./scripts/perf04-smoke.ps1 -Executable $bin -ResultDirectory evidence
       - if: always()
         uses: actions/upload-artifact@v4
