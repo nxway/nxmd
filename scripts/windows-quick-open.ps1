@@ -67,6 +67,7 @@ function Resources([int]$cycle) {
     $process.Refresh()
     [pscustomobject]@{cycle=$cycle; handles=$process.HandleCount;threads=$process.Threads.Count;private=$process.PrivateMemorySize64;working=$process.WorkingSet64}
 }
+if ($SystemImports) {return} # Reuse frame and session observers in the incremental diagnostic.
 $needle='пЛАн.md'
 Keys '^p'
 $null=Await-Frame $true $true

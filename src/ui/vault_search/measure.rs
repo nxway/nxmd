@@ -116,3 +116,6 @@ fn vault_search_cache_matrix(cx: &mut TestAppContext) {
         );
     }
 }
+
+#[path = "../../../scripts/diagnostics/catalog-stress.rs"]
+mod system_diagnostics;

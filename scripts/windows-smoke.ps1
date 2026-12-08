@@ -6,6 +6,7 @@ param(
     [switch]$LocalLinks,
     [switch]$SystemMix,
     [switch]$SystemLifetime,
+    [switch]$SystemImports,
     [ValidateSet("wiki","markdown")][string]$LocalFragment,
     [switch]$ImeProbe,
     [ValidateSet("table","marker")][string]$FindReveal,
@@ -405,6 +406,7 @@ try {
     if ((Get-FileHash $note -Algorithm SHA256).Hash -ne $before) { throw 'Opening a note changed its bytes' }
     $mainWindow=$process.MainWindowHandle
     if ($LocalFragment) { . "$PSScriptRoot/windows-local-fragment.ps1"; return }
+    if ($SystemImports) { . "$PSScriptRoot/diagnostics/windows-imports.ps1"; return }
     if ($SystemLifetime) { . "$PSScriptRoot/diagnostics/windows-lifetime.ps1"; return }
     if ($SystemMix) { . "$PSScriptRoot/diagnostics/windows-mix.ps1"; return }
     if ($LocalLinks) { . "$PSScriptRoot/windows-local-links.ps1"; return }
