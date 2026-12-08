@@ -16,6 +16,7 @@ parser.add_argument("campaign", choices=["oracles", "poll", "edits", "phases", "
 parser.add_argument("--cases", nargs="+", default=["100-plain", "1024-formatted", "4096-formatted"])
 parser.add_argument("--pairs", type=int, default=3)
 parser.add_argument("--rounds", type=int, default=12)
+parser.add_argument("--control-mode", choices=["base","incremental","shared-lines","scratch"], default="base")
 args = parser.parse_args()
 binary = args.binary.resolve()
 args.out.mkdir(parents=True, exist_ok=True)
@@ -109,5 +110,5 @@ elif args.campaign=="workers":
         for name in ["worker_catalog_and_search","worker_find_owner"]:
             run(f"{pair}-{name}",name,env={"NXMD_WORKER_PHASES":"1"})
 else:
-    for name in ["vault_search::tests::","find::tests::","navigation_tests::","navigation_acceptance_tests::"]:
-        run(name.replace(":",""),name,ignored=False)
+    for name in ["vault_search::tests::","find::tests::","navigation_tests::"]:
+        run(name.replace(":",""),name,args.control_mode,ignored=False)

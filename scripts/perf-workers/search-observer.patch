@@ -1,0 +1,102 @@
+diff --git a/src/ui/vault_search.rs b/src/ui/vault_search.rs
+index 1a1c486..7fe83a4 100644
+--- a/src/ui/vault_search.rs
++++ b/src/ui/vault_search.rs
+@@ -285,6 +285,9 @@ impl Workspace {
+                     reader,
+                     catalog,
+                 } = plan;
++                eprintln!("plan rev={} query={:?} has_left={} has_right={}", catalog.revision, query,
++                    catalog.directories.values().any(|rows| rows.iter().any(|r| r.path == Path::new("left/A.md"))),
++                    catalog.directories.values().any(|rows| rows.iter().any(|r| r.path == Path::new("right/A.md"))));
+                 cx.background_executor()
+                     .timer(Duration::from_millis(80))
+                     .await;
+diff --git a/src/ui/vault_search/tests.rs b/src/ui/vault_search/tests.rs
+index 12c8ab7..474b496 100644
+--- a/src/ui/vault_search/tests.rs
++++ b/src/ui/vault_search/tests.rs
+@@ -91,6 +91,11 @@ impl Fixture {
+         self.view
+             .update(cx, |s, _, _| {
+                 let p = s.vault_search.as_ref().unwrap();
++                let snap = s.catalog.as_ref().unwrap().snapshot();
++                eprintln!("check query={q} versions={:?} latest={} left_exists={} left_listed={} left_bytes_equal={} files={} matches={} skipped={} paths={:?}",p.versions,snap.revision,self.root.join("left/A.md").exists(),
++                    snap.directories.values().any(|rows| rows.iter().any(|r| r.path == Path::new("left/A.md"))),
++                    std::fs::read(self.root.join("left/A.md")).is_ok_and(|bytes| bytes==LEFT.as_bytes()),
++                    p.counts.files,p.counts.matches,p.counts.skipped,p.hits.iter().map(|h|h.path.as_path()).collect::<Vec<_>>());
+                 assert_eq!(p.counts.matches, matches, "{q}");
+                 assert_eq!(p.counts.skipped, 2);
+                 assert_eq!(p.hits.len(), matches.min(ROW_LIMIT));
+@@ -164,6 +169,19 @@ fn vault_search_catalog_matching_caps_and_projected_navigation(cx: &mut TestAppC
+ fn vault_search_rejects_stale_disk_and_superseded_publications(cx: &mut TestAppContext) {
+     let f = Fixture::new(cx);
+     for operation in ["replace", "rename", "delete"] {
++        eprintln!("operation {operation}");
++        if operation == "delete" && std::env::var_os("NXMD_OBSERVE_RECREATE").is_some() {
++            let time = Instant::now();
++            loop {
++                let snapshot = f.view.update(cx, |s,_,_| s.catalog.as_ref().unwrap().snapshot()).unwrap();
++                if snapshot.directories.values().all(|rows| rows.iter().all(|r| r.path!=Path::new("left/A.md"))) {
++                    eprintln!("controlled prior removal published revision={} waited_ms={}",snapshot.revision,time.elapsed().as_millis());
++                    break;
++                }
++                assert!(time.elapsed()<Duration::from_secs(8));
++                std::thread::sleep(Duration::from_millis(5));
++            }
++        }
+         fs::write(f.root.join("left/A.md"), LEFT).unwrap();
+         f.check(cx, "strasse", 3);
+         match operation {
+@@ -176,6 +194,8 @@ fn vault_search_rejects_stale_disk_and_superseded_publications(cx: &mut TestAppC
+         f.draw(cx);
+         f.view
+             .update(cx, |s, _, _| {
++                let p = s.vault_search.as_ref().unwrap();
++                eprintln!("activated operation={operation} tabs={} versions={:?} running={} current_message={:?} matches={}",s.tabs.len(),p.versions,p.running,p.message,p.counts.matches);
+                 assert!(s.tabs.is_empty());
+                 assert!(
+                     s.vault_search
+@@ -456,3 +476,42 @@ fn vault_search_reveal_retires_if_the_user_moves_before_paint(cx: &mut TestAppCo
+ 
+ mod activation;
+ mod focus;
++
++#[gpui::test]
++#[ignore = "separately observe the asynchronous catalog through disappearance and restoration"]
++fn worker_catalog_restoration(cx: &mut TestAppContext) {
++    let f = Fixture::new(cx);
++    let at = |cx: &mut TestAppContext| f.view.update(cx, |s,_,_| {
++        let c = s.catalog.as_ref().unwrap().snapshot();
++        (c.revision, c.directories.values().any(|rows| rows.iter().any(|r| r.path == Path::new("left/A.md"))))
++    }).unwrap();
++    let wait = |want:bool, cx: &mut TestAppContext| {
++        let t = Instant::now();
++        loop {
++            let state = at(cx);
++            if state.1 == want {return (state.0,t.elapsed());}
++            assert!(t.elapsed()<Duration::from_secs(8));
++            std::thread::sleep(Duration::from_millis(5));
++        }
++    };
++    f.check(cx, "strasse", 3);
++    std::fs::rename(f.root.join("left/A.md"),f.root.join("left/tmp")).unwrap();
++    let (absent, lost_after) = wait(false,cx);
++    f.check(cx, "strasse", 1);
++    std::fs::write(f.root.join("left/A.md"),LEFT).unwrap();
++    let immediate = at(cx);
++    let (restored, restored_after) = wait(true,cx);
++    assert!(restored>absent);
++    // Let the normal tick observe the new catalog, without re-entering the query.
++    f.view.update(cx, |s,_,cx| s.tick(cx)).unwrap();
++    f.settle(cx);
++    f.view.update(cx, |s,_,_| {
++        let p=s.vault_search.as_ref().unwrap();
++        assert_eq!(p.counts.matches, 3);
++        assert_eq!(p.hits.len(),3);
++        assert_eq!(p.counts.skipped,2);
++        assert_eq!(p.versions.unwrap().1,restored);
++        eprintln!("unchanged query republished three matches at catalog revision {restored}");
++    }).unwrap();
++    println!("restoration absent_rev={absent} lost_after_ms={} immediate={immediate:?} restored_rev={restored} restored_after_ms={}",lost_after.as_millis(),restored_after.as_millis());
++}

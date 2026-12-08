@@ -1,0 +1,3531 @@
+{
+  "attempts": {
+    "controlled/0-convergence.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "controlled/0-delayed-prior-rename.log": {
+      "failed": 1,
+      "ignored": 0,
+      "passed": 0,
+      "result": "FAILED"
+    },
+    "controlled/0-ordinary.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "controlled/1-convergence.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "controlled/1-delayed-prior-rename.log": {
+      "failed": 1,
+      "ignored": 0,
+      "passed": 0,
+      "result": "FAILED"
+    },
+    "controlled/1-ordinary.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "controlled/2-convergence.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "controlled/2-delayed-prior-rename.log": {
+      "failed": 1,
+      "ignored": 0,
+      "passed": 0,
+      "result": "FAILED"
+    },
+    "controlled/2-ordinary.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "controls-incremental/findtests.log": {
+      "failed": 0,
+      "ignored": 1,
+      "passed": 11,
+      "result": "ok"
+    },
+    "controls-incremental/navigation_tests.log": {
+      "failed": 0,
+      "ignored": 3,
+      "passed": 31,
+      "result": "ok"
+    },
+    "controls-incremental/vault_searchtests.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 15,
+      "result": "ok"
+    },
+    "controls-repeat/findtests.log": {
+      "failed": 0,
+      "ignored": 1,
+      "passed": 11,
+      "result": "ok"
+    },
+    "controls-repeat/navigation_tests.log": {
+      "failed": 0,
+      "ignored": 3,
+      "passed": 31,
+      "result": "ok"
+    },
+    "controls-repeat/vault_searchtests.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 15,
+      "result": "ok"
+    },
+    "controls-shared-lines/findtests.log": {
+      "failed": 0,
+      "ignored": 1,
+      "passed": 11,
+      "result": "ok"
+    },
+    "controls-shared-lines/navigation_tests.log": {
+      "failed": 0,
+      "ignored": 3,
+      "passed": 31,
+      "result": "ok"
+    },
+    "controls-shared-lines/vault_searchtests.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 15,
+      "result": "ok"
+    },
+    "controls/vault_searchtests.log": {
+      "failed": 1,
+      "ignored": 0,
+      "passed": 14,
+      "result": "FAILED"
+    },
+    "edits-followup/100-plain-0-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/100-plain-0-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/100-plain-0-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/100-plain-1-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/100-plain-1-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/100-plain-1-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/100-plain-2-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/100-plain-2-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/100-plain-2-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-0-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-0-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-0-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-1-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-1-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-1-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-2-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-2-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/1024-formatted-2-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-0-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-0-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-0-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-1-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-1-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-1-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-2-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-2-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits-followup/4096-formatted-2-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-0-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-0-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-0-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-1-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-1-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-1-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-2-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-2-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/100-plain-2-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-0-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-0-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-0-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-1-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-1-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-1-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-2-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-2-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/1024-formatted-2-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-0-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-0-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-0-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-1-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-1-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-1-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-2-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-2-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "edits/4096-formatted-2-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "final-observer/0.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "final-observer/1.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "final-observer/2.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/0-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/0-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/1-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/1-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/10-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/10-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/11-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/11-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/2-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/2-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/3-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/3-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/4-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/4-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/5-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/5-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/6-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/6-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/7-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/7-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/8-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/8-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/9-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/9-observer.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/convergence-0.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/convergence-1.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "observer/convergence-2.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/107-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/107-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/107-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/11-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/11-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/11-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/3434616-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/3434616-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/3434616-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/7021-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/7021-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "oracles/7021-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "phases/100-plain-0-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "phases/100-plain-0-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "phases/100-plain-0-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "phases/4096-formatted-0-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "phases/4096-formatted-0-incremental.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "phases/4096-formatted-0-shared-lines.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/0-100-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/0-100-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/0-4-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/0-4-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/1-100-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/1-100-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/1-4-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/1-4-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/2-100-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/2-100-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/2-4-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll-followup/2-4-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/0-100-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/0-100-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/0-4-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/0-4-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/1-100-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/1-100-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/1-4-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/1-4-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/2-100-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/2-100-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/2-4-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "poll/2-4-scratch.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/0-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/0-experiment-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/1-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/1-experiment-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/2-accepted.log": {
+      "failed": 1,
+      "ignored": 0,
+      "passed": 0,
+      "result": "FAILED"
+    },
+    "search-replay/2-experiment-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/3-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/3-experiment-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/4-accepted.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "search-replay/4-experiment-base.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "workers/0-worker_catalog_and_search.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "workers/0-worker_find_owner.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "workers/1-worker_catalog_and_search.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "workers/1-worker_find_owner.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "workers/2-worker_catalog_and_search.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    },
+    "workers/2-worker_find_owner.log": {
+      "failed": 0,
+      "ignored": 0,
+      "passed": 1,
+      "result": "ok"
+    }
+  },
+  "controls": {},
+  "edits": {
+    "100-plain-0-base": {
+      "edit_cpu_ms": {
+        "max": 99.8925,
+        "min": 8.007234,
+        "n": 10,
+        "p50": 10.3231975,
+        "p95": 99.8925
+      },
+      "edit_wall_ms": {
+        "max": 301.209329,
+        "min": 20.039945,
+        "n": 10,
+        "p50": 56.4286895,
+        "p95": 301.209329
+      },
+      "frame_cpu_ms": {
+        "max": 108.170426,
+        "min": 14.495625,
+        "n": 10,
+        "p50": 19.840949000000002,
+        "p95": 108.170426
+      },
+      "frame_wall_ms": {
+        "max": 349.513071,
+        "min": 38.83579,
+        "n": 10,
+        "p50": 101.87701,
+        "p95": 349.513071
+      }
+    },
+    "100-plain-0-incremental": {
+      "edit_cpu_ms": {
+        "max": 13.466369,
+        "min": 7.687971,
+        "n": 10,
+        "p50": 10.451212,
+        "p95": 13.466369
+      },
+      "edit_wall_ms": {
+        "max": 59.45754,
+        "min": 16.408697,
+        "n": 10,
+        "p50": 27.8937895,
+        "p95": 59.45754
+      },
+      "frame_cpu_ms": {
+        "max": 24.368419,
+        "min": 16.737251,
+        "n": 10,
+        "p50": 19.3390345,
+        "p95": 24.368419
+      },
+      "frame_wall_ms": {
+        "max": 104.573461,
+        "min": 52.494485,
+        "n": 10,
+        "p50": 83.907059,
+        "p95": 104.573461
+      }
+    },
+    "100-plain-0-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 11.564294,
+        "min": 7.163412,
+        "n": 10,
+        "p50": 9.8758235,
+        "p95": 11.564294
+      },
+      "edit_wall_ms": {
+        "max": 69.819901,
+        "min": 21.6388,
+        "n": 10,
+        "p50": 36.983489500000005,
+        "p95": 69.819901
+      },
+      "frame_cpu_ms": {
+        "max": 23.034249,
+        "min": 12.377642,
+        "n": 10,
+        "p50": 19.5492595,
+        "p95": 23.034249
+      },
+      "frame_wall_ms": {
+        "max": 99.90457,
+        "min": 47.676519,
+        "n": 10,
+        "p50": 90.244335,
+        "p95": 99.90457
+      }
+    },
+    "100-plain-1-base": {
+      "edit_cpu_ms": {
+        "max": 10.452594,
+        "min": 7.454364,
+        "n": 10,
+        "p50": 8.395095000000001,
+        "p95": 10.452594
+      },
+      "edit_wall_ms": {
+        "max": 53.511116,
+        "min": 13.334695,
+        "n": 10,
+        "p50": 24.1222645,
+        "p95": 53.511116
+      },
+      "frame_cpu_ms": {
+        "max": 19.239767,
+        "min": 12.938975,
+        "n": 10,
+        "p50": 15.824522,
+        "p95": 19.239767
+      },
+      "frame_wall_ms": {
+        "max": 93.390368,
+        "min": 27.048268,
+        "n": 10,
+        "p50": 49.722877499999996,
+        "p95": 93.390368
+      }
+    },
+    "100-plain-1-incremental": {
+      "edit_cpu_ms": {
+        "max": 54.57967,
+        "min": 7.662153,
+        "n": 10,
+        "p50": 9.2919165,
+        "p95": 54.57967
+      },
+      "edit_wall_ms": {
+        "max": 289.280447,
+        "min": 24.307092,
+        "n": 10,
+        "p50": 45.868528,
+        "p95": 289.280447
+      },
+      "frame_cpu_ms": {
+        "max": 68.818995,
+        "min": 15.186551,
+        "n": 10,
+        "p50": 19.6547275,
+        "p95": 68.818995
+      },
+      "frame_wall_ms": {
+        "max": 367.822527,
+        "min": 43.837069,
+        "n": 10,
+        "p50": 93.1032225,
+        "p95": 367.822527
+      }
+    },
+    "100-plain-1-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 12.234728,
+        "min": 8.700172,
+        "n": 10,
+        "p50": 10.019696,
+        "p95": 12.234728
+      },
+      "edit_wall_ms": {
+        "max": 70.936708,
+        "min": 27.340768,
+        "n": 10,
+        "p50": 36.053618,
+        "p95": 70.936708
+      },
+      "frame_cpu_ms": {
+        "max": 51.856848,
+        "min": 15.715133,
+        "n": 10,
+        "p50": 19.898539,
+        "p95": 51.856848
+      },
+      "frame_wall_ms": {
+        "max": 293.460982,
+        "min": 83.873001,
+        "n": 10,
+        "p50": 97.01643899999999,
+        "p95": 293.460982
+      }
+    },
+    "100-plain-2-base": {
+      "edit_cpu_ms": {
+        "max": 12.526251,
+        "min": 7.503237,
+        "n": 10,
+        "p50": 11.271645,
+        "p95": 12.526251
+      },
+      "edit_wall_ms": {
+        "max": 63.575005,
+        "min": 16.167026,
+        "n": 10,
+        "p50": 24.7294215,
+        "p95": 63.575005
+      },
+      "frame_cpu_ms": {
+        "max": 24.528596,
+        "min": 16.411728,
+        "n": 10,
+        "p50": 20.148124,
+        "p95": 24.528596
+      },
+      "frame_wall_ms": {
+        "max": 91.148747,
+        "min": 33.073051,
+        "n": 10,
+        "p50": 72.4202775,
+        "p95": 91.148747
+      }
+    },
+    "100-plain-2-incremental": {
+      "edit_cpu_ms": {
+        "max": 11.60854,
+        "min": 8.470132,
+        "n": 10,
+        "p50": 10.6055055,
+        "p95": 11.60854
+      },
+      "edit_wall_ms": {
+        "max": 45.853747,
+        "min": 8.908868,
+        "n": 10,
+        "p50": 11.157274000000001,
+        "p95": 45.853747
+      },
+      "frame_cpu_ms": {
+        "max": 22.775545,
+        "min": 17.658108,
+        "n": 10,
+        "p50": 19.519426,
+        "p95": 22.775545
+      },
+      "frame_wall_ms": {
+        "max": 54.350509,
+        "min": 17.970331,
+        "n": 10,
+        "p50": 22.620528,
+        "p95": 54.350509
+      }
+    },
+    "100-plain-2-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 44.432469,
+        "min": 6.880371,
+        "n": 10,
+        "p50": 7.895849,
+        "p95": 44.432469
+      },
+      "edit_wall_ms": {
+        "max": 180.365416,
+        "min": 13.611913,
+        "n": 10,
+        "p50": 16.499375,
+        "p95": 180.365416
+      },
+      "frame_cpu_ms": {
+        "max": 56.558266,
+        "min": 13.160435,
+        "n": 10,
+        "p50": 15.818188499999998,
+        "p95": 56.558266
+      },
+      "frame_wall_ms": {
+        "max": 208.482698,
+        "min": 27.794327,
+        "n": 10,
+        "p50": 61.7172875,
+        "p95": 208.482698
+      }
+    },
+    "1024-formatted-0-base": {
+      "edit_cpu_ms": {
+        "max": 62.237542,
+        "min": 40.701209,
+        "n": 10,
+        "p50": 47.594474500000004,
+        "p95": 62.237542
+      },
+      "edit_wall_ms": {
+        "max": 273.197976,
+        "min": 117.90729,
+        "n": 10,
+        "p50": 184.83247,
+        "p95": 273.197976
+      },
+      "frame_cpu_ms": {
+        "max": 101.181958,
+        "min": 61.584396,
+        "n": 10,
+        "p50": 79.5358745,
+        "p95": 101.181958
+      },
+      "frame_wall_ms": {
+        "max": 471.623512,
+        "min": 156.823287,
+        "n": 10,
+        "p50": 333.74760849999996,
+        "p95": 471.623512
+      }
+    },
+    "1024-formatted-0-incremental": {
+      "edit_cpu_ms": {
+        "max": 88.516231,
+        "min": 43.233307,
+        "n": 10,
+        "p50": 52.4689725,
+        "p95": 88.516231
+      },
+      "edit_wall_ms": {
+        "max": 383.751146,
+        "min": 164.972093,
+        "n": 10,
+        "p50": 190.21514000000002,
+        "p95": 383.751146
+      },
+      "frame_cpu_ms": {
+        "max": 120.643064,
+        "min": 75.15491,
+        "n": 10,
+        "p50": 92.471893,
+        "p95": 120.643064
+      },
+      "frame_wall_ms": {
+        "max": 479.207982,
+        "min": 270.012381,
+        "n": 10,
+        "p50": 360.59972949999997,
+        "p95": 479.207982
+      }
+    },
+    "1024-formatted-0-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 143.798143,
+        "min": 36.439224,
+        "n": 10,
+        "p50": 44.247087,
+        "p95": 143.798143
+      },
+      "edit_wall_ms": {
+        "max": 209.716365,
+        "min": 36.5316,
+        "n": 10,
+        "p50": 90.1862815,
+        "p95": 209.716365
+      },
+      "frame_cpu_ms": {
+        "max": 175.424213,
+        "min": 55.260169,
+        "n": 10,
+        "p50": 81.59398,
+        "p95": 175.424213
+      },
+      "frame_wall_ms": {
+        "max": 251.009246,
+        "min": 86.657336,
+        "n": 10,
+        "p50": 143.0158695,
+        "p95": 251.009246
+      }
+    },
+    "1024-formatted-1-base": {
+      "edit_cpu_ms": {
+        "max": 63.44766,
+        "min": 42.626808,
+        "n": 10,
+        "p50": 53.499219999999994,
+        "p95": 63.44766
+      },
+      "edit_wall_ms": {
+        "max": 287.892479,
+        "min": 195.654739,
+        "n": 10,
+        "p50": 235.23919,
+        "p95": 287.892479
+      },
+      "frame_cpu_ms": {
+        "max": 120.281213,
+        "min": 63.889295,
+        "n": 10,
+        "p50": 87.2323785,
+        "p95": 120.281213
+      },
+      "frame_wall_ms": {
+        "max": 579.68524,
+        "min": 288.897259,
+        "n": 10,
+        "p50": 408.63665100000003,
+        "p95": 579.68524
+      }
+    },
+    "1024-formatted-1-incremental": {
+      "edit_cpu_ms": {
+        "max": 62.078449,
+        "min": 40.777464,
+        "n": 10,
+        "p50": 53.992576,
+        "p95": 62.078449
+      },
+      "edit_wall_ms": {
+        "max": 314.585702,
+        "min": 89.524477,
+        "n": 10,
+        "p50": 161.039235,
+        "p95": 314.585702
+      },
+      "frame_cpu_ms": {
+        "max": 111.502735,
+        "min": 68.59422,
+        "n": 10,
+        "p50": 85.33311900000001,
+        "p95": 111.502735
+      },
+      "frame_wall_ms": {
+        "max": 614.445312,
+        "min": 108.845807,
+        "n": 10,
+        "p50": 279.8539305,
+        "p95": 614.445312
+      }
+    },
+    "1024-formatted-1-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 97.25747,
+        "min": 45.196482,
+        "n": 10,
+        "p50": 52.220271,
+        "p95": 97.25747
+      },
+      "edit_wall_ms": {
+        "max": 346.45169,
+        "min": 122.534211,
+        "n": 10,
+        "p50": 179.79896150000002,
+        "p95": 346.45169
+      },
+      "frame_cpu_ms": {
+        "max": 124.040723,
+        "min": 69.716786,
+        "n": 10,
+        "p50": 86.9466015,
+        "p95": 124.040723
+      },
+      "frame_wall_ms": {
+        "max": 401.436602,
+        "min": 211.77472,
+        "n": 10,
+        "p50": 301.814707,
+        "p95": 401.436602
+      }
+    },
+    "1024-formatted-2-base": {
+      "edit_cpu_ms": {
+        "max": 64.627365,
+        "min": 37.810459,
+        "n": 10,
+        "p50": 53.4721075,
+        "p95": 64.627365
+      },
+      "edit_wall_ms": {
+        "max": 302.912726,
+        "min": 105.866251,
+        "n": 10,
+        "p50": 244.24375750000002,
+        "p95": 302.912726
+      },
+      "frame_cpu_ms": {
+        "max": 110.443666,
+        "min": 69.906852,
+        "n": 10,
+        "p50": 84.1268855,
+        "p95": 110.443666
+      },
+      "frame_wall_ms": {
+        "max": 574.907629,
+        "min": 219.68003,
+        "n": 10,
+        "p50": 357.43850499999996,
+        "p95": 574.907629
+      }
+    },
+    "1024-formatted-2-incremental": {
+      "edit_cpu_ms": {
+        "max": 66.093659,
+        "min": 42.082129,
+        "n": 10,
+        "p50": 56.6305585,
+        "p95": 66.093659
+      },
+      "edit_wall_ms": {
+        "max": 197.042943,
+        "min": 56.49307,
+        "n": 10,
+        "p50": 160.168399,
+        "p95": 197.042943
+      },
+      "frame_cpu_ms": {
+        "max": 114.611668,
+        "min": 77.321114,
+        "n": 10,
+        "p50": 83.47124199999999,
+        "p95": 114.611668
+      },
+      "frame_wall_ms": {
+        "max": 360.76098,
+        "min": 119.339504,
+        "n": 10,
+        "p50": 236.691285,
+        "p95": 360.76098
+      }
+    },
+    "1024-formatted-2-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 53.718469,
+        "min": 34.586072,
+        "n": 10,
+        "p50": 38.226261,
+        "p95": 53.718469
+      },
+      "edit_wall_ms": {
+        "max": 304.83138,
+        "min": 107.457394,
+        "n": 10,
+        "p50": 184.9780595,
+        "p95": 304.83138
+      },
+      "frame_cpu_ms": {
+        "max": 85.683502,
+        "min": 52.41918,
+        "n": 10,
+        "p50": 69.4763905,
+        "p95": 85.683502
+      },
+      "frame_wall_ms": {
+        "max": 432.330377,
+        "min": 171.447251,
+        "n": 10,
+        "p50": 302.718962,
+        "p95": 432.330377
+      }
+    },
+    "4096-formatted-0-base": {
+      "edit_cpu_ms": {
+        "max": 445.136462,
+        "min": 159.578395,
+        "n": 10,
+        "p50": 178.264879,
+        "p95": 445.136462
+      },
+      "edit_wall_ms": {
+        "max": 1152.219118,
+        "min": 300.095542,
+        "n": 10,
+        "p50": 643.014495,
+        "p95": 1152.219118
+      },
+      "frame_cpu_ms": {
+        "max": 582.636484,
+        "min": 256.030282,
+        "n": 10,
+        "p50": 310.505896,
+        "p95": 582.636484
+      },
+      "frame_wall_ms": {
+        "max": 1391.212912,
+        "min": 517.840387,
+        "n": 10,
+        "p50": 1111.0971840000002,
+        "p95": 1391.212912
+      }
+    },
+    "4096-formatted-0-incremental": {
+      "edit_cpu_ms": {
+        "max": 241.437179,
+        "min": 140.884718,
+        "n": 10,
+        "p50": 178.339378,
+        "p95": 241.437179
+      },
+      "edit_wall_ms": {
+        "max": 1100.738082,
+        "min": 241.089631,
+        "n": 10,
+        "p50": 615.685794,
+        "p95": 1100.738082
+      },
+      "frame_cpu_ms": {
+        "max": 396.784462,
+        "min": 212.126969,
+        "n": 10,
+        "p50": 323.58005,
+        "p95": 396.784462
+      },
+      "frame_wall_ms": {
+        "max": 1506.670142,
+        "min": 444.757197,
+        "n": 10,
+        "p50": 1035.1534040000001,
+        "p95": 1506.670142
+      }
+    },
+    "4096-formatted-0-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 249.556199,
+        "min": 153.058714,
+        "n": 10,
+        "p50": 175.819,
+        "p95": 249.556199
+      },
+      "edit_wall_ms": {
+        "max": 789.454642,
+        "min": 291.662124,
+        "n": 10,
+        "p50": 502.3822285,
+        "p95": 789.454642
+      },
+      "frame_cpu_ms": {
+        "max": 442.108626,
+        "min": 236.137221,
+        "n": 10,
+        "p50": 346.9880895,
+        "p95": 442.108626
+      },
+      "frame_wall_ms": {
+        "max": 1402.842636,
+        "min": 407.601458,
+        "n": 10,
+        "p50": 1042.878898,
+        "p95": 1402.842636
+      }
+    },
+    "4096-formatted-1-base": {
+      "edit_cpu_ms": {
+        "max": 460.246721,
+        "min": 182.317135,
+        "n": 10,
+        "p50": 224.8280765,
+        "p95": 460.246721
+      },
+      "edit_wall_ms": {
+        "max": 1884.112951,
+        "min": 419.532589,
+        "n": 10,
+        "p50": 731.7335,
+        "p95": 1884.112951
+      },
+      "frame_cpu_ms": {
+        "max": 772.806899,
+        "min": 255.93722,
+        "n": 10,
+        "p50": 406.19458099999997,
+        "p95": 772.806899
+      },
+      "frame_wall_ms": {
+        "max": 2885.136111,
+        "min": 810.821817,
+        "n": 10,
+        "p50": 1273.925661,
+        "p95": 2885.136111
+      }
+    },
+    "4096-formatted-1-incremental": {
+      "edit_cpu_ms": {
+        "max": 252.936312,
+        "min": 146.386183,
+        "n": 10,
+        "p50": 189.3529035,
+        "p95": 252.936312
+      },
+      "edit_wall_ms": {
+        "max": 751.87635,
+        "min": 318.477086,
+        "n": 10,
+        "p50": 563.3273775,
+        "p95": 751.87635
+      },
+      "frame_cpu_ms": {
+        "max": 353.004357,
+        "min": 218.912831,
+        "n": 10,
+        "p50": 310.8770555,
+        "p95": 353.004357
+      },
+      "frame_wall_ms": {
+        "max": 1091.56276,
+        "min": 461.568,
+        "n": 10,
+        "p50": 973.2019925,
+        "p95": 1091.56276
+      }
+    },
+    "4096-formatted-1-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 224.49954,
+        "min": 157.862173,
+        "n": 10,
+        "p50": 189.32034149999998,
+        "p95": 224.49954
+      },
+      "edit_wall_ms": {
+        "max": 590.071349,
+        "min": 225.529893,
+        "n": 10,
+        "p50": 447.087813,
+        "p95": 590.071349
+      },
+      "frame_cpu_ms": {
+        "max": 374.776456,
+        "min": 252.874445,
+        "n": 10,
+        "p50": 320.97431500000005,
+        "p95": 374.776456
+      },
+      "frame_wall_ms": {
+        "max": 1011.759943,
+        "min": 400.854574,
+        "n": 10,
+        "p50": 796.7275305000001,
+        "p95": 1011.759943
+      }
+    },
+    "4096-formatted-2-base": {
+      "edit_cpu_ms": {
+        "max": 243.516355,
+        "min": 140.686,
+        "n": 10,
+        "p50": 172.3212035,
+        "p95": 243.516355
+      },
+      "edit_wall_ms": {
+        "max": 1005.032218,
+        "min": 444.031356,
+        "n": 10,
+        "p50": 611.3374335,
+        "p95": 1005.032218
+      },
+      "frame_cpu_ms": {
+        "max": 390.398301,
+        "min": 232.069506,
+        "n": 10,
+        "p50": 279.47724600000004,
+        "p95": 390.398301
+      },
+      "frame_wall_ms": {
+        "max": 1667.448223,
+        "min": 743.010114,
+        "n": 10,
+        "p50": 1050.360666,
+        "p95": 1667.448223
+      }
+    },
+    "4096-formatted-2-incremental": {
+      "edit_cpu_ms": {
+        "max": 274.320353,
+        "min": 166.972348,
+        "n": 10,
+        "p50": 209.69649099999998,
+        "p95": 274.320353
+      },
+      "edit_wall_ms": {
+        "max": 1358.717721,
+        "min": 604.600328,
+        "n": 10,
+        "p50": 872.7152805000001,
+        "p95": 1358.717721
+      },
+      "frame_cpu_ms": {
+        "max": 438.183911,
+        "min": 244.1227,
+        "n": 10,
+        "p50": 354.18895050000003,
+        "p95": 438.183911
+      },
+      "frame_wall_ms": {
+        "max": 1962.79177,
+        "min": 840.779083,
+        "n": 10,
+        "p50": 1554.2509519999999,
+        "p95": 1962.79177
+      }
+    },
+    "4096-formatted-2-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 252.76158,
+        "min": 154.706046,
+        "n": 10,
+        "p50": 182.172389,
+        "p95": 252.76158
+      },
+      "edit_wall_ms": {
+        "max": 1052.784177,
+        "min": 475.144998,
+        "n": 10,
+        "p50": 735.4552595,
+        "p95": 1052.784177
+      },
+      "frame_cpu_ms": {
+        "max": 428.701935,
+        "min": 223.171644,
+        "n": 10,
+        "p50": 335.4215585,
+        "p95": 428.701935
+      },
+      "frame_wall_ms": {
+        "max": 1899.465496,
+        "min": 682.472728,
+        "n": 10,
+        "p50": 1173.1179885,
+        "p95": 1899.465496
+      }
+    }
+  },
+  "edits-followup": {
+    "100-plain-0-base": {
+      "edit_cpu_ms": {
+        "max": 7.853556,
+        "min": 6.201715,
+        "n": 10,
+        "p50": 6.560287499999999,
+        "p95": 7.853556
+      },
+      "edit_wall_ms": {
+        "max": 7.854724,
+        "min": 6.202781,
+        "n": 10,
+        "p50": 6.56129,
+        "p95": 7.854724
+      },
+      "frame_cpu_ms": {
+        "max": 15.100643,
+        "min": 11.090641,
+        "n": 10,
+        "p50": 13.1065885,
+        "p95": 15.100643
+      },
+      "frame_wall_ms": {
+        "max": 15.101473,
+        "min": 11.09169,
+        "n": 10,
+        "p50": 13.108188,
+        "p95": 15.101473
+      }
+    },
+    "100-plain-0-incremental": {
+      "edit_cpu_ms": {
+        "max": 7.702102,
+        "min": 6.310416,
+        "n": 10,
+        "p50": 6.857648,
+        "p95": 7.702102
+      },
+      "edit_wall_ms": {
+        "max": 7.74218,
+        "min": 6.311986,
+        "n": 10,
+        "p50": 6.921422,
+        "p95": 7.74218
+      },
+      "frame_cpu_ms": {
+        "max": 14.557477,
+        "min": 11.407201,
+        "n": 10,
+        "p50": 13.0561435,
+        "p95": 14.557477
+      },
+      "frame_wall_ms": {
+        "max": 14.652677,
+        "min": 11.40855,
+        "n": 10,
+        "p50": 13.07571,
+        "p95": 14.652677
+      }
+    },
+    "100-plain-0-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 7.185445,
+        "min": 6.00321,
+        "n": 10,
+        "p50": 6.405822499999999,
+        "p95": 7.185445
+      },
+      "edit_wall_ms": {
+        "max": 7.186742,
+        "min": 6.016029,
+        "n": 10,
+        "p50": 6.4069345,
+        "p95": 7.186742
+      },
+      "frame_cpu_ms": {
+        "max": 13.952188,
+        "min": 10.489699,
+        "n": 10,
+        "p50": 12.85145,
+        "p95": 13.952188
+      },
+      "frame_wall_ms": {
+        "max": 13.953088,
+        "min": 10.490779,
+        "n": 10,
+        "p50": 12.852531,
+        "p95": 13.953088
+      }
+    },
+    "100-plain-1-base": {
+      "edit_cpu_ms": {
+        "max": 45.426854,
+        "min": 8.44253,
+        "n": 10,
+        "p50": 19.507223500000002,
+        "p95": 45.426854
+      },
+      "edit_wall_ms": {
+        "max": 45.429138,
+        "min": 8.443975,
+        "n": 10,
+        "p50": 19.862984500000003,
+        "p95": 45.429138
+      },
+      "frame_cpu_ms": {
+        "max": 128.434827,
+        "min": 15.3079,
+        "n": 10,
+        "p50": 44.6330335,
+        "p95": 128.434827
+      },
+      "frame_wall_ms": {
+        "max": 129.905256,
+        "min": 15.328913,
+        "n": 10,
+        "p50": 44.812452500000006,
+        "p95": 129.905256
+      }
+    },
+    "100-plain-1-incremental": {
+      "edit_cpu_ms": {
+        "max": 9.080056,
+        "min": 6.196697,
+        "n": 10,
+        "p50": 6.4522770000000005,
+        "p95": 9.080056
+      },
+      "edit_wall_ms": {
+        "max": 9.080992,
+        "min": 6.197617,
+        "n": 10,
+        "p50": 6.453533500000001,
+        "p95": 9.080992
+      },
+      "frame_cpu_ms": {
+        "max": 15.959277,
+        "min": 11.044673,
+        "n": 10,
+        "p50": 12.397224999999999,
+        "p95": 15.959277
+      },
+      "frame_wall_ms": {
+        "max": 15.960343,
+        "min": 11.046077,
+        "n": 10,
+        "p50": 12.398758,
+        "p95": 15.960343
+      }
+    },
+    "100-plain-1-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 7.520852,
+        "min": 6.234694,
+        "n": 10,
+        "p50": 7.014060499999999,
+        "p95": 7.520852
+      },
+      "edit_wall_ms": {
+        "max": 7.780667,
+        "min": 6.236383,
+        "n": 10,
+        "p50": 7.019311,
+        "p95": 7.780667
+      },
+      "frame_cpu_ms": {
+        "max": 15.230435,
+        "min": 10.835913,
+        "n": 10,
+        "p50": 13.5525955,
+        "p95": 15.230435
+      },
+      "frame_wall_ms": {
+        "max": 15.231659,
+        "min": 10.837009,
+        "n": 10,
+        "p50": 13.5536535,
+        "p95": 15.231659
+      }
+    },
+    "100-plain-2-base": {
+      "edit_cpu_ms": {
+        "max": 7.933566,
+        "min": 6.478044,
+        "n": 10,
+        "p50": 6.9258895,
+        "p95": 7.933566
+      },
+      "edit_wall_ms": {
+        "max": 7.943347,
+        "min": 6.47888,
+        "n": 10,
+        "p50": 6.9271605,
+        "p95": 7.943347
+      },
+      "frame_cpu_ms": {
+        "max": 15.167673,
+        "min": 11.053105,
+        "n": 10,
+        "p50": 12.896942,
+        "p95": 15.167673
+      },
+      "frame_wall_ms": {
+        "max": 15.17778,
+        "min": 11.054127,
+        "n": 10,
+        "p50": 12.901408499999999,
+        "p95": 15.17778
+      }
+    },
+    "100-plain-2-incremental": {
+      "edit_cpu_ms": {
+        "max": 9.864742,
+        "min": 6.571364,
+        "n": 10,
+        "p50": 7.4990155000000005,
+        "p95": 9.864742
+      },
+      "edit_wall_ms": {
+        "max": 10.372144,
+        "min": 6.572649,
+        "n": 10,
+        "p50": 7.6640765,
+        "p95": 10.372144
+      },
+      "frame_cpu_ms": {
+        "max": 19.488675,
+        "min": 11.973071,
+        "n": 10,
+        "p50": 15.084414,
+        "p95": 19.488675
+      },
+      "frame_wall_ms": {
+        "max": 19.972652,
+        "min": 11.974554,
+        "n": 10,
+        "p50": 15.3387525,
+        "p95": 19.972652
+      }
+    },
+    "100-plain-2-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 7.949098,
+        "min": 6.216436,
+        "n": 10,
+        "p50": 6.449212,
+        "p95": 7.949098
+      },
+      "edit_wall_ms": {
+        "max": 7.950649,
+        "min": 6.217506,
+        "n": 10,
+        "p50": 6.450374,
+        "p95": 7.950649
+      },
+      "frame_cpu_ms": {
+        "max": 17.923332,
+        "min": 11.105213,
+        "n": 10,
+        "p50": 13.395507,
+        "p95": 17.923332
+      },
+      "frame_wall_ms": {
+        "max": 18.183237,
+        "min": 11.111593,
+        "n": 10,
+        "p50": 13.4477235,
+        "p95": 18.183237
+      }
+    },
+    "1024-formatted-0-base": {
+      "edit_cpu_ms": {
+        "max": 462.808098,
+        "min": 36.910644,
+        "n": 10,
+        "p50": 39.8132215,
+        "p95": 462.808098
+      },
+      "edit_wall_ms": {
+        "max": 514.299359,
+        "min": 36.911756,
+        "n": 10,
+        "p50": 39.8274745,
+        "p95": 514.299359
+      },
+      "frame_cpu_ms": {
+        "max": 512.189452,
+        "min": 53.890116,
+        "n": 10,
+        "p50": 69.511009,
+        "p95": 512.189452
+      },
+      "frame_wall_ms": {
+        "max": 563.792101,
+        "min": 53.89161,
+        "n": 10,
+        "p50": 69.660951,
+        "p95": 563.792101
+      }
+    },
+    "1024-formatted-0-incremental": {
+      "edit_cpu_ms": {
+        "max": 41.183186,
+        "min": 35.695902,
+        "n": 10,
+        "p50": 37.465562000000006,
+        "p95": 41.183186
+      },
+      "edit_wall_ms": {
+        "max": 41.18637,
+        "min": 35.709376,
+        "n": 10,
+        "p50": 37.471205,
+        "p95": 41.18637
+      },
+      "frame_cpu_ms": {
+        "max": 69.494055,
+        "min": 52.365173,
+        "n": 10,
+        "p50": 59.486181,
+        "p95": 69.494055
+      },
+      "frame_wall_ms": {
+        "max": 69.495968,
+        "min": 52.3772,
+        "n": 10,
+        "p50": 59.518601000000004,
+        "p95": 69.495968
+      }
+    },
+    "1024-formatted-0-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 55.984254,
+        "min": 33.333445,
+        "n": 10,
+        "p50": 35.237956,
+        "p95": 55.984254
+      },
+      "edit_wall_ms": {
+        "max": 55.987135,
+        "min": 33.334668,
+        "n": 10,
+        "p50": 35.2404245,
+        "p95": 55.987135
+      },
+      "frame_cpu_ms": {
+        "max": 401.305089,
+        "min": 51.34617,
+        "n": 10,
+        "p50": 61.532939,
+        "p95": 401.305089
+      },
+      "frame_wall_ms": {
+        "max": 405.652122,
+        "min": 51.346993,
+        "n": 10,
+        "p50": 61.538936,
+        "p95": 405.652122
+      }
+    },
+    "1024-formatted-1-base": {
+      "edit_cpu_ms": {
+        "max": 49.719165,
+        "min": 36.125038,
+        "n": 10,
+        "p50": 39.192126,
+        "p95": 49.719165
+      },
+      "edit_wall_ms": {
+        "max": 49.801668,
+        "min": 36.132579,
+        "n": 10,
+        "p50": 39.197041,
+        "p95": 49.801668
+      },
+      "frame_cpu_ms": {
+        "max": 78.137815,
+        "min": 54.997349,
+        "n": 10,
+        "p50": 63.276427,
+        "p95": 78.137815
+      },
+      "frame_wall_ms": {
+        "max": 78.220186,
+        "min": 55.006028,
+        "n": 10,
+        "p50": 63.277756,
+        "p95": 78.220186
+      }
+    },
+    "1024-formatted-1-incremental": {
+      "edit_cpu_ms": {
+        "max": 38.948087,
+        "min": 36.190525,
+        "n": 10,
+        "p50": 37.8149315,
+        "p95": 38.948087
+      },
+      "edit_wall_ms": {
+        "max": 38.949677,
+        "min": 36.341846,
+        "n": 10,
+        "p50": 37.820819,
+        "p95": 38.949677
+      },
+      "frame_cpu_ms": {
+        "max": 75.962576,
+        "min": 53.030299,
+        "n": 10,
+        "p50": 61.147957500000004,
+        "p95": 75.962576
+      },
+      "frame_wall_ms": {
+        "max": 75.964004,
+        "min": 53.181624,
+        "n": 10,
+        "p50": 61.228303999999994,
+        "p95": 75.964004
+      }
+    },
+    "1024-formatted-1-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 285.13108,
+        "min": 34.030929,
+        "n": 10,
+        "p50": 36.138312,
+        "p95": 285.13108
+      },
+      "edit_wall_ms": {
+        "max": 285.508067,
+        "min": 34.181683,
+        "n": 10,
+        "p50": 36.194185000000004,
+        "p95": 285.508067
+      },
+      "frame_cpu_ms": {
+        "max": 316.453805,
+        "min": 50.905144,
+        "n": 10,
+        "p50": 64.86558099999999,
+        "p95": 316.453805
+      },
+      "frame_wall_ms": {
+        "max": 316.831694,
+        "min": 51.054994,
+        "n": 10,
+        "p50": 64.87141,
+        "p95": 316.831694
+      }
+    },
+    "1024-formatted-2-base": {
+      "edit_cpu_ms": {
+        "max": 44.759353,
+        "min": 35.208167,
+        "n": 10,
+        "p50": 36.1166355,
+        "p95": 44.759353
+      },
+      "edit_wall_ms": {
+        "max": 44.760486,
+        "min": 35.221826,
+        "n": 10,
+        "p50": 36.118148000000005,
+        "p95": 44.760486
+      },
+      "frame_cpu_ms": {
+        "max": 78.341387,
+        "min": 50.886918,
+        "n": 10,
+        "p50": 61.900895500000004,
+        "p95": 78.341387
+      },
+      "frame_wall_ms": {
+        "max": 78.390752,
+        "min": 50.888299,
+        "n": 10,
+        "p50": 61.9082675,
+        "p95": 78.390752
+      }
+    },
+    "1024-formatted-2-incremental": {
+      "edit_cpu_ms": {
+        "max": 148.839933,
+        "min": 35.948156,
+        "n": 10,
+        "p50": 39.179065,
+        "p95": 148.839933
+      },
+      "edit_wall_ms": {
+        "max": 149.267778,
+        "min": 35.950456,
+        "n": 10,
+        "p50": 39.369853500000005,
+        "p95": 149.267778
+      },
+      "frame_cpu_ms": {
+        "max": 176.106944,
+        "min": 56.01537,
+        "n": 10,
+        "p50": 64.340336,
+        "p95": 176.106944
+      },
+      "frame_wall_ms": {
+        "max": 176.534243,
+        "min": 56.321774,
+        "n": 10,
+        "p50": 64.3410425,
+        "p95": 176.534243
+      }
+    },
+    "1024-formatted-2-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 90.210152,
+        "min": 32.546958,
+        "n": 10,
+        "p50": 33.598999,
+        "p95": 90.210152
+      },
+      "edit_wall_ms": {
+        "max": 90.282015,
+        "min": 32.549628,
+        "n": 10,
+        "p50": 33.601163,
+        "p95": 90.282015
+      },
+      "frame_cpu_ms": {
+        "max": 159.816464,
+        "min": 49.002742,
+        "n": 10,
+        "p50": 55.064879000000005,
+        "p95": 159.816464
+      },
+      "frame_wall_ms": {
+        "max": 159.910127,
+        "min": 49.004392,
+        "n": 10,
+        "p50": 55.256092499999994,
+        "p95": 159.910127
+      }
+    },
+    "4096-formatted-0-base": {
+      "edit_cpu_ms": {
+        "max": 204.189449,
+        "min": 140.150596,
+        "n": 10,
+        "p50": 149.0665995,
+        "p95": 204.189449
+      },
+      "edit_wall_ms": {
+        "max": 208.685218,
+        "min": 140.152911,
+        "n": 10,
+        "p50": 149.0994495,
+        "p95": 208.685218
+      },
+      "frame_cpu_ms": {
+        "max": 273.369878,
+        "min": 213.939715,
+        "n": 10,
+        "p50": 250.981084,
+        "p95": 273.369878
+      },
+      "frame_wall_ms": {
+        "max": 273.603105,
+        "min": 214.187785,
+        "n": 10,
+        "p50": 251.5584555,
+        "p95": 273.603105
+      }
+    },
+    "4096-formatted-0-incremental": {
+      "edit_cpu_ms": {
+        "max": 361.100261,
+        "min": 141.551735,
+        "n": 10,
+        "p50": 161.7721835,
+        "p95": 361.100261
+      },
+      "edit_wall_ms": {
+        "max": 365.88587,
+        "min": 141.779266,
+        "n": 10,
+        "p50": 165.017287,
+        "p95": 365.88587
+      },
+      "frame_cpu_ms": {
+        "max": 472.801703,
+        "min": 220.143022,
+        "n": 10,
+        "p50": 264.216985,
+        "p95": 472.801703
+      },
+      "frame_wall_ms": {
+        "max": 477.596018,
+        "min": 221.40007,
+        "n": 10,
+        "p50": 268.0907705,
+        "p95": 477.596018
+      }
+    },
+    "4096-formatted-0-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 149.49876,
+        "min": 130.798084,
+        "n": 10,
+        "p50": 142.906833,
+        "p95": 149.49876
+      },
+      "edit_wall_ms": {
+        "max": 151.466105,
+        "min": 130.82377,
+        "n": 10,
+        "p50": 144.3273415,
+        "p95": 151.466105
+      },
+      "frame_cpu_ms": {
+        "max": 279.84866,
+        "min": 195.54027,
+        "n": 10,
+        "p50": 253.807814,
+        "p95": 279.84866
+      },
+      "frame_wall_ms": {
+        "max": 284.213278,
+        "min": 197.927751,
+        "n": 10,
+        "p50": 256.751033,
+        "p95": 284.213278
+      }
+    },
+    "4096-formatted-1-base": {
+      "edit_cpu_ms": {
+        "max": 454.857473,
+        "min": 146.713727,
+        "n": 10,
+        "p50": 175.3766215,
+        "p95": 454.857473
+      },
+      "edit_wall_ms": {
+        "max": 460.261297,
+        "min": 146.775518,
+        "n": 10,
+        "p50": 175.3845075,
+        "p95": 460.261297
+      },
+      "frame_cpu_ms": {
+        "max": 574.73205,
+        "min": 252.094677,
+        "n": 10,
+        "p50": 288.17276949999996,
+        "p95": 574.73205
+      },
+      "frame_wall_ms": {
+        "max": 580.669005,
+        "min": 252.098072,
+        "n": 10,
+        "p50": 288.441151,
+        "p95": 580.669005
+      }
+    },
+    "4096-formatted-1-incremental": {
+      "edit_cpu_ms": {
+        "max": 436.136317,
+        "min": 142.334276,
+        "n": 10,
+        "p50": 154.9363085,
+        "p95": 436.136317
+      },
+      "edit_wall_ms": {
+        "max": 442.40029,
+        "min": 142.704599,
+        "n": 10,
+        "p50": 155.24145149999998,
+        "p95": 442.40029
+      },
+      "frame_cpu_ms": {
+        "max": 555.001871,
+        "min": 222.019116,
+        "n": 10,
+        "p50": 269.5916935,
+        "p95": 555.001871
+      },
+      "frame_wall_ms": {
+        "max": 561.407613,
+        "min": 222.099214,
+        "n": 10,
+        "p50": 270.0059765,
+        "p95": 561.407613
+      }
+    },
+    "4096-formatted-1-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 201.68992,
+        "min": 141.450946,
+        "n": 10,
+        "p50": 150.810906,
+        "p95": 201.68992
+      },
+      "edit_wall_ms": {
+        "max": 207.430122,
+        "min": 141.532144,
+        "n": 10,
+        "p50": 150.82539350000002,
+        "p95": 207.430122
+      },
+      "frame_cpu_ms": {
+        "max": 627.559252,
+        "min": 207.989494,
+        "n": 10,
+        "p50": 263.019667,
+        "p95": 627.559252
+      },
+      "frame_wall_ms": {
+        "max": 635.907368,
+        "min": 208.236316,
+        "n": 10,
+        "p50": 263.351761,
+        "p95": 635.907368
+      }
+    },
+    "4096-formatted-2-base": {
+      "edit_cpu_ms": {
+        "max": 239.428473,
+        "min": 152.114462,
+        "n": 10,
+        "p50": 160.839164,
+        "p95": 239.428473
+      },
+      "edit_wall_ms": {
+        "max": 239.438771,
+        "min": 152.370764,
+        "n": 10,
+        "p50": 161.0272655,
+        "p95": 239.438771
+      },
+      "frame_cpu_ms": {
+        "max": 336.909126,
+        "min": 221.916653,
+        "n": 10,
+        "p50": 283.435185,
+        "p95": 336.909126
+      },
+      "frame_wall_ms": {
+        "max": 337.083662,
+        "min": 222.370054,
+        "n": 10,
+        "p50": 283.71614750000003,
+        "p95": 337.083662
+      }
+    },
+    "4096-formatted-2-incremental": {
+      "edit_cpu_ms": {
+        "max": 159.437563,
+        "min": 136.612395,
+        "n": 10,
+        "p50": 142.19849,
+        "p95": 159.437563
+      },
+      "edit_wall_ms": {
+        "max": 163.484918,
+        "min": 136.643473,
+        "n": 10,
+        "p50": 142.40299249999998,
+        "p95": 163.484918
+      },
+      "frame_cpu_ms": {
+        "max": 417.486877,
+        "min": 200.907924,
+        "n": 10,
+        "p50": 249.0721605,
+        "p95": 417.486877
+      },
+      "frame_wall_ms": {
+        "max": 433.302044,
+        "min": 200.950666,
+        "n": 10,
+        "p50": 249.22344850000002,
+        "p95": 433.302044
+      }
+    },
+    "4096-formatted-2-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 338.091586,
+        "min": 133.629286,
+        "n": 10,
+        "p50": 141.379421,
+        "p95": 338.091586
+      },
+      "edit_wall_ms": {
+        "max": 340.544729,
+        "min": 133.937643,
+        "n": 10,
+        "p50": 141.95675549999999,
+        "p95": 340.544729
+      },
+      "frame_cpu_ms": {
+        "max": 453.855277,
+        "min": 204.691438,
+        "n": 10,
+        "p50": 255.899825,
+        "p95": 453.855277
+      },
+      "frame_wall_ms": {
+        "max": 456.681419,
+        "min": 205.288815,
+        "n": 10,
+        "p50": 256.02673649999997,
+        "p95": 456.681419
+      }
+    }
+  },
+  "oracles": {
+    "107-base": "601 8a2e097618f1c8ef02611e8835902948d86cabef4b95f3ba5e58fb3781f03294",
+    "107-incremental": "601 8a2e097618f1c8ef02611e8835902948d86cabef4b95f3ba5e58fb3781f03294",
+    "107-shared-lines": "601 8a2e097618f1c8ef02611e8835902948d86cabef4b95f3ba5e58fb3781f03294",
+    "11-base": "601 c853186f084bc6f135c696b4f0720a83ba8014d671eb46b01cc4a944b85b7c17",
+    "11-incremental": "601 c853186f084bc6f135c696b4f0720a83ba8014d671eb46b01cc4a944b85b7c17",
+    "11-shared-lines": "601 c853186f084bc6f135c696b4f0720a83ba8014d671eb46b01cc4a944b85b7c17",
+    "3434616-base": "601 cf355d313f266e97d0caf4426d329b0dc273977980d005fef4a6f8f8e165d6d4",
+    "3434616-incremental": "601 cf355d313f266e97d0caf4426d329b0dc273977980d005fef4a6f8f8e165d6d4",
+    "3434616-shared-lines": "601 cf355d313f266e97d0caf4426d329b0dc273977980d005fef4a6f8f8e165d6d4",
+    "7021-base": "601 1e21ed32a2fe3fb817a674a5113db221c1b6517cc845b96063b8326c0e9c8c04",
+    "7021-incremental": "601 1e21ed32a2fe3fb817a674a5113db221c1b6517cc845b96063b8326c0e9c8c04",
+    "7021-shared-lines": "601 1e21ed32a2fe3fb817a674a5113db221c1b6517cc845b96063b8326c0e9c8c04"
+  },
+  "phases": {
+    "100-plain-0-base": {
+      "edit_cpu_ms": {
+        "max": 12.196613,
+        "min": 9.653887,
+        "n": 2,
+        "p50": 10.925249999999998,
+        "p95": 12.196613
+      },
+      "edit_wall_ms": {
+        "max": 72.199148,
+        "min": 68.271546,
+        "n": 2,
+        "p50": 70.23534699999999,
+        "p95": 72.199148
+      },
+      "frame_cpu_ms": {
+        "max": 21.750133,
+        "min": 21.71332,
+        "n": 2,
+        "p50": 21.7317265,
+        "p95": 21.750133
+      },
+      "frame_wall_ms": {
+        "max": 107.867472,
+        "min": 104.321798,
+        "n": 2,
+        "p50": 106.09463500000001,
+        "p95": 107.867472
+      },
+      "index": [
+        0.058716,
+        0.062211,
+        0.092316
+      ],
+      "memo": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "patched": [],
+      "scan": [
+        10.251373,
+        1.430897,
+        46.266406
+      ],
+      "shape": [
+        110.969214,
+        7.612768,
+        2.752923,
+        14.128942,
+        43.500225,
+        11.194587,
+        11.449066,
+        11.993088,
+        15.591896
+      ]
+    },
+    "100-plain-0-incremental": {
+      "edit_cpu_ms": {
+        "max": 8.76514,
+        "min": 8.031851,
+        "n": 2,
+        "p50": 8.3984955,
+        "p95": 8.76514
+      },
+      "edit_wall_ms": {
+        "max": 64.250035,
+        "min": 56.023371,
+        "n": 2,
+        "p50": 60.136703,
+        "p95": 64.250035
+      },
+      "frame_cpu_ms": {
+        "max": 16.084943,
+        "min": 15.473547,
+        "n": 2,
+        "p50": 15.779245,
+        "p95": 16.084943
+      },
+      "frame_wall_ms": {
+        "max": 88.299764,
+        "min": 79.325069,
+        "n": 2,
+        "p50": 83.8124165,
+        "p95": 88.299764
+      },
+      "index": [
+        0.048662
+      ],
+      "memo": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "patched": [
+        1,
+        1
+      ],
+      "scan": [
+        43.417874,
+        1.284661,
+        1.428303
+      ],
+      "shape": [
+        137.835834,
+        2.618666,
+        7.789579,
+        10.54142,
+        50.894712,
+        10.145387,
+        2.026934,
+        10.470746,
+        10.489924
+      ]
+    },
+    "100-plain-0-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 8.184929,
+        "min": 8.039753,
+        "n": 2,
+        "p50": 8.112341,
+        "p95": 8.184929
+      },
+      "edit_wall_ms": {
+        "max": 56.266811,
+        "min": 24.191797,
+        "n": 2,
+        "p50": 40.229304,
+        "p95": 56.266811
+      },
+      "frame_cpu_ms": {
+        "max": 16.814397,
+        "min": 14.729653,
+        "n": 2,
+        "p50": 15.772025,
+        "p95": 16.814397
+      },
+      "frame_wall_ms": {
+        "max": 81.080134,
+        "min": 81.044281,
+        "n": 2,
+        "p50": 81.0622075,
+        "p95": 81.080134
+      },
+      "index": [
+        0.098135,
+        0.056223,
+        0.060349
+      ],
+      "memo": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "patched": [],
+      "scan": [
+        1.907318,
+        9.04691,
+        1.114361
+      ],
+      "shape": [
+        114.041522,
+        11.079853,
+        2.49307,
+        10.307636,
+        42.751893,
+        10.167239,
+        10.39848,
+        15.015737,
+        2.229443
+      ]
+    },
+    "4096-formatted-0-base": {
+      "edit_cpu_ms": {
+        "max": 231.009569,
+        "min": 197.566028,
+        "n": 2,
+        "p50": 214.2877985,
+        "p95": 231.009569
+      },
+      "edit_wall_ms": {
+        "max": 1034.247376,
+        "min": 930.211151,
+        "n": 2,
+        "p50": 982.2292635,
+        "p95": 1034.247376
+      },
+      "frame_cpu_ms": {
+        "max": 348.001269,
+        "min": 311.836234,
+        "n": 2,
+        "p50": 329.9187515,
+        "p95": 348.001269
+      },
+      "frame_wall_ms": {
+        "max": 1674.775189,
+        "min": 1403.02391,
+        "n": 2,
+        "p50": 1538.8995495,
+        "p95": 1674.775189
+      },
+      "index": [
+        138.662762,
+        10.219626,
+        11.591044
+      ],
+      "memo": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "patched": [],
+      "scan": [
+        298.388294,
+        296.519333,
+        580.009597
+      ],
+      "shape": [
+        3490.489825,
+        844.622813,
+        389.531834,
+        355.764599,
+        421.628721,
+        342.995898,
+        202.770785,
+        302.927203,
+        219.877449
+      ]
+    },
+    "4096-formatted-0-incremental": {
+      "edit_cpu_ms": {
+        "max": 251.273353,
+        "min": 223.456161,
+        "n": 2,
+        "p50": 237.364757,
+        "p95": 251.273353
+      },
+      "edit_wall_ms": {
+        "max": 1027.032362,
+        "min": 948.333428,
+        "n": 2,
+        "p50": 987.6828949999999,
+        "p95": 1027.032362
+      },
+      "frame_cpu_ms": {
+        "max": 437.033022,
+        "min": 402.48573,
+        "n": 2,
+        "p50": 419.759376,
+        "p95": 437.033022
+      },
+      "frame_wall_ms": {
+        "max": 2095.296594,
+        "min": 1820.333254,
+        "n": 2,
+        "p50": 1957.8149239999998,
+        "p95": 2095.296594
+      },
+      "index": [
+        2.343701
+      ],
+      "memo": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "patched": [
+        1,
+        1
+      ],
+      "scan": [
+        387.289008,
+        341.721841,
+        510.491049
+      ],
+      "shape": [
+        3030.19337,
+        899.848974,
+        276.523117,
+        367.345635,
+        446.323206,
+        383.07773,
+        297.043014,
+        389.840352,
+        787.335012
+      ]
+    },
+    "4096-formatted-0-shared-lines": {
+      "edit_cpu_ms": {
+        "max": 299.264169,
+        "min": 200.652429,
+        "n": 2,
+        "p50": 249.958299,
+        "p95": 299.264169
+      },
+      "edit_wall_ms": {
+        "max": 1390.939928,
+        "min": 988.358627,
+        "n": 2,
+        "p50": 1189.6492775,
+        "p95": 1390.939928
+      },
+      "frame_cpu_ms": {
+        "max": 403.210265,
+        "min": 377.763573,
+        "n": 2,
+        "p50": 390.486919,
+        "p95": 403.210265
+      },
+      "frame_wall_ms": {
+        "max": 1838.426763,
+        "min": 1784.13452,
+        "n": 2,
+        "p50": 1811.2806415,
+        "p95": 1838.426763
+      },
+      "index": [
+        10.619173,
+        51.192224,
+        12.213071
+      ],
+      "memo": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "patched": [],
+      "scan": [
+        345.850284,
+        399.040409,
+        780.943747
+      ],
+      "shape": [
+        3354.496091,
+        600.799422,
+        219.978137,
+        211.874321,
+        412.125449,
+        312.812953,
+        304.257618,
+        420.588493,
+        298.881088
+      ]
+    }
+  },
+  "poll": {
+    "0-100-base": {
+      "cpu_ms": {
+        "max": 6.175556,
+        "min": 0.750164,
+        "n": 30,
+        "p50": 0.9435955,
+        "p95": 5.231395
+      },
+      "wall_ms": {
+        "max": 43.788387,
+        "min": 0.751326,
+        "n": 30,
+        "p50": 3.222229,
+        "p95": 38.587009
+      }
+    },
+    "0-100-scratch": {
+      "cpu_ms": {
+        "max": 1.464232,
+        "min": 0.711856,
+        "n": 30,
+        "p50": 1.039904,
+        "p95": 1.34792
+      },
+      "wall_ms": {
+        "max": 40.343351,
+        "min": 0.716385,
+        "n": 30,
+        "p50": 1.544459,
+        "p95": 39.226828
+      }
+    },
+    "0-4-base": {
+      "cpu_ms": {
+        "max": 0.601433,
+        "min": 0.300025,
+        "n": 30,
+        "p50": 0.36771149999999997,
+        "p95": 0.596025
+      },
+      "wall_ms": {
+        "max": 4.640594,
+        "min": 0.300593,
+        "n": 30,
+        "p50": 0.4172395,
+        "p95": 3.959781
+      }
+    },
+    "0-4-scratch": {
+      "cpu_ms": {
+        "max": 0.864313,
+        "min": 0.266536,
+        "n": 30,
+        "p50": 0.5620545,
+        "p95": 0.828159
+      },
+      "wall_ms": {
+        "max": 5.171524,
+        "min": 0.29182,
+        "n": 30,
+        "p50": 0.74692,
+        "p95": 3.162627
+      }
+    },
+    "1-100-base": {
+      "cpu_ms": {
+        "max": 1.278097,
+        "min": 0.562545,
+        "n": 30,
+        "p50": 0.7890010000000001,
+        "p95": 1.24
+      },
+      "wall_ms": {
+        "max": 46.529126,
+        "min": 0.562898,
+        "n": 30,
+        "p50": 1.260491,
+        "p95": 35.131184
+      }
+    },
+    "1-100-scratch": {
+      "cpu_ms": {
+        "max": 1.298176,
+        "min": 0.561313,
+        "n": 30,
+        "p50": 0.794885,
+        "p95": 1.116067
+      },
+      "wall_ms": {
+        "max": 38.450802,
+        "min": 0.60455,
+        "n": 30,
+        "p50": 1.0496159999999999,
+        "p95": 5.55554
+      }
+    },
+    "1-4-base": {
+      "cpu_ms": {
+        "max": 0.771635,
+        "min": 0.25654,
+        "n": 30,
+        "p50": 0.3565795,
+        "p95": 0.692558
+      },
+      "wall_ms": {
+        "max": 34.589767,
+        "min": 0.282255,
+        "n": 30,
+        "p50": 0.43540049999999997,
+        "p95": 3.876497
+      }
+    },
+    "1-4-scratch": {
+      "cpu_ms": {
+        "max": 0.909339,
+        "min": 0.371711,
+        "n": 30,
+        "p50": 0.7583145,
+        "p95": 0.907625
+      },
+      "wall_ms": {
+        "max": 43.807319,
+        "min": 0.443253,
+        "n": 30,
+        "p50": 2.275265,
+        "p95": 9.479116
+      }
+    },
+    "2-100-base": {
+      "cpu_ms": {
+        "max": 1.817468,
+        "min": 0.566481,
+        "n": 30,
+        "p50": 0.75712,
+        "p95": 1.81292
+      },
+      "wall_ms": {
+        "max": 6.792991,
+        "min": 0.566824,
+        "n": 30,
+        "p50": 0.8874815,
+        "p95": 6.66999
+      }
+    },
+    "2-100-scratch": {
+      "cpu_ms": {
+        "max": 1.167175,
+        "min": 0.77484,
+        "n": 30,
+        "p50": 0.9141365,
+        "p95": 1.072303
+      },
+      "wall_ms": {
+        "max": 2.399102,
+        "min": 0.79477,
+        "n": 30,
+        "p50": 1.282623,
+        "p95": 2.394165
+      }
+    },
+    "2-4-base": {
+      "cpu_ms": {
+        "max": 0.828439,
+        "min": 0.280116,
+        "n": 30,
+        "p50": 0.427219,
+        "p95": 0.780738
+      },
+      "wall_ms": {
+        "max": 36.380621,
+        "min": 0.280863,
+        "n": 30,
+        "p50": 0.5363045,
+        "p95": 8.795761
+      }
+    },
+    "2-4-scratch": {
+      "cpu_ms": {
+        "max": 0.985383,
+        "min": 0.266355,
+        "n": 30,
+        "p50": 0.310446,
+        "p95": 0.80821
+      },
+      "wall_ms": {
+        "max": 37.129221,
+        "min": 0.266712,
+        "n": 30,
+        "p50": 0.35853250000000003,
+        "p95": 5.49525
+      }
+    }
+  },
+  "poll-followup": {
+    "0-100-base": {
+      "cpu_ms": {
+        "max": 3.128261,
+        "min": 1.054294,
+        "n": 30,
+        "p50": 1.8143535000000002,
+        "p95": 2.802003
+      },
+      "wall_ms": {
+        "max": 3.428769,
+        "min": 1.072429,
+        "n": 30,
+        "p50": 1.8368705,
+        "p95": 3.311867
+      }
+    },
+    "0-100-scratch": {
+      "cpu_ms": {
+        "max": 1.645413,
+        "min": 1.084409,
+        "n": 30,
+        "p50": 1.2407515,
+        "p95": 1.376092
+      },
+      "wall_ms": {
+        "max": 1.646154,
+        "min": 1.084937,
+        "n": 30,
+        "p50": 1.2414085,
+        "p95": 1.376597
+      }
+    },
+    "0-4-base": {
+      "cpu_ms": {
+        "max": 0.401496,
+        "min": 0.251042,
+        "n": 30,
+        "p50": 0.25729199999999997,
+        "p95": 0.370629
+      },
+      "wall_ms": {
+        "max": 0.454079,
+        "min": 0.290698,
+        "n": 30,
+        "p50": 0.3021745,
+        "p95": 0.424415
+      }
+    },
+    "0-4-scratch": {
+      "cpu_ms": {
+        "max": 0.546813,
+        "min": 0.310229,
+        "n": 30,
+        "p50": 0.3304205,
+        "p95": 0.423987
+      },
+      "wall_ms": {
+        "max": 0.61098,
+        "min": 0.371287,
+        "n": 30,
+        "p50": 0.39609300000000003,
+        "p95": 0.486667
+      }
+    },
+    "1-100-base": {
+      "cpu_ms": {
+        "max": 1.810297,
+        "min": 1.5433,
+        "n": 30,
+        "p50": 1.6703635000000001,
+        "p95": 1.7719
+      },
+      "wall_ms": {
+        "max": 1.810857,
+        "min": 1.543873,
+        "n": 30,
+        "p50": 1.670881,
+        "p95": 1.77254
+      }
+    },
+    "1-100-scratch": {
+      "cpu_ms": {
+        "max": 1.625372,
+        "min": 0.559691,
+        "n": 30,
+        "p50": 1.1885270000000001,
+        "p95": 1.539095
+      },
+      "wall_ms": {
+        "max": 2.333736,
+        "min": 0.560095,
+        "n": 30,
+        "p50": 1.336118,
+        "p95": 1.625845
+      }
+    },
+    "1-4-base": {
+      "cpu_ms": {
+        "max": 0.593871,
+        "min": 0.279605,
+        "n": 30,
+        "p50": 0.3076815,
+        "p95": 0.495164
+      },
+      "wall_ms": {
+        "max": 0.594676,
+        "min": 0.280043,
+        "n": 30,
+        "p50": 0.30815349999999997,
+        "p95": 0.495609
+      }
+    },
+    "1-4-scratch": {
+      "cpu_ms": {
+        "max": 0.36429,
+        "min": 0.312754,
+        "n": 30,
+        "p50": 0.32333,
+        "p95": 0.354877
+      },
+      "wall_ms": {
+        "max": 0.462942,
+        "min": 0.363546,
+        "n": 30,
+        "p50": 0.39785550000000003,
+        "p95": 0.443663
+      }
+    },
+    "2-100-base": {
+      "cpu_ms": {
+        "max": 1.698972,
+        "min": 1.095656,
+        "n": 30,
+        "p50": 1.5770710000000001,
+        "p95": 1.686433
+      },
+      "wall_ms": {
+        "max": 1.699503,
+        "min": 1.096124,
+        "n": 30,
+        "p50": 1.577658,
+        "p95": 1.686865
+      }
+    },
+    "2-100-scratch": {
+      "cpu_ms": {
+        "max": 1.153492,
+        "min": 0.537388,
+        "n": 30,
+        "p50": 0.7348859999999999,
+        "p95": 1.118115
+      },
+      "wall_ms": {
+        "max": 2.15292,
+        "min": 0.642476,
+        "n": 30,
+        "p50": 0.864643,
+        "p95": 2.086974
+      }
+    },
+    "2-4-base": {
+      "cpu_ms": {
+        "max": 0.385122,
+        "min": 0.330821,
+        "n": 30,
+        "p50": 0.351562,
+        "p95": 0.378782
+      },
+      "wall_ms": {
+        "max": 0.385738,
+        "min": 0.331649,
+        "n": 30,
+        "p50": 0.3523935,
+        "p95": 0.379458
+      }
+    },
+    "2-4-scratch": {
+      "cpu_ms": {
+        "max": 0.628012,
+        "min": 0.345743,
+        "n": 30,
+        "p50": 0.377155,
+        "p95": 0.520322
+      },
+      "wall_ms": {
+        "max": 0.628646,
+        "min": 0.34637,
+        "n": 30,
+        "p50": 0.377796,
+        "p95": 0.520867
+      }
+    }
+  },
+  "workers": {
+    "0-worker_catalog_and_search": {
+      "directory_clone_ms": {
+        "max": 0.009914,
+        "min": 0.005608,
+        "n": 10,
+        "p50": 0.006214000000000001,
+        "p95": 0.009914
+      },
+      "identity_read_ms": {
+        "max": 156.719156,
+        "min": 37.467143,
+        "n": 10,
+        "p50": 68.799792,
+        "p95": 156.719156
+      },
+      "match_ms": {
+        "max": 7.47972,
+        "min": 3.127677,
+        "n": 10,
+        "p50": 3.6997605,
+        "p95": 7.47972
+      },
+      "ownership": [
+        "33 32 204655300 false"
+      ],
+      "publication": [
+        "2 3 true 4586 2143",
+        "2 33 true 20360 1462",
+        "3 33 true 28221 1252"
+      ],
+      "sha256_ms": {
+        "max": 7.345713,
+        "min": 3.391319,
+        "n": 10,
+        "p50": 4.062197,
+        "p95": 7.345713
+      },
+      "total_ms": {
+        "max": 167.848589,
+        "min": 45.153395,
+        "n": 10,
+        "p50": 79.00124500000001,
+        "p95": 167.848589
+      }
+    },
+    "0-worker_find_owner": {
+      "find": [
+        "STRASSE 84000 3500 107239400",
+        "\ud83d\udc69 84000 3500 300565955",
+        "zz 84000 3500 131291178"
+      ]
+    },
+    "1-worker_catalog_and_search": {
+      "directory_clone_ms": {
+        "max": 0.009104,
+        "min": 0.005137,
+        "n": 10,
+        "p50": 0.0058885,
+        "p95": 0.009104
+      },
+      "identity_read_ms": {
+        "max": 84.877693,
+        "min": 19.728732,
+        "n": 10,
+        "p50": 43.826496500000005,
+        "p95": 84.877693
+      },
+      "match_ms": {
+        "max": 43.779504,
+        "min": 3.667085,
+        "n": 10,
+        "p50": 11.075330000000001,
+        "p95": 43.779504
+      },
+      "ownership": [
+        "33 32 203417711 false"
+      ],
+      "publication": [
+        "2 3 true 2964 921",
+        "2 33 true 21932 1672",
+        "3 33 true 37626 1953"
+      ],
+      "sha256_ms": {
+        "max": 43.303414,
+        "min": 3.652758,
+        "n": 10,
+        "p50": 5.7056000000000004,
+        "p95": 43.303414
+      },
+      "total_ms": {
+        "max": 99.854015,
+        "min": 39.325886,
+        "n": 10,
+        "p50": 91.870786,
+        "p95": 99.854015
+      }
+    },
+    "1-worker_find_owner": {
+      "find": [
+        "STRASSE 84000 3500 151332045",
+        "\ud83d\udc69 84000 3500 104346321",
+        "zz 84000 3500 105565160"
+      ]
+    },
+    "2-worker_catalog_and_search": {
+      "directory_clone_ms": {
+        "max": 0.009775,
+        "min": 0.005128,
+        "n": 10,
+        "p50": 0.005919,
+        "p95": 0.009775
+      },
+      "identity_read_ms": {
+        "max": 61.645596,
+        "min": 23.534804,
+        "n": 10,
+        "p50": 34.877236499999995,
+        "p95": 61.645596
+      },
+      "match_ms": {
+        "max": 27.656138,
+        "min": 3.019437,
+        "n": 10,
+        "p50": 7.1367495000000005,
+        "p95": 27.656138
+      },
+      "ownership": [
+        "33 32 245236155 false"
+      ],
+      "publication": [
+        "2 3 true 3485 1212",
+        "2 33 true 27400 1823",
+        "3 33 true 50204 25558"
+      ],
+      "sha256_ms": {
+        "max": 48.176224,
+        "min": 3.28797,
+        "n": 10,
+        "p50": 23.504230999999997,
+        "p95": 48.176224
+      },
+      "total_ms": {
+        "max": 103.863466,
+        "min": 34.563889,
+        "n": 10,
+        "p50": 71.77391800000001,
+        "p95": 103.863466
+      }
+    },
+    "2-worker_find_owner": {
+      "find": [
+        "STRASSE 84000 3500 140508272",
+        "\ud83d\udc69 84000 3500 114989307",
+        "zz 84000 3500 117213561"
+      ]
+    }
+  }
+}
