@@ -18,3 +18,11 @@ Read `ROADMAP.md` before planning or implementing work. It is the authoritative 
 2. A different agent performs substantive independent engineering acceptance and native desktop functional validation. Physical owner testing is optional, primarily for subjective UX. Where the owner pre-authorizes integration, an independent PASS permits the acceptance agent to integrate that exact candidate without further confirmation. Closure requires successful post-integration validation. Return FAIL, a blocking defect, an unresolved acceptance-impacting deviation or a CONDITIONAL PASS requiring risk acceptance to the owner.
 
 Critical architecture, storage, recovery and runtime-safety work retains stricter, proportionate gates. Every new feature and release publication still requires explicit owner authorization.
+
+## Autonomous performance program
+
+Follow the package order and ownership boundaries in the [performance ledger](docs/performance-program.md). For an authorized production package, the coordinator may proceed from measured implementation on a dedicated branch through exact-candidate validation, independent PASS, integration, and post-integration validation. Close each package before starting its production successor. The owner has authorized these transitions in advance.
+
+A different reviewer must inspect the exact candidate, reproduce critical measurements and assess correctness. Keep the candidate, review, integrated production tree and post-integration Windows package identifiable. An implementation agent cannot issue the independent verdict on its own change. A missing independent reviewer, failed approved budget, correctness divergence, unresolved material regression, blocking defect, independent FAIL or conditional risk requiring acceptance returns the affected production work to the owner.
+
+Isolated research may proceed alongside another package. Record unsuccessful experiments, skips and their justification. Production Undo replacement, general cold-layout redesign, major parser, document-model or search-index changes, and changes to storage, recovery or native lifecycle policy require separate owner approval. Preserve exact-byte oracles, all existing editor behavior, F4 monitoring and historical receipts. Other milestones and releases retain their existing authorization requirements.

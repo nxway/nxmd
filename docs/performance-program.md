@@ -1,0 +1,18 @@
+# Performance program ledger
+
+Owner mandate recorded 2026-12-08. The verified program baseline is `eaeba7f25ab5582e90d122bec162a4e568f7a470`. Sprint 4 is complete. S5 and release publication require separate authorization.
+
+| Package | Authorized outcome | Current evidence and gate |
+|---|---|---|
+| PERF-01 Compact decorations | Independent review, integration and closure | Candidate `87165227fec4bfec7616d21b75007fe9c8a50362`, submission `94506e69b1d2cdee139db21d8577cabd6946bb68`. Stage 1 measured 208.8–219.5 MiB plain and 222.7–234.6 MiB formatted on Windows. Shipping caps are 260 MiB at 4 MiB and +32 MiB at 100 KiB. Tagged peak cap is 180 MiB. Independent verdict pending. [Submission](gpui-decoration-validation.md) |
+| PERF-02 Exact row capacity | Production after PERF-01 closure | Ten existing vectors. At least three fresh paired shipping processes per fixture, ≤220 MiB on each 4 MiB case, median paired reduction ≥20 MiB per structure, +32 MiB ordinary cap, ≤145 MiB tagged and zero first-pass growth reallocations. Two warmups and 20 measured native actions per process, matched retirement and unchanged EOF assertion. [Specification](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md#proposed-next-production-task--perf-02) |
+| PERF-03 Sparse layout metadata | Scoped production after PERF-02 closure | Prove application savings for widgets first, with empty and dense controls, pending-to-ready content, identical projection and random/ordered access. Additional channels require individual measured justification. |
+| PERF-06A Incremental line starts | Conditional production | Require exact full-recompute equality, safe fallback and measured end-to-end benefit beyond the microbenchmark. |
+| PERF-05 Undo | Isolated research and proposal | Preserve 256 transactions, grouping, selections, IME, durable state and bytes. Production changes require owner approval. |
+| PERF-04 Cold layout | Isolated research and proposal | Verify measured geometry, reconstruction and source navigation. Retain the strict 4 MiB EOF failure and classify it on shipping builds. General production redesign requires owner approval. |
+| PERF-06B Structural processing and search | Isolated research | Measure scans, catalogs, snapshots and projection against full recomputation. |
+| PERF-07 Resource efficiency | Research and conditional narrow production | Preserve complete byte verification and F4 resource conditions. Require application-level benefit and independent review before any allocation-only adoption. Storage policy and native lifecycle architecture require separate approval. |
+
+For each production integration record the accepted baseline and candidate, memory and latency distributions, correctness receipts, independent verdict, exact integrated SHA, Windows artifact/hash, post-integration locked suites and dialogs. A failed gate stops the affected production package. Record unsuccessful attempts. Decline low-value changes where evidence does not justify their cost.
+
+Keep shipping private commit, working set, live Rust payload, allocator retention and native resources distinct. Preserve F4's accepted conditions and B01, B02, B08 and B09. [Full-system tests](https://github.com/nxway/nxmd/blob/80283d71617217872e0d33121726cc6c9885ab47/docs/full-system-torture-test.md) · [Allocation profile](https://github.com/nxway/nxmd/blob/a4ae70e64e192b2a39eb23a4c4251aa82067510c/docs/memory-ownership-profiling.md) · [Research program](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md) · [F4 audit](f4-hosted-completion.md)
