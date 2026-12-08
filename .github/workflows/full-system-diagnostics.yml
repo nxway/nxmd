@@ -15,23 +15,20 @@ jobs:
         lane: [catalog, scan, mix, recovery, complex, interactions]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 47986520110
-          artifact-ids: 16134982776
-          merge-multiple: true
-          path: pkg
       - name: Verify and extract accepted integration ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory receipts | Out-Null
-          $zip = @(Get-ChildItem pkg -Filter '*.zip')
+          curl.exe -fsSL --oauth2-bearer $env:GH_TOKEN https://api.github.com/repos/nxway/nxmd/actions/artifacts/16134982776/zip -o package.zip
+          if ($LASTEXITCODE) {throw 'Artifact download failed'}
+          $zip = @(Get-Item package.zip)
           if ($zip.Count -ne 1 -or (Get-FileHash $zip[0]).Hash -ine '0725d0118db6490eab9b89bd9518830b3b5ea7052c6b123ded6942effe29a324') {throw 'ZIP mismatch'}
           Expand-Archive $zip[0] unpacked
           $exe = @(Get-ChildItem unpacked -Filter nxmd.exe -Recurse)
           if ($exe.Count -ne 1 -or (Get-FileHash $exe[0]).Hash -ine '402585a5b00e46afa61d97ddf068dc336c6aab206c974dfa3dd58230a6aeac13') {throw 'EXE mismatch'}
-          $commit=(Get-Content pkg/commit.txt -Raw).Trim()
+          $commit=(Get-Content unpacked/commit.txt -Raw).Trim()
           if ($commit -cne 'efaa766fbae47b00841156523f7420143d6d9f7f') {throw 'source mismatch'}
           "DIAG_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
           @{stamp=$commit; archive=(Get-FileHash $zip[0]).Hash; exe=(Get-FileHash $exe[0]).Hash; cpu=(Get-CimInstance Win32_Processor).Name; logical=$env:NUMBER_OF_PROCESSORS;os=[Environment]::OSVersion.VersionString; ram=(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory; image=$env:ImageVersion;driver=(git rev-parse HEAD)} | ConvertTo-Json > receipts/provenance.json
