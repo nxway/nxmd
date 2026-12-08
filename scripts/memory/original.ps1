@@ -30,10 +30,10 @@ foreach($style in $(if($Replicate%2){@('formatted','plain')}else{@('plain','form
   Key '^{HOME}';Start-Sleep -Seconds 2;Mark 'home'
   foreach($i in 1..3){
    Mark "before-edit-$i";Key 'x';Mark "sent-edit-$i"
-   Wait-Until {(Get-Item -LiteralPath $note).Length -eq 4194305} 'single character reached autosave'
+   Wait-Until {(Get-Item -LiteralPath $note -ErrorAction SilentlyContinue).Length -eq 4194305} 'single character reached autosave'
    if([IO.File]::ReadAllText($note) -cne ('x'+$src)){throw 'Single-key oracle differs'}
    Mark "saved-$i";Key '^z';Mark "sent-undo-$i"
-   Wait-Until {(Get-Item -LiteralPath $note).Length -eq 4194304} 'undo reached autosave'
+   Wait-Until {(Get-Item -LiteralPath $note -ErrorAction SilentlyContinue).Length -eq 4194304} 'undo reached autosave'
    if((Get-FileHash $note).Hash -ne $originalHash){throw 'Undo changed original source'}
    Mark "undo-durable-$i";Start-Sleep -Seconds 1
   }

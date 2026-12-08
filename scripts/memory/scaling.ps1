@@ -29,10 +29,10 @@ foreach($case in $pairs){
    Copy-All $src;Measure-State 'copy'
    $expected=$src
    foreach($i in 1..8){
-    [Windows.Forms.Clipboard]::SetText('x');Key '^v';$expected+='x';Save-Exact $note $expected
+    [Windows.Forms.Clipboard]::SetText('xy');Key '^v';$expected+='xy';Save-Exact $note $expected
    }
    Measure-State 'eight-edits'
-   Key '^z';Save-Exact $note ($expected.Substring(0,$expected.Length-1));Measure-State 'undo';Key '^y';Save-Exact $note $expected;Measure-State 'redo'
+   Key '^z';Save-Exact $note ($expected.Substring(0,$expected.Length-2));Measure-State 'undo';Key '^y';Save-Exact $note $expected;Measure-State 'redo'
    Key '^f';Key 'local';Key '{ENTER}';Key '{ENTER}';Key '{ESC}';Measure-State 'find-dismiss'
    [IO.File]::WriteAllText((Join-Path $v '02.md'),$src);Start-Sleep -Milliseconds 600
    Click-Row 2 '02.md';Start-Sleep -Seconds 2;Measure-State 'two-tabs';Close-Tab
