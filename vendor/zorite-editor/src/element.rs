@@ -2832,6 +2832,19 @@ fn shape_document(
     let mut grid_lines = std::collections::HashMap::new();
     let content = &editor.content;
     let starts = editor.line_starts();
+    // Each logical row contributes one entry to every row vector, including a trailing empty row.
+    let row_count = starts.len();
+    out.wrapped.reserve_exact(row_count);
+    out.heights.reserve_exact(row_count);
+    out.widgets.reserve_exact(row_count);
+    out.backgrounds.reserve_exact(row_count);
+    out.tables.reserve_exact(row_count);
+    out.maps.reserve_exact(row_count);
+    out.marks.reserve_exact(row_count);
+    out.inline_maths.reserve_exact(row_count);
+    out.wrap_rows.reserve_exact(row_count);
+    out.rtl_rows.reserve_exact(row_count);
+
     // Ordered items paint their computed CommonMark position, not their
     // literal source digits (the reader renumbers the same way).
     let ordered_nums = &scan.ordered;
