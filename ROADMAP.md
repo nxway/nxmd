@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-09 · Revision 116
+Updated: 2026-12-09 · Revision 117
 
 **Your notes. Your files. Your machine.**
 
@@ -51,6 +51,10 @@ The owner accepted the [allocation investigation and experiments](https://github
 **PERF-01 validation complete · 2026-12-09.** The owner authorized one unchanged full standalone replay against integrated package `16204512557`. All six dialog callbacks, exact Unicode clipboard and first-frame selection assertions, and crash recovery passed. The first-line RGB matched the original exception capture exactly. The first standalone failure remains preserved with its cause unresolved. This completes post-integration validation at `33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5`. [Full replay and paired receipts](docs/perf01-selection-timing.md#owner-authorized-full-standalone-replay--2026-12-09)
 
 **Owner acceptance · PERF-01 DONE.** The owner accepted post-integration validation on 2026-12-09. The original failed capture, all twelve diagnostic gestures and the unchanged full dialog replay remain separate evidence. The cause of the earlier selection-paint anomaly is unresolved. The owner directed PERF-02 to start from this closure under the existing program gates. [Original failure](https://github.com/nxway/nxmd/actions/runs/48143839330) · [Twelve gestures](https://github.com/nxway/nxmd/actions/runs/48326943776) · [Standalone replay](https://github.com/nxway/nxmd/actions/runs/48370471624)
+
+## PERF-02 · Exact row capacity
+
+**ACTIVE.** The owner accepted PERF-01 closure on main at `9dff31a4ed73195d73b17e9bba365cebd7929788`. PERF-02 changes only the initial capacity of the ten existing layout row vectors in `shape_document`. Each large shipping peak must be at most 220 MiB with median paired savings of at least 20 MiB per fixture. The 100 KiB control may add at most 32 MiB to neutral, and each 4 MiB tagged control may peak at 145 MiB live. Verify zero first-pass growth, identical publication contents, native interaction latency and matched retirement. Preserve the strict historical EOF probe, the prior selection-paint anomaly and F4 conditions. Independent PASS and integrated validation govern closure. [Frozen specification](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md#proposed-next-production-task--perf-02)
 
 ## Autonomous performance engineering program
 
@@ -612,3 +616,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-09 | 114 | Recorded all 12 selection observations, original first-frame outcomes and the pending standalone validation decision. |
 | 2026-12-09 | 115 | Recorded the owner-authorized single unchanged standalone replay, its exact package, and PERF-01 validation closure. Preserved the original failed receipt and unresolved timing observation. |
 | 2026-12-09 | 116 | Recorded owner acceptance of PERF-01 on main and the authorization to proceed to PERF-02 under the approved gates. |
+| 2026-12-09 | 117 | Started PERF-02 from the verified PERF-01 closure under the frozen research specification. |
