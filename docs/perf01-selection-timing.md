@@ -40,3 +40,15 @@ The two continuous lanes returned 330 screen-region acquisitions. Median start-t
 **Diagnostic PASS. The historical standalone failure remains open.** This fixed experiment reproduced correct selection bytes and painted geometry on all attempts. It establishes no production regression, timing root cause or general first-frame guarantee. PERF-01 remains independently accepted and integrated, with standalone validation pending owner disposition. PERF-02 remains gated. The next decision is whether to authorize one full standalone native dialog replay against the same archived package with the original assertions intact.
 
 [Control archive](https://github.com/nxway/nxmd/actions/runs/48326943776/artifacts/16296268478) · [Sampled A archive](https://github.com/nxway/nxmd/actions/runs/48326943776/artifacts/16297172382) · [Sampled B archive](https://github.com/nxway/nxmd/actions/runs/48326943776/artifacts/16295053524) · [Machine-readable timing and frame observations](evidence/selection-timing/measurements.json)
+
+## Owner-authorized full standalone replay · 2026-12-09
+
+The complete standalone Windows dialog workflow passed in one new run, attempt 1, on integrated main `33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5`. It downloaded the original release artifact `16204512557`. Both standalone receipts identify release run `48139647636`, the same source commit and executable SHA-256 `01e67eaccef2427eafcac025dcb15bf1ad71336aeefc33c2d57bc659deb8d0fd`. The workflow, input sequence and first-frame assertion came directly from that commit. [Replay](https://github.com/nxway/nxmd/actions/runs/48370471624) · [Original failure](https://github.com/nxway/nxmd/actions/runs/48143839330)
+
+| Capture | Highlight pixels in the fixture region | First-line RGB SHA-256 |
+|---|---:|---|
+| Original first capture | 0 | `c4bc0e8c4c06ea87f1149bd7ccfa8a92d9c2a21f553f726e0124223374294426` |
+| Original exception capture | 7,448 | `7cd777222162c7c3188d04be1d0e58fd9d309f0277b0f50ec4b8a7bfdacc6a51` |
+| Replay first capture | 7,448 | `7cd777222162c7c3188d04be1d0e58fd9d309f0277b0f50ec4b8a7bfdacc6a51` |
+
+The exact Unicode clipboard assertion and native mouse selection passed. All six dialog completion callbacks ran. Fresh-process recovery restored two draft generations across three forced terminations and preserved the original note bytes. Both downloaded receipt archives matched their GitHub SHA-256 digests. The replay satisfies the outstanding PERF-01 post-integration validation requirement. The cause and recurrence rate of the original first-frame failure remain unknown. [Original receipt archive](https://github.com/nxway/nxmd/actions/runs/48143839330/artifacts/16208562232) · [Replay receipt archive](https://github.com/nxway/nxmd/actions/runs/48370471624/artifacts/16317651266) · [Machine-readable comparison](evidence/selection-timing/standalone-replay.json)
