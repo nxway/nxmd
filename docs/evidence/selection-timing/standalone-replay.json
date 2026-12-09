@@ -1,0 +1,64 @@
+{
+  "original": {
+    "run": 48143839330,
+    "job": 147752351522,
+    "attempt": 1,
+    "conclusion": "failure",
+    "artifact": 16208562232,
+    "raw_zip_sha256": "2aeec771de7a05f2121a0a4088bc5acd8f5d8039f6803c18583b8f408dc38d22",
+    "provenance": {
+      "source_run_id": "48139647636",
+      "test_commit": "33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5",
+      "executable_commit": "33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5"
+    },
+    "executable_sha256": "01e67eaccef2427eafcac025dcb15bf1ad71336aeefc33c2d57bc659deb8d0fd",
+    "frames": {
+      "qa-selection-plain.png": {
+        "first_line_rgb_sha256": "c4bc0e8c4c06ea87f1149bd7ccfa8a92d9c2a21f553f726e0124223374294426",
+        "selection_region_tint_pixels": 0,
+        "png_sha256": "5bf825085655e4c6bee2713bf3e30ec98f37a3ad9a7932e51c24892780656762"
+      },
+      "failure.png": {
+        "first_line_rgb_sha256": "7cd777222162c7c3188d04be1d0e58fd9d309f0277b0f50ec4b8a7bfdacc6a51",
+        "selection_region_tint_pixels": 7448,
+        "png_sha256": "d5dc0a2e414f1fb81373d5c67c388ede8472a7cc74d1a15524310d1794d3060e"
+      }
+    },
+    "results": {
+      "editor-result.txt": "PASS: rapid formatting-boundary navigation, typing/delete/backspace, multi-block selection, undo/redo, tab selection/history, Unicode clipboard/grapheme deletion, table cell navigation/editing at wide and narrow widths, exact BOM/CRLF/YAML save and reopen.",
+      "image-result.txt": "PASS: native bitmap paste and autosave; automatic attachment visibility; image viewer, corrupt-image error, tab close and session restore; standard and Obsidian rendering; missing/ambiguous errors; byte-preserving source edit/undo; external image create/rename/delete; 1500-file expansion; 12 lazy image tabs.",
+      "move-result.txt": "PASS: native Move rejected an external replacement during the picker, kept the source tab, then updated the path only after a successful retry.",
+      "result.txt": "FAIL: Exception calling \"Bands\" with \"4\" argument(s): \"Too few native highlight bands: 0\""
+    }
+  },
+  "replay": {
+    "run": 48370471624,
+    "job": 148541050311,
+    "attempt": 1,
+    "conclusion": "success",
+    "artifact": 16317651266,
+    "raw_zip_sha256": "5392ecc86bf5d2d3d5ac541eaea01b658c6b5e53caae93ba6355940d5850e73d",
+    "provenance": {
+      "executable_commit": "33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5",
+      "source_run_id": "48139647636",
+      "test_commit": "33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5"
+    },
+    "executable_sha256": "01e67eaccef2427eafcac025dcb15bf1ad71336aeefc33c2d57bc659deb8d0fd",
+    "frames": {
+      "qa-selection-plain.png": {
+        "first_line_rgb_sha256": "7cd777222162c7c3188d04be1d0e58fd9d309f0277b0f50ec4b8a7bfdacc6a51",
+        "selection_region_tint_pixels": 7448,
+        "png_sha256": "b88fa9fae75fb87e515ac65ff800ae7a548764b928f13e986500c73d3c80a221"
+      }
+    },
+    "results": {
+      "editor-result.txt": "PASS: rapid formatting-boundary navigation, typing/delete/backspace, multi-block selection, undo/redo, tab selection/history, Unicode clipboard/grapheme deletion, table cell navigation/editing at wide and narrow widths, exact BOM/CRLF/YAML save and reopen.",
+      "image-result.txt": "PASS: native bitmap paste and autosave; automatic attachment visibility; image viewer, corrupt-image error, tab close and session restore; standard and Obsidian rendering; missing/ambiguous errors; byte-preserving source edit/undo; external image create/rename/delete; 1500-file expansion; 12 lazy image tabs.",
+      "move-result.txt": "PASS: native Move rejected an external replacement during the picker, kept the source tab, then updated the path only after a successful retry.",
+      "recovery-result.txt": "PASS: conflicted close and exit; three forced terminations; two draft generations; fresh-process restore and independent copy; exact original bytes preserved.",
+      "result.txt": "PASS: targeted context menus and accepted copy payload, mouse/middle tab close, selection undo/redo, long Markdown edit/undo and failed-save protection; native dialogs opened/cancelled; Open vault, New note and Save as copy accepted; all six dialog callbacks completed; note preserved; clean shutdown; persistent panic log verified.",
+      "retention-result.txt": "PASS: active owner survives concurrent launches, old logs pruned, panic preserved, unrelated log and recovery sentinel intact.",
+      "stabilization-result.txt": "PASS: native mouse drag/cut/undo, Unicode clipboard, wrapped highlight geometry, hard breaks, marker editing, QA table border checks across wheel scrolls and widths."
+    }
+  }
+}
