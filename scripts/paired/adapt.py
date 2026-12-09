@@ -21,6 +21,13 @@ def write(path, source):
 
 def main():
     stamps = {}
+    # Close-App has already verified the real exit code when it reaches disposal.
+    # Join the optional memory reader while its shared Process object is still valid.
+    path = MEMORY / 'audit/f4-lab.ps1'
+    source = path.read_text(encoding='utf-8')
+    dispose = ' $app.Dispose(); $script:app=$null'
+    source = replace(source, dispose, " if ('MemWatch' -as [type]) { [MemWatch]::Finish() }\n" + dispose)
+    stamps[str(path)] = write(path, source)
     path = MEMORY / 'memory/original.ps1'
     original = path.read_text(encoding='utf-8')
     styles = "$(if($Replicate%2){@('formatted','plain')}else{@('plain','formatted')})"
