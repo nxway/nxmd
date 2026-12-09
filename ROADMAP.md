@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-08 · Revision 112
+Updated: 2026-12-08 · Revision 113
 
 **Your notes. Your files. Your machine.**
 
@@ -43,6 +43,8 @@ The owner accepted the [allocation investigation and experiments](https://github
 **Independent PASS · integrated, standalone native validation held.** Reviewer replays of the original Windows package on candidate `87165227fec4bfec7616d21b75007fe9c8a50362` passed every 4 MiB process, 100 KiB increment and tagged live budget. The maximum fresh 4 MiB process peak was 222.9 MiB. Both geometry controls matched, 316 clean locked tests passed, and the three-runner follow-up found comparable rich-edit medians. A separate strict large-EOF assertion failed identically on the archive baseline and candidate. Its existing PERF-04 gate and F4 conditions continue. [Independent verdict and raw receipts](docs/gpui-decoration-independent.md)
 
 **Integrated checkpoint · 2026-12-08.** Main fast-forwarded to `33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5`. All 316 distinct locked Linux tests and the Windows release workflow passed. The separate exact-package dialog run failed the first capture of a selected Unicode line. Clipboard bytes were correct and the later exception capture showed the expected selection. An independent comparison found that both first-line frames matched a pre-PERF-01 failed pair pixel for pixel. Preserve the failed receipt and original threshold. PERF-01 closure and later production packages are held for the owner's bounded diagnostic decision. [Program report](docs/performance-program-report.md) · [Integrated release](https://github.com/nxway/nxmd/actions/runs/48139647636) · [Standalone failure](https://github.com/nxway/nxmd/actions/runs/48143839330)
+
+**Owner-authorized diagnostic · 2026-12-09.** One bounded exact-package selection timing run may observe clipboard publication and the first correctly painted Unicode selection. Preserve the prior failed standalone run, original first-frame assertion, every failure capture and the independent engineering PASS. Three fresh processes, four gestures per process, one lane without continuous framebuffer sampling. Report back before changing the standalone validation disposition. Production work remains gated. [Method](scripts/perf-selection/README.md)
 
 ## Autonomous performance engineering program
 
@@ -600,3 +602,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-08 | 110 | Recorded the autonomous performance mandate, ordered production gates and independent review. Revisions 108–109 are retained on the research branch. |
 | 2026-12-08 | 111 | Recorded independent PERF-01 PASS for the exact decoration candidate. Integration and its main-SHA validation remain pending. |
 | 2026-12-08 | 112 | Recorded integrated PERF-01 and the failed standalone native paint assertion. Preserved the two captures, earlier matched evidence, completed research dispositions and the hold on further production work. |
+| 2026-12-09 | 113 | Recorded owner authorization and the fixed selection-timing diagnostic protocol on the diagnostic branch. |
