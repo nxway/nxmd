@@ -1,0 +1,348 @@
+{
+  "subject": "754c6950fd5ff54d1e7085ac3f9d5931357d8d9b",
+  "baseline_source": "87165227fec4bfec7616d21b75007fe9c8a50362",
+  "driver": "d0ce0eef5bf83becd4ba88585d92ae904a40170b",
+  "candidate_binary_sha256": "9d74fc2295bc4001dfb3d2a52d807004a3d01d808fb11f025b17933e1ab87cae",
+  "baseline_binary_sha256": "073a6272d98eb50c256df50df6335495fd815c376dd1b89f5078e57967eb0fd8",
+  "processes": 38,
+  "fixtures": 19,
+  "positioned_results": 177,
+  "rows_in_positioned_results": 3592719,
+  "differing_observations": [],
+  "suite_counts": {
+    "navigation": 69,
+    "editor": 140
+  },
+  "largest": {
+    "4096-plain": {
+      "base": {
+        "logical_rows": 171195,
+        "first_caps": [
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144
+        ],
+        "first_growth_per_vector": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "first_growth_across_all_writers": 160,
+        "row_capacity_bytes": [
+          2097152,
+          1048576,
+          27262976,
+          6291456,
+          6291456,
+          2097152,
+          12582912,
+          6291456,
+          2097152,
+          8388608
+        ],
+        "row_capacity_total_bytes": 74448896,
+        "tagged_peak_bytes": 161481236,
+        "tagged_after_close_bytes": 2604703,
+        "fixture_sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+      },
+      "candidate": {
+        "logical_rows": 171195,
+        "first_caps": [
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195
+        ],
+        "first_growth_per_vector": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_growth_across_all_writers": 0,
+        "row_capacity_bytes": [
+          1369560,
+          684780,
+          17804280,
+          4108680,
+          4108680,
+          1369560,
+          8217360,
+          4108680,
+          1369560,
+          5478240
+        ],
+        "row_capacity_total_bytes": 48619380,
+        "tagged_peak_bytes": 131113136,
+        "tagged_after_close_bytes": 2604700,
+        "fixture_sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+      }
+    },
+    "4096-formatted": {
+      "base": {
+        "logical_rows": 171195,
+        "first_caps": [
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144
+        ],
+        "first_growth_per_vector": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "first_growth_across_all_writers": 160,
+        "row_capacity_bytes": [
+          2097152,
+          1048576,
+          27262976,
+          6291456,
+          6291456,
+          2097152,
+          12582912,
+          6291456,
+          2097152,
+          8388608
+        ],
+        "row_capacity_total_bytes": 74448896,
+        "tagged_peak_bytes": 151581062,
+        "tagged_after_close_bytes": 2605131,
+        "fixture_sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+      },
+      "candidate": {
+        "logical_rows": 171195,
+        "first_caps": [
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195,
+          171195
+        ],
+        "first_growth_per_vector": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_growth_across_all_writers": 0,
+        "row_capacity_bytes": [
+          1369560,
+          684780,
+          17804280,
+          4108680,
+          4108680,
+          1369560,
+          8217360,
+          4108680,
+          1369560,
+          5478240
+        ],
+        "row_capacity_total_bytes": 48619380,
+        "tagged_peak_bytes": 122010754,
+        "tagged_after_close_bytes": 2605128,
+        "fixture_sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+      }
+    }
+  },
+  "large_eof": {
+    "strict_driver_sha": "a406b7b",
+    "base_binary_sha256": "3719eda5855a53c6a4328dbf2a48a7b166450e4f50f80b34f42ea399da71550b",
+    "candidate_binary_sha256": "6a95ad5a9d8a76b9f476419c39fb4fa76bcf0382e130d19bbc7e78d01785ce3c",
+    "base": [
+      {
+        "case": "100-plain",
+        "receipts": [
+          "RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 305.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127058.5px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 265.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127098.5px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 265.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127098.5px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }"
+        ],
+        "frames": [
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 127364.15px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=0 limit=127098.5 scale=2",
+          "DELTA y=-127058.25",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 305.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127058.5 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126936.5px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127058.5 limit=127098.5 scale=2",
+          "DELTA y=127018.5",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=None viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=-127216.05",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 265.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126976.5px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2",
+          "DELTA y=127058.5",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=None viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=-127216.05",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 265.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126976.5px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2",
+          "DELTA y=127058.5",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=0"
+        ]
+      },
+      {
+        "case": "4096-plain",
+        "receipts": [
+          "RECEIPT Unavailable byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -5204899.5px } limit=Point { x: 0px, y: 5204939px }"
+        ],
+        "frames": [
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 5205205px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=0 limit=5204939 scale=2",
+          "DELTA y=-5204899",
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-5204899 limit=5204939 scale=2",
+          "DELTA y=-0.3000183",
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-5204899.5 limit=5204939 scale=2",
+          "DELTA y=-0.3000183",
+          "REJECT reveal_position line 314"
+        ]
+      },
+      {
+        "case": "4096-formatted",
+        "receipts": [
+          "RECEIPT Unavailable byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -6399898.5px } limit=Point { x: 0px, y: 6399938px }"
+        ],
+        "frames": [
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 6400204px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=0 limit=6399938 scale=2",
+          "DELTA y=-6399898",
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-6399898 limit=6399938 scale=2",
+          "DELTA y=-0.3000183",
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-6399898.5 limit=6399938 scale=2",
+          "DELTA y=-0.3000183",
+          "REJECT reveal_position line 314"
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "case": "100-plain",
+        "receipts": [
+          "RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 305.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127058.5px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 265.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127098.5px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=102400 cursor=102400 caret=Some(Bounds { origin: Point { x: 299px, y: 265.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -127098.5px } limit=Point { x: 0px, y: 127098.5px }",
+          "RECEIPT Visible byte=0 cursor=0 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -40px } limit=Point { x: 0px, y: 127098.5px }"
+        ],
+        "frames": [
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 127364.15px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=0 limit=127098.5 scale=2",
+          "DELTA y=-127058.25",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 305.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127058.5 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126936.5px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127058.5 limit=127098.5 scale=2",
+          "DELTA y=127018.5",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=None viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=-127216.05",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 265.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126976.5px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2",
+          "DELTA y=127058.5",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=None viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=-127216.05",
+          "FRAME byte=102400 row=4178 row_h=26.1 caret=Some(Bounds { origin: Point { x: 612.1997px, y: 265.64688px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2",
+          "DELTA y=0",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: -126976.5px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-127098.5 limit=127098.5 scale=2",
+          "DELTA y=127058.5",
+          "FRAME byte=0 row=0 row_h=26.1 caret=Some(Bounds { origin: Point { x: 299px, y: 82px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-40 limit=127098.5 scale=2",
+          "DELTA y=0"
+        ]
+      },
+      {
+        "case": "4096-plain",
+        "receipts": [
+          "RECEIPT Unavailable byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -5204899.5px } limit=Point { x: 0px, y: 5204939px }"
+        ],
+        "frames": [
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 5205205px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=0 limit=5204939 scale=2",
+          "DELTA y=-5204899",
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-5204899 limit=5204939 scale=2",
+          "DELTA y=-0.3000183",
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-5204899.5 limit=5204939 scale=2",
+          "DELTA y=-0.3000183",
+          "REJECT reveal_position line 314"
+        ]
+      },
+      {
+        "case": "4096-formatted",
+        "receipts": [
+          "RECEIPT Unavailable byte=4194304 cursor=4194304 caret=Some(Bounds { origin: Point { x: 299px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) scroll=Point { x: 0px, y: -6399898.5px } limit=Point { x: 0px, y: 6399938px }"
+        ],
+        "frames": [
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 6400204px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=0 limit=6399938 scale=2",
+          "DELTA y=-6399898",
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-6399898 limit=6399938 scale=2",
+          "DELTA y=-0.3000183",
+          "FRAME byte=4194304 row=171194 row_h=26.1 caret=Some(Bounds { origin: Point { x: 309.8px, y: 306.2px }, size: Size { 0px \u00d7 26.1px } }) viewport=(259,82,780,332) offset=-6399898.5 limit=6399938 scale=2",
+          "DELTA y=-0.3000183",
+          "REJECT reveal_position line 314"
+        ]
+      }
+    ]
+  },
+  "sha256_verified_files": {
+    "comparison.json": "55a8e9b180321b702143728d6bc3ae4a1d5430cb9cc87aadfe08dc60599f3a1f",
+    "evidence/results.json.gz": "e2982a5d51d3373f7038a44cf0c3e1df2604c0707735f0749141bf79efe4079b",
+    "evidence/raw.zip": "6e1df89c52e039abb6fb4c11f7911d8bd0eca41a2cf4dd0ac018844c041fd7e0",
+    "strict-probe": "6a95ad5a9d8a76b9f476419c39fb4fa76bcf0382e130d19bbc7e78d01785ce3c",
+    "build/probe": "9d74fc2295bc4001dfb3d2a52d807004a3d01d808fb11f025b17933e1ab87cae"
+  }
+}
