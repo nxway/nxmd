@@ -1,0 +1,176 @@
+{
+  "run": 48326943776,
+  "driver": "6f1b8f4a77bf1c4416410d45ac08d291e52e1fa6",
+  "jobs": [
+    {
+      "name": "selection-timing (control)",
+      "id": 148384556084,
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify the archived integration package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Probe the original selection assertion",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "name": "selection-timing (sampled-b)",
+      "id": 148384556754,
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify the archived integration package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Probe the original selection assertion",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "name": "selection-timing (sampled-a)",
+      "id": 148384556953,
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify the archived integration package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Probe the original selection assertion",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "perf01-selection-timing-sampled-a-48326943776",
+      "id": 16297172382,
+      "digest": "sha256:17bed09a9883cc4a523dc8852992c0cdbc8ed789eeb9e36c5ce66dcf84b27708",
+      "bytes": 3640629,
+      "head": "6f1b8f4a77bf1c4416410d45ac08d291e52e1fa6"
+    },
+    {
+      "name": "perf01-selection-timing-control-48326943776",
+      "id": 16296268478,
+      "digest": "sha256:71b27993ab394fe7e42b2fc802ae3a41d5e213552cc8b37ba202324d95866cd1",
+      "bytes": 942874,
+      "head": "6f1b8f4a77bf1c4416410d45ac08d291e52e1fa6"
+    },
+    {
+      "name": "perf01-selection-timing-sampled-b-48326943776",
+      "id": 16295053524,
+      "digest": "sha256:12b50f1bee5718b28967fe4cdf54863620bdad6dcac987080a5da72a84499733",
+      "bytes": 3315497,
+      "head": "6f1b8f4a77bf1c4416410d45ac08d291e52e1fa6"
+    }
+  ]
+}

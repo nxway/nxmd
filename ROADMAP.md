@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-08 · Revision 113
+Updated: 2026-12-08 · Revision 114
 
 **Your notes. Your files. Your machine.**
 
@@ -45,6 +45,8 @@ The owner accepted the [allocation investigation and experiments](https://github
 **Integrated checkpoint · 2026-12-08.** Main fast-forwarded to `33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5`. All 316 distinct locked Linux tests and the Windows release workflow passed. The separate exact-package dialog run failed the first capture of a selected Unicode line. Clipboard bytes were correct and the later exception capture showed the expected selection. An independent comparison found that both first-line frames matched a pre-PERF-01 failed pair pixel for pixel. Preserve the failed receipt and original threshold. PERF-01 closure and later production packages are held for the owner's bounded diagnostic decision. [Program report](docs/performance-program-report.md) · [Integrated release](https://github.com/nxway/nxmd/actions/runs/48139647636) · [Standalone failure](https://github.com/nxway/nxmd/actions/runs/48143839330)
 
 **Owner-authorized diagnostic · 2026-12-09.** One bounded exact-package selection timing run may observe clipboard publication and the first correctly painted Unicode selection. Preserve the prior failed standalone run, original first-frame assertion, every failure capture and the independent engineering PASS. Three fresh processes, four gestures per process, one lane without continuous framebuffer sampling. Report back before changing the standalone validation disposition. Production work remains gated. [Method](scripts/perf-selection/README.md)
+
+**Diagnostic result · 2026-12-09.** The original Unicode selection assertion passed on 12 of 12 gestures spanning three fresh hosted Windows processes on the integrated package. Seven of eight continuously sampled gestures had a verified selected frame before the final clipboard sequence. One sampled gesture had overlapping screen acquisitions. The historical failure and the standalone validation gate remain open. The next owner decision concerns one full exact-package standalone replay. [Timing report, uncertainty and raw receipts](docs/perf01-selection-timing.md)
 
 ## Autonomous performance engineering program
 
@@ -603,3 +605,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-08 | 111 | Recorded independent PERF-01 PASS for the exact decoration candidate. Integration and its main-SHA validation remain pending. |
 | 2026-12-08 | 112 | Recorded integrated PERF-01 and the failed standalone native paint assertion. Preserved the two captures, earlier matched evidence, completed research dispositions and the hold on further production work. |
 | 2026-12-09 | 113 | Recorded owner authorization and the fixed selection-timing diagnostic protocol on the diagnostic branch. |
+| 2026-12-09 | 114 | Recorded all 12 selection observations, original first-frame outcomes and the pending standalone validation decision. |
