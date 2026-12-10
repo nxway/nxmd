@@ -24,7 +24,7 @@ pub(crate) struct PrepaintState {
     /// Per-logical-line wrap-row height (variable for headings + images).
     line_heights: Vec<Pixels>,
     /// `Some` for a line painted as an inline image instead of its source text.
-    widgets: Vec<Option<Block>>,
+    widgets: WidgetRows,
     /// Per-line fenced-code-block background (rounded full-width box).
     backgrounds: Vec<Option<CodeBg>>,
     /// `Some` for a line painted as a table-grid row instead of source.
@@ -380,7 +380,7 @@ impl Element for EditorElement {
             ShapedDoc {
                 wrapped: w.into_iter().map(std::rc::Rc::new).collect(),
                 heights: vec![base_lh; n],
-                widgets: vec![None; n],
+                widgets: WidgetRows::empty(n),
                 backgrounds: vec![None; n],
                 tables: vec![None; n],
                 maps: vec![None; n],
@@ -487,8 +487,8 @@ impl Element for EditorElement {
         // the grip pins to the painted corner (incl. list-item images, which inset
         // past their bullet).
         let mut image_grips = Vec::new();
-        for (i, w) in widgets.iter().enumerate() {
-            if let Some(Block::Image(img)) = w
+        for (i, w) in widgets.occupied() {
+            if let Block::Image(img) = w
                 && img.resizable
             {
                 let inset = line_insets[i];
@@ -825,8 +825,8 @@ impl Element for EditorElement {
         // region's first line, so measure each pill (the same x-advance paint
         // uses) and insert a hitbox — the cursor is set during paint.
         let mut prop_pill_grips = Vec::new();
-        for (i, w) in widgets.iter().enumerate() {
-            if let Some(Block::Properties(p)) = w.as_ref() {
+        for (i, w) in widgets.occupied() {
+            if let Block::Properties(p) = w {
                 let origin = point(bounds.origin.x, bounds.origin.y + line_tops[i]);
                 for b in prop_pill_bounds(p, origin, &font, font_size, window) {
                     prop_pill_grips.push(window.insert_hitbox(b, HitboxBehavior::Normal));
@@ -2836,7 +2836,6 @@ fn shape_document(
     let row_count = starts.len();
     out.wrapped.reserve_exact(row_count);
     out.heights.reserve_exact(row_count);
-    out.widgets.reserve_exact(row_count);
     out.backgrounds.reserve_exact(row_count);
     out.tables.reserve_exact(row_count);
     out.maps.reserve_exact(row_count);

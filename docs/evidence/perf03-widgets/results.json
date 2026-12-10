@@ -1,0 +1,4171 @@
+{
+  "variants": {
+    "dense": {
+      "probe": "e80a0e55ede770d97a4c3a6dd24fd291191f098f81e4a97e8ff9d141989f7ef3",
+      "optprobe": "690d82bb62ef3fa42667fb6568fe560dbe1b6a7f2c046816af1e7465622fd4d8"
+    },
+    "pages": {
+      "probe": "d9721bdd9dc45db72b4e9fbcd93a56426d8b835feeaf33cacb9a675cb4e25c73",
+      "optprobe": "dd6a19f8a3aa160a9b8e32e279f90f7e200a6f5d461a68378f1b0109a375be02"
+    },
+    "lazy": {
+      "probe": "3dd44857c5b10c7495c1fc9c9e4a8f5d7e8b9bb9c1bb71b05f0e7748d74af08c",
+      "optprobe": "f67235ef40e348fb94f3946d1cbc64ab2b6b4c89afef6626fea6eaa19e5a4455"
+    }
+  },
+  "cases": {
+    "0-crlf": {
+      "dense": {
+        "bytes": 7,
+        "sha256": "60116575bb1b6772ed22ba93bfa53bef0a772667da1812c1c3fc0a46cd93bc3e",
+        "rows": 3,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2686367,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2595345,
+            2665133
+          ],
+          "draw-1": [
+            2606677,
+            2679213
+          ],
+          "draw-2": [
+            2606677,
+            2681885
+          ],
+          "settled": [
+            2606677,
+            2681885
+          ],
+          "edited": [
+            2607196,
+            2685728
+          ],
+          "draft": [
+            2607385,
+            2685728
+          ],
+          "saved": [
+            2607181,
+            2685728
+          ],
+          "undo": [
+            2604368,
+            2686367
+          ],
+          "closed": [
+            2586753,
+            2686367
+          ],
+          "diagnostic-trim": [
+            2586693,
+            2686367
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 3,
+          "pages": 0,
+          "payload_slots": 3,
+          "directory_slots": 0,
+          "backing_bytes": 312,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 7,
+        "sha256": "60116575bb1b6772ed22ba93bfa53bef0a772667da1812c1c3fc0a46cd93bc3e",
+        "rows": 3,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2686064,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            2595354,
+            2665142
+          ],
+          "draw-1": [
+            2606686,
+            2678910
+          ],
+          "draw-2": [
+            2606686,
+            2681582
+          ],
+          "settled": [
+            2606686,
+            2681582
+          ],
+          "edited": [
+            2607205,
+            2685425
+          ],
+          "draft": [
+            2607394,
+            2685425
+          ],
+          "saved": [
+            2607190,
+            2685425
+          ],
+          "undo": [
+            2604377,
+            2686064
+          ],
+          "closed": [
+            2586754,
+            2686064
+          ],
+          "diagnostic-trim": [
+            2586694,
+            2686064
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 3,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 7,
+        "sha256": "60116575bb1b6772ed22ba93bfa53bef0a772667da1812c1c3fc0a46cd93bc3e",
+        "rows": 3,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2686071,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2595361,
+            2665149
+          ],
+          "draw-1": [
+            2606693,
+            2678917
+          ],
+          "draw-2": [
+            2606693,
+            2681589
+          ],
+          "settled": [
+            2606693,
+            2681589
+          ],
+          "edited": [
+            2607212,
+            2685432
+          ],
+          "draft": [
+            2607401,
+            2685432
+          ],
+          "saved": [
+            2607197,
+            2685432
+          ],
+          "undo": [
+            2604384,
+            2686071
+          ],
+          "closed": [
+            2586753,
+            2686071
+          ],
+          "diagnostic-trim": [
+            2586820,
+            2686071
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 3,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "0-empty": {
+      "dense": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rows": 1,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2680714,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2591358,
+            2661186
+          ],
+          "draw-1": [
+            2602574,
+            2673479
+          ],
+          "draw-2": [
+            2602574,
+            2675743
+          ],
+          "settled": [
+            2602574,
+            2675743
+          ],
+          "edited": [
+            2604131,
+            2680112
+          ],
+          "draft": [
+            2604320,
+            2680112
+          ],
+          "saved": [
+            2604116,
+            2680112
+          ],
+          "undo": [
+            2600727,
+            2680714
+          ],
+          "closed": [
+            2586753,
+            2680714
+          ],
+          "diagnostic-trim": [
+            2586693,
+            2680714
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 1,
+          "directory_slots": 0,
+          "backing_bytes": 104,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rows": 1,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2680619,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            2591367,
+            2661195
+          ],
+          "draw-1": [
+            2602583,
+            2673488
+          ],
+          "draw-2": [
+            2602583,
+            2675648
+          ],
+          "settled": [
+            2602583,
+            2675648
+          ],
+          "edited": [
+            2604140,
+            2680017
+          ],
+          "draft": [
+            2604329,
+            2680017
+          ],
+          "saved": [
+            2604125,
+            2680017
+          ],
+          "undo": [
+            2600736,
+            2680619
+          ],
+          "closed": [
+            2586754,
+            2680619
+          ],
+          "diagnostic-trim": [
+            2586694,
+            2680619
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rows": 1,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2680626,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2591374,
+            2661202
+          ],
+          "draw-1": [
+            2602590,
+            2673495
+          ],
+          "draw-2": [
+            2602590,
+            2675655
+          ],
+          "settled": [
+            2602590,
+            2675655
+          ],
+          "edited": [
+            2604147,
+            2680024
+          ],
+          "draft": [
+            2604336,
+            2680024
+          ],
+          "saved": [
+            2604132,
+            2680024
+          ],
+          "undo": [
+            2600743,
+            2680626
+          ],
+          "closed": [
+            2586753,
+            2680626
+          ],
+          "diagnostic-trim": [
+            2586693,
+            2680626
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "0-ready": {
+      "dense": {
+        "bytes": 620,
+        "sha256": "ef087a3b5d2ea680a8fc8b029ccc105c1ae487f32115639bca25aa0e68024983",
+        "rows": 75,
+        "publications": 15,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2903671,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2632679,
+            2706284
+          ],
+          "asset-ready": [
+            2757864,
+            2898528
+          ],
+          "draw-1": [
+            2757864,
+            2898528
+          ],
+          "draw-2": [
+            2757864,
+            2898528
+          ],
+          "settled": [
+            2757864,
+            2898528
+          ],
+          "edited": [
+            2760063,
+            2903671
+          ],
+          "draft": [
+            2760252,
+            2903671
+          ],
+          "saved": [
+            2760048,
+            2903671
+          ],
+          "undo": [
+            2759783,
+            2903671
+          ],
+          "closed": [
+            2712287,
+            2903671
+          ],
+          "diagnostic-trim": [
+            2712227,
+            2903671
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 75,
+          "pages": 0,
+          "payload_slots": 75,
+          "directory_slots": 0,
+          "backing_bytes": 7800,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 620,
+        "sha256": "ef087a3b5d2ea680a8fc8b029ccc105c1ae487f32115639bca25aa0e68024983",
+        "rows": 75,
+        "publications": 15,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2904264,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            2632561,
+            2702309
+          ],
+          "asset-ready": [
+            2757873,
+            2899121
+          ],
+          "draw-1": [
+            2757873,
+            2899121
+          ],
+          "draw-2": [
+            2757873,
+            2899121
+          ],
+          "settled": [
+            2757873,
+            2899121
+          ],
+          "edited": [
+            2760072,
+            2904264
+          ],
+          "draft": [
+            2760261,
+            2904264
+          ],
+          "saved": [
+            2760057,
+            2904264
+          ],
+          "undo": [
+            2759792,
+            2904264
+          ],
+          "closed": [
+            2712288,
+            2904264
+          ],
+          "diagnostic-trim": [
+            2712355,
+            2904264
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 75,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 620,
+        "sha256": "ef087a3b5d2ea680a8fc8b029ccc105c1ae487f32115639bca25aa0e68024983",
+        "rows": 75,
+        "publications": 15,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2903687,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2632568,
+            2702316
+          ],
+          "asset-ready": [
+            2757880,
+            2898544
+          ],
+          "draw-1": [
+            2757880,
+            2898544
+          ],
+          "draw-2": [
+            2757880,
+            2898544
+          ],
+          "settled": [
+            2757880,
+            2898544
+          ],
+          "edited": [
+            2760079,
+            2903687
+          ],
+          "draft": [
+            2760268,
+            2903687
+          ],
+          "saved": [
+            2760064,
+            2903687
+          ],
+          "undo": [
+            2759799,
+            2903687
+          ],
+          "closed": [
+            2712287,
+            2903687
+          ],
+          "diagnostic-trim": [
+            2712227,
+            2903687
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 75,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "0-rich": {
+      "dense": {
+        "bytes": 3072,
+        "sha256": "ebb9c6db0de11f849fe2f0bd25207db38c8b5fb698637cc88aed3d901617db7f",
+        "rows": 273,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2972920,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2760293,
+            2885993
+          ],
+          "draw-1": [
+            2741783,
+            2972920
+          ],
+          "draw-2": [
+            2741783,
+            2972920
+          ],
+          "settled": [
+            2741783,
+            2972920
+          ],
+          "edited": [
+            2748709,
+            2972920
+          ],
+          "draft": [
+            2748898,
+            2972920
+          ],
+          "saved": [
+            2748694,
+            2972920
+          ],
+          "undo": [
+            2742801,
+            2972920
+          ],
+          "closed": [
+            2612737,
+            2972920
+          ],
+          "diagnostic-trim": [
+            2612677,
+            2972920
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 273,
+          "pages": 0,
+          "payload_slots": 273,
+          "directory_slots": 0,
+          "backing_bytes": 28392,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 48
+      },
+      "pages": {
+        "bytes": 3072,
+        "sha256": "ebb9c6db0de11f849fe2f0bd25207db38c8b5fb698637cc88aed3d901617db7f",
+        "rows": 273,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2944537,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            2760302,
+            2857610
+          ],
+          "draw-1": [
+            2741792,
+            2944537
+          ],
+          "draw-2": [
+            2741792,
+            2944537
+          ],
+          "settled": [
+            2741792,
+            2944537
+          ],
+          "edited": [
+            2748718,
+            2944537
+          ],
+          "draft": [
+            2748907,
+            2944537
+          ],
+          "saved": [
+            2748703,
+            2944537
+          ],
+          "undo": [
+            2742810,
+            2944537
+          ],
+          "closed": [
+            2612738,
+            2944537
+          ],
+          "diagnostic-trim": [
+            2612678,
+            2944537
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 273,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 48
+      },
+      "lazy": {
+        "bytes": 3072,
+        "sha256": "ebb9c6db0de11f849fe2f0bd25207db38c8b5fb698637cc88aed3d901617db7f",
+        "rows": 273,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2944544,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2760309,
+            2857617
+          ],
+          "draw-1": [
+            2741799,
+            2944544
+          ],
+          "draw-2": [
+            2741799,
+            2944544
+          ],
+          "settled": [
+            2741799,
+            2944544
+          ],
+          "edited": [
+            2748725,
+            2944544
+          ],
+          "draft": [
+            2748914,
+            2944544
+          ],
+          "saved": [
+            2748710,
+            2944544
+          ],
+          "undo": [
+            2742817,
+            2944544
+          ],
+          "closed": [
+            2612737,
+            2944544
+          ],
+          "diagnostic-trim": [
+            2612677,
+            2944544
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 273,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 48
+      }
+    },
+    "100-plain": {
+      "dense": {
+        "bytes": 102400,
+        "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae",
+        "rows": 4179,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5851101,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4308353,
+            5202609
+          ],
+          "draw-1": [
+            3771605,
+            5851101
+          ],
+          "draw-2": [
+            3771605,
+            5851101
+          ],
+          "settled": [
+            3771605,
+            5851101
+          ],
+          "edited": [
+            3978413,
+            5851101
+          ],
+          "draft": [
+            3978602,
+            5851101
+          ],
+          "saved": [
+            3978682,
+            5851101
+          ],
+          "undo": [
+            3873001,
+            5851101
+          ],
+          "closed": [
+            2604701,
+            5851101
+          ],
+          "diagnostic-trim": [
+            2604641,
+            5851101
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4179,
+          "pages": 0,
+          "payload_slots": 4179,
+          "directory_slots": 0,
+          "backing_bytes": 434616,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 102400,
+        "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae",
+        "rows": 4179,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5416494,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            4308489,
+            4768002
+          ],
+          "draw-1": [
+            3771614,
+            5416494
+          ],
+          "draw-2": [
+            3771614,
+            5416494
+          ],
+          "settled": [
+            3771614,
+            5416494
+          ],
+          "edited": [
+            3978166,
+            5416494
+          ],
+          "draft": [
+            3978611,
+            5416494
+          ],
+          "saved": [
+            3978691,
+            5416494
+          ],
+          "undo": [
+            3873010,
+            5416494
+          ],
+          "closed": [
+            2604702,
+            5416494
+          ],
+          "diagnostic-trim": [
+            2604642,
+            5416494
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4179,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 102400,
+        "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae",
+        "rows": 4179,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5416501,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4308496,
+            4768009
+          ],
+          "draw-1": [
+            3771621,
+            5416501
+          ],
+          "draw-2": [
+            3771621,
+            5416501
+          ],
+          "settled": [
+            3771621,
+            5416501
+          ],
+          "edited": [
+            3978429,
+            5416501
+          ],
+          "draft": [
+            3978618,
+            5416501
+          ],
+          "saved": [
+            3978698,
+            5416501
+          ],
+          "undo": [
+            3873017,
+            5416501
+          ],
+          "closed": [
+            2604701,
+            5416501
+          ],
+          "diagnostic-trim": [
+            2604641,
+            5416501
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4179,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "4096-formatted": {
+      "dense": {
+        "bytes": 4194304,
+        "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 122010755,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            6709712
+          ],
+          "open-return": [
+            61384047,
+            95693043
+          ],
+          "draw-1": [
+            52610383,
+            122010755
+          ],
+          "draw-2": [
+            52610383,
+            122010755
+          ],
+          "settled": [
+            52610383,
+            122010755
+          ],
+          "edited": [
+            60999627,
+            122010755
+          ],
+          "draft": [
+            60999816,
+            122010755
+          ],
+          "saved": [
+            60999896,
+            122010755
+          ],
+          "undo": [
+            56802715,
+            122010755
+          ],
+          "closed": [
+            2605129,
+            122010755
+          ],
+          "diagnostic-trim": [
+            2605069,
+            122010755
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 171195,
+          "directory_slots": 0,
+          "backing_bytes": 17804280,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 85596
+      },
+      "pages": {
+        "bytes": 4194304,
+        "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 104206484,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            6709437
+          ],
+          "open-return": [
+            61384056,
+            77888772
+          ],
+          "draw-1": [
+            52610392,
+            104206484
+          ],
+          "draw-2": [
+            52610392,
+            104206484
+          ],
+          "settled": [
+            52610392,
+            104206484
+          ],
+          "edited": [
+            60999636,
+            104206484
+          ],
+          "draft": [
+            60999825,
+            104206484
+          ],
+          "saved": [
+            60999905,
+            104206484
+          ],
+          "undo": [
+            56802724,
+            104206484
+          ],
+          "closed": [
+            2605130,
+            104206484
+          ],
+          "diagnostic-trim": [
+            2605070,
+            104206484
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 85596
+      },
+      "lazy": {
+        "bytes": 4194304,
+        "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 104206491,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            6709712
+          ],
+          "open-return": [
+            61384063,
+            77888779
+          ],
+          "draw-1": [
+            52610399,
+            104206491
+          ],
+          "draw-2": [
+            52610399,
+            104206491
+          ],
+          "settled": [
+            52610399,
+            104206491
+          ],
+          "edited": [
+            60999643,
+            104206491
+          ],
+          "draft": [
+            60999832,
+            104206491
+          ],
+          "saved": [
+            60999912,
+            104206491
+          ],
+          "undo": [
+            56802731,
+            104206491
+          ],
+          "closed": [
+            2605129,
+            104206491
+          ],
+          "diagnostic-trim": [
+            2605069,
+            104206491
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 85596
+      }
+    },
+    "4096-plain": {
+      "dense": {
+        "bytes": 4194304,
+        "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 131113137,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            6709712
+          ],
+          "open-return": [
+            71281529,
+            105579261
+          ],
+          "draw-1": [
+            48476225,
+            131113137
+          ],
+          "draw-2": [
+            48476225,
+            131113137
+          ],
+          "settled": [
+            48476225,
+            131113137
+          ],
+          "edited": [
+            56866585,
+            131113137
+          ],
+          "draft": [
+            56866774,
+            131113137
+          ],
+          "saved": [
+            56866854,
+            131113137
+          ],
+          "undo": [
+            52669269,
+            131113137
+          ],
+          "closed": [
+            2604701,
+            131113137
+          ],
+          "diagnostic-trim": [
+            2604641,
+            131113137
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 171195,
+          "directory_slots": 0,
+          "backing_bytes": 17804280,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 4194304,
+        "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 113308866,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            6709713
+          ],
+          "open-return": [
+            71281538,
+            87774990
+          ],
+          "draw-1": [
+            48476234,
+            113308866
+          ],
+          "draw-2": [
+            48476234,
+            113308866
+          ],
+          "settled": [
+            48476234,
+            113308866
+          ],
+          "edited": [
+            56866594,
+            113308866
+          ],
+          "draft": [
+            56866783,
+            113308866
+          ],
+          "saved": [
+            56866863,
+            113308866
+          ],
+          "undo": [
+            52669278,
+            113308866
+          ],
+          "closed": [
+            2604702,
+            113308866
+          ],
+          "diagnostic-trim": [
+            2604642,
+            113308866
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 4194304,
+        "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 113308873,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            6709712
+          ],
+          "open-return": [
+            71281545,
+            87774997
+          ],
+          "draw-1": [
+            48476241,
+            113308873
+          ],
+          "draw-2": [
+            48476241,
+            113308873
+          ],
+          "settled": [
+            48476241,
+            113308873
+          ],
+          "edited": [
+            56866601,
+            113308873
+          ],
+          "draft": [
+            56866790,
+            113308873
+          ],
+          "saved": [
+            56866870,
+            113308873
+          ],
+          "undo": [
+            52669285,
+            113308873
+          ],
+          "closed": [
+            2604701,
+            113308873
+          ],
+          "diagnostic-trim": [
+            2604641,
+            113308873
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "cluster": {
+      "dense": {
+        "bytes": 40959,
+        "sha256": "39a76112c9625bca238fac2bcd54c3bcc99e4603494578b0466bafed19d92eea",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5738564,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4189575,
+            5079795
+          ],
+          "draw-1": [
+            3553671,
+            5738564
+          ],
+          "draw-2": [
+            3553583,
+            5738564
+          ],
+          "settled": [
+            3553583,
+            5738564
+          ],
+          "edited": [
+            3637563,
+            5738564
+          ],
+          "draft": [
+            3637752,
+            5738564
+          ],
+          "saved": [
+            3637832,
+            5738564
+          ],
+          "undo": [
+            3592724,
+            5738564
+          ],
+          "closed": [
+            2609309,
+            5738564
+          ],
+          "diagnostic-trim": [
+            2609249,
+            5738564
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 40959,
+        "sha256": "39a76112c9625bca238fac2bcd54c3bcc99e4603494578b0466bafed19d92eea",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5319645,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            4189584,
+            4660876
+          ],
+          "draw-1": [
+            3553680,
+            5319645
+          ],
+          "draw-2": [
+            3553592,
+            5319645
+          ],
+          "settled": [
+            3553592,
+            5319645
+          ],
+          "edited": [
+            3637572,
+            5319645
+          ],
+          "draft": [
+            3637761,
+            5319645
+          ],
+          "saved": [
+            3637841,
+            5319645
+          ],
+          "undo": [
+            3592733,
+            5319645
+          ],
+          "closed": [
+            2609310,
+            5319645
+          ],
+          "diagnostic-trim": [
+            2609250,
+            5319645
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 3,
+          "payload_slots": 48,
+          "directory_slots": 258,
+          "backing_bytes": 7056,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 40959,
+        "sha256": "39a76112c9625bca238fac2bcd54c3bcc99e4603494578b0466bafed19d92eea",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5738580,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4189591,
+            5079811
+          ],
+          "draw-1": [
+            3553687,
+            5738580
+          ],
+          "draw-2": [
+            3553599,
+            5738580
+          ],
+          "settled": [
+            3553599,
+            5738580
+          ],
+          "edited": [
+            3637579,
+            5738580
+          ],
+          "draft": [
+            3637768,
+            5738580
+          ],
+          "saved": [
+            3637848,
+            5738580
+          ],
+          "undo": [
+            3592740,
+            5738580
+          ],
+          "closed": [
+            2609309,
+            5738580
+          ],
+          "diagnostic-trim": [
+            2609249,
+            5738580
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "full": {
+      "dense": {
+        "bytes": 40959,
+        "sha256": "a7b4e5aada8d1a402e448c98813a195acf910ad637b15d15d49db66ad7355c76",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 9775447,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            5721618,
+            6840382
+          ],
+          "draw-1": [
+            6139678,
+            9689803
+          ],
+          "draw-2": [
+            6139934,
+            9689803
+          ],
+          "settled": [
+            6139934,
+            9689803
+          ],
+          "edited": [
+            6222838,
+            9775447
+          ],
+          "draft": [
+            6223027,
+            9775447
+          ],
+          "saved": [
+            6223107,
+            9775447
+          ],
+          "undo": [
+            6178751,
+            9775447
+          ],
+          "closed": [
+            3401117,
+            9775447
+          ],
+          "diagnostic-trim": [
+            3401057,
+            9775447
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          4095,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 40959,
+        "sha256": "a7b4e5aada8d1a402e448c98813a195acf910ad637b15d15d49db66ad7355c76",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 9777504,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            5721627,
+            6842439
+          ],
+          "draw-1": [
+            6139687,
+            9691860
+          ],
+          "draw-2": [
+            6139943,
+            9691860
+          ],
+          "settled": [
+            6139943,
+            9691860
+          ],
+          "edited": [
+            6222847,
+            9777504
+          ],
+          "draft": [
+            6223036,
+            9777504
+          ],
+          "saved": [
+            6223116,
+            9777504
+          ],
+          "undo": [
+            6178760,
+            9777504
+          ],
+          "closed": [
+            3401118,
+            9777504
+          ],
+          "diagnostic-trim": [
+            3401058,
+            9777504
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 256,
+          "payload_slots": 4096,
+          "directory_slots": 256,
+          "backing_bytes": 428032,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          4095,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 40959,
+        "sha256": "a7b4e5aada8d1a402e448c98813a195acf910ad637b15d15d49db66ad7355c76",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 9775463,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            5721634,
+            6840398
+          ],
+          "draw-1": [
+            6139694,
+            9689819
+          ],
+          "draw-2": [
+            6139950,
+            9689819
+          ],
+          "settled": [
+            6139950,
+            9689819
+          ],
+          "edited": [
+            6222854,
+            9775463
+          ],
+          "draft": [
+            6223043,
+            9775463
+          ],
+          "saved": [
+            6223123,
+            9775463
+          ],
+          "undo": [
+            6178767,
+            9775463
+          ],
+          "closed": [
+            3401117,
+            9775463
+          ],
+          "diagnostic-trim": [
+            3401057,
+            9775463
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          4095,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "half": {
+      "dense": {
+        "bytes": 40959,
+        "sha256": "016d1c897e9a32180a9b7571ff7344ccf4711edabb9012f091d98f2d50e32690",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 7699124,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4950571,
+            5954455
+          ],
+          "draw-1": [
+            4836267,
+            7699124
+          ],
+          "draw-2": [
+            4836179,
+            7699124
+          ],
+          "settled": [
+            4836435,
+            7699124
+          ],
+          "edited": [
+            4920159,
+            7699124
+          ],
+          "draft": [
+            4920348,
+            7699124
+          ],
+          "saved": [
+            4920428,
+            7699124
+          ],
+          "undo": [
+            4875352,
+            7699124
+          ],
+          "closed": [
+            3001757,
+            7699124
+          ],
+          "diagnostic-trim": [
+            3001697,
+            7699124
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            2048,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          2048,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 40959,
+        "sha256": "016d1c897e9a32180a9b7571ff7344ccf4711edabb9012f091d98f2d50e32690",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 7701181,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            4950580,
+            5956512
+          ],
+          "draw-1": [
+            4836276,
+            7701181
+          ],
+          "draw-2": [
+            4836188,
+            7701181
+          ],
+          "settled": [
+            4836444,
+            7701181
+          ],
+          "edited": [
+            4920168,
+            7701181
+          ],
+          "draft": [
+            4920357,
+            7701181
+          ],
+          "saved": [
+            4920437,
+            7701181
+          ],
+          "undo": [
+            4875361,
+            7701181
+          ],
+          "closed": [
+            3001758,
+            7701181
+          ],
+          "diagnostic-trim": [
+            3001698,
+            7701181
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 256,
+          "payload_slots": 4096,
+          "directory_slots": 256,
+          "backing_bytes": 428032,
+          "positives": [
+            2048,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          2048,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 40959,
+        "sha256": "016d1c897e9a32180a9b7571ff7344ccf4711edabb9012f091d98f2d50e32690",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 7699140,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4950587,
+            5954471
+          ],
+          "draw-1": [
+            4836283,
+            7699140
+          ],
+          "draw-2": [
+            4836451,
+            7699140
+          ],
+          "settled": [
+            4836451,
+            7699140
+          ],
+          "edited": [
+            4920175,
+            7699140
+          ],
+          "draft": [
+            4920364,
+            7699140
+          ],
+          "saved": [
+            4920444,
+            7699140
+          ],
+          "undo": [
+            4875368,
+            7699140
+          ],
+          "closed": [
+            3001757,
+            7699140
+          ],
+          "diagnostic-trim": [
+            3001697,
+            7699140
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            2048,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          2048,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "imagefull": {
+      "dense": {
+        "bytes": 40969,
+        "sha256": "1a117332fb7763394d60762684c4f0cdcc917a8e288b8423a44301236d8a1b03",
+        "rows": 4096,
+        "publications": 15,
+        "publication_pass": true,
+        "through_close_peak_bytes": 9950688,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            5721365,
+            6839937
+          ],
+          "asset-ready": [
+            6283677,
+            9866366
+          ],
+          "draw-1": [
+            6283677,
+            9866366
+          ],
+          "draw-2": [
+            6283677,
+            9866366
+          ],
+          "settled": [
+            6283677,
+            9866366
+          ],
+          "edited": [
+            6364095,
+            9950688
+          ],
+          "draft": [
+            6364284,
+            9950688
+          ],
+          "saved": [
+            6364364,
+            9950688
+          ],
+          "undo": [
+            6326909,
+            9950688
+          ],
+          "closed": [
+            3546654,
+            9950688
+          ],
+          "diagnostic-trim": [
+            3546594,
+            9950688
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          4095,
+          1,
+          0,
+          0,
+          1
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 40969,
+        "sha256": "1a117332fb7763394d60762684c4f0cdcc917a8e288b8423a44301236d8a1b03",
+        "rows": 4096,
+        "publications": 15,
+        "publication_pass": true,
+        "through_close_peak_bytes": 9952745,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            5721374,
+            6841994
+          ],
+          "asset-ready": [
+            6283686,
+            9868423
+          ],
+          "draw-1": [
+            6283686,
+            9868423
+          ],
+          "draw-2": [
+            6283686,
+            9868423
+          ],
+          "settled": [
+            6283686,
+            9868423
+          ],
+          "edited": [
+            6364104,
+            9952745
+          ],
+          "draft": [
+            6364293,
+            9952745
+          ],
+          "saved": [
+            6364373,
+            9952745
+          ],
+          "undo": [
+            6326727,
+            9952745
+          ],
+          "closed": [
+            3546464,
+            9952745
+          ],
+          "diagnostic-trim": [
+            3546404,
+            9952745
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 256,
+          "payload_slots": 4096,
+          "directory_slots": 256,
+          "backing_bytes": 428032,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          4095,
+          1,
+          0,
+          0,
+          1
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 40969,
+        "sha256": "1a117332fb7763394d60762684c4f0cdcc917a8e288b8423a44301236d8a1b03",
+        "rows": 4096,
+        "publications": 15,
+        "publication_pass": true,
+        "through_close_peak_bytes": 9950704,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            5721381,
+            6839953
+          ],
+          "asset-ready": [
+            6283693,
+            9866382
+          ],
+          "draw-1": [
+            6283693,
+            9866382
+          ],
+          "draw-2": [
+            6283693,
+            9866382
+          ],
+          "settled": [
+            6283693,
+            9866382
+          ],
+          "edited": [
+            6364111,
+            9950704
+          ],
+          "draft": [
+            6364300,
+            9950704
+          ],
+          "saved": [
+            6364380,
+            9950704
+          ],
+          "undo": [
+            6326925,
+            9950704
+          ],
+          "closed": [
+            3546654,
+            9950704
+          ],
+          "diagnostic-trim": [
+            3546594,
+            9950704
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          4095,
+          1,
+          0,
+          0,
+          1
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "largeone": {
+      "dense": {
+        "bytes": 4194304,
+        "sha256": "a658c1b318c4f512eb024b2d7b3216b5a58b41ed6b582a8c0dea009d3c45e1f6",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 133138005,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            6709373
+          ],
+          "open-return": [
+            72048841,
+            106561709
+          ],
+          "draw-1": [
+            49621397,
+            133138005
+          ],
+          "draw-2": [
+            49621397,
+            133138005
+          ],
+          "settled": [
+            49621397,
+            133138005
+          ],
+          "edited": [
+            58011757,
+            133138005
+          ],
+          "draft": [
+            58011946,
+            133138005
+          ],
+          "saved": [
+            58011742,
+            133138005
+          ],
+          "undo": [
+            53814441,
+            133138005
+          ],
+          "closed": [
+            2799773,
+            133138005
+          ],
+          "diagnostic-trim": [
+            2799713,
+            133138005
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 171195,
+          "directory_slots": 0,
+          "backing_bytes": 17804280,
+          "positives": [
+            1712,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          1712,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 4194304,
+        "sha256": "a658c1b318c4f512eb024b2d7b3216b5a58b41ed6b582a8c0dea009d3c45e1f6",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 118313574,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            6709713
+          ],
+          "open-return": [
+            72048850,
+            91737278
+          ],
+          "draw-1": [
+            49621406,
+            118313574
+          ],
+          "draw-2": [
+            49621406,
+            118313574
+          ],
+          "settled": [
+            49621406,
+            118313574
+          ],
+          "edited": [
+            58011766,
+            118313574
+          ],
+          "draft": [
+            58011955,
+            118313574
+          ],
+          "saved": [
+            58012035,
+            118313574
+          ],
+          "undo": [
+            53814450,
+            118313574
+          ],
+          "closed": [
+            2799774,
+            118313574
+          ],
+          "diagnostic-trim": [
+            2799714,
+            118313574
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 1712,
+          "payload_slots": 27392,
+          "directory_slots": 16384,
+          "backing_bytes": 2979840,
+          "positives": [
+            1712,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          1712,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 4194304,
+        "sha256": "a658c1b318c4f512eb024b2d7b3216b5a58b41ed6b582a8c0dea009d3c45e1f6",
+        "rows": 171195,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 133138021,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            6709436
+          ],
+          "open-return": [
+            72048857,
+            106561725
+          ],
+          "draw-1": [
+            49621413,
+            133138021
+          ],
+          "draw-2": [
+            49621413,
+            133138021
+          ],
+          "settled": [
+            49621413,
+            133138021
+          ],
+          "edited": [
+            58011773,
+            133138021
+          ],
+          "draft": [
+            58011962,
+            133138021
+          ],
+          "saved": [
+            58012042,
+            133138021
+          ],
+          "undo": [
+            53814457,
+            133138021
+          ],
+          "closed": [
+            2799773,
+            133138021
+          ],
+          "diagnostic-trim": [
+            2799713,
+            133138021
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 171195,
+          "directory_slots": 0,
+          "backing_bytes": 17804280,
+          "positives": [
+            1712,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          1712,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "math": {
+      "dense": {
+        "bytes": 107,
+        "sha256": "e59ddeff5ecbba3116fc97d9631fa6875a40326454307224c1ca48a7df27c433",
+        "rows": 13,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2737003,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2626595,
+            2695844
+          ],
+          "draw-1": [
+            2646776,
+            2735610
+          ],
+          "draw-2": [
+            2647008,
+            2735610
+          ],
+          "settled": [
+            2647008,
+            2735610
+          ],
+          "edited": [
+            2648226,
+            2736616
+          ],
+          "draft": [
+            2648415,
+            2736616
+          ],
+          "saved": [
+            2648211,
+            2736616
+          ],
+          "undo": [
+            2644707,
+            2737003
+          ],
+          "closed": [
+            2606893,
+            2737003
+          ],
+          "diagnostic-trim": [
+            2606833,
+            2737003
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 13,
+          "pages": 0,
+          "payload_slots": 13,
+          "directory_slots": 0,
+          "backing_bytes": 1352,
+          "positives": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 107,
+        "sha256": "e59ddeff5ecbba3116fc97d9631fa6875a40326454307224c1ca48a7df27c433",
+        "rows": 13,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2737356,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            2626880,
+            2695853
+          ],
+          "draw-1": [
+            2646785,
+            2735963
+          ],
+          "draw-2": [
+            2647017,
+            2735963
+          ],
+          "settled": [
+            2647017,
+            2735963
+          ],
+          "edited": [
+            2648235,
+            2736969
+          ],
+          "draft": [
+            2648424,
+            2736969
+          ],
+          "saved": [
+            2648220,
+            2736969
+          ],
+          "undo": [
+            2644716,
+            2737356
+          ],
+          "closed": [
+            2606894,
+            2737356
+          ],
+          "diagnostic-trim": [
+            2606834,
+            2737356
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 13,
+          "pages": 1,
+          "payload_slots": 16,
+          "directory_slots": 4,
+          "backing_bytes": 1696,
+          "positives": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 107,
+        "sha256": "e59ddeff5ecbba3116fc97d9631fa6875a40326454307224c1ca48a7df27c433",
+        "rows": 13,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2737019,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2626484,
+            2695860
+          ],
+          "draw-1": [
+            2646792,
+            2735626
+          ],
+          "draw-2": [
+            2647024,
+            2735626
+          ],
+          "settled": [
+            2647024,
+            2735626
+          ],
+          "edited": [
+            2648242,
+            2736632
+          ],
+          "draft": [
+            2648431,
+            2736632
+          ],
+          "saved": [
+            2648227,
+            2736632
+          ],
+          "undo": [
+            2644723,
+            2737019
+          ],
+          "closed": [
+            2606893,
+            2737019
+          ],
+          "diagnostic-trim": [
+            2606833,
+            2737019
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 13,
+          "pages": 0,
+          "payload_slots": 13,
+          "directory_slots": 0,
+          "backing_bytes": 1352,
+          "positives": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "one": {
+      "dense": {
+        "bytes": 40959,
+        "sha256": "2623916d9a7d289c3f186fcc3ff3c8e2247d2e33ff5b699204f5fa319c99c2a3",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5738564,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4189575,
+            5079795
+          ],
+          "draw-1": [
+            3553671,
+            5738564
+          ],
+          "draw-2": [
+            3553583,
+            5738564
+          ],
+          "settled": [
+            3553583,
+            5738564
+          ],
+          "edited": [
+            3637563,
+            5738564
+          ],
+          "draft": [
+            3637752,
+            5738564
+          ],
+          "saved": [
+            3637832,
+            5738564
+          ],
+          "undo": [
+            3592724,
+            5738564
+          ],
+          "closed": [
+            2609309,
+            5738564
+          ],
+          "diagnostic-trim": [
+            2609249,
+            5738564
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 40959,
+        "sha256": "2623916d9a7d289c3f186fcc3ff3c8e2247d2e33ff5b699204f5fa319c99c2a3",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5383373,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            4189584,
+            4724604
+          ],
+          "draw-1": [
+            3553680,
+            5383373
+          ],
+          "draw-2": [
+            3553592,
+            5383373
+          ],
+          "settled": [
+            3553592,
+            5383373
+          ],
+          "edited": [
+            3637572,
+            5383373
+          ],
+          "draft": [
+            3637761,
+            5383373
+          ],
+          "saved": [
+            3637841,
+            5383373
+          ],
+          "undo": [
+            3592733,
+            5383373
+          ],
+          "closed": [
+            2609310,
+            5383373
+          ],
+          "diagnostic-trim": [
+            2609250,
+            5383373
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 41,
+          "payload_slots": 656,
+          "directory_slots": 320,
+          "backing_bytes": 70784,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 40959,
+        "sha256": "2623916d9a7d289c3f186fcc3ff3c8e2247d2e33ff5b699204f5fa319c99c2a3",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5738580,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4189591,
+            5079811
+          ],
+          "draw-1": [
+            3553687,
+            5738580
+          ],
+          "draw-2": [
+            3553599,
+            5738580
+          ],
+          "settled": [
+            3553599,
+            5738580
+          ],
+          "edited": [
+            3637579,
+            5738580
+          ],
+          "draft": [
+            3637768,
+            5738580
+          ],
+          "saved": [
+            3637848,
+            5738580
+          ],
+          "undo": [
+            3592740,
+            5738580
+          ],
+          "closed": [
+            2609309,
+            5738580
+          ],
+          "diagnostic-trim": [
+            2609249,
+            5738580
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "props": {
+      "dense": {
+        "bytes": 97,
+        "sha256": "bf954cc4ff9e82a785e03930767f2c784b982bba14db1165edc31ce0c450d884",
+        "rows": 12,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2724184,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2620881,
+            2690669
+          ],
+          "draw-1": [
+            2640585,
+            2712658
+          ],
+          "draw-2": [
+            2640585,
+            2719279
+          ],
+          "settled": [
+            2640585,
+            2719279
+          ],
+          "edited": [
+            2641829,
+            2723655
+          ],
+          "draft": [
+            2642018,
+            2723655
+          ],
+          "saved": [
+            2641814,
+            2723655
+          ],
+          "undo": [
+            2638452,
+            2724184
+          ],
+          "closed": [
+            2606365,
+            2724184
+          ],
+          "diagnostic-trim": [
+            2606305,
+            2724184
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 12,
+          "pages": 0,
+          "payload_slots": 12,
+          "directory_slots": 0,
+          "backing_bytes": 1248,
+          "positives": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 97,
+        "sha256": "bf954cc4ff9e82a785e03930767f2c784b982bba14db1165edc31ce0c450d884",
+        "rows": 12,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2856251,
+        "phase_live_peak": {
+          "neutral": [
+            2702556,
+            2793952
+          ],
+          "open-return": [
+            2740368,
+            2844796
+          ],
+          "draw-1": [
+            2741704,
+            2852402
+          ],
+          "draw-2": [
+            2741704,
+            2852402
+          ],
+          "settled": [
+            2741704,
+            2852402
+          ],
+          "edited": [
+            2742948,
+            2855722
+          ],
+          "draft": [
+            2743137,
+            2855722
+          ],
+          "saved": [
+            2742933,
+            2855722
+          ],
+          "undo": [
+            2739571,
+            2856251
+          ],
+          "closed": [
+            2707476,
+            2856251
+          ],
+          "diagnostic-trim": [
+            2707692,
+            2856251
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 12,
+          "pages": 1,
+          "payload_slots": 16,
+          "directory_slots": 4,
+          "backing_bytes": 1696,
+          "positives": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 97,
+        "sha256": "bf954cc4ff9e82a785e03930767f2c784b982bba14db1165edc31ce0c450d884",
+        "rows": 12,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 2724200,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            2620897,
+            2690685
+          ],
+          "draw-1": [
+            2640601,
+            2712674
+          ],
+          "draw-2": [
+            2640601,
+            2719295
+          ],
+          "settled": [
+            2640601,
+            2719295
+          ],
+          "edited": [
+            2641845,
+            2723671
+          ],
+          "draft": [
+            2642034,
+            2723671
+          ],
+          "saved": [
+            2641830,
+            2723671
+          ],
+          "undo": [
+            2638468,
+            2724200
+          ],
+          "closed": [
+            2606365,
+            2724200
+          ],
+          "diagnostic-trim": [
+            2606305,
+            2724200
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 12,
+          "pages": 0,
+          "payload_slots": 12,
+          "directory_slots": 0,
+          "backing_bytes": 1248,
+          "positives": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    },
+    "zero": {
+      "dense": {
+        "bytes": 40959,
+        "sha256": "ffc8503e41ea52e0456ac56a1445e269481d49ead51e3e9898077af5501951ec",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5700080,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4175019,
+            5061655
+          ],
+          "draw-1": [
+            3530239,
+            5700080
+          ],
+          "draw-2": [
+            3530151,
+            5700080
+          ],
+          "settled": [
+            3530151,
+            5700080
+          ],
+          "edited": [
+            3613875,
+            5700080
+          ],
+          "draft": [
+            3614320,
+            5700080
+          ],
+          "saved": [
+            3614400,
+            5700080
+          ],
+          "undo": [
+            3569292,
+            5700080
+          ],
+          "closed": [
+            2604701,
+            5700080
+          ],
+          "diagnostic-trim": [
+            2604641,
+            5700080
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "pages": {
+        "bytes": 40959,
+        "sha256": "ffc8503e41ea52e0456ac56a1445e269481d49ead51e3e9898077af5501951ec",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5274105,
+        "phase_live_peak": {
+          "neutral": [
+            2563558,
+            2624142
+          ],
+          "open-return": [
+            4175028,
+            4635680
+          ],
+          "draw-1": [
+            3530248,
+            5274105
+          ],
+          "draw-2": [
+            3530160,
+            5274105
+          ],
+          "settled": [
+            3530160,
+            5274105
+          ],
+          "edited": [
+            3613884,
+            5274105
+          ],
+          "draft": [
+            3614329,
+            5274105
+          ],
+          "saved": [
+            3614409,
+            5274105
+          ],
+          "undo": [
+            3569301,
+            5274105
+          ],
+          "closed": [
+            2604702,
+            5274105
+          ],
+          "diagnostic-trim": [
+            2604642,
+            5274105
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      },
+      "lazy": {
+        "bytes": 40959,
+        "sha256": "ffc8503e41ea52e0456ac56a1445e269481d49ead51e3e9898077af5501951ec",
+        "rows": 4096,
+        "publications": 9,
+        "publication_pass": true,
+        "through_close_peak_bytes": 5274112,
+        "phase_live_peak": {
+          "neutral": [
+            2563557,
+            2624141
+          ],
+          "open-return": [
+            4175035,
+            4635687
+          ],
+          "draw-1": [
+            3530255,
+            5274112
+          ],
+          "draw-2": [
+            3530167,
+            5274112
+          ],
+          "settled": [
+            3530167,
+            5274112
+          ],
+          "edited": [
+            3614147,
+            5274112
+          ],
+          "draft": [
+            3614336,
+            5274112
+          ],
+          "saved": [
+            3614416,
+            5274112
+          ],
+          "undo": [
+            3569308,
+            5274112
+          ],
+          "closed": [
+            2604701,
+            5274112
+          ],
+          "diagnostic-trim": [
+            2604641,
+            5274112
+          ]
+        },
+        "first_page_layout": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "max_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_reused_rows": 0
+      }
+    }
+  },
+  "reads_ns": {
+    "cluster": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.783,
+          1.27
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.875,
+          1.332
+        ]
+      },
+      "lazy": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.829,
+          1.483
+        ]
+      }
+    },
+    "full": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.779,
+          1.278
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          1.23,
+          1.825
+        ]
+      },
+      "lazy": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.842,
+          1.494
+        ]
+      }
+    },
+    "one": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.793,
+          1.456
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          1.016,
+          1.477
+        ]
+      },
+      "lazy": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.843,
+          1.402
+        ]
+      }
+    },
+    "zero": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.838,
+          1.353
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.9,
+          1.232
+        ]
+      },
+      "lazy": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.728,
+          1.322
+        ]
+      }
+    },
+    "half": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.795,
+          1.278
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          1.284,
+          1.995
+        ]
+      },
+      "lazy": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential_random_ns": [
+          0.761,
+          1.395
+        ]
+      }
+    }
+  },
+  "matched_1024row_p95_ms": {
+    "zero": {
+      "dense": [
+        {
+          "reveal": 12.868,
+          "select": 8.574,
+          "edit": 8.504,
+          "undo": 8.695
+        },
+        {
+          "reveal": 21.922,
+          "select": 13.389,
+          "edit": 29.248,
+          "undo": 13.981
+        },
+        {
+          "reveal": 21.867,
+          "select": 19.051,
+          "edit": 14.461,
+          "undo": 13.552
+        }
+      ],
+      "pages": [
+        {
+          "reveal": 11.834,
+          "select": 10.614,
+          "edit": 8.722,
+          "undo": 10.372
+        },
+        {
+          "reveal": 14.554,
+          "select": 8.24,
+          "edit": 10.178,
+          "undo": 9.256
+        },
+        {
+          "reveal": 12.626,
+          "select": 8.382,
+          "edit": 8.135,
+          "undo": 9.331
+        }
+      ],
+      "lazy": [
+        {
+          "reveal": 12.056,
+          "select": 7.904,
+          "edit": 8.415,
+          "undo": 9.227
+        },
+        {
+          "reveal": 12.327,
+          "select": 8.736,
+          "edit": 8.27,
+          "undo": 7.98
+        },
+        {
+          "reveal": 14.0,
+          "select": 8.875,
+          "edit": 11.365,
+          "undo": 10.101
+        }
+      ]
+    },
+    "one": {
+      "dense": [
+        {
+          "reveal": 13.727,
+          "select": 8.184,
+          "edit": 8.773,
+          "undo": 8.715
+        },
+        {
+          "reveal": 12.086,
+          "select": 8.08,
+          "edit": 8.186,
+          "undo": 8.684
+        },
+        {
+          "reveal": 12.786,
+          "select": 7.27,
+          "edit": 7.526,
+          "undo": 7.594
+        }
+      ],
+      "pages": [
+        {
+          "reveal": 24.717,
+          "select": 9.621,
+          "edit": 10.733,
+          "undo": 13.081
+        },
+        {
+          "reveal": 11.592,
+          "select": 14.214,
+          "edit": 8.19,
+          "undo": 7.968
+        },
+        {
+          "reveal": 30.957,
+          "select": 11.945,
+          "edit": 26.734,
+          "undo": 24.488
+        }
+      ],
+      "lazy": [
+        {
+          "reveal": 12.723,
+          "select": 7.974,
+          "edit": 8.185,
+          "undo": 8.398
+        },
+        {
+          "reveal": 13.192,
+          "select": 8.205,
+          "edit": 8.759,
+          "undo": 8.348
+        },
+        {
+          "reveal": 18.286,
+          "select": 11.838,
+          "edit": 15.559,
+          "undo": 10.808
+        }
+      ]
+    },
+    "half": {
+      "dense": [
+        {
+          "reveal": 27.585,
+          "select": 18.205,
+          "edit": 16.12,
+          "undo": 18.965
+        },
+        {
+          "reveal": 32.649,
+          "select": 18.356,
+          "edit": 19.901,
+          "undo": 21.582
+        },
+        {
+          "reveal": 36.24,
+          "select": 18.676,
+          "edit": 18.215,
+          "undo": 18.638
+        }
+      ],
+      "pages": [
+        {
+          "reveal": 33.766,
+          "select": 16.451,
+          "edit": 16.397,
+          "undo": 18.711
+        },
+        {
+          "reveal": 35.293,
+          "select": 28.152,
+          "edit": 28.715,
+          "undo": 29.126
+        },
+        {
+          "reveal": 36.228,
+          "select": 19.95,
+          "edit": 23.976,
+          "undo": 23.586
+        }
+      ],
+      "lazy": [
+        {
+          "reveal": 30.347,
+          "select": 18.944,
+          "edit": 19.387,
+          "undo": 19.698
+        },
+        {
+          "reveal": 28.401,
+          "select": 16.884,
+          "edit": 16.109,
+          "undo": 18.531
+        },
+        {
+          "reveal": 29.575,
+          "select": 17.913,
+          "edit": 16.17,
+          "undo": 16.326
+        }
+      ]
+    },
+    "full": {
+      "dense": [
+        {
+          "reveal": 52.747,
+          "select": 28.894,
+          "edit": 28.87,
+          "undo": 34.798
+        },
+        {
+          "reveal": 40.759,
+          "select": 22.784,
+          "edit": 22.198,
+          "undo": 26.024
+        },
+        {
+          "reveal": 39.556,
+          "select": 21.456,
+          "edit": 23.187,
+          "undo": 22.225
+        }
+      ],
+      "pages": [
+        {
+          "reveal": 41.09,
+          "select": 29.843,
+          "edit": 31.518,
+          "undo": 27.111
+        },
+        {
+          "reveal": 57.382,
+          "select": 25.502,
+          "edit": 22.989,
+          "undo": 21.782
+        },
+        {
+          "reveal": 39.103,
+          "select": 26.105,
+          "edit": 24.917,
+          "undo": 22.595
+        }
+      ],
+      "lazy": [
+        {
+          "reveal": 37.127,
+          "select": 29.608,
+          "edit": 25.14,
+          "undo": 21.532
+        },
+        {
+          "reveal": 50.474,
+          "select": 23.399,
+          "edit": 23.967,
+          "undo": 23.525
+        },
+        {
+          "reveal": 41.947,
+          "select": 22.586,
+          "edit": 21.632,
+          "undo": 23.263
+        }
+      ]
+    }
+  },
+  "interaction_threshold_flags": [
+    {
+      "variant": "pages",
+      "case": "one",
+      "action": "reveal",
+      "pairs": [
+        [
+          2,
+          12.786,
+          30.957
+        ]
+      ]
+    },
+    {
+      "variant": "pages",
+      "case": "one",
+      "action": "edit",
+      "pairs": [
+        [
+          2,
+          7.526,
+          26.734
+        ]
+      ]
+    },
+    {
+      "variant": "pages",
+      "case": "one",
+      "action": "undo",
+      "pairs": [
+        [
+          2,
+          7.594,
+          24.488
+        ]
+      ]
+    },
+    {
+      "variant": "pages",
+      "case": "full",
+      "action": "reveal",
+      "pairs": [
+        [
+          1,
+          40.759,
+          57.382
+        ]
+      ]
+    }
+  ],
+  "regressions": {
+    "dense": [
+      "ok",
+      "69",
+      "0"
+    ],
+    "pages": [
+      "ok",
+      "69",
+      "0"
+    ],
+    "lazy": [
+      "ok",
+      "69",
+      "0"
+    ]
+  }
+}
