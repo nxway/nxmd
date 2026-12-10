@@ -1,0 +1,137 @@
+{
+  "workflow": 48535197211,
+  "job": 149112588425,
+  "artifact": 16400837250,
+  "transport_sha256": "bdd623cdfdf8442eacf80dcc29d9a2637ebaadae033be7bbff0f35863ef7b793",
+  "first_attempt": true,
+  "identity": {
+    "armUtc": "2026-12-10T11:25:31.6535080Z",
+    "reg": "Software\\nxmd-observer-test\\d1761e5b-88bf-4134-97db-70bb65c29705",
+    "root": "D:\\a\\_temp\\acf52a5c-d809-47c3-8e5d-7444acd101d2",
+    "runnerImage": "20261129.326.1",
+    "productLaunched": false,
+    "toolHash": "AA0B10E936FEEA464348695F8A85A2DCAFD2CB3DABD1D47D8A57E7594783B27B",
+    "signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+    "version": "4.13",
+    "captureMode": "4.13 signed GUI",
+    "launcher": 1152,
+    "beforeWriterUtc": "2026-12-10T11:25:39.5117430Z",
+    "writer": 7920,
+    "writerPath": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+    "writerStart": "2026-12-10T11:25:39.5822433Z",
+    "writerExit": "2026-12-10T11:25:41.4334241Z",
+    "pmlCount": 62383,
+    "csvRows": 62383,
+    "operations": {
+      "RegEnumKey": 1162,
+      "QueryAttributeTagFile": 3,
+      "RegOpenKey": 6628,
+      "RegSetValue": 25,
+      "Process Start": 4,
+      "RegLoadKey": 2,
+      "Process Exit": 4,
+      "SetEndOfFileInformationFile": 4,
+      "QueryNormalizedNameInformationFile": 3,
+      "QuerySizeInformationVolume": 16,
+      "RegFlushKey": 1,
+      "QueryIdInformation": 13,
+      "FlushBuffersFile": 6,
+      "Thread Create": 89,
+      "RegQueryKey": 6897,
+      "QueryNetworkOpenInformationFile": 212,
+      "SetStorageReservedIdInformation": 14,
+      "LockFile": 12,
+      "CreatePipe": 5,
+      "QueryAttributeInformationVolume": 6,
+      "QueryRemoteProtocolInformation": 10,
+      "RegSetInfoKey": 298,
+      "QueryEAFile": 3,
+      "WriteFile": 13147,
+      "QueryDirectory": 162,
+      "RegQueryKeySecurity": 4,
+      "UnlockFileSingle": 12,
+      "QueryObjectIdInformationVolume": 1,
+      "CloseFile": 3512,
+      "QueryInformationVolume": 13,
+      "Process Profiling": 418,
+      "QueryNameInformationFile": 58,
+      "RegCloseKey": 3287,
+      "FASTIO_RELEASE_FOR_SECTION_SYNCHRONIZATION": 2856,
+      "QueryBasicInformationFile": 1323,
+      "Thread Exit": 57,
+      "Process Create": 4,
+      "RegCreateKey": 75,
+      "RegEnumValue": 540,
+      "SetPipeInformation": 1,
+      "QueryAllInformationFile": 8,
+      "SetRenameInformationFile": 1,
+      "QueryCaseSensitiveInformation": 7,
+      "SetDispositionInformationEx": 2,
+      "RegDeleteKey": 1,
+      "QuerySecurityFile": 88,
+      "DeviceIoControl": 150,
+      "CreateFileMapping": 2856,
+      "FASTIO_RELEASE_FOR_CC_FLUSH": 154,
+      "Load Image": 192,
+      "FASTIO_MDL_READ_COMPLETE": 1,
+      "QueryStatInformation": 46,
+      "FileSystemControl": 148,
+      "QueryStandardInformationFile": 1266,
+      "ReadFile": 2475,
+      "RegQueryValue": 5190,
+      "FASTIO_ACQUIRE_FOR_CC_FLUSH": 154,
+      "QueryOpen": 1632,
+      "IRP_MJ_CLOSE": 3210,
+      "CreateFile": 3915
+    },
+    "targetRows": 24501,
+    "positiveWrites": 13219,
+    "destinations": [
+      {
+        "count": 2,
+        "path": "D:\\a\\_temp\\acf52a5c-d809-47c3-8e5d-7444acd101d2\\portable\\data\\allowed.txt"
+      },
+      {
+        "count": 2,
+        "path": "D:\\a\\_temp\\acf52a5c-d809-47c3-8e5d-7444acd101d2\\vault\\Note.md"
+      },
+      {
+        "count": 2,
+        "path": "D:\\a\\_temp\\acf52a5c-d809-47c3-8e5d-7444acd101d2\\outside\\denied.txt"
+      }
+    ],
+    "registryWrites": 1,
+    "qualified": true,
+    "finishUtc": "2026-12-10T11:25:44.7060819Z"
+  },
+  "originals": {
+    "fixture.pml": {
+      "size": 31313801,
+      "sha256": "493e817c76c6980524b4faa078c8344e8bac779251e42dba9d2f9e78feaa8024"
+    },
+    "fixture.csv": {
+      "size": 11271516,
+      "sha256": "ea80f7b2b324c6e1b52fedea67d83f437a0c8d8a1590e9fa0dcff59c168dd14e"
+    },
+    "target.csv": {
+      "size": 4377707,
+      "sha256": "a7e8012f02beb88b0487e24f39da029508b8049308018918831cb13fe973fee6"
+    },
+    "writes.csv": {
+      "size": 2422515,
+      "sha256": "55145915f2a1affa82254c210953bab8884030098d7a135d286644977af857c2"
+    },
+    "acquisition.json": {
+      "size": 204,
+      "sha256": "6d90afccedc5c60311f89c676e886eb1ad3cf1f136fe045b2b49e260b3c2de53"
+    },
+    "system.csv": {
+      "size": 255,
+      "sha256": "e08efdbcd33674e8cc4314c4de439b0f6a2db4a3da5676d23d6f90843b4298d7"
+    },
+    "receipt.json": {
+      "size": 3248,
+      "sha256": "b008cefc0674d23fb98d352a7e09af09e33ab779e29f289874f4caa5f0e8deb0"
+    }
+  }
+}
