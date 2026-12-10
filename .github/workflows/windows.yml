@@ -1,47 +1,28 @@
-name: Paired shipping qualification (validation branch)
+name: Paired native widget qualification
 on:
   workflow_dispatch:
     inputs:
       baseline:
-        description: 'Accepted SHA,Actions artifact ID,ZIP SHA-256,EXE SHA-256'
+        description: 'Integrated PERF-02 source SHA,artifact ID,ZIP SHA-256,executable SHA-256'
         type: string
         required: true
       candidate:
-        description: 'Subject SHA,Actions artifact ID,ZIP SHA-256,EXE SHA-256'
+        description: 'PERF-03 source SHA,artifact ID,ZIP SHA-256,executable SHA-256'
         type: string
         required: true
-      selection:
-        description: 'full, cold-dense, group, or comma-separated case IDs'
-        type: string
-        default: full
-        required: true
-      gates:
-        description: 'PERF-02 adds the 220/20/32 MiB shipping gates; later subjects retain comparable evidence'
-        type: choice
-        options: [perf02, observational]
-        default: perf02
 permissions: {contents: read, actions: read}
 env:
   PYTHONUTF8: '1'
   BASELINE: ${{ inputs.baseline }}
   CANDIDATE: ${{ inputs.candidate }}
-  SELECTION: ${{ inputs.selection }}
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: plan
-        run: python scripts/paired/plan.py "$SELECTION" "$GITHUB_OUTPUT"
   compare:
-    needs: plan
     runs-on: windows-latest
-    timeout-minutes: 75
+    timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      matrix:
+        lane: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -53,27 +34,22 @@ jobs:
         run: ./scripts/paired/packages.ps1
       - shell: pwsh
         env:
-          CASES: ${{ matrix.cases }}
           LANE: ${{ matrix.lane }}
-          GATES: ${{ inputs.gates }}
+          CASES: peak-4096-plain,edit-100-plain,edit-dense,widget-decoded
+          GATES: observational
         run: ./scripts/paired/compare.ps1
       - if: always()
         uses: actions/upload-artifact@v4
-        with:
-          name: 'raw-${{ matrix.group }}-${{ matrix.lane }}-${{ github.run_attempt }}'
-          path: evidence
-          if-no-files-found: warn
-          retention-days: 90
+        with: {name: 'widget-lane-${{ matrix.lane }}-${{ github.run_attempt }}', path: evidence, if-no-files-found: warn, retention-days: 90}
   score:
-    needs: [plan, compare]
-    if: always() && needs.plan.result == 'success'
+    needs: compare
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {pattern: 'raw-*-*-${{ github.run_attempt }}', path: data}
-      - env: {GATES: '${{ inputs.gates }}'}
-        run: python scripts/paired/score.py data "$SELECTION" "$GATES" score.json
+        with: {pattern: 'widget-lane-*-${{ github.run_attempt }}', path: data}
+      - run: python scripts/widget/score.py data score.json
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: 'score-${{ github.run_attempt }}', path: score.json, retention-days: 90}
+        with: {name: 'widget-score-${{ github.run_attempt }}', path: score.json, if-no-files-found: warn, retention-days: 90}

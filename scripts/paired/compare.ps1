@@ -15,6 +15,8 @@ if ($stamp.lab -cne $env:GITHUB_SHA -or $stamp.memory -cne 'a4ae70e64e192b2a39eb
 if ($screen.Width -ne 1024 -or $screen.Height -ne 768) { throw "Controlled desktop geometry changed: $screen" }
 python scripts/paired/adapt.py
 if ($LASTEXITCODE) {throw 'Pinned source adaptation failed'}
+python scripts/widget/prepare.py
+if ($LASTEXITCODE) {throw 'Widget fixture entry point preparation failed'}
 $incomplete = @()
 $targets = @()
 foreach ($case in $cases) {
@@ -40,6 +42,7 @@ foreach ($case in $cases) {
                     }
                 }
                 paint {pwsh -STA -NoProfile -File initiative/scripts/windows-smoke.ps1 -Executable package/nxmd.exe -FindKiB $size -ResultDirectory $dir.FullName}
+                widget {pwsh -STA -NoProfile -File scripts/widget-native-smoke.ps1 -Executable package/nxmd.exe -ResultDirectory $dir.FullName}
                 frozen {pwsh -STA -NoProfile -File memory/scripts/audit/f4-large.ps1 -Replicate $lane -Size $size -Style $style -Samples 100}
                 default {pwsh -STA -NoProfile -File "$entry/actions.ps1" -CaseId $case}
             }
