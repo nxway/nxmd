@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-10 · Revision 118
+Updated: 2026-12-10 · Revision 119
 
 **Your notes. Your files. Your machine.**
 
@@ -57,6 +57,8 @@ The owner accepted the [allocation investigation and experiments](https://github
 **ACTIVE.** The owner accepted PERF-01 closure on main at `9dff31a4ed73195d73b17e9bba365cebd7929788`. PERF-02 changes only the initial capacity of the ten existing layout row vectors in `shape_document`. Each large shipping peak must be at most 220 MiB with median paired savings of at least 20 MiB per fixture. The 100 KiB control may add at most 32 MiB to neutral, and each 4 MiB tagged control may peak at 145 MiB live. Verify zero first-pass growth, identical publication contents, native interaction latency and matched retirement. Preserve the strict historical EOF probe, the prior selection-paint anomaly and F4 conditions. Independent PASS and integrated validation govern closure. [Frozen specification](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md#proposed-next-production-task--perf-02)
 
 **Stage 1 validated · 2026-12-10.** Submitted `754c6950fd5ff54d1e7085ac3f9d5931357d8d9b` for independent acceptance. All six 4 MiB shipping peaks were at most 179.34 MiB. Median paired savings were 42.59 MiB plain and 41.98 MiB formatted. All 177 compared layout publications agreed, including the 171,195-row cases. The original collector failures and their corrected replay remain separate. The previous EOF and selection-paint observations retain their dispositions. [Report, package, native controls and limitations](docs/perf02-exact-row-capacity.md)
+
+**Independent PASS · 2026-12-10.** Reviewer replays of the exact candidate package passed every shipping and tagged gate. Median paired savings were 41.36 MiB plain and 47.72 MiB formatted. All 177 compared publications agreed. The matched retirement investigation found no material candidate-specific growth within the measured interval. The owner-preauthorized integration and validation of the resulting main package are next. [Independent verdict and raw evidence](docs/perf02-independent.md)
 
 ## Autonomous performance engineering program
 
@@ -620,3 +622,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-09 | 116 | Recorded owner acceptance of PERF-01 on main and the authorization to proceed to PERF-02 under the approved gates. |
 | 2026-12-09 | 117 | Started PERF-02 from the verified PERF-01 closure under the frozen research specification. |
 | 2026-12-10 | 118 | Submitted the exact PERF-02 candidate, shipping and allocation measurements, matched resource observations and original failed collector receipts for separate review. |
+| 2026-12-10 | 119 | Recorded independent engineering PASS for the exact PERF-02 candidate and fresh native package measurements. Main integration validation is pending. |

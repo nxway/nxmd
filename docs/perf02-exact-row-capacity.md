@@ -1,6 +1,6 @@
 # PERF-02 · Exact row capacity
 
-**Implementation validation complete.** The candidate cuts median paired private peaks by more than 40 MiB on each original 4 MiB Windows fixture. It meets every specified memory gate and preserves the measured contents of all ten row vectors. Independent review owns the acceptance decision.
+**Implementation validation complete.** The candidate cuts median paired private peaks by more than 40 MiB on each original 4 MiB Windows fixture. It meets every specified memory gate and preserves the measured contents of all ten row vectors. Independent engineering acceptance passed this exact candidate. [Independent verdict](perf02-independent.md)
 
 ## Shipping measurements
 
