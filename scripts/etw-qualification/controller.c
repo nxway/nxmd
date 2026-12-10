@@ -14,8 +14,8 @@ struct trace_config {
 };
 static struct trace_config trace;
 int wmain(int argc, wchar_t **argv) {
-    if (argc != 2 || wcscpy_s(trace.path, _countof(trace.path), argv[1])) return 2;
-    if (wcscpy_s(trace.name, _countof(trace.name), KERNEL_LOGGER_NAMEW)) return 3;
+    if (argc != 2 || wcscpy_s(trace.path, sizeof(trace.path) / sizeof(trace.path[0]), argv[1])) return 2;
+    if (wcscpy_s(trace.name, sizeof(trace.name) / sizeof(trace.name[0]), KERNEL_LOGGER_NAMEW)) return 3;
     EVENT_TRACE_PROPERTIES *p = &trace.props;
     const GUID kernel = {0x9e814aad,0x3204,0x11d2,{0x9a,0x82,0x00,0x60,0x08,0xa8,0x69,0x39}};
     p->Wnode.Guid = kernel;

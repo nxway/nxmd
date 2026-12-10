@@ -1,10 +1,50 @@
 name: Synthetic ETW footprint observer qualification
 on:
   workflow_dispatch:
+    inputs:
+      phase:
+        description: Build-only preflight or synthetic qualification
+        type: choice
+        options: [build, qualify]
+        default: build
+        required: true
+      build_id:
+        description: Successful build-only run for this exact revision
+        type: string
+        required: false
 permissions:
   contents: read
+  actions: read
 jobs:
+  build:
+    if: inputs.phase == 'build'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile writer and controller without execution
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%I"
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cl.exe /W4 /WX /O2 /MT /utf-8 scripts\etw-qualification\writer.c /Fe:writer.exe /link advapi32.lib || exit /b 1
+          cl.exe /W4 /WX /O2 /MT /utf-8 scripts\etw-qualification\controller.c /Fe:controller.exe /link advapi32.lib || exit /b 1
+      - name: Record helper digests
+        shell: pwsh
+        run: |
+          @{sha=$env:GITHUB_SHA;run=$env:GITHUB_RUN_ID;writer=(Get-FileHash writer.exe).Hash;controller=(Get-FileHash controller.exe).Hash} | ConvertTo-Json | Set-Content helpers.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: etw-helpers
+          path: |
+            writer.exe
+            controller.exe
+            helpers.json
+          if-no-files-found: error
+          retention-days: 7
   qualification:
+    if: inputs.phase == 'qualify'
     runs-on: windows-latest
     timeout-minutes: 12
     steps:
@@ -16,13 +56,28 @@ jobs:
         run: |
           New-Item -ItemType Directory raw | Out-Null
           @{run=$env:GITHUB_RUN_ID;head=$env:GITHUB_SHA;attempt=$env:GITHUB_RUN_ATTEMPT;state='preflight'} | ConvertTo-Json | Set-Content raw/workflow.json
-      - name: Compile synthetic Win32 writer
-        shell: cmd
+      - name: Verify build-only source and conclusion
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.build_id }}
         run: |
-          for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%I"
-          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cl.exe /nologo /W4 /WX /O2 /MT /utf-8 scripts\etw-qualification\writer.c /Fe:writer.exe /link advapi32.lib || exit /b 1
-          cl.exe /nologo /W4 /WX /O2 /MT /utf-8 scripts\etw-qualification\controller.c /Fe:controller.exe /link advapi32.lib || exit /b 1
+          if ($env:BUILD_ID -notmatch '^[0-9]+$') { throw 'Expected a build-only run ID' }
+          $run=gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:BUILD_ID" | ConvertFrom-Json
+          if ($LASTEXITCODE -or $run.conclusion -ne 'success' -or $run.head_sha -ne $env:GITHUB_SHA -or $run.path -ne '.github/workflows/windows.yml') { throw 'Build provenance mismatch' }
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_id }}
+          name: etw-helpers
+      - name: Verify both binaries before execution
+        shell: pwsh
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          $p=Get-Content helpers.json -Raw | ConvertFrom-Json
+          if ($p.run -ne $env:BUILD_ID -or $p.sha -ne $env:GITHUB_SHA -or $p.writer -ne (Get-FileHash writer.exe).Hash -or $p.controller -ne (Get-FileHash controller.exe).Hash) { throw 'Helper manifest mismatch' }
+          Copy-Item helpers.json raw/
       - name: Observe disposable native file and registry controls once
         shell: pwsh
         run: ./scripts/etw-qualification/capture.ps1
