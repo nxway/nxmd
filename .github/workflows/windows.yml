@@ -70,6 +70,21 @@ jobs:
       - name: Trace portable filesystem and registry activity
         shell: pwsh
         run: ./scripts/windows-portable-trace.ps1 -Executable ./artifacts/nxmd.exe
+      - name: Encrypt original footprint captures
+        if: always() && hashFiles('footprint-raw/**') != ''
+        shell: pwsh
+        run: |
+          7z a -tzip -mx=3 footprint-raw.zip ./footprint-raw/*
+          if ($LASTEXITCODE) {throw 'Footprint archive failed'}
+          openssl cms -encrypt -binary -aes-256-cbc -in footprint-raw.zip -out footprint.cms -outform DER scripts/footprint/observer.pem
+          if ($LASTEXITCODE) {throw 'Footprint encryption failed'}
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('footprint.cms') != ''
+        with:
+          name: footprint-originals-${{ github.sha }}
+          path: footprint.cms
+          if-no-files-found: error
+          retention-days: 30
       - name: Exercise responsive table layouts in native Windows windows
         shell: pwsh
         run: |
