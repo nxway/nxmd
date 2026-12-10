@@ -9,6 +9,7 @@ import uuid
 import xml.etree.ElementTree as ET
 
 import dissect.etl
+from irp_identity import WriteLifetimes
 from dissect.etl import ETL
 from dissect.etl.utils import FileIoGuid, ProcessGuid, RegistryGuid
 
@@ -85,7 +86,7 @@ def raw_trace(path, kernel):
             op=h.opcode
             kind={FileIoGuid:'KF',RegistryGuid:'KR',ProcessGuid:'KP'}[guid]
             counts[kind+str(op)]+=1
-            if kind=='KF' and op not in (0,32,35,36,64,66,68,71,79,80,81): continue
+            # Keep all documented file-operation schemas for bracketing the write lifetime.
             if kind=='KR' and op not in range(10,30): continue
             if kind=='KP' and op not in (1,2): continue
             data=bytes(h.payload); ptr=8 if h.is_64bit else 4
@@ -176,6 +177,8 @@ def assess(d):
     # Stronger evidence takes precedence over a supplement. Explicitly conflicting
     # absolute names are recorded as unresolved before classification.
     merged=sorted(classic+rows,key=lambda r:r[0])
+    lifetimes=WriteLifetimes(merged,identity['device'])
+    bound_writes=0
     for t,kind,ev,pid,tid,f in merged:
         if kind=='KF':
             ref=f.get('FileObject')
@@ -191,6 +194,9 @@ def assess(d):
             main=objects.get(obj); kn=keys.get(key); ck=named_classic.get(key)
             cands={canonical(x,identity) or x.casefold() for x in (main,kn,ck) if x}
             src=(main or kn or ck) if len(cands)==1 else None
+            if pid in cases and ev==16 and not cands:
+                src=lifetimes.resolve(t,pid,tid,f)
+                if src: bound_writes+=1
             if pid==identity['pid'] and ev==16 and canonical(src,identity)==canonical(identity['tailPath'],identity):
                 manifest_tail=t>=max(c['exitFiletime'] for c in cases.values())
             if pid in cases:
@@ -261,7 +267,7 @@ def assess(d):
     gate(not failures,'unmapped or unexpected mutation destinations')
     return {'verdict':'UNQUALIFIED' if errors else 'QUALIFIED','errors':errors,'failures':[(list(k),v) for k,v in failures.items()],
             'kernel':kernel,'manifest':manifest,'classicKinds':dict(counts),'rawManifestRecords':sum(raw_counts.values()),
-            'fixturePolicyDecisions':decisions,'sourceRun':identity['run'],'sourceSHA':identity['head'],'cases':reports,
+            'lifetimeBoundWrites':bound_writes,'fixturePolicyDecisions':decisions,'sourceRun':identity['run'],'sourceSHA':identity['head'],'cases':reports,
             'sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in d.iterdir() if p.is_file()}}
 
 if __name__=='__main__':

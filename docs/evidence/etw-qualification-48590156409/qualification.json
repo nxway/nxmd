@@ -1,0 +1,129 @@
+{
+  "source_sha": "dcd70ae7c805518676b1c8a9661b669c9a1bae66",
+  "build_only_run": 48589904149,
+  "build_only_artifact": 16425303126,
+  "build_transport_sha256": "sha256:b46e29d58a980c475d95bd7a5f23c20607641c54c4341757467c4ff8d5af30ad",
+  "helper_digests": {
+    "writer": "867d3914ab892c13ca5a78c15b0cca752f95e2a8e9f46dc1cacd3432bd81eb8d",
+    "controller": "251ca78fdb395011412a0f5810a7ff9c749e2b72d60b3019d86d4b11b949846b"
+  },
+  "raw_trace_run": 48590156409,
+  "trace_artifact": 16426417712,
+  "trace_transport_sha256": "sha256:4802dc96e8673bb4783ea980a4f2f6d003b092f300311cab65781270c93d4b75",
+  "trace_state": "decoded",
+  "kernel": {
+    "eventsLost": 0,
+    "buffersLost": 0,
+    "frequency": 10000000,
+    "buffersWritten": 29
+  },
+  "manifest": {
+    "eventsLost": 0,
+    "buffersLost": 0,
+    "frequency": 10000000,
+    "buffersWritten": 6
+  },
+  "decoded_manifest_file_registry": 5075,
+  "rundown_counts": {
+    "KR25": 3654,
+    "KF36": 394
+  },
+  "before_lifetime_mapping": {
+    "verdict": "UNQUALIFIED",
+    "errors": [
+      "incorrect portable policy verdict allowed",
+      "unmapped or unexpected mutation destinations"
+    ],
+    "failures": [
+      [
+        [
+          "allowed",
+          "file",
+          16,
+          "unmapped"
+        ],
+        2
+      ]
+    ],
+    "fixturePolicyDecisions": {
+      "allowed": "DENY",
+      "file-denied": "DENY",
+      "reg-denied": "DENY"
+    }
+  },
+  "after_lifetime_mapping": {
+    "verdict": "QUALIFIED",
+    "errors": [],
+    "failures": [],
+    "lifetimeBoundWrites": 2,
+    "fixturePolicyDecisions": {
+      "allowed": "ALLOW",
+      "file-denied": "DENY",
+      "reg-denied": "DENY"
+    }
+  },
+  "cases": [
+    {
+      "mode": "allowed",
+      "pid": 7924,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T16:14:41.0666635Z",
+      "exit_utc": "2026-12-10T16:14:41.0797517Z",
+      "source_bytes_exact": true,
+      "mutations": 23,
+      "result": "ALLOW",
+      "permitted_file_classes": {
+        "portable-data": 16,
+        "ntfs-metadata": 8,
+        "vault": 1
+      },
+      "registry_checks": {}
+    },
+    {
+      "mode": "file-denied",
+      "pid": 1560,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T16:14:41.1038223Z",
+      "exit_utc": "2026-12-10T16:14:41.1115816Z",
+      "source_bytes_exact": true,
+      "mutations": 23,
+      "result": "DENY",
+      "permitted_file_classes": {
+        "prohibited": 17,
+        "ntfs-metadata": 8
+      },
+      "registry_checks": {}
+    },
+    {
+      "mode": "reg-denied",
+      "pid": 828,
+      "exit_code": 0,
+      "start_utc": "2026-12-10T16:14:41.1156176Z",
+      "exit_utc": "2026-12-10T16:14:41.1238030Z",
+      "source_bytes_exact": true,
+      "mutations": 26,
+      "result": "DENY",
+      "permitted_file_classes": {
+        "portable-data": 16,
+        "ntfs-metadata": 8,
+        "vault": 1
+      },
+      "registry_checks": {
+        "fixture-prohibited": 3
+      }
+    }
+  ],
+  "raw_sha256": {
+    "identity.json": "dc08856b8ecf3ee0b150575d2f2a1e795b8c1d9e1e3f124e8ecd8e230feec1bd",
+    "manifest-start.txt": "9154b5ed74215245825774eb266dd48509e5a8daecbfc41f6c7e80127084c3c1",
+    "manifest-all.jsonl": "f8e912aa5c4926e11b2b383fa85c71dbba2245262645dcbed419f4972fb08282",
+    "manifest-stop.txt": "9154b5ed74215245825774eb266dd48509e5a8daecbfc41f6c7e80127084c3c1",
+    "kernel-stop.txt": "d09778a13ccfe6d950ed370190c829ebd3c0f225aff7b6a6ef6b4d25780e49e1",
+    "helpers.json": "e96d3372a8744b45694c79155e8ffe82c3531e596e3e05b27f1633bd59a2779e",
+    "manifest.etl": "98e36005a33cd03da8b72b2de67784728a3ce49b6519d92fdcc6b8f40c4a94da",
+    "kernel.etl": "90630a0070d2fd40f518241691644a3af2f91586e4a4c31578c670303220b361",
+    "providers.txt": "6316deea2170fde4268230edb0ff25bf21ff9e4feaf574746eb68eb3afc1b4ae",
+    "kernel-start.txt": "585ea6b289abffe91b1a410741d2312eeeb8561dccee6421283d4f61ca27b5e4",
+    "workflow.json": "8694e4e56ee2028129a4535134fbe0cead78c63e171d729346db46661cc35457"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "verdict": "QUALIFIED for integrated execution, same scorer and unchanged destination policy",
+  "run": "48590156409",
+  "sha": "dcd70ae7c805518676b1c8a9661b669c9a1bae66",
+  "capture_sha256": {
+    "identity.json": "dc08856b8ecf3ee0b150575d2f2a1e795b8c1d9e1e3f124e8ecd8e230feec1bd",
+    "manifest-start.txt": "9154b5ed74215245825774eb266dd48509e5a8daecbfc41f6c7e80127084c3c1",
+    "manifest-all.jsonl": "f8e912aa5c4926e11b2b383fa85c71dbba2245262645dcbed419f4972fb08282",
+    "manifest-stop.txt": "9154b5ed74215245825774eb266dd48509e5a8daecbfc41f6c7e80127084c3c1",
+    "kernel-stop.txt": "d09778a13ccfe6d950ed370190c829ebd3c0f225aff7b6a6ef6b4d25780e49e1",
+    "helpers.json": "e96d3372a8744b45694c79155e8ffe82c3531e596e3e05b27f1633bd59a2779e",
+    "manifest.etl": "98e36005a33cd03da8b72b2de67784728a3ce49b6519d92fdcc6b8f40c4a94da",
+    "kernel.etl": "90630a0070d2fd40f518241691644a3af2f91586e4a4c31578c670303220b361",
+    "providers.txt": "6316deea2170fde4268230edb0ff25bf21ff9e4feaf574746eb68eb3afc1b4ae",
+    "kernel-start.txt": "585ea6b289abffe91b1a410741d2312eeeb8561dccee6421283d4f61ca27b5e4",
+    "workflow.json": "8694e4e56ee2028129a4535134fbe0cead78c63e171d729346db46661cc35457"
+  },
+  "original_verdict": "UNQUALIFIED",
+  "exact_original_raw_hashes_reverified": true,
+  "original_errors": [
+    "incorrect portable policy verdict allowed",
+    "unmapped or unexpected mutation destinations"
+  ],
+  "amended_verdict": "QUALIFIED",
+  "amended_errors": [],
+  "amended_files": {
+    "score.py": "5dd1009af5bb43c3a7332837ae4d1dba719f325ed66839b491aa1154d1d1db42",
+    "irp_identity.py": "ef915bd405bec9156d6239f7fbaf9ac750cca6f5e6c44ff3f83cdf28359fd8b9"
+  },
+  "decisions": {
+    "allowed": "ALLOW",
+    "file-denied": "DENY",
+    "reg-denied": "DENY"
+  },
+  "lifetime_bound_count": 2,
+  "changed_records": 2,
+  "tests": {
+    "exact_raw_positive_intervals": 2,
+    "negative_variations_per_real_interval": 25,
+    "negative_checks_passed": 50,
+    "cases": [
+      "close-object",
+      "delete-name",
+      "distinct-live-name",
+      "drop-('File', 10)",
+      "drop-('File', 24)",
+      "drop-('KF', 32)",
+      "drop-('KF', 68)",
+      "dup-('File', 10)",
+      "dup-('File', 16)",
+      "dup-('KF', 32)",
+      "dup-('KF', 68)",
+      "name-after-completion",
+      "name-exact-end",
+      "name-exact-start",
+      "other-op-same-irp",
+      "rename-object",
+      "request-in-flight-before-start",
+      "same-text-for-wrong-manifest-key",
+      "unexpected-vault-path",
+      "unsuccessful-completion",
+      "wrong-IO-flags",
+      "wrong-classic-filekey",
+      "wrong-classic-transfer-offset",
+      "wrong-completion-length",
+      "wrong-thread"
+    ]
+  }
+}
