@@ -1,0 +1,102 @@
+{
+  "run": 48518380028,
+  "job": 149054360717,
+  "validation_sha": "516631693105c9abcb1e693f9f4972d9da802f31",
+  "subject": "2cacad84f3694ad07e80222ef64befe6cf516e48",
+  "transport_artifact": 16391028312,
+  "identity": {
+    "started": "2026-12-10T09:48:47.2607155Z",
+    "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\0bd302fe-20fd-4f94-8f7d-505d977b4740\\trace-install\\nxmd.exe",
+    "sha256": "6E1CD0916F3D9CDB66F767F868FED2A61ABD778B8FC40609B5A907F6D8F57314",
+    "note": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\0bd302fe-20fd-4f94-8f7d-505d977b4740\\test-vault\\Trace.md",
+    "data": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\0bd302fe-20fd-4f94-8f7d-505d977b4740\\trace-install\\data",
+    "vault": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\0bd302fe-20fd-4f94-8f7d-505d977b4740\\test-vault",
+    "originalHex": "636F6E74726F6C6C6564",
+    "targetPid": 9980,
+    "processStart": "2026-12-10T09:48:48.8264920Z",
+    "image": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\0bd302fe-20fd-4f94-8f7d-505d977b4740\\trace-install\\nxmd.exe",
+    "inputUtc": "2026-12-10T09:48:50.0399377Z",
+    "verifiedBytesUtc": "2026-12-10T09:48:52.0567171Z",
+    "exitUtc": "2026-12-10T09:48:52.0466732Z",
+    "monitorVersion": "4.2",
+    "finished": "2026-12-10T09:48:54.3832121Z",
+    "finalHex": "636F6E74726F6C6C656478",
+    "monitorError": "Process Monitor recorded no writes from the fixture"
+  },
+  "pml": {
+    "signature": "PML_",
+    "version": 9,
+    "encoded_event_count": 0,
+    "events_begin": 936,
+    "event_offsets_begin": 936,
+    "file_size": 976
+  },
+  "csv_counts": {
+    "columns": [
+      "Time of Day",
+      "Process Name",
+      "PID",
+      "Operation",
+      "Path",
+      "Result",
+      "Detail"
+    ],
+    "counts": {},
+    "all_operations": {},
+    "nxmd_pids": {},
+    "target_operations": {},
+    "successful_writefile_destinations": {}
+  },
+  "etw_providers": {
+    "Microsoft-Windows-Kernel-Registry": 1956,
+    "Microsoft-Windows-Kernel-File": 3950
+  },
+  "etw_write_requests": {
+    "data": 27,
+    "unmapped": 26,
+    "vault": 40
+  },
+  "originals": {
+    "counts.json": {
+      "size": 272,
+      "sha256": "e2c4c5a31d52cd6a8e3460dc8816cd6030d0ba9eefaf8ddd2ea5be4ea67fec32"
+    },
+    "events.etl": {
+      "size": 4718592,
+      "sha256": "49e7de257b1fc9971627cba588603f705e0f381a030db064233f9c18ef9d3056"
+    },
+    "fixture.csv": {
+      "size": 76,
+      "sha256": "5ef960e1f3bf2ee230da34aac50c53b6e1901ab5cc1803fc7e0e8fdfb26ce33c"
+    },
+    "fixture.pml": {
+      "size": 976,
+      "sha256": "b3d3cca8f9b6292de171458235f293092a2c35977423d44dbcbe3c3a7ec153ce"
+    },
+    "identity.json": {
+      "size": 1183,
+      "sha256": "b56876520555f4a47abe867accb60ae0765dfe0a5b72c80462527f66af550475"
+    },
+    "monitor-writes.csv": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "process-events.csv": {
+      "size": 1402953,
+      "sha256": "6bc0b81c35e12ea42206af89b9a79411ddf1fe2b7293e85ad528f90723147358"
+    },
+    "trace-start.txt": {
+      "size": 37,
+      "sha256": "9154b5ed74215245825774eb266dd48509e5a8daecbfc41f6c7e80127084c3c1"
+    },
+    "trace-status.txt": {
+      "size": 339,
+      "sha256": "0d583303b708e86be83266cfc797ec86294e445600d43910448982f0ca4ba2ba"
+    },
+    "trace-stop.txt": {
+      "size": 37,
+      "sha256": "9154b5ed74215245825774eb266dd48509e5a8daecbfc41f6c7e80127084c3c1"
+    }
+  },
+  "encrypted_transport_sha256": "72ef53e08bd68ae3bee5408170ec4ea32e5ed3f275c39f675441f739fb3b6dfd"
+}

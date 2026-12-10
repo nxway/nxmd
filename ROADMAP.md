@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-10 · Revision 120
+Updated: 2026-12-10 · Revision 121
 
 **Your notes. Your files. Your machine.**
 
@@ -61,6 +61,8 @@ The owner accepted the [allocation investigation and experiments](https://github
 **Independent PASS · 2026-12-10.** Reviewer replays of the exact candidate package passed every shipping and tagged gate. Median paired savings were 41.36 MiB plain and 47.72 MiB formatted. All 177 compared publications agreed. The matched retirement investigation found no material candidate-specific growth within the measured interval. The owner preauthorized integration after this verdict. [Independent verdict and raw evidence](docs/perf02-independent.md)
 
 **Integrated, validation blocked · 2026-12-10.** Main at `2cacad84f3694ad07e80222ef64befe6cf516e48` matches the accepted production code and tests. All 316 distinct locked Linux tests passed. Two Windows release runs saved and verified the expected file bytes, then produced empty Process Monitor write exports. The missing integrated footprint evidence holds closure and the standalone dialog run. The cause remains unresolved. PERF-03 production is paused. [Both attempt receipts, hashes and proposed diagnostic](docs/perf02-integration.md)
+
+**Single footprint diagnostic · observer qualification FAIL.** On the exact integrated executable the original PML recorded zero events across all processes, while the independent ETW source recorded 5,906 events for nxmd. The exact-byte save passed. Capture readiness remains unqualified. PERF-02 closure and PERF-03 production remain held. [Evidence, attribution and limits](docs/perf02-integration.md#owner-authorized-single-capture--10-december-2026)
 
 ## Autonomous performance engineering program
 
@@ -626,3 +628,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-10 | 118 | Submitted the exact PERF-02 candidate, shipping and allocation measurements, matched resource observations and original failed collector receipts for separate review. |
 | 2026-12-10 | 119 | Recorded independent engineering PASS for the exact PERF-02 candidate and fresh native package measurements. Main integration validation is pending. |
 | 2026-12-10 | 120 | Recorded PERF-02 integration, locked test results and both failed Process Monitor receipts. Independent candidate PASS stands. Held closure and subsequent production work under the program stop conditions. |
+| 2026-12-10 | 121 | Recorded the authorized single integrated footprint diagnostic, zero-event PML, independent ETW attribution and continuing observer hold. |
