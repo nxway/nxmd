@@ -1,0 +1,16 @@
+{
+  "provenance": {
+    "test_commit": "754c6950fd5ff54d1e7085ac3f9d5931357d8d9b",
+    "source_run_id": "48372529925",
+    "executable_commit": "754c6950fd5ff54d1e7085ac3f9d5931357d8d9b"
+  },
+  "checks": {
+    "editor-result.txt": "PASS: rapid formatting-boundary navigation, typing/delete/backspace, multi-block selection, undo/redo, tab selection/history, Unicode clipboard/grapheme deletion, table cell navigation/editing at wide and narrow widths, exact BOM/CRLF/YAML save and reopen.",
+    "image-result.txt": "PASS: native bitmap paste and autosave; automatic attachment visibility; image viewer, corrupt-image error, tab close and session restore; standard and Obsidian rendering; missing/ambiguous errors; byte-preserving source edit/undo; external image create/rename/delete; 1500-file expansion; 12 lazy image tabs.",
+    "move-result.txt": "PASS: native Move rejected an external replacement during the picker, kept the source tab, then updated the path only after a successful retry.",
+    "recovery-result.txt": "PASS: conflicted close and exit; three forced terminations; two draft generations; fresh-process restore and independent copy; exact original bytes preserved.",
+    "result.txt": "PASS: targeted context menus and accepted copy payload, mouse/middle tab close, selection undo/redo, long Markdown edit/undo and failed-save protection; native dialogs opened/cancelled; Open vault, New note and Save as copy accepted; all six dialog callbacks completed; note preserved; clean shutdown; persistent panic log verified.",
+    "retention-result.txt": "PASS: active owner survives concurrent launches, old logs pruned, panic preserved, unrelated log and recovery sentinel intact.",
+    "stabilization-result.txt": "PASS: native mouse drag/cut/undo, Unicode clipboard, wrapped highlight geometry, hard breaks, marker editing, QA table border checks across wheel scrolls and widths."
+  }
+}

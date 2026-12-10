@@ -1,0 +1,17 @@
+{
+  "manifest": {
+    "commit": "754c6950fd5ff54d1e7085ac3f9d5931357d8d9b",
+    "authenticode": "NotSigned",
+    "product": "nxmd",
+    "version": "0.3.0-alpha",
+    "executable_sha256": "48754c91d499d9d301a04c57c47c9f0f0a586bcb35cf372253fc5a409d4bfd7e",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "revision": "754c6950fd5ff54d1e7085ac3f9d5931357d8d9b",
+  "archive_sha256": "e9f38f844ed41d8b8ca0c0401b67bd94d98bb9e482d9efb7c36433803962788d",
+  "exe_sha256": "48754c91d499d9d301a04c57c47c9f0f0a586bcb35cf372253fc5a409d4bfd7e",
+  "exe_bytes": 17447424,
+  "archive_bytes": 6946146,
+  "machine": "0x8664",
+  "entries": 18
+}
