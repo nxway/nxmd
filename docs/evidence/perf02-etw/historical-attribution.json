@@ -1,0 +1,109 @@
+{
+  "source_run": 48518380028,
+  "target_pid": 9980,
+  "raw_sha256": "49e7de257b1fc9971627cba588603f705e0f381a030db064233f9c18ef9d3056",
+  "native_export_sha256": "6bc0b81c35e12ea42206af89b9a79411ddf1fe2b7293e85ad528f90723147358",
+  "trace_quality": {
+    "events_lost": 0,
+    "buffers_lost": 0,
+    "qpc_frequency": 10000000,
+    "record_header_counts": {
+      "SystemHeader": 2,
+      "EventHeader": 25959
+    },
+    "unknown_manifest_events": [
+      [
+        "File",
+        34,
+        1,
+        4
+      ]
+    ]
+  },
+  "all_process_providers": {
+    "Registry": 14042,
+    "File": 11917
+  },
+  "target_providers": {
+    "Registry": 1956,
+    "File": 3950
+  },
+  "target_native_rows_crosschecked": 5906,
+  "file": {
+    "preceding_name_write_counts": {
+      "portable_data": 27,
+      "$LogFile": 17,
+      "$Mft": 7,
+      "vault": 40
+    },
+    "requests": 93,
+    "subsequent_name_observations": [
+      {
+        "name_provider_pid": 4,
+        "relative_destination": "$LogFile",
+        "delay_qpc_ticks": 166,
+        "intervening_events": [],
+        "following_same_pair_event_count": 22
+      },
+      {
+        "name_provider_pid": 4,
+        "relative_destination": "$Mft",
+        "delay_qpc_ticks": 159,
+        "intervening_events": [],
+        "following_same_pair_event_count": 11
+      }
+    ],
+    "rename_pairs": {
+      "portable_data -> portable_data": 5,
+      "vault -> vault": 3
+    },
+    "exact_note_rename_seen": true,
+    "delete_destinations": {
+      "portable_data": 7,
+      "vault": 3
+    },
+    "filename_create_events": 250,
+    "filename_delete_events": 20
+  },
+  "registry": {
+    "absolute_key_records": [
+      {
+        "event": 11,
+        "info_class": 5,
+        "key": "\\REGISTRY\\MACHINE\\"
+      },
+      {
+        "event": 11,
+        "info_class": 5,
+        "key": "\\REGISTRY\\USER\\<runner-SID>_Classes\\Local Settings"
+      },
+      {
+        "event": 11,
+        "info_class": 5,
+        "key": "\\REGISTRY\\MACHINE\\Software\\Microsoft\\COM3"
+      }
+    ],
+    "unresolved_key_records": [
+      {
+        "event": 5,
+        "value_kind": "hexadecimal token",
+        "all_process_key_references": 2,
+        "target_open_seen": false
+      },
+      {
+        "event": 5,
+        "value_kind": "hexadecimal token",
+        "all_process_key_references": 2,
+        "target_open_seen": false
+      },
+      {
+        "event": 5,
+        "value_kind": "executable path",
+        "all_process_key_references": 7,
+        "target_open_seen": true
+      }
+    ]
+  },
+  "qualification": "UNQUALIFIED",
+  "product_verdict": "No new product verdict. Historical observer analysis only."
+}
