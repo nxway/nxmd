@@ -1,0 +1,52 @@
+{
+  "integrated": "dbb9064c17f803e6a56784d507648c817e41879b",
+  "production_candidate": "754c6950fd5ff54d1e7085ac3f9d5931357d8d9b",
+  "windows_run": 48536299980,
+  "windows_result": "failure",
+  "exact_package": {
+    "manifest": {
+      "executable_sha256": "8083fb8012817bbd0914acb8932c2ad732d937f8a18af85e0e9db78dbfe04cc2",
+      "product": "nxmd",
+      "commit": "dbb9064c17f803e6a56784d507648c817e41879b",
+      "target": "x86_64-pc-windows-msvc",
+      "authenticode": "NotSigned",
+      "version": "0.3.0-alpha"
+    },
+    "revision": "dbb9064c17f803e6a56784d507648c817e41879b",
+    "archive_sha256": "5496b92a996dfb25505a540fe49cfde89d0bcf7bd0567f9b26b54ee937a94cb2",
+    "exe_sha256": "8083fb8012817bbd0914acb8932c2ad732d937f8a18af85e0e9db78dbfe04cc2",
+    "exe_bytes": 17447424,
+    "archive_bytes": 6946146,
+    "machine": "0x8664",
+    "entries": 18
+  },
+  "package_artifact": 16402570641,
+  "footprint_raw": 16402715751,
+  "footprint_artifact_sha256": "bcd0c81f5a20f2b647e2c4828f7ca5f287a218856cabb9c0c50bf9211602bdfa",
+  "independent_comparison": "canary-comparison.json",
+  "locked_distinct_pass": 316,
+  "extra_core_repeated": 20,
+  "etw_control": {
+    "run": 48539565363,
+    "attempt": 1,
+    "test_sha": "e7f610e2b8f3143f9b28a5e7c2b91e7b6783e007",
+    "job": 149127816727,
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@v4": "success",
+      "Preserve qualification identity": "success",
+      "Compile synthetic Win32 writer": "failure",
+      "Observe disposable native file and registry controls once": "skipped",
+      "Encrypt all retained raw and decoded evidence": "success",
+      "Run actions/upload-artifact@v4": "success",
+      "Post Run actions/checkout@v4": "success",
+      "Complete job": "success"
+    },
+    "artifact": 16402492658,
+    "artifact_digest": "sha256:bed23002e71b914cade6e5911a2c4b470cd9f4e0188e4228032f849429c1343b",
+    "outcome": "Unqualified. MSVC C4013/C2220 before capture; no ETL."
+  },
+  "product_footprint": "Held before launch",
+  "standalone_dialogs": "Held for successful integrated release",
+  "perf03": "Production on hold"
+}

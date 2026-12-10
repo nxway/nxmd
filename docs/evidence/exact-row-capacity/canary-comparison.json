@@ -1,0 +1,58 @@
+{
+  "qualified": {
+    "runner": "20261129.326.1",
+    "pid": 7920,
+    "events": 62383,
+    "writer_events": 24501,
+    "capture_first_event": "11:25:39.4895454 AM",
+    "capture_last_event": "11:25:41.4983537 AM",
+    "writer_start_utc": "2026-12-10T11:25:39.5822433Z",
+    "writer_exit_utc": "2026-12-10T11:25:41.4334241Z",
+    "arm_utc": "2026-12-10T11:25:31.6535080Z",
+    "finished_utc": "2026-12-10T11:25:44.7060819Z",
+    "writer_start_events": 1,
+    "writer_exit_events": 1,
+    "write_filter_rows": 13219,
+    "file_canaries": [
+      2,
+      2,
+      2
+    ],
+    "registry_canary": 1,
+    "hashes": {
+      "fixture.pml": "493e817c76c6980524b4faa078c8344e8bac779251e42dba9d2f9e78feaa8024",
+      "fixture.csv": "ea80f7b2b324c6e1b52fedea67d83f437a0c8d8a1590e9fa0dcff59c168dd14e",
+      "target.csv": "a7e8012f02beb88b0487e24f39da029508b8049308018918831cb13fe973fee6",
+      "writes.csv": "55145915f2a1affa82254c210953bab8884030098d7a135d286644977af857c2",
+      "receipt.json": "b008cefc0674d23fb98d352a7e09af09e33ab779e29f289874f4caa5f0e8deb0"
+    }
+  },
+  "integrated": {
+    "runner": "20261129.326.1",
+    "pid": 2104,
+    "events": 38957,
+    "writer_events": 9281,
+    "capture_first_event": "11:41:09.9533448 AM",
+    "capture_last_event": "11:41:11.0945129 AM",
+    "writer_start_utc": "2026-12-10T11:41:10.0288153Z",
+    "writer_exit_utc": "2026-12-10T11:41:11.5564248Z",
+    "arm_utc": "2026-12-10T11:41:09.8089154Z",
+    "finished_utc": "2026-12-10T11:41:13.7875525Z",
+    "writer_start_events": 1,
+    "writer_exit_events": 0,
+    "write_filter_rows": 84,
+    "file_canaries": [
+      0,
+      0,
+      0
+    ],
+    "registry_canary": 0,
+    "hashes": {
+      "fixture.pml": "6bd3fac7ea7b1d59a976876fb4127a3f0ff03c15d6c6f8217fca34d142179e84",
+      "fixture.csv": "99713f726913cfaca7e84740927c5c08f0c5e2483e98e1a2869cc418d2330f28",
+      "target.csv": "7ce8aab257622a30089b93ca3e2371ee59a67711695f572775e9e262a562f349",
+      "writes.csv": "a97ff1a617f80edabf203784b8f1764a947925433b7da571530da5aeec1c34e8",
+      "receipt.json": "58cec7bf2fa49846858479ce29dd12a12536356083a38155d4ba201392ecdfe9"
+    }
+  }
+}
