@@ -1,50 +1,43 @@
-name: Integrated footprint observer diagnostic
+name: Synthetic ETW footprint observer qualification
 on:
   workflow_dispatch:
 permissions:
-  actions: read
   contents: read
 jobs:
-  capture:
+  qualification:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16384114720
-          run-id: 48508480406
-          github-token: ${{ github.token }}
-          path: package
-          merge-multiple: true
-      - name: Verify the exact existing executable
+      - name: Preserve qualification identity
         shell: pwsh
         run: |
-          $expected='6e1cd0916f3d9cdb66f767f868fed2a61abd778b8fc40609b5a907f6d8f57314'
-          $commit='2cacad84f3694ad07e80222ef64befe6cf516e48'
-          if ((Get-FileHash package/nxmd.exe).Hash -ine $expected -or (Get-Content package/commit.txt -Raw).Trim() -cne $commit -or (Get-Content package/package.json -Raw|ConvertFrom-Json).commit -cne $commit) {throw 'Wrong executable'}
-          Get-Command openssl,7z | Select-Object Name,Version
-      - name: Run original startup, edit, close and trace assertions once
+          New-Item -ItemType Directory raw | Out-Null
+          @{run=$env:GITHUB_RUN_ID;head=$env:GITHUB_SHA;attempt=$env:GITHUB_RUN_ATTEMPT;state='preflight'} | ConvertTo-Json | Set-Content raw/workflow.json
+      - name: Compile synthetic Win32 writer
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%I"
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cl.exe /nologo /W4 /WX /O2 /MT /utf-8 scripts\etw-qualification\writer.c /Fe:writer.exe /link advapi32.lib || exit /b 1
+          cl.exe /nologo /W4 /WX /O2 /MT /utf-8 scripts\etw-qualification\controller.c /Fe:controller.exe /link advapi32.lib || exit /b 1
+      - name: Observe disposable native file and registry controls once
         shell: pwsh
-        run: ./scripts/windows-portable-trace.ps1 -Executable ./package/nxmd.exe -ResultDirectory ./raw
-      - name: Count events in the unfiltered CSV
-        if: always() && hashFiles('raw/fixture.csv') != ''
-        run: python scripts/perf-footprint/count.py raw
-      - name: Retain encrypted original capture
-        if: always() && hashFiles('raw/identity.json') != ''
+        run: ./scripts/etw-qualification/capture.ps1
+      - name: Encrypt all retained raw and decoded evidence
+        if: always() && hashFiles('raw/**') != ''
         shell: pwsh
         run: |
-          Get-ChildItem raw | Select-Object Name,Length
-          7z a -tzip -mx=3 raw.zip ./raw/*
-          if ($LASTEXITCODE) {throw 'Archive failed'}
-          openssl cms -encrypt -binary -aes-256-cbc -in raw.zip -out captured.cms -outform DER scripts/perf-footprint/observer.pem
-          if ($LASTEXITCODE) {throw 'Encryption failed'}
+          7z a -tzip -mx=5 -bso0 -bsp0 capture.zip ./raw/*
+          if ($LASTEXITCODE) {throw 'Capturing evidence failed'}
+          openssl cms -encrypt -binary -aes-256-cbc -in capture.zip -out captured.cms -outform DER scripts/perf-footprint/observer.pem
+          if ($LASTEXITCODE) {throw 'Encrypting captured evidence failed'}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: footprint-diagnostic
+          name: etw-observer-qualification
           path: captured.cms
           if-no-files-found: error
           retention-days: 7
