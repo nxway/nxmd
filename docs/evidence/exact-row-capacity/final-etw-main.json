@@ -1,0 +1,429 @@
+{
+  "main": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+  "provenance": {
+    "manifest": {
+      "authenticode": "NotSigned",
+      "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+      "product": "nxmd",
+      "executable_sha256": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+      "version": "0.3.0-alpha",
+      "target": "x86_64-pc-windows-msvc"
+    },
+    "revision": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+    "archive_sha256": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+    "exe_sha256": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+    "exe_bytes": 17447424,
+    "archive_bytes": 6946145,
+    "machine": "0x8664",
+    "entries": 18
+  },
+  "package_artifact": 16428252217,
+  "pe_comparison": {
+    "candidate_sha256": "48754c91d499d9d301a04c57c47c9f0f0a586bcb35cf372253fc5a409d4bfd7e",
+    "integration_sha256": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+    "fields": [
+      {
+        "field": "COFF timestamp",
+        "offset": 256,
+        "before": "039e196b",
+        "after": "e1d41a6b"
+      },
+      {
+        "field": "debug directory timestamp",
+        "offset": 14872660,
+        "before": "039e196b",
+        "after": "e1d41a6b"
+      },
+      {
+        "field": "CodeView PDB identifier",
+        "offset": 14873016,
+        "before": "357c44e037f88a44b3de9bc5fc6804fe",
+        "after": "84a66d1e3bb324479ba6aae5c8b1d6be"
+      },
+      {
+        "field": "debug directory timestamp",
+        "offset": 14872688,
+        "before": "039e196b",
+        "after": "e1d41a6b"
+      },
+      {
+        "field": "debug directory timestamp",
+        "offset": 14872716,
+        "before": "039e196b",
+        "after": "e1d41a6b"
+      }
+    ],
+    "all_other_bytes_identical": true
+  },
+  "linux_locked": {
+    "sha": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+    "tree": "e44ce8d6c24418906d0e839ae727e6d3ef9243b7",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cargo_lock_sha256": "4574ed8e4d19bf31432da8cd14dd475f52853c7e74499174868bc0853502ee18",
+    "baseline_suite_reference": "33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5",
+    "clean_before": true,
+    "suites": {
+      "editor": {
+        "command": [
+          "bash",
+          "/tmp/dec-lab/cargo-clean",
+          "test",
+          "--offline",
+          "--locked",
+          "-p",
+          "zorite-editor",
+          "--lib",
+          "--",
+          "--test-threads=1"
+        ],
+        "exit": 0,
+        "seconds": 34.53,
+        "groups": [
+          {
+            "status": "ok",
+            "passed": 140,
+            "failed": 0,
+            "ignored": 1,
+            "filtered": 0
+          }
+        ],
+        "missing_vs_integrated_baseline": [],
+        "new_vs_integrated_baseline": [],
+        "log_sha256": "a5226adbe101b476a74cb5c34368db4c8e01642a5e73c273894fd07540ace013"
+      },
+      "workspace": {
+        "command": [
+          "bash",
+          "/tmp/dec-lab/cargo-clean",
+          "test",
+          "--offline",
+          "--locked",
+          "--features",
+          "navigation-tests",
+          "--lib",
+          "--bins",
+          "--test",
+          "editor_projection",
+          "--",
+          "--test-threads=1"
+        ],
+        "exit": 0,
+        "seconds": 62.91,
+        "groups": [
+          {
+            "status": "ok",
+            "passed": 20,
+            "failed": 0,
+            "ignored": 0,
+            "filtered": 0
+          },
+          {
+            "status": "ok",
+            "passed": 69,
+            "failed": 0,
+            "ignored": 2,
+            "filtered": 0
+          },
+          {
+            "status": "ok",
+            "passed": 66,
+            "failed": 0,
+            "ignored": 0,
+            "filtered": 0
+          }
+        ],
+        "missing_vs_integrated_baseline": [],
+        "new_vs_integrated_baseline": [],
+        "log_sha256": "627fddf4c382b68ca4969f1f6051f839e988af9d1f16f9181719ebc9e430bafc"
+      },
+      "storage": {
+        "command": [
+          "bash",
+          "/tmp/dec-lab/cargo-clean",
+          "test",
+          "--offline",
+          "--locked",
+          "--no-default-features",
+          "--lib",
+          "--test",
+          "images",
+          "--test",
+          "storage",
+          "--",
+          "--test-threads=1"
+        ],
+        "exit": 0,
+        "seconds": 6.02,
+        "groups": [
+          {
+            "status": "ok",
+            "passed": 20,
+            "failed": 0,
+            "ignored": 0,
+            "filtered": 0
+          },
+          {
+            "status": "ok",
+            "passed": 11,
+            "failed": 0,
+            "ignored": 0,
+            "filtered": 0
+          },
+          {
+            "status": "ok",
+            "passed": 10,
+            "failed": 0,
+            "ignored": 0,
+            "filtered": 0
+          }
+        ],
+        "missing_vs_integrated_baseline": [],
+        "new_vs_integrated_baseline": [],
+        "log_sha256": "4cffdf065b833a716d0143dc63ed015265804b49a83c9b5bb94fa4aad7535942"
+      }
+    },
+    "started_utc": "2026-12-10T16:25:58Z",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)\nrelease: 1.99.1\ncommit-hash: 5f94df4789f005f9a352888e8355ffc645b7ed0e\ncommit-date: 2026-08-27\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Debian 13.0.0 (trixie) [64-bit]\n",
+    "clean_after": true,
+    "distinct_tests": 316,
+    "finished_utc": "2026-12-10T16:27:42Z"
+  },
+  "release_run": 48592614220,
+  "release_conclusion": "failure",
+  "jobs": {
+    "build": "failure",
+    "editor-tests": "success",
+    "find-native (4096)": "success",
+    "find-native (1024)": "success",
+    "find-native (100)": "success",
+    "find-native (10)": "success",
+    "vault-search-native (1000)": "success",
+    "vault-search-native (10000)": "success",
+    "vault-search-native (250)": "success",
+    "decoration-controls": "skipped"
+  },
+  "readiness_record": {
+    "run": 48592614220,
+    "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+    "footprint_artifact": 16428522050,
+    "transport_sha256": "73442e6ce2cf57faee04d0499bd529bdec2eae652e25f2a6e3110e5b0baf78f8",
+    "observer-preflight": {
+      "verdict": "UNQUALIFIED",
+      "errors": [
+        "missing pre file or registry witness",
+        "missing post file or registry witness",
+        "incorrect portable policy verdict allowed",
+        "unmapped or unexpected mutation destinations"
+      ],
+      "failures": [
+        [
+          [
+            "allowed",
+            "file",
+            16,
+            "unmapped"
+          ],
+          1
+        ]
+      ],
+      "kernel": {
+        "eventsLost": 0,
+        "buffersLost": 0,
+        "frequency": 10000000,
+        "buffersWritten": 48
+      },
+      "manifest": {
+        "eventsLost": 0,
+        "buffersLost": 0,
+        "frequency": 10000000,
+        "buffersWritten": 6
+      },
+      "classicKinds": {
+        "KP3": 135,
+        "KF66": 752,
+        "KF76": 4112,
+        "KR23": 1967,
+        "KR11": 22192,
+        "KR16": 17328,
+        "KR27": 32400,
+        "KF64": 764,
+        "KF32": 248,
+        "KR13": 13090,
+        "KR20": 35,
+        "KF74": 594,
+        "KF65": 732,
+        "KF72": 182,
+        "KR22": 1888,
+        "KF67": 865,
+        "KR29": 6577,
+        "KR10": 6537,
+        "KR34": 2,
+        "KF84": 57,
+        "KF68": 112,
+        "KP1": 6,
+        "KF86": 3,
+        "KR18": 382,
+        "KR17": 4769,
+        "KR15": 6,
+        "KR14": 19,
+        "KF35": 23,
+        "KF69": 21,
+        "KF75": 19,
+        "KP11": 5,
+        "KP2": 5,
+        "KF73": 6,
+        "KF71": 3,
+        "KF80": 3,
+        "KF70": 3,
+        "KF79": 3,
+        "KP4": 136,
+        "KP39": 6,
+        "KR25": 3570,
+        "KR35": 1,
+        "KF36": 450
+      },
+      "rawManifestRecords": 5709,
+      "lifetimeBoundWrites": 0,
+      "fixturePolicyDecisions": {
+        "allowed": "DENY",
+        "file-denied": "DENY",
+        "reg-denied": "DENY"
+      },
+      "productFailures": [],
+      "witnesses": {
+        "pre": [
+          "classic-file",
+          "manifest-file"
+        ],
+        "post": [
+          "classic-file",
+          "manifest-file"
+        ]
+      },
+      "controllerSha": "251CA78FDB395011412A0F5810A7FF9C749E2B72D60B3019D86D4B11B949846B",
+      "helperSha": "867D3914AB892C13CA5A78C15B0CCA752F95E2A8E9F46DC1CACD3432BD81EB8D",
+      "sourceRun": "48592614220",
+      "sourceSHA": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+      "same_as_original": true,
+      "identity": {
+        "exeSha": "867D3914AB892C13CA5A78C15B0CCA752F95E2A8E9F46DC1CACD3432BD81EB8D",
+        "controllerSha": "251CA78FDB395011412A0F5810A7FF9C749E2B72D60B3019D86D4B11B949846B",
+        "state": "decoded",
+        "kind": "synthetic"
+      },
+      "raw_hashes": {
+        "identity.json": "d63bf5713269d2d1f3f9b4085bac20f31512d3ed338104000e66f7c286b37b54",
+        "manifest-start.txt": "9154b5ed74215245825774eb266dd48509e5a8daecbfc41f6c7e80127084c3c1",
+        "manifest-all.jsonl": "2bcd8185cb8db4d6a4a16a3129b43e9ccee8506e4c17591a29ff62313ece9786",
+        "manifest-stop.txt": "9154b5ed74215245825774eb266dd48509e5a8daecbfc41f6c7e80127084c3c1",
+        "report.json": "ffa5156689d14253563ccde18a628e6111db2f96048e4ef75388a1c2199fbfa1",
+        "kernel-stop.txt": "a68a2c2f9baf8b57ebcf7d971cecde1d6f3da645b0b0bfc0bdeca7e4af595d64",
+        "manifest.etl": "b976b216ee62c0c436d3895b74831bfe1c2d90ef8c50cf32a7c290a1a2f833ac",
+        "kernel.etl": "757d9ec7aa5b43fb1e12930ebd290c30189ff736f3cb88e68dc149806b591a8e",
+        "providers.txt": "6316deea2170fde4268230edb0ff25bf21ff9e4feaf574746eb68eb3afc1b4ae",
+        "kernel-start.txt": "585ea6b289abffe91b1a410741d2312eeeb8561dccee6421283d4f61ca27b5e4"
+      },
+      "mutation_records": 72,
+      "file_write_destinations": {
+        "portable-data": 8,
+        "unmapped": 1,
+        "ntfs-metadata": 23,
+        "prohibited": 4
+      },
+      "registry_operations": {
+        "fixture-prohibited": 3
+      },
+      "rename_records": 3
+    },
+    "shipping": {
+      "result": "absent",
+      "files": []
+    }
+  },
+  "independent": {
+    "ref": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+    "run": 48592614220,
+    "artifact": 16428522050,
+    "transport_sha256": "73442e6ce2cf57faee04d0499bd529bdec2eae652e25f2a6e3110e5b0baf78f8",
+    "stages": {
+      "observer-preflight": {
+        "manifest": {
+          "lost": 0,
+          "buffers_lost": 0,
+          "buffers": 6,
+          "raw_vs_tdh_count": 5709
+        },
+        "kernel": {
+          "lost": 0,
+          "buffers_lost": 0,
+          "buffers": 48,
+          "file_rundown": 450,
+          "reg_rundown": 3570
+        },
+        "target_pid": null,
+        "writer_count": 3,
+        "witnesses": {
+          "pre": [
+            "classic-file",
+            "manifest-file"
+          ],
+          "post": [
+            "classic-file",
+            "manifest-file"
+          ]
+        },
+        "policy": {
+          "allowed": "DENY",
+          "file-denied": "DENY",
+          "reg-denied": "DENY"
+        },
+        "verdict": "UNQUALIFIED",
+        "failures": [],
+        "errors": [
+          "missing pre file or registry witness",
+          "missing post file or registry witness",
+          "incorrect portable policy verdict allowed",
+          "unmapped or unexpected mutation destinations"
+        ],
+        "raw_report_identical": true,
+        "byte_oracles": {
+          "allowed": true,
+          "file-denied": true,
+          "reg-denied": true
+        }
+      },
+      "shipping": {
+        "launched": false
+      }
+    },
+    "interpretation": {
+      "outcome": "UNQUALIFIED on this host; product not launched by footprint fixture",
+      "same_host": {
+        "synthetic_mutation_records": 72,
+        "unmapped_allowed_writes": 1,
+        "successful_registry_witness_values_with_incomplete_full_path": 2,
+        "raw_registry_value_names": [
+          "pre",
+          "post"
+        ],
+        "named_classic_KCB_at_either_set": false,
+        "name_scope": "Manifest SetValue carries empty KeyName; per-open relative fixture name has no seeded absolute base. Classic SetValue carries the value name only."
+      },
+      "unmapped_write": {
+        "bytes": 32768,
+        "offset": 73728,
+        "candidate_ntfs_name": "$LogFile",
+        "eligible_under_sealed_bracket": false,
+        "manifest_operation_end_us": 150.1,
+        "classic_write_us": -25.4,
+        "classic_end_us": 124.5,
+        "same_clock_type_frequency_boot_time": true,
+        "raw_ETL_filetime_anchor_difference_us": 25.7
+      },
+      "remaining_coverage": "No integrated shipping-process evidence for destinations, native identity, rename, autosave, exit or session footprint from this gate. Other release steps are separately assessed."
+    }
+  },
+  "standalone_dialogs": "held",
+  "PERF-02": "BLOCKED at post-integration validation",
+  "PERF-03_production": "held"
+}
