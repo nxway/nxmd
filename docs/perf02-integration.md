@@ -82,3 +82,18 @@ Offline analysis of the *earlier* 4.2 diagnostic ETL independently matched all 5
 The recommended alternative is a disposable interactive Windows VM with a dedicated Process Monitor controller. Start an unfiltered backing capture and observe a uniquely named file and registry sentinel from a known writer in the live recorder before starting nxmd. Keep the same capture running across the product edit, autosave and close. Wait for the product exit and a distinct post-workload file and registry sentinel to appear in the recorder before stopping. Independently decode the saved PML and require both sentinels, the complete product PID lifetime, exact source bytes, positive writes in portable and vault roots, and complete classification of successful filesystem and registry mutations, including both rename endpoints. A missing witness or unexplained destination fails the run. This would require a new authorization.
 
 A future ETW attempt could instead replace the controller's two array-length expressions with standard C array sizes, compile the unchanged validation design under the exact Windows SDK/MSVC settings in a build-only step, and then qualify the three isolated policy decisions and complete raw mappings before any product run. The controller change has not been applied or tested. The current bounded authorization has been exhausted. [Machine-readable verdict and package provenance](evidence/exact-row-capacity/observer-attempts.json)
+
+## Final bounded ETW qualification
+
+The available cloud desktop runs Linux. Access to the repository's self-hosted runner inventory returned HTTP 403. No interactive Windows target with a controllable live Process Monitor session was available. The final validation used the authorized ETW fallback on disposable Windows CI.
+
+| Gate | Result |
+|---|---|
+| MSVC build-only | Both isolated helpers compiled under /W4 /WX. No capture or product process ran. |
+| Original offline interpretation | 70 of 72 mutation records attributed. Two first writes had no preceding file name, so the positive control failed closed. |
+| Independent qualification on the same bytes | All 72 records attributed. The allowed control passed, and both prohibited controls were rejected. Both sessions reported zero event or buffer loss. |
+| Negative controls | All 50 independent counterexamples were rejected. Names observed after I/O completion cannot authorize an earlier write. |
+
+The two first writes were 24,576 bytes to the NTFS log and 4,096 bytes to its master file table. The file and kernel providers independently named each exact key between the matching write request and its successful completion. The request, file object, key, process, thread, offset, size and flags agreed. The corrected reducer applies that proof only to these two classes of NTFS metadata. No other attribution changed.
+
+[Build-only preflight](https://github.com/nxway/nxmd/actions/runs/48589904149) · [Native qualification](https://github.com/nxway/nxmd/actions/runs/48590156409) · [Independent score and exact source](https://github.com/nxway/nxmd/blob/ddda1aec3d27f5b970de9c74453ef299d60f4683/docs/perf02-etw-qualification-decision.md#final-bounded-qualification--independent-pass)
