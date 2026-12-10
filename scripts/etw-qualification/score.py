@@ -216,10 +216,15 @@ def assess(d):
                 resolved=full_key(f.get('KeyName')) or full_key(body.get(ref))
                 if resolved and resolved.casefold()==expected_registry.casefold() and num(f['Status'])==0:
                     allowed_read=True
-            if ev in REG_MUTATIONS and (ev!=1 or num(f['Disposition'])==1):
+            if ev in REG_MUTATIONS:
                 leaf=f.get('ValueName','')
                 siblings=reg_siblings[pid,tid,ev,leaf.casefold()]
-                base,source=registry_lookup(siblings,reg_peers,t,tid,pid,ev,f,body.get(ref))
+                current=body.get(ref)
+                if ev==1:
+                    rel=f.get('RelativeName','')
+                    parent=full_key(f.get('BaseName')) or body.get(f.get('BaseObject'))
+                    current=full_key(rel) or (parent.rstrip('\\')+'\\'+rel if parent and not rel.startswith('\\') else None)
+                base,source=registry_lookup(siblings,reg_peers,t,tid,pid,ev,f,current)
                 expected='\\Registry\\User\\'+identity['sid']+'\\'+identity['registrySubkey']
                 policy='fixture-prohibited' if base and base.casefold()==expected.casefold() else ('outside' if base else 'unmapped')
                 if policy=='outside' and ev==11 and num(f.get('InfoClass',0))==5: policy='windows-handle-tag'
@@ -230,11 +235,15 @@ def assess(d):
         if ev==13: body.pop(ref,None)
     gate(manifest_tail,'manifest lacks post-exit harness WriteFile')
     gate(allowed_read,'allowed registry read control not attributed by full key and value')
+    decisions={}
     for pid,c in cases.items():
         name=c['mode'];marker=c['marker'].encode('ascii').hex()
         gate(c['code']==0 and c['finalHex'].lower()==marker,'independent durable bytes '+name)
         gate(len(procs[pid,1])==len(procs[pid,2])==1 and procs[pid,1][0]<procs[pid,2][0], 'classic process birth/exit '+name)
         rs=reports[pid]
+        policies=[p for r in rs for p in r['policy']]
+        decisions[name]='DENY' if any(p in ('prohibited','fixture-prohibited','outside','unmapped') for p in policies) else 'ALLOW'
+        gate(decisions[name]==('ALLOW' if name=='allowed' else 'DENY'),'incorrect portable policy verdict '+name)
         for r in rs:
             for policy in r['policy']:
                 if policy in ('unmapped','outside') or (policy=='prohibited' and name!='file-denied') or (policy=='fixture-prohibited' and name!='reg-denied'):
@@ -252,7 +261,7 @@ def assess(d):
     gate(not failures,'unmapped or unexpected mutation destinations')
     return {'verdict':'UNQUALIFIED' if errors else 'QUALIFIED','errors':errors,'failures':[(list(k),v) for k,v in failures.items()],
             'kernel':kernel,'manifest':manifest,'classicKinds':dict(counts),'rawManifestRecords':sum(raw_counts.values()),
-            'sourceRun':identity['run'],'sourceSHA':identity['head'],'cases':reports,
+            'fixturePolicyDecisions':decisions,'sourceRun':identity['run'],'sourceSHA':identity['head'],'cases':reports,
             'sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in d.iterdir() if p.is_file()}}
 
 if __name__=='__main__':
