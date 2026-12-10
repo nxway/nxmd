@@ -3,6 +3,12 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      footprint_observer:
+        description: Observer for the portable shipping fixture
+        type: choice
+        options: [procmon, qualified-etw]
+        default: procmon
 permissions:
   contents: read
   actions: read
@@ -69,7 +75,14 @@ jobs:
         run: ./scripts/acceptance/f2-recovery-acl.ps1 -Package ./artifacts -ExpectedCommit ${{ github.sha }}
       - name: Trace portable filesystem and registry activity
         shell: pwsh
-        run: ./scripts/windows-portable-trace.ps1 -Executable ./artifacts/nxmd.exe
+        env:
+          FOOTPRINT_OBSERVER: ${{ inputs.footprint_observer }}
+        run: |
+          if ($env:FOOTPRINT_OBSERVER -ceq 'qualified-etw') {
+            ./scripts/etw-qualification/release.ps1 -Executable ./artifacts/nxmd.exe
+          } else {
+            ./scripts/windows-portable-trace.ps1 -Executable ./artifacts/nxmd.exe
+          }
       - name: Encrypt original footprint captures
         if: always() && hashFiles('footprint-raw/**') != ''
         shell: pwsh

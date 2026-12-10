@@ -1,0 +1,18 @@
+{
+  "verdict": "QUALIFIED",
+  "source": "dcd70ae7c805518676b1c8a9661b669c9a1bae66",
+  "review": "ddda1aec3d27f5b970de9c74453ef299d60f4683",
+  "run": "48590156409",
+  "captureArtifact": "16426417712",
+  "captureSha256": "4802dc96e8673bb4783ea980a4f2f6d003b092f300311cab65781270c93d4b75",
+  "helperRun": "48589904149",
+  "helperArtifact": "16425303126",
+  "helperArchive": "b46e29d58a980c475d95bd7a5f23c20607641c54c4341757467c4ff8d5af30ad",
+  "writer": "867d3914ab892c13ca5a78c15b0cca752f95e2a8e9f46dc1cacd3432bd81eb8d",
+  "controller": "251ca78fdb395011412a0f5810a7ff9c749e2b72d60b3019d86d4b11b949846b",
+  "sources": {
+    "controller.c": "77d29dcdd70a157be82879002abfe225c651bccf6e71a9421498ba4ff9a9c420",
+    "writer.c": "4fe17a4b4e132c62cc2adc081dd1e2443b7ed994a106b4857e60aff9d782c75a",
+    "irp_identity.py": "ef915bd405bec9156d6239f7fbaf9ac750cca6f5e6c44ff3f83cdf28359fd8b9"
+  }
+}
