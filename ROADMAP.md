@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-10 · Revision 124
+Updated: 2026-12-10 · Revision 125
 
 **Your notes. Your files. Your machine.**
 
@@ -449,6 +449,12 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 Plan schema and defaults for portable settings; editor typography, spacing, theme colors, attachment location, and other actually needed controls. Default dark, minimal interface; preserve layout invalidation and source bytes. Include validation for malformed configs and settings changes. Avoid feature/plugin sprawl. Final sub-scope to be approved after S4.
 
+#### Persistent Workspace State & Session Restoration — PLANNED
+
+Restore the workspace as closely as possible to its state before application shutdown. Preserve existing last-vault, recent-vault, open-tab order, active-tab and sidebar restoration. Extend portable session persistence to remember expanded/collapsed Explorer folders independently for each vault, including across vault switches and application restarts. Plan restoration of window size, position and maximized state, and per-document scroll and caret positions subject to valid source identity and geometry.
+
+Keep persistence local and executable-relative, maintain backward compatibility with existing session files, and handle missing, moved or deleted paths and changed monitor configurations safely. Coordinate with the open B08 session-publication reliability follow-up. Restoration must preserve note bytes, recovery and Undo contracts, avoid unnecessary recovery drafts, and avoid material startup overhead. Validate clean restart, per-vault state isolation, stale paths and old session files. This is a planning-only owner addition; implementation scope and acceptance require separate S5 authorization. Do not interrupt the active performance program.
+
 ### S6 — UX & Visual Polish
 
 Refine typography, spacing, file tree, tabs, table affordances, icons and branding (nxmd). Review keyboard workflows, accessibility and existing manual feedback. Keep native responsiveness and avoid unnecessary decoration. Scope/next release version to be agreed after S5; do not treat these as already approved features.
@@ -638,3 +644,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-10 | 122 | Verified pinned Process Monitor 4.13 with independently checked positive and prohibited destination controls. Integrated validation-only infrastructure to test the accepted PERF-02 production tree. |
 | 2026-12-10 | 123 | Recorded the integrated 4.13 readiness failure and single ETW bootstrap failure. Kept PERF-02 closure and PERF-03 production held under the owner stop condition. |
 | 2026-12-10 | 124 | Recorded final bounded ETW qualification under owner authorization and the pending footprint check on the integrated product. |
+| 2026-12-10 | 125 | Owner added persistent workspace state and per-vault Explorer expansion restoration to planned S5 scope; no implementation authorized. |
