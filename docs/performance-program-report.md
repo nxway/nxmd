@@ -1,6 +1,6 @@
 # Performance engineering program · integration checkpoint
 
-**Current program status, 2026-12-10.** PERF-01 is closed. PERF-02 passed independent acceptance and is integrated on main. The two historical Process Monitor failures, subsequent missing capture tail on the integrated runner and unsuccessful ETW qualification hold PERF-02 closure and PERF-03 production. [Current results, package provenance, limits and decision](perf02-integration.md)
+**Current program status, 2026-12-11.** PERF-01 is closed. PERF-02 passed independent production acceptance. The owner accepted the integrated footprint as UNVERIFIED for one executable. Remaining release and standalone native checks govern conditional closure. [Current results and terms](perf02-integration.md#executable-specific-owner-disposition)
 
 **Subsequent owner disposition, 2026-12-09.** PERF-01 is closed. The original observations below are retained as recorded. The twelve-gesture diagnostic and single unchanged full standalone replay passed. The original first-capture failure remains unexplained. [Timing and replay evidence](perf01-selection-timing.md)
 

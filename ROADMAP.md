@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-10 · Revision 125
+Updated: 2026-12-11 · Revision 126
 
 **Your notes. Your files. Your machine.**
 
@@ -54,7 +54,9 @@ The owner accepted the [allocation investigation and experiments](https://github
 
 ## PERF-02 · Exact row capacity
 
-**BLOCKED at post-integration validation.** The owner accepted PERF-01 closure on main at `9dff31a4ed73195d73b17e9bba365cebd7929788`. PERF-02 changes only the initial capacity of the ten existing layout row vectors in `shape_document`. Each large shipping peak must be at most 220 MiB with median paired savings of at least 20 MiB per fixture. The 100 KiB control may add at most 32 MiB to neutral, and each 4 MiB tagged control may peak at 145 MiB live. Verify zero first-pass growth, identical publication contents, native interaction latency and matched retirement. Preserve the strict historical EOF probe, the prior selection-paint anomaly and F4 conditions. Independent PASS and integrated validation govern closure. [Frozen specification](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md#proposed-next-production-task--perf-02)
+The owner accepted the residual footprint risk solely for executable `af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c` from integrated source `aad4cfaa1894ff76eba6467b14f970ea6b651587`, artifact `16428252217`. All remaining release assertions and standalone native dialogs must pass on that executable before conditional closure. PERF-03 waits for closure and retains the default footprint policy. [Exact-package decision and outstanding evidence](docs/perf02-integration.md#executable-specific-owner-disposition)
+
+**Independent production PASS. Integrated footprint UNVERIFIED. Remaining exact-package validation pending.** The owner accepted PERF-01 closure on main at `9dff31a4ed73195d73b17e9bba365cebd7929788`. PERF-02 changes only the initial capacity of the ten existing layout row vectors in `shape_document`. Each large shipping peak must be at most 220 MiB with median paired savings of at least 20 MiB per fixture. The 100 KiB control may add at most 32 MiB to neutral, and each 4 MiB tagged control may peak at 145 MiB live. Verify zero first-pass growth, identical publication contents, native interaction latency and matched retirement. Preserve the strict historical EOF probe, the prior selection-paint anomaly and F4 conditions. Independent PASS and integrated validation govern closure. [Frozen specification](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md#proposed-next-production-task--perf-02)
 
 **Stage 1 validated · 2026-12-10.** Submitted `754c6950fd5ff54d1e7085ac3f9d5931357d8d9b` for independent acceptance. All six 4 MiB shipping peaks were at most 179.34 MiB. Median paired savings were 42.59 MiB plain and 41.98 MiB formatted. All 177 compared layout publications agreed, including the 171,195-row cases. The original collector failures and their corrected replay remain separate. The previous EOF and selection-paint observations retain their dispositions. [Report, package, native controls and limitations](docs/perf02-exact-row-capacity.md)
 
@@ -70,9 +72,11 @@ The owner accepted the [allocation investigation and experiments](https://github
 
 **Final bounded observer qualification.** The ETW controller passed its Windows build-only preflight. Independent review classified every mutation in three disposable native control processes on the same captured bytes. All 50 ambiguity controls rejected unsupported attributions. The integrated product footprint and exact-package dialog gates remain open. [Evidence, original failed score and independently checked request lifetimes](docs/perf02-integration.md#final-bounded-etw-qualification)
 
+**Final bounded integrated validation · FAIL.** The same-host ETW preflight attributed 71 of 72 synthetic mutation records. The full keys of both harness registry witnesses were unverified. The guard stopped the traced product workload. PERF-02 remains open and PERF-03 production is paused. [Evidence, exact package and owner risk disposition](docs/perf02-integration.md#final-integrated-footprint-result--fail)
+
 ## Autonomous performance engineering program
 
-The owner authorized the measured performance program on 2026-12-08. PERF-01 passed independent acceptance and was integrated. PERF-01 has completed post-integration validation. PERF-02 passed independent acceptance and was integrated. Its repeated Windows trace failure holds further production work. Production proceeds in order through exact row capacity, measured optional row channels starting with widgets, then a line-index improvement only where end-to-end benefit justifies it. PERF-07 may adopt a scoped allocation-only improvement on the same evidence standard. Each production package has its own branch, exact candidate, independent reviewer and post-integration validation. [Cumulative ledger, budgets and stop conditions](docs/performance-program.md)
+The owner authorized the measured performance program on 2026-12-08. PERF-01 passed independent acceptance and was integrated. PERF-01 has completed post-integration validation. PERF-02 passed independent acceptance and was integrated. The owner accepted the footprint limitation for one integrated executable. Further production work waits for its remaining validation. Production proceeds in order through exact row capacity, measured optional row channels starting with widgets, then a line-index improvement only where end-to-end benefit justifies it. PERF-07 may adopt a scoped allocation-only improvement on the same evidence standard. Each production package has its own branch, exact candidate, independent reviewer and post-integration validation. [Cumulative ledger, budgets and stop conditions](docs/performance-program.md)
 
 PERF-05 lossless Undo, PERF-04 cold layout and large-EOF reveal, and PERF-06B structural/search processing are isolated research. The owner retains the production decisions for representation or policy changes beyond the specified scope. The 25–40 MiB neutral, 40–70 MiB ordinary multi-note and 100–150 MiB controlled large-document figures are aspirations. Exact behavior, storage safety and F4 conditions govern every package. [Revision 109 evidence and next-package specification](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md)
 
@@ -645,3 +649,5 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-10 | 123 | Recorded the integrated 4.13 readiness failure and single ETW bootstrap failure. Kept PERF-02 closure and PERF-03 production held under the owner stop condition. |
 | 2026-12-10 | 124 | Recorded final bounded ETW qualification under owner authorization and the pending footprint check on the integrated product. |
 | 2026-12-10 | 125 | Owner added persistent workspace state and per-vault Explorer expansion restoration to planned S5 scope; no implementation authorized. |
+| 2026-12-10 | 125 | Recorded the final bounded same-host ETW failure and submitted a candidate-specific owner risk decision. Retained the PERF-02 integration hold and paused PERF-03 production. |
+| 2026-12-11 | 126 | Preserved both revision 125 records, the S5 plan on main and the PERF-02 risk proposal. Recorded executable-specific owner acceptance of the unverified footprint and the remaining native validation gate. |
