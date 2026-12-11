@@ -1,0 +1,5210 @@
+{
+  "provenance": {
+    "oracle": "d0ce0eef5bf83becd4ba88585d92ae904a40170b",
+    "research": "0bef2539e2ff9f0f7badb6984c0f79387a2be01e",
+    "memory": "a4ae70e64e192b2a39eb23a4c4251aa82067510c",
+    "initiative": "7c76943c86e63d1e7887492a3296f5c393970188",
+    "subjects": {
+      "dense": {
+        "subject": "7d076aeb7b36c495dc98a2c72adb2b7007bffb0c",
+        "production_rust_sha256": {
+          "lib.rs": "a40bc4c5c181c30c0f07c2439e1737c33ff5066fcf0a1e07ab77299cc08e9478",
+          "element.rs": "21020981937c2fc04b4ab6a87a46ca815139a6ad695b6005f92466c2c55e3bb9"
+        },
+        "diagnostic_sha256": "690d82bb62ef3fa42667fb6568fe560dbe1b6a7f2c046816af1e7465622fd4d8",
+        "cargo": [
+          "bash",
+          "/tmp/dec-lab/cargo-clean",
+          "test",
+          "--config",
+          "profile.test.package.zorite-editor.opt-level=2",
+          "--offline",
+          "--locked",
+          "--features",
+          "navigation-tests",
+          "--bin",
+          "nxmd",
+          "--no-run",
+          "--message-format=json"
+        ]
+      },
+      "pages": {
+        "subject": "e9496d56634c681702818fcc77ceb1c610a7a314",
+        "production_rust_sha256": {
+          "lib.rs": "1b6d22446c006811cf6fd6d3b4804e1cddcf121007bfc721759f05c150a0891f",
+          "element.rs": "2a387ae5ca75ab61f656521a4f57d2a11f80d4b7cb70345fa25eda1075ef4c11"
+        },
+        "diagnostic_sha256": "a27f308d5b989553ff4fb7e354270faee2730daaae4a2dd3d65dac260511e222",
+        "cargo": [
+          "bash",
+          "/tmp/dec-lab/cargo-clean",
+          "test",
+          "--config",
+          "profile.test.package.zorite-editor.opt-level=2",
+          "--offline",
+          "--locked",
+          "--features",
+          "navigation-tests",
+          "--bin",
+          "nxmd",
+          "--no-run",
+          "--message-format=json"
+        ]
+      }
+    }
+  },
+  "cases": {
+    "0-crlf": {
+      "dense": {
+        "sha256": "60116575bb1b6772ed22ba93bfa53bef0a772667da1812c1c3fc0a46cd93bc3e",
+        "source_bytes": 7,
+        "rows": 3,
+        "snapshots": 9,
+        "row_visits": 27,
+        "first_backing": {
+          "physical_rows": 3,
+          "pages": 0,
+          "payload_slots": 3,
+          "directory_slots": 0,
+          "backing_bytes": 312,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2686372,
+        "through_trim_peak": 2686372,
+        "closed_live": 2586758,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2595350,
+            2665138
+          ],
+          "draw-1": [
+            2606682,
+            2679218
+          ],
+          "draw-2": [
+            2606682,
+            2681890
+          ],
+          "settled": [
+            2606682,
+            2681890
+          ],
+          "edited": [
+            2607201,
+            2685733
+          ],
+          "draft": [
+            2607390,
+            2685733
+          ],
+          "saved": [
+            2607186,
+            2685733
+          ],
+          "undo": [
+            2604373,
+            2686372
+          ],
+          "closed": [
+            2586758,
+            2686372
+          ],
+          "diagnostic-trim": [
+            2586698,
+            2686372
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "60116575bb1b6772ed22ba93bfa53bef0a772667da1812c1c3fc0a46cd93bc3e",
+        "source_bytes": 7,
+        "rows": 3,
+        "snapshots": 9,
+        "row_visits": 27,
+        "first_backing": {
+          "physical_rows": 3,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2686068,
+        "through_trim_peak": 2686068,
+        "closed_live": 2586758,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2595485,
+            2665146
+          ],
+          "draw-1": [
+            2606690,
+            2678914
+          ],
+          "draw-2": [
+            2606690,
+            2681586
+          ],
+          "settled": [
+            2606690,
+            2681586
+          ],
+          "edited": [
+            2607209,
+            2685429
+          ],
+          "draft": [
+            2607398,
+            2685429
+          ],
+          "saved": [
+            2608638,
+            2685429
+          ],
+          "undo": [
+            2604381,
+            2686068
+          ],
+          "closed": [
+            2586758,
+            2686068
+          ],
+          "diagnostic-trim": [
+            2586698,
+            2686068
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "0-edge": {
+      "dense": {
+        "sha256": "74600633877ca7c0fb37bf83bd72dbf4bd0fad77c3467c2fac74316c44da3b71",
+        "source_bytes": 8190,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5601326,
+        "through_trim_peak": 5601326,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4076577,
+            4963213
+          ],
+          "draw-1": [
+            3431489,
+            5601326
+          ],
+          "draw-2": [
+            3431489,
+            5601326
+          ],
+          "settled": [
+            3431489,
+            5601326
+          ],
+          "edited": [
+            3449571,
+            5601326
+          ],
+          "draft": [
+            3449760,
+            5601326
+          ],
+          "saved": [
+            3449556,
+            5601326
+          ],
+          "undo": [
+            3437621,
+            5601326
+          ],
+          "closed": [
+            2604166,
+            5601326
+          ],
+          "diagnostic-trim": [
+            2604106,
+            5601326
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "74600633877ca7c0fb37bf83bd72dbf4bd0fad77c3467c2fac74316c44da3b71",
+        "source_bytes": 8190,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5175350,
+        "through_trim_peak": 5175350,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4076585,
+            4537237
+          ],
+          "draw-1": [
+            3431497,
+            5175350
+          ],
+          "draw-2": [
+            3431497,
+            5175350
+          ],
+          "settled": [
+            3431497,
+            5175350
+          ],
+          "edited": [
+            3449579,
+            5175350
+          ],
+          "draft": [
+            3449768,
+            5175350
+          ],
+          "saved": [
+            3449564,
+            5175350
+          ],
+          "undo": [
+            3437629,
+            5175350
+          ],
+          "closed": [
+            2604166,
+            5175350
+          ],
+          "diagnostic-trim": [
+            2604106,
+            5175350
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "0-edgeplus": {
+      "dense": {
+        "sha256": "b16aa539084042802c278f51593235f4856ce1eea58b6a23485c795ac58d17d2",
+        "source_bytes": 8192,
+        "rows": 4097,
+        "snapshots": 9,
+        "row_visits": 36873,
+        "first_backing": {
+          "physical_rows": 4097,
+          "pages": 0,
+          "payload_slots": 4097,
+          "directory_slots": 0,
+          "backing_bytes": 426088,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5634795,
+        "through_trim_peak": 5634795,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4109697,
+            4996533
+          ],
+          "draw-1": [
+            3464445,
+            5634795
+          ],
+          "draw-2": [
+            3464445,
+            5634795
+          ],
+          "settled": [
+            3464445,
+            5634795
+          ],
+          "edited": [
+            3482531,
+            5634795
+          ],
+          "draft": [
+            3482720,
+            5634795
+          ],
+          "saved": [
+            3482516,
+            5634795
+          ],
+          "undo": [
+            3470579,
+            5634795
+          ],
+          "closed": [
+            2604166,
+            5634795
+          ],
+          "diagnostic-trim": [
+            2604106,
+            5634795
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "b16aa539084042802c278f51593235f4856ce1eea58b6a23485c795ac58d17d2",
+        "source_bytes": 8192,
+        "rows": 4097,
+        "snapshots": 9,
+        "row_visits": 36873,
+        "first_backing": {
+          "physical_rows": 4097,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5208715,
+        "through_trim_peak": 5208715,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4109705,
+            4570453
+          ],
+          "draw-1": [
+            3464453,
+            5208715
+          ],
+          "draw-2": [
+            3464453,
+            5208715
+          ],
+          "settled": [
+            3464453,
+            5208715
+          ],
+          "edited": [
+            3482539,
+            5208715
+          ],
+          "draft": [
+            3482728,
+            5208715
+          ],
+          "saved": [
+            3482524,
+            5208715
+          ],
+          "undo": [
+            3470587,
+            5208715
+          ],
+          "closed": [
+            2604166,
+            5208715
+          ],
+          "diagnostic-trim": [
+            2604106,
+            5208715
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "0-empty": {
+      "dense": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_bytes": 0,
+        "rows": 1,
+        "snapshots": 9,
+        "row_visits": 9,
+        "first_backing": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 1,
+          "directory_slots": 0,
+          "backing_bytes": 104,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2680719,
+        "through_trim_peak": 2680719,
+        "closed_live": 2586758,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2591363,
+            2661191
+          ],
+          "draw-1": [
+            2602579,
+            2673484
+          ],
+          "draw-2": [
+            2602579,
+            2675748
+          ],
+          "settled": [
+            2602579,
+            2675748
+          ],
+          "edited": [
+            2604136,
+            2680117
+          ],
+          "draft": [
+            2604325,
+            2680117
+          ],
+          "saved": [
+            2604121,
+            2680117
+          ],
+          "undo": [
+            2600732,
+            2680719
+          ],
+          "closed": [
+            2586758,
+            2680719
+          ],
+          "diagnostic-trim": [
+            2586698,
+            2680719
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_bytes": 0,
+        "rows": 1,
+        "snapshots": 9,
+        "row_visits": 9,
+        "first_backing": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2680623,
+        "through_trim_peak": 2680623,
+        "closed_live": 2586758,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2591371,
+            2661199
+          ],
+          "draw-1": [
+            2602587,
+            2673492
+          ],
+          "draw-2": [
+            2602587,
+            2675652
+          ],
+          "settled": [
+            2602587,
+            2675652
+          ],
+          "edited": [
+            2604144,
+            2680021
+          ],
+          "draft": [
+            2604333,
+            2680021
+          ],
+          "saved": [
+            2604129,
+            2680021
+          ],
+          "undo": [
+            2600740,
+            2680623
+          ],
+          "closed": [
+            2586758,
+            2680623
+          ],
+          "diagnostic-trim": [
+            2586698,
+            2680623
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "0-newline": {
+      "dense": {
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "source_bytes": 1,
+        "rows": 2,
+        "snapshots": 9,
+        "row_visits": 18,
+        "first_backing": {
+          "physical_rows": 2,
+          "pages": 0,
+          "payload_slots": 2,
+          "directory_slots": 0,
+          "backing_bytes": 208,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2681361,
+        "through_trim_peak": 2681361,
+        "closed_live": 2586758,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2592184,
+            2661972
+          ],
+          "draw-1": [
+            2603400,
+            2674305
+          ],
+          "draw-2": [
+            2603400,
+            2676737
+          ],
+          "settled": [
+            2603400,
+            2676737
+          ],
+          "edited": [
+            2604937,
+            2680878
+          ],
+          "draft": [
+            2605126,
+            2680878
+          ],
+          "saved": [
+            2604922,
+            2680878
+          ],
+          "undo": [
+            2601078,
+            2681361
+          ],
+          "closed": [
+            2586758,
+            2681361
+          ],
+          "diagnostic-trim": [
+            2586698,
+            2681361
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "source_bytes": 1,
+        "rows": 2,
+        "snapshots": 9,
+        "row_visits": 18,
+        "first_backing": {
+          "physical_rows": 2,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2681161,
+        "through_trim_peak": 2681161,
+        "closed_live": 2586758,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2592192,
+            2661980
+          ],
+          "draw-1": [
+            2603408,
+            2674313
+          ],
+          "draw-2": [
+            2603408,
+            2676537
+          ],
+          "settled": [
+            2603408,
+            2676537
+          ],
+          "edited": [
+            2604945,
+            2680678
+          ],
+          "draft": [
+            2605134,
+            2680678
+          ],
+          "saved": [
+            2604930,
+            2680678
+          ],
+          "undo": [
+            2601086,
+            2681161
+          ],
+          "closed": [
+            2586758,
+            2681161
+          ],
+          "diagnostic-trim": [
+            2586825,
+            2681161
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "0-one": {
+      "dense": {
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+        "source_bytes": 1,
+        "rows": 1,
+        "snapshots": 9,
+        "row_visits": 9,
+        "first_backing": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 1,
+          "directory_slots": 0,
+          "backing_bytes": 104,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2681545,
+        "through_trim_peak": 2681545,
+        "closed_live": 2586758,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2592850,
+            2662511
+          ],
+          "draw-1": [
+            2603939,
+            2674844
+          ],
+          "draw-2": [
+            2603939,
+            2676984
+          ],
+          "settled": [
+            2603939,
+            2676984
+          ],
+          "edited": [
+            2604861,
+            2680942
+          ],
+          "draft": [
+            2605050,
+            2680942
+          ],
+          "saved": [
+            2605764,
+            2680942
+          ],
+          "undo": [
+            2601558,
+            2681545
+          ],
+          "closed": [
+            2586758,
+            2681545
+          ],
+          "diagnostic-trim": [
+            2586698,
+            2681545
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+        "source_bytes": 1,
+        "rows": 1,
+        "snapshots": 9,
+        "row_visits": 9,
+        "first_backing": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2681449,
+        "through_trim_peak": 2681449,
+        "closed_live": 2586758,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2592731,
+            2662519
+          ],
+          "draw-1": [
+            2603947,
+            2674852
+          ],
+          "draw-2": [
+            2603947,
+            2676888
+          ],
+          "settled": [
+            2603947,
+            2676888
+          ],
+          "edited": [
+            2604869,
+            2680846
+          ],
+          "draft": [
+            2605058,
+            2680846
+          ],
+          "saved": [
+            2604854,
+            2680846
+          ],
+          "undo": [
+            2601566,
+            2681449
+          ],
+          "closed": [
+            2586758,
+            2681449
+          ],
+          "diagnostic-trim": [
+            2586698,
+            2681449
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "0-ready": {
+      "dense": {
+        "sha256": "ef087a3b5d2ea680a8fc8b029ccc105c1ae487f32115639bca25aa0e68024983",
+        "source_bytes": 620,
+        "rows": 75,
+        "snapshots": 15,
+        "row_visits": 1125,
+        "first_backing": {
+          "physical_rows": 75,
+          "pages": 0,
+          "payload_slots": 75,
+          "directory_slots": 0,
+          "backing_bytes": 7800,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2903676,
+        "through_trim_peak": 2903676,
+        "closed_live": 2712292,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2632557,
+            2706289
+          ],
+          "asset-ready": [
+            2757869,
+            2898533
+          ],
+          "draw-1": [
+            2757869,
+            2898533
+          ],
+          "draw-2": [
+            2757869,
+            2898533
+          ],
+          "settled": [
+            2757869,
+            2898533
+          ],
+          "edited": [
+            2760068,
+            2903676
+          ],
+          "draft": [
+            2760257,
+            2903676
+          ],
+          "saved": [
+            2760053,
+            2903676
+          ],
+          "undo": [
+            2759788,
+            2903676
+          ],
+          "closed": [
+            2712292,
+            2903676
+          ],
+          "diagnostic-trim": [
+            2712232,
+            2903676
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "ef087a3b5d2ea680a8fc8b029ccc105c1ae487f32115639bca25aa0e68024983",
+        "source_bytes": 620,
+        "rows": 75,
+        "snapshots": 15,
+        "row_visits": 1125,
+        "first_backing": {
+          "physical_rows": 75,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2904268,
+        "through_trim_peak": 2904268,
+        "closed_live": 2712292,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2632565,
+            2702313
+          ],
+          "asset-ready": [
+            2757877,
+            2899125
+          ],
+          "draw-1": [
+            2757877,
+            2899125
+          ],
+          "draw-2": [
+            2757877,
+            2899125
+          ],
+          "settled": [
+            2757877,
+            2899125
+          ],
+          "edited": [
+            2760076,
+            2904268
+          ],
+          "draft": [
+            2760265,
+            2904268
+          ],
+          "saved": [
+            2760061,
+            2904268
+          ],
+          "undo": [
+            2759796,
+            2904268
+          ],
+          "closed": [
+            2712292,
+            2904268
+          ],
+          "diagnostic-trim": [
+            2712359,
+            2904268
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "0-rich": {
+      "dense": {
+        "sha256": "ebb9c6db0de11f849fe2f0bd25207db38c8b5fb698637cc88aed3d901617db7f",
+        "source_bytes": 3072,
+        "rows": 273,
+        "snapshots": 9,
+        "row_visits": 2457,
+        "first_backing": {
+          "physical_rows": 273,
+          "pages": 0,
+          "payload_slots": 273,
+          "directory_slots": 0,
+          "backing_bytes": 28392,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2972925,
+        "through_trim_peak": 2972925,
+        "closed_live": 2612742,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2760298,
+            2885998
+          ],
+          "draw-1": [
+            2741788,
+            2972925
+          ],
+          "draw-2": [
+            2741788,
+            2972925
+          ],
+          "settled": [
+            2741788,
+            2972925
+          ],
+          "edited": [
+            2748714,
+            2972925
+          ],
+          "draft": [
+            2748903,
+            2972925
+          ],
+          "saved": [
+            2748699,
+            2972925
+          ],
+          "undo": [
+            2742806,
+            2972925
+          ],
+          "closed": [
+            2612742,
+            2972925
+          ],
+          "diagnostic-trim": [
+            2612682,
+            2972925
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "ebb9c6db0de11f849fe2f0bd25207db38c8b5fb698637cc88aed3d901617db7f",
+        "source_bytes": 3072,
+        "rows": 273,
+        "snapshots": 9,
+        "row_visits": 2457,
+        "first_backing": {
+          "physical_rows": 273,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2944541,
+        "through_trim_peak": 2944541,
+        "closed_live": 2612742,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2760306,
+            2857614
+          ],
+          "draw-1": [
+            2741796,
+            2944541
+          ],
+          "draw-2": [
+            2741796,
+            2944541
+          ],
+          "settled": [
+            2741796,
+            2944541
+          ],
+          "edited": [
+            2748722,
+            2944541
+          ],
+          "draft": [
+            2748911,
+            2944541
+          ],
+          "saved": [
+            2748707,
+            2944541
+          ],
+          "undo": [
+            2742814,
+            2944541
+          ],
+          "closed": [
+            2612742,
+            2944541
+          ],
+          "diagnostic-trim": [
+            2612682,
+            2944541
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "10-plain": {
+      "dense": {
+        "sha256": "0a6c1bff56475997dc5a48c81c619ea685e433deed49e7fe9ed0dcd25430e61d",
+        "source_bytes": 10240,
+        "rows": 417,
+        "snapshots": 9,
+        "row_visits": 3753,
+        "first_backing": {
+          "physical_rows": 417,
+          "pages": 0,
+          "payload_slots": 417,
+          "directory_slots": 0,
+          "backing_bytes": 43368,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 3014053,
+        "through_trim_peak": 3014053,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2783967,
+            2926099
+          ],
+          "draw-1": [
+            2749095,
+            3014053
+          ],
+          "draw-2": [
+            2749095,
+            3014053
+          ],
+          "settled": [
+            2749095,
+            3014053
+          ],
+          "edited": [
+            2771327,
+            3014053
+          ],
+          "draft": [
+            2771516,
+            3014053
+          ],
+          "saved": [
+            2771312,
+            3014053
+          ],
+          "undo": [
+            2757791,
+            3014053
+          ],
+          "closed": [
+            2604166,
+            3014053
+          ],
+          "diagnostic-trim": [
+            2604106,
+            3014053
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "0a6c1bff56475997dc5a48c81c619ea685e433deed49e7fe9ed0dcd25430e61d",
+        "source_bytes": 10240,
+        "rows": 417,
+        "snapshots": 9,
+        "row_visits": 3753,
+        "first_backing": {
+          "physical_rows": 417,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2970693,
+        "through_trim_peak": 2970693,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2783975,
+            2882739
+          ],
+          "draw-1": [
+            2749103,
+            2970693
+          ],
+          "draw-2": [
+            2749103,
+            2970693
+          ],
+          "settled": [
+            2749103,
+            2970693
+          ],
+          "edited": [
+            2771335,
+            2970693
+          ],
+          "draft": [
+            2771524,
+            2970693
+          ],
+          "saved": [
+            2771320,
+            2970693
+          ],
+          "undo": [
+            2757799,
+            2970693
+          ],
+          "closed": [
+            2604166,
+            2970693
+          ],
+          "diagnostic-trim": [
+            2604106,
+            2970693
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "100-plain": {
+      "dense": {
+        "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae",
+        "source_bytes": 102400,
+        "rows": 4179,
+        "snapshots": 9,
+        "row_visits": 37611,
+        "first_backing": {
+          "physical_rows": 4179,
+          "pages": 0,
+          "payload_slots": 4179,
+          "directory_slots": 0,
+          "backing_bytes": 434616,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5851106,
+        "through_trim_peak": 5851106,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4308082,
+            5202614
+          ],
+          "draw-1": [
+            3771610,
+            5851106
+          ],
+          "draw-2": [
+            3771610,
+            5851106
+          ],
+          "settled": [
+            3771610,
+            5851106
+          ],
+          "edited": [
+            3978162,
+            5851106
+          ],
+          "draft": [
+            3978351,
+            5851106
+          ],
+          "saved": [
+            3978147,
+            5851106
+          ],
+          "undo": [
+            3872466,
+            5851106
+          ],
+          "closed": [
+            2604166,
+            5851106
+          ],
+          "diagnostic-trim": [
+            2604106,
+            5851106
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "34f99942fd1775c7e48ec6499730c33221b8386de1a90770da013aa08da53cae",
+        "source_bytes": 102400,
+        "rows": 4179,
+        "snapshots": 9,
+        "row_visits": 37611,
+        "first_backing": {
+          "physical_rows": 4179,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5416498,
+        "through_trim_peak": 5416498,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4308090,
+            4768006
+          ],
+          "draw-1": [
+            3771618,
+            5416498
+          ],
+          "draw-2": [
+            3771618,
+            5416498
+          ],
+          "settled": [
+            3771618,
+            5416498
+          ],
+          "edited": [
+            3978170,
+            5416498
+          ],
+          "draft": [
+            3978359,
+            5416498
+          ],
+          "saved": [
+            3978155,
+            5416498
+          ],
+          "undo": [
+            3872474,
+            5416498
+          ],
+          "closed": [
+            2604166,
+            5416498
+          ],
+          "diagnostic-trim": [
+            2604106,
+            5416498
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "128-paragraph": {
+      "dense": {
+        "sha256": "800b116f6d7d0d46fbe28d94b3706a551ae145facf78f5301492e90c8822d8c7",
+        "source_bytes": 131072,
+        "rows": 83,
+        "snapshots": 9,
+        "row_visits": 747,
+        "first_backing": {
+          "physical_rows": 83,
+          "pages": 0,
+          "payload_slots": 83,
+          "directory_slots": 0,
+          "backing_bytes": 8632,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 3745702,
+        "through_trim_peak": 3745702,
+        "closed_live": 2626438,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2646485
+          ],
+          "open-return": [
+            3347688,
+            3479036
+          ],
+          "draw-1": [
+            3248309,
+            3479036
+          ],
+          "draw-2": [
+            3248309,
+            3479036
+          ],
+          "settled": [
+            3248309,
+            3479036
+          ],
+          "edited": [
+            3542582,
+            3745702
+          ],
+          "draft": [
+            3542771,
+            3745702
+          ],
+          "saved": [
+            3542567,
+            3745702
+          ],
+          "undo": [
+            3408214,
+            3745702
+          ],
+          "closed": [
+            2626438,
+            3745702
+          ],
+          "diagnostic-trim": [
+            2626378,
+            3745702
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "800b116f6d7d0d46fbe28d94b3706a551ae145facf78f5301492e90c8822d8c7",
+        "source_bytes": 131072,
+        "rows": 83,
+        "snapshots": 9,
+        "row_visits": 747,
+        "first_backing": {
+          "physical_rows": 83,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 3737078,
+        "through_trim_peak": 3737078,
+        "closed_live": 2626438,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2646485
+          ],
+          "open-return": [
+            3347972,
+            3479044
+          ],
+          "draw-1": [
+            3248317,
+            3479044
+          ],
+          "draw-2": [
+            3248317,
+            3479044
+          ],
+          "settled": [
+            3248317,
+            3479044
+          ],
+          "edited": [
+            3542590,
+            3737078
+          ],
+          "draft": [
+            3542779,
+            3737078
+          ],
+          "saved": [
+            3542575,
+            3737078
+          ],
+          "undo": [
+            3408804,
+            3737078
+          ],
+          "closed": [
+            2626438,
+            3737078
+          ],
+          "diagnostic-trim": [
+            2626378,
+            3737078
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "16-unbroken": {
+      "dense": {
+        "sha256": "1536c422c31cc98834759d7085cda394a3510a03d78188248986a6b1a7207d03",
+        "source_bytes": 16384,
+        "rows": 1,
+        "snapshots": 9,
+        "row_visits": 9,
+        "first_backing": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 1,
+          "directory_slots": 0,
+          "backing_bytes": 104,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 4580153,
+        "through_trim_peak": 4580153,
+        "closed_live": 2880518,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            3500791,
+            3692950
+          ],
+          "draw-1": [
+            3512007,
+            3692950
+          ],
+          "draw-2": [
+            3512007,
+            3692950
+          ],
+          "settled": [
+            3512007,
+            3692950
+          ],
+          "edited": [
+            4102760,
+            4580153
+          ],
+          "draft": [
+            4102949,
+            4580153
+          ],
+          "saved": [
+            4103375,
+            4580153
+          ],
+          "undo": [
+            3689864,
+            4580153
+          ],
+          "closed": [
+            2880518,
+            4580153
+          ],
+          "diagnostic-trim": [
+            2880458,
+            4580153
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "1536c422c31cc98834759d7085cda394a3510a03d78188248986a6b1a7207d03",
+        "source_bytes": 16384,
+        "rows": 1,
+        "snapshots": 9,
+        "row_visits": 9,
+        "first_backing": {
+          "physical_rows": 1,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 4580057,
+        "through_trim_peak": 4580057,
+        "closed_live": 2880518,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            3500799,
+            3692854
+          ],
+          "draw-1": [
+            3512015,
+            3692854
+          ],
+          "draw-2": [
+            3512015,
+            3692854
+          ],
+          "settled": [
+            3512015,
+            3692854
+          ],
+          "edited": [
+            4102768,
+            4580057
+          ],
+          "draft": [
+            4102957,
+            4580057
+          ],
+          "saved": [
+            4102753,
+            4580057
+          ],
+          "undo": [
+            3689872,
+            4580057
+          ],
+          "closed": [
+            2880518,
+            4580057
+          ],
+          "diagnostic-trim": [
+            2880458,
+            4580057
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "256-distinct": {
+      "dense": {
+        "sha256": "43245e95bcc3a66b27f40dee5d0e9a9fda82012a547403642b9a22b845942c4d",
+        "source_bytes": 262144,
+        "rows": 10701,
+        "snapshots": 9,
+        "row_visits": 96309,
+        "first_backing": {
+          "physical_rows": 10701,
+          "pages": 0,
+          "payload_slots": 10701,
+          "directory_slots": 0,
+          "backing_bytes": 1112904,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 23823673,
+        "through_trim_peak": 23823673,
+        "closed_live": 2979026,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2777557
+          ],
+          "open-return": [
+            19946651,
+            22612770
+          ],
+          "draw-1": [
+            16049599,
+            23823673
+          ],
+          "draw-2": [
+            16049599,
+            23823673
+          ],
+          "settled": [
+            16049599,
+            23823673
+          ],
+          "edited": [
+            16574523,
+            23823673
+          ],
+          "draft": [
+            16574712,
+            23823673
+          ],
+          "saved": [
+            16574508,
+            23823673
+          ],
+          "undo": [
+            16309487,
+            23823673
+          ],
+          "closed": [
+            2979026,
+            23823673
+          ],
+          "diagnostic-trim": [
+            2978966,
+            23823673
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "43245e95bcc3a66b27f40dee5d0e9a9fda82012a547403642b9a22b845942c4d",
+        "source_bytes": 262144,
+        "rows": 10701,
+        "snapshots": 9,
+        "row_visits": 96309,
+        "first_backing": {
+          "physical_rows": 10701,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 22711033,
+        "through_trim_peak": 22711033,
+        "closed_live": 2979566,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2777557
+          ],
+          "open-return": [
+            19946915,
+            21500130
+          ],
+          "draw-1": [
+            16049863,
+            22711033
+          ],
+          "draw-2": [
+            16049863,
+            22711033
+          ],
+          "settled": [
+            16049863,
+            22711033
+          ],
+          "edited": [
+            16574787,
+            22711033
+          ],
+          "draft": [
+            16574976,
+            22711033
+          ],
+          "saved": [
+            16575056,
+            22711033
+          ],
+          "undo": [
+            16310035,
+            22711033
+          ],
+          "closed": [
+            2979566,
+            22711033
+          ],
+          "diagnostic-trim": [
+            2979506,
+            22711033
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "256-heading": {
+      "dense": {
+        "sha256": "74da8df77cc7f64040933aca4090d9d4b5ce4f2d09789fb0586c481b4425f911",
+        "source_bytes": 262144,
+        "rows": 18079,
+        "snapshots": 9,
+        "row_visits": 162711,
+        "first_backing": {
+          "physical_rows": 18079,
+          "pages": 0,
+          "payload_slots": 18079,
+          "directory_slots": 0,
+          "backing_bytes": 1880216,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 16306485,
+        "through_trim_peak": 16306485,
+        "closed_live": 2606574,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2777557
+          ],
+          "open-return": [
+            9911397,
+            13585929
+          ],
+          "draw-1": [
+            6970585,
+            16306485
+          ],
+          "draw-2": [
+            6970497,
+            16306485
+          ],
+          "settled": [
+            6970497,
+            16306485
+          ],
+          "edited": [
+            7497076,
+            16306485
+          ],
+          "draft": [
+            7497521,
+            16306485
+          ],
+          "saved": [
+            7497601,
+            16306485
+          ],
+          "undo": [
+            7232368,
+            16306485
+          ],
+          "closed": [
+            2606574,
+            16306485
+          ],
+          "diagnostic-trim": [
+            2606514,
+            16306485
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "74da8df77cc7f64040933aca4090d9d4b5ce4f2d09789fb0586c481b4425f911",
+        "source_bytes": 262144,
+        "rows": 18079,
+        "snapshots": 9,
+        "row_visits": 162711,
+        "first_backing": {
+          "physical_rows": 18079,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 14426277,
+        "through_trim_peak": 14426277,
+        "closed_live": 2606574,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2777557
+          ],
+          "open-return": [
+            9911405,
+            11705721
+          ],
+          "draw-1": [
+            6970593,
+            14426277
+          ],
+          "draw-2": [
+            6970505,
+            14426277
+          ],
+          "settled": [
+            6970505,
+            14426277
+          ],
+          "edited": [
+            7497084,
+            14426277
+          ],
+          "draft": [
+            7497529,
+            14426277
+          ],
+          "saved": [
+            7497609,
+            14426277
+          ],
+          "undo": [
+            7232376,
+            14426277
+          ],
+          "closed": [
+            2606574,
+            14426277
+          ],
+          "diagnostic-trim": [
+            2606514,
+            14426277
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "256-rtl": {
+      "dense": {
+        "sha256": "7bc72c3e90a1332984dba02b68f10c68211daa636abc4ee25bd70d2a52dd1af6",
+        "source_bytes": 262144,
+        "rows": 2081,
+        "snapshots": 9,
+        "row_visits": 18729,
+        "first_backing": {
+          "physical_rows": 2081,
+          "pages": 0,
+          "payload_slots": 2081,
+          "directory_slots": 0,
+          "backing_bytes": 216424,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 15407453,
+        "through_trim_peak": 15407453,
+        "closed_live": 2604906,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2777557
+          ],
+          "open-return": [
+            14519957,
+            15003593
+          ],
+          "draw-1": [
+            3906091,
+            15407453
+          ],
+          "draw-2": [
+            3906003,
+            15407453
+          ],
+          "settled": [
+            3906003,
+            15407453
+          ],
+          "edited": [
+            4439318,
+            15407453
+          ],
+          "draft": [
+            4439507,
+            15407453
+          ],
+          "saved": [
+            4439587,
+            15407453
+          ],
+          "undo": [
+            4167649,
+            15407453
+          ],
+          "closed": [
+            2604906,
+            15407453
+          ],
+          "diagnostic-trim": [
+            2604846,
+            15407453
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "7bc72c3e90a1332984dba02b68f10c68211daa636abc4ee25bd70d2a52dd1af6",
+        "source_bytes": 262144,
+        "rows": 2081,
+        "snapshots": 9,
+        "row_visits": 18729,
+        "first_backing": {
+          "physical_rows": 2081,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 15191037,
+        "through_trim_peak": 15191037,
+        "closed_live": 2604906,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2777557
+          ],
+          "open-return": [
+            14519965,
+            14787177
+          ],
+          "draw-1": [
+            3906099,
+            15191037
+          ],
+          "draw-2": [
+            3906011,
+            15191037
+          ],
+          "settled": [
+            3906011,
+            15191037
+          ],
+          "edited": [
+            4439326,
+            15191037
+          ],
+          "draft": [
+            4439515,
+            15191037
+          ],
+          "saved": [
+            4439595,
+            15191037
+          ],
+          "undo": [
+            4167657,
+            15191037
+          ],
+          "closed": [
+            2604906,
+            15191037
+          ],
+          "diagnostic-trim": [
+            2604846,
+            15191037
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "4096-formatted": {
+      "dense": {
+        "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+        "source_bytes": 4194304,
+        "rows": 171195,
+        "snapshots": 9,
+        "row_visits": 1540755,
+        "first_backing": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 171195,
+          "directory_slots": 0,
+          "backing_bytes": 17804280,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 122010760,
+        "through_trim_peak": 122010760,
+        "closed_live": 2605134,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            6709717
+          ],
+          "open-return": [
+            61384052,
+            95693048
+          ],
+          "draw-1": [
+            52610388,
+            122010760
+          ],
+          "draw-2": [
+            52610388,
+            122010760
+          ],
+          "settled": [
+            52610388,
+            122010760
+          ],
+          "edited": [
+            60999632,
+            122010760
+          ],
+          "draft": [
+            60999821,
+            122010760
+          ],
+          "saved": [
+            60999901,
+            122010760
+          ],
+          "undo": [
+            56802720,
+            122010760
+          ],
+          "closed": [
+            2605134,
+            122010760
+          ],
+          "diagnostic-trim": [
+            2605074,
+            122010760
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e",
+        "source_bytes": 4194304,
+        "rows": 171195,
+        "snapshots": 9,
+        "row_visits": 1540755,
+        "first_backing": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 104206488,
+        "through_trim_peak": 104206488,
+        "closed_live": 2605134,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            6709717
+          ],
+          "open-return": [
+            61384060,
+            77888776
+          ],
+          "draw-1": [
+            52610396,
+            104206488
+          ],
+          "draw-2": [
+            52610396,
+            104206488
+          ],
+          "settled": [
+            52610396,
+            104206488
+          ],
+          "edited": [
+            60999640,
+            104206488
+          ],
+          "draft": [
+            60999829,
+            104206488
+          ],
+          "saved": [
+            60999909,
+            104206488
+          ],
+          "undo": [
+            56802728,
+            104206488
+          ],
+          "closed": [
+            2605134,
+            104206488
+          ],
+          "diagnostic-trim": [
+            2605074,
+            104206488
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "4096-plain": {
+      "dense": {
+        "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+        "source_bytes": 4194304,
+        "rows": 171195,
+        "snapshots": 9,
+        "row_visits": 1540755,
+        "first_backing": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 171195,
+          "directory_slots": 0,
+          "backing_bytes": 17804280,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 131113142,
+        "through_trim_peak": 131113142,
+        "closed_live": 2604706,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            6709717
+          ],
+          "open-return": [
+            71281534,
+            105579266
+          ],
+          "draw-1": [
+            48476230,
+            131113142
+          ],
+          "draw-2": [
+            48476230,
+            131113142
+          ],
+          "settled": [
+            48476230,
+            131113142
+          ],
+          "edited": [
+            56866590,
+            131113142
+          ],
+          "draft": [
+            56866779,
+            131113142
+          ],
+          "saved": [
+            56866859,
+            131113142
+          ],
+          "undo": [
+            52669274,
+            131113142
+          ],
+          "closed": [
+            2604706,
+            131113142
+          ],
+          "diagnostic-trim": [
+            2604646,
+            131113142
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee",
+        "source_bytes": 4194304,
+        "rows": 171195,
+        "snapshots": 9,
+        "row_visits": 1540755,
+        "first_backing": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 113308870,
+        "through_trim_peak": 113308870,
+        "closed_live": 2604706,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            6709441
+          ],
+          "open-return": [
+            71281542,
+            87774994
+          ],
+          "draw-1": [
+            48476238,
+            113308870
+          ],
+          "draw-2": [
+            48476238,
+            113308870
+          ],
+          "settled": [
+            48476238,
+            113308870
+          ],
+          "edited": [
+            56866598,
+            113308870
+          ],
+          "draft": [
+            56866787,
+            113308870
+          ],
+          "saved": [
+            56866867,
+            113308870
+          ],
+          "undo": [
+            52669282,
+            113308870
+          ],
+          "closed": [
+            2604706,
+            113308870
+          ],
+          "diagnostic-trim": [
+            2604646,
+            113308870
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "512-mixed": {
+      "dense": {
+        "sha256": "461aef78464d05935fd075fde635dcb1b556f7ecf87ec9d9b12d95c08e740d21",
+        "source_bytes": 524288,
+        "rows": 12097,
+        "snapshots": 9,
+        "row_visits": 108873,
+        "first_backing": {
+          "physical_rows": 12097,
+          "pages": 0,
+          "payload_slots": 12097,
+          "directory_slots": 0,
+          "backing_bytes": 1258088,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 12595198,
+        "through_trim_peak": 12595198,
+        "closed_live": 2664270,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            3039701
+          ],
+          "open-return": [
+            7918807,
+            10405643
+          ],
+          "draw-1": [
+            7068623,
+            12270057
+          ],
+          "draw-2": [
+            7068623,
+            12270057
+          ],
+          "settled": [
+            7068623,
+            12270057
+          ],
+          "edited": [
+            8150040,
+            12595198
+          ],
+          "draft": [
+            8150485,
+            12595198
+          ],
+          "saved": [
+            8150565,
+            12595198
+          ],
+          "undo": [
+            7622996,
+            12595198
+          ],
+          "closed": [
+            2664270,
+            12595198
+          ],
+          "diagnostic-trim": [
+            2664210,
+            12595198
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "461aef78464d05935fd075fde635dcb1b556f7ecf87ec9d9b12d95c08e740d21",
+        "source_bytes": 524288,
+        "rows": 12097,
+        "snapshots": 9,
+        "row_visits": 108873,
+        "first_backing": {
+          "physical_rows": 12097,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 11337118,
+        "through_trim_peak": 11337118,
+        "closed_live": 2664270,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            3039701
+          ],
+          "open-return": [
+            7918815,
+            9147563
+          ],
+          "draw-1": [
+            7068631,
+            11011977
+          ],
+          "draw-2": [
+            7068631,
+            11011977
+          ],
+          "settled": [
+            7068631,
+            11011977
+          ],
+          "edited": [
+            8150048,
+            11337118
+          ],
+          "draft": [
+            8150493,
+            11337118
+          ],
+          "saved": [
+            8150573,
+            11337118
+          ],
+          "undo": [
+            7623004,
+            11337118
+          ],
+          "closed": [
+            2664270,
+            11337118
+          ],
+          "diagnostic-trim": [
+            2664210,
+            11337118
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "64-unicode": {
+      "dense": {
+        "sha256": "2ba2b85ac379966391b621134cbe5ea00c66d40c71ff37b9cce20b85ddd9047f",
+        "source_bytes": 65536,
+        "rows": 565,
+        "snapshots": 9,
+        "row_visits": 5085,
+        "first_backing": {
+          "physical_rows": 565,
+          "pages": 0,
+          "payload_slots": 565,
+          "directory_slots": 0,
+          "backing_bytes": 58760,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 3347891,
+        "through_trim_peak": 3347891,
+        "closed_live": 2604294,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            3011241,
+            3182973
+          ],
+          "draw-1": [
+            2938837,
+            3292099
+          ],
+          "draw-2": [
+            2938749,
+            3292099
+          ],
+          "settled": [
+            2938749,
+            3292099
+          ],
+          "edited": [
+            3074125,
+            3347891
+          ],
+          "draft": [
+            3074314,
+            3347891
+          ],
+          "saved": [
+            3074110,
+            3347891
+          ],
+          "undo": [
+            3003273,
+            3347891
+          ],
+          "closed": [
+            2604294,
+            3347891
+          ],
+          "diagnostic-trim": [
+            2604234,
+            3347891
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "2ba2b85ac379966391b621134cbe5ea00c66d40c71ff37b9cce20b85ddd9047f",
+        "source_bytes": 65536,
+        "rows": 565,
+        "snapshots": 9,
+        "row_visits": 5085,
+        "first_backing": {
+          "physical_rows": 565,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 3289139,
+        "through_trim_peak": 3289139,
+        "closed_live": 2604294,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            3011249,
+            3124221
+          ],
+          "draw-1": [
+            2938845,
+            3233347
+          ],
+          "draw-2": [
+            2938757,
+            3233347
+          ],
+          "settled": [
+            2938757,
+            3233347
+          ],
+          "edited": [
+            3074133,
+            3289139
+          ],
+          "draft": [
+            3074322,
+            3289139
+          ],
+          "saved": [
+            3074118,
+            3289139
+          ],
+          "undo": [
+            3003281,
+            3289139
+          ],
+          "closed": [
+            2604294,
+            3289139
+          ],
+          "diagnostic-trim": [
+            2604234,
+            3289139
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "cluster": {
+      "dense": {
+        "sha256": "39a76112c9625bca238fac2bcd54c3bcc99e4603494578b0466bafed19d92eea",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5738569,
+        "through_trim_peak": 5738569,
+        "closed_live": 2608774,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4189580,
+            5079800
+          ],
+          "draw-1": [
+            3553676,
+            5738569
+          ],
+          "draw-2": [
+            3553588,
+            5738569
+          ],
+          "settled": [
+            3553588,
+            5738569
+          ],
+          "edited": [
+            3637312,
+            5738569
+          ],
+          "draft": [
+            3637501,
+            5738569
+          ],
+          "saved": [
+            3637297,
+            5738569
+          ],
+          "undo": [
+            3592189,
+            5738569
+          ],
+          "closed": [
+            2608774,
+            5738569
+          ],
+          "diagnostic-trim": [
+            2608714,
+            5738569
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "39a76112c9625bca238fac2bcd54c3bcc99e4603494578b0466bafed19d92eea",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 3,
+          "payload_slots": 48,
+          "directory_slots": 258,
+          "backing_bytes": 7056,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5319649,
+        "through_trim_peak": 5319649,
+        "closed_live": 2608774,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4189588,
+            4660880
+          ],
+          "draw-1": [
+            3553684,
+            5319649
+          ],
+          "draw-2": [
+            3553596,
+            5319649
+          ],
+          "settled": [
+            3553596,
+            5319649
+          ],
+          "edited": [
+            3637320,
+            5319649
+          ],
+          "draft": [
+            3637509,
+            5319649
+          ],
+          "saved": [
+            3637305,
+            5319649
+          ],
+          "undo": [
+            3592197,
+            5319649
+          ],
+          "closed": [
+            2608774,
+            5319649
+          ],
+          "diagnostic-trim": [
+            2608714,
+            5319649
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "full": {
+      "dense": {
+        "sha256": "a7b4e5aada8d1a402e448c98813a195acf910ad637b15d15d49db66ad7355c76",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          4095,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 9775196,
+        "through_trim_peak": 9775196,
+        "closed_live": 3400582,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            5722026,
+            6840387
+          ],
+          "draw-1": [
+            6139683,
+            9689808
+          ],
+          "draw-2": [
+            6139683,
+            9689808
+          ],
+          "settled": [
+            6139683,
+            9689808
+          ],
+          "edited": [
+            6222587,
+            9775196
+          ],
+          "draft": [
+            6222776,
+            9775196
+          ],
+          "saved": [
+            6222572,
+            9775196
+          ],
+          "undo": [
+            6178216,
+            9775196
+          ],
+          "closed": [
+            3400582,
+            9775196
+          ],
+          "diagnostic-trim": [
+            3400522,
+            9775196
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "a7b4e5aada8d1a402e448c98813a195acf910ad637b15d15d49db66ad7355c76",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 256,
+          "payload_slots": 4096,
+          "directory_slots": 256,
+          "backing_bytes": 428032,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          4095,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 9777252,
+        "through_trim_peak": 9777252,
+        "closed_live": 3400582,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            5721631,
+            6842443
+          ],
+          "draw-1": [
+            6139691,
+            9691864
+          ],
+          "draw-2": [
+            6139691,
+            9691864
+          ],
+          "settled": [
+            6139691,
+            9691864
+          ],
+          "edited": [
+            6222595,
+            9777252
+          ],
+          "draft": [
+            6222784,
+            9777252
+          ],
+          "saved": [
+            6222580,
+            9777252
+          ],
+          "undo": [
+            6178224,
+            9777252
+          ],
+          "closed": [
+            3400582,
+            9777252
+          ],
+          "diagnostic-trim": [
+            3400522,
+            9777252
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "half": {
+      "dense": {
+        "sha256": "016d1c897e9a32180a9b7571ff7344ccf4711edabb9012f091d98f2d50e32690",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            2048,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          2048,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 7699129,
+        "through_trim_peak": 7699129,
+        "closed_live": 3001762,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4950576,
+            5954460
+          ],
+          "draw-1": [
+            4836272,
+            7699129
+          ],
+          "draw-2": [
+            4836184,
+            7699129
+          ],
+          "settled": [
+            4836184,
+            7699129
+          ],
+          "edited": [
+            4920164,
+            7699129
+          ],
+          "draft": [
+            4920353,
+            7699129
+          ],
+          "saved": [
+            4920433,
+            7699129
+          ],
+          "undo": [
+            4875357,
+            7699129
+          ],
+          "closed": [
+            3001762,
+            7699129
+          ],
+          "diagnostic-trim": [
+            3001702,
+            7699129
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "016d1c897e9a32180a9b7571ff7344ccf4711edabb9012f091d98f2d50e32690",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 256,
+          "payload_slots": 4096,
+          "directory_slots": 256,
+          "backing_bytes": 428032,
+          "positives": [
+            2048,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          2048,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 7701185,
+        "through_trim_peak": 7701185,
+        "closed_live": 3001222,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4950584,
+            5956516
+          ],
+          "draw-1": [
+            4836280,
+            7701185
+          ],
+          "draw-2": [
+            4836192,
+            7701185
+          ],
+          "settled": [
+            4836192,
+            7701185
+          ],
+          "edited": [
+            4919916,
+            7701185
+          ],
+          "draft": [
+            4920105,
+            7701185
+          ],
+          "saved": [
+            4919901,
+            7701185
+          ],
+          "undo": [
+            4874825,
+            7701185
+          ],
+          "closed": [
+            3001222,
+            7701185
+          ],
+          "diagnostic-trim": [
+            3001162,
+            7701185
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "imagefull": {
+      "dense": {
+        "sha256": "1a117332fb7763394d60762684c4f0cdcc917a8e288b8423a44301236d8a1b03",
+        "source_bytes": 40969,
+        "rows": 4096,
+        "snapshots": 15,
+        "row_visits": 61440,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          4095,
+          1,
+          0,
+          0,
+          1
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 9950693,
+        "through_trim_peak": 9950693,
+        "closed_live": 3546468,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            5721370,
+            6839942
+          ],
+          "asset-ready": [
+            6283682,
+            9866527
+          ],
+          "draw-1": [
+            6283682,
+            9866527
+          ],
+          "draw-2": [
+            6283682,
+            9866527
+          ],
+          "settled": [
+            6283682,
+            9866527
+          ],
+          "edited": [
+            6364100,
+            9950693
+          ],
+          "draft": [
+            6364289,
+            9950693
+          ],
+          "saved": [
+            6364369,
+            9950693
+          ],
+          "undo": [
+            6326723,
+            9950693
+          ],
+          "closed": [
+            3546468,
+            9950693
+          ],
+          "diagnostic-trim": [
+            3546408,
+            9950693
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "1a117332fb7763394d60762684c4f0cdcc917a8e288b8423a44301236d8a1b03",
+        "source_bytes": 40969,
+        "rows": 4096,
+        "snapshots": 17,
+        "row_visits": 69632,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 256,
+          "payload_slots": 4096,
+          "directory_slots": 256,
+          "backing_bytes": 428032,
+          "positives": [
+            4095,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          4095,
+          1,
+          0,
+          0,
+          1
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 9952749,
+        "through_trim_peak": 9952749,
+        "closed_live": 3546468,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            5721378,
+            6841998
+          ],
+          "asset-ready": [
+            6283690,
+            9868583
+          ],
+          "draw-1": [
+            6283690,
+            9868583
+          ],
+          "draw-2": [
+            6283690,
+            9868583
+          ],
+          "settled": [
+            6283690,
+            9868583
+          ],
+          "edited": [
+            6364108,
+            9952749
+          ],
+          "draft": [
+            6364297,
+            9952749
+          ],
+          "saved": [
+            6364377,
+            9952749
+          ],
+          "undo": [
+            6326731,
+            9952749
+          ],
+          "closed": [
+            3546468,
+            9952749
+          ],
+          "diagnostic-trim": [
+            3546408,
+            9952749
+          ]
+        }
+      },
+      "ordered_identical": false,
+      "ordered_value_transitions_identical": true
+    },
+    "largeone": {
+      "dense": {
+        "sha256": "a658c1b318c4f512eb024b2d7b3216b5a58b41ed6b582a8c0dea009d3c45e1f6",
+        "source_bytes": 4194304,
+        "rows": 171195,
+        "snapshots": 9,
+        "row_visits": 1540755,
+        "first_backing": {
+          "physical_rows": 171195,
+          "pages": 0,
+          "payload_slots": 171195,
+          "directory_slots": 0,
+          "backing_bytes": 17804280,
+          "positives": [
+            1712,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          1712,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 133138010,
+        "through_trim_peak": 133138010,
+        "closed_live": 2799778,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            6709717
+          ],
+          "open-return": [
+            72048846,
+            106561714
+          ],
+          "draw-1": [
+            49621402,
+            133138010
+          ],
+          "draw-2": [
+            49621402,
+            133138010
+          ],
+          "settled": [
+            49621402,
+            133138010
+          ],
+          "edited": [
+            58011762,
+            133138010
+          ],
+          "draft": [
+            58011951,
+            133138010
+          ],
+          "saved": [
+            58012031,
+            133138010
+          ],
+          "undo": [
+            53814446,
+            133138010
+          ],
+          "closed": [
+            2799778,
+            133138010
+          ],
+          "diagnostic-trim": [
+            2799718,
+            133138010
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "a658c1b318c4f512eb024b2d7b3216b5a58b41ed6b582a8c0dea009d3c45e1f6",
+        "source_bytes": 4194304,
+        "rows": 171195,
+        "snapshots": 9,
+        "row_visits": 1540755,
+        "first_backing": {
+          "physical_rows": 171195,
+          "pages": 1712,
+          "payload_slots": 27392,
+          "directory_slots": 16384,
+          "backing_bytes": 2979840,
+          "positives": [
+            1712,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          1712,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 118313578,
+        "through_trim_peak": 118313578,
+        "closed_live": 2799778,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            6709717
+          ],
+          "open-return": [
+            72048854,
+            91737282
+          ],
+          "draw-1": [
+            49621410,
+            118313578
+          ],
+          "draw-2": [
+            49621410,
+            118313578
+          ],
+          "settled": [
+            49621410,
+            118313578
+          ],
+          "edited": [
+            58011770,
+            118313578
+          ],
+          "draft": [
+            58011959,
+            118313578
+          ],
+          "saved": [
+            58012039,
+            118313578
+          ],
+          "undo": [
+            53814454,
+            118313578
+          ],
+          "closed": [
+            2799778,
+            118313578
+          ],
+          "diagnostic-trim": [
+            2799718,
+            118313578
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "math": {
+      "dense": {
+        "sha256": "e59ddeff5ecbba3116fc97d9631fa6875a40326454307224c1ca48a7df27c433",
+        "source_bytes": 107,
+        "rows": 13,
+        "snapshots": 9,
+        "row_visits": 117,
+        "first_backing": {
+          "physical_rows": 13,
+          "pages": 0,
+          "payload_slots": 13,
+          "directory_slots": 0,
+          "backing_bytes": 1352,
+          "positives": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2737008,
+        "through_trim_peak": 2737008,
+        "closed_live": 2606898,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2626876,
+            2695849
+          ],
+          "draw-1": [
+            2646781,
+            2735615
+          ],
+          "draw-2": [
+            2647013,
+            2735615
+          ],
+          "settled": [
+            2647013,
+            2735615
+          ],
+          "edited": [
+            2648231,
+            2736621
+          ],
+          "draft": [
+            2648420,
+            2736621
+          ],
+          "saved": [
+            2648216,
+            2736621
+          ],
+          "undo": [
+            2644712,
+            2737008
+          ],
+          "closed": [
+            2606898,
+            2737008
+          ],
+          "diagnostic-trim": [
+            2606838,
+            2737008
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "e59ddeff5ecbba3116fc97d9631fa6875a40326454307224c1ca48a7df27c433",
+        "source_bytes": 107,
+        "rows": 13,
+        "snapshots": 9,
+        "row_visits": 117,
+        "first_backing": {
+          "physical_rows": 13,
+          "pages": 1,
+          "payload_slots": 16,
+          "directory_slots": 4,
+          "backing_bytes": 1696,
+          "positives": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2737360,
+        "through_trim_peak": 2737360,
+        "closed_live": 2606898,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2626481,
+            2695857
+          ],
+          "draw-1": [
+            2646789,
+            2735967
+          ],
+          "draw-2": [
+            2647021,
+            2735967
+          ],
+          "settled": [
+            2647021,
+            2735967
+          ],
+          "edited": [
+            2648239,
+            2736973
+          ],
+          "draft": [
+            2648428,
+            2736973
+          ],
+          "saved": [
+            2648224,
+            2736973
+          ],
+          "undo": [
+            2644720,
+            2737360
+          ],
+          "closed": [
+            2606898,
+            2737360
+          ],
+          "diagnostic-trim": [
+            2606838,
+            2737360
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "one": {
+      "dense": {
+        "sha256": "2623916d9a7d289c3f186fcc3ff3c8e2247d2e33ff5b699204f5fa319c99c2a3",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5738569,
+        "through_trim_peak": 5738569,
+        "closed_live": 2608774,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4189580,
+            5079800
+          ],
+          "draw-1": [
+            3553676,
+            5738569
+          ],
+          "draw-2": [
+            3553588,
+            5738569
+          ],
+          "settled": [
+            3553588,
+            5738569
+          ],
+          "edited": [
+            3637312,
+            5738569
+          ],
+          "draft": [
+            3637501,
+            5738569
+          ],
+          "saved": [
+            3637297,
+            5738569
+          ],
+          "undo": [
+            3592189,
+            5738569
+          ],
+          "closed": [
+            2608774,
+            5738569
+          ],
+          "diagnostic-trim": [
+            2608714,
+            5738569
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "2623916d9a7d289c3f186fcc3ff3c8e2247d2e33ff5b699204f5fa319c99c2a3",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 41,
+          "payload_slots": 656,
+          "directory_slots": 320,
+          "backing_bytes": 70784,
+          "positives": [
+            41,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          41,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5383377,
+        "through_trim_peak": 5383377,
+        "closed_live": 2608774,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4189588,
+            4724608
+          ],
+          "draw-1": [
+            3553684,
+            5383377
+          ],
+          "draw-2": [
+            3553596,
+            5383377
+          ],
+          "settled": [
+            3553596,
+            5383377
+          ],
+          "edited": [
+            3637320,
+            5383377
+          ],
+          "draft": [
+            3637509,
+            5383377
+          ],
+          "saved": [
+            3637305,
+            5383377
+          ],
+          "undo": [
+            3592197,
+            5383377
+          ],
+          "closed": [
+            2608774,
+            5383377
+          ],
+          "diagnostic-trim": [
+            2608714,
+            5383377
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "props": {
+      "dense": {
+        "sha256": "bf954cc4ff9e82a785e03930767f2c784b982bba14db1165edc31ce0c450d884",
+        "source_bytes": 97,
+        "rows": 12,
+        "snapshots": 9,
+        "row_visits": 108,
+        "first_backing": {
+          "physical_rows": 12,
+          "pages": 0,
+          "payload_slots": 12,
+          "directory_slots": 0,
+          "backing_bytes": 1248,
+          "positives": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2724189,
+        "through_trim_peak": 2724189,
+        "closed_live": 2606370,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2620886,
+            2690674
+          ],
+          "draw-1": [
+            2640590,
+            2712663
+          ],
+          "draw-2": [
+            2640590,
+            2719284
+          ],
+          "settled": [
+            2640590,
+            2719284
+          ],
+          "edited": [
+            2641834,
+            2723660
+          ],
+          "draft": [
+            2642023,
+            2723660
+          ],
+          "saved": [
+            2641819,
+            2723660
+          ],
+          "undo": [
+            2638457,
+            2724189
+          ],
+          "closed": [
+            2606370,
+            2724189
+          ],
+          "diagnostic-trim": [
+            2606437,
+            2724189
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "bf954cc4ff9e82a785e03930767f2c784b982bba14db1165edc31ce0c450d884",
+        "source_bytes": 97,
+        "rows": 12,
+        "snapshots": 9,
+        "row_visits": 108,
+        "first_backing": {
+          "physical_rows": 12,
+          "pages": 1,
+          "payload_slots": 16,
+          "directory_slots": 4,
+          "backing_bytes": 1696,
+          "positives": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 2724645,
+        "through_trim_peak": 2724645,
+        "closed_live": 2606370,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            2620894,
+            2690682
+          ],
+          "draw-1": [
+            2640598,
+            2712671
+          ],
+          "draw-2": [
+            2640598,
+            2719740
+          ],
+          "settled": [
+            2640598,
+            2719740
+          ],
+          "edited": [
+            2641842,
+            2724116
+          ],
+          "draft": [
+            2642031,
+            2724116
+          ],
+          "saved": [
+            2642556,
+            2724116
+          ],
+          "undo": [
+            2638465,
+            2724645
+          ],
+          "closed": [
+            2606370,
+            2724645
+          ],
+          "diagnostic-trim": [
+            2606310,
+            2724645
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    },
+    "zero": {
+      "dense": {
+        "sha256": "ffc8503e41ea52e0456ac56a1445e269481d49ead51e3e9898077af5501951ec",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 4096,
+          "directory_slots": 0,
+          "backing_bytes": 425984,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5700085,
+        "through_trim_peak": 5700085,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4175024,
+            5061660
+          ],
+          "draw-1": [
+            3530244,
+            5700085
+          ],
+          "draw-2": [
+            3530156,
+            5700085
+          ],
+          "settled": [
+            3530156,
+            5700085
+          ],
+          "edited": [
+            3613880,
+            5700085
+          ],
+          "draft": [
+            3614069,
+            5700085
+          ],
+          "saved": [
+            3613865,
+            5700085
+          ],
+          "undo": [
+            3568757,
+            5700085
+          ],
+          "closed": [
+            2604166,
+            5700085
+          ],
+          "diagnostic-trim": [
+            2604106,
+            5700085
+          ]
+        }
+      },
+      "pages": {
+        "sha256": "ffc8503e41ea52e0456ac56a1445e269481d49ead51e3e9898077af5501951ec",
+        "source_bytes": 40959,
+        "rows": 4096,
+        "snapshots": 9,
+        "row_visits": 36864,
+        "first_backing": {
+          "physical_rows": 4096,
+          "pages": 0,
+          "payload_slots": 0,
+          "directory_slots": 0,
+          "backing_bytes": 0,
+          "positives": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "maximum_widget_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_images": 0,
+        "through_close_peak": 5274109,
+        "through_trim_peak": 5274109,
+        "closed_live": 2604166,
+        "peak_phases": {
+          "neutral": [
+            2563562,
+            2624146
+          ],
+          "open-return": [
+            4175032,
+            4635684
+          ],
+          "draw-1": [
+            3530252,
+            5274109
+          ],
+          "draw-2": [
+            3530164,
+            5274109
+          ],
+          "settled": [
+            3530164,
+            5274109
+          ],
+          "edited": [
+            3613888,
+            5274109
+          ],
+          "draft": [
+            3614077,
+            5274109
+          ],
+          "saved": [
+            3613873,
+            5274109
+          ],
+          "undo": [
+            3568765,
+            5274109
+          ],
+          "closed": [
+            2604166,
+            5274109
+          ],
+          "diagnostic-trim": [
+            2604106,
+            5274109
+          ]
+        }
+      },
+      "ordered_identical": true,
+      "ordered_value_transitions_identical": true
+    }
+  },
+  "reads_ns": {
+    "zero": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 0.9268474578857422,
+        "median_permuted": 1.5228958129882812,
+        "checksums": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 0.8181800842285156,
+        "median_permuted": 1.329874038696289,
+        "checksums": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "one": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 0.8908023834228516,
+        "median_permuted": 1.5233726501464844,
+        "checksums": [
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 0.9845161437988281,
+        "median_permuted": 1.4380836486816406,
+        "checksums": [
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248
+        ]
+      }
+    },
+    "cluster": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 0.8429355621337891,
+        "median_permuted": 1.4493541717529297,
+        "checksums": [
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 0.9081668853759766,
+        "median_permuted": 1.2145557403564453,
+        "checksums": [
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248,
+          5248
+        ]
+      }
+    },
+    "half": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 0.8439292907714844,
+        "median_permuted": 1.4246387481689453,
+        "checksums": [
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 1.2923603057861328,
+        "median_permuted": 1.9732189178466797,
+        "checksums": [
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144,
+          262144
+        ]
+      }
+    },
+    "full": {
+      "dense": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 0.8688774108886719,
+        "median_permuted": 1.4379920959472656,
+        "checksums": [
+          524160,
+          524160,
+          524160,
+          524160,
+          524160,
+          524160,
+          524160,
+          524160,
+          524160
+        ]
+      },
+      "pages": {
+        "samples": 9,
+        "operations_per_sample": 524288,
+        "median_sequential": 1.3377838134765625,
+        "median_permuted": 2.102977752685547,
+        "checksums": [
+          524160,
+          524160,
+          524160,
+          524160,
+          524160,
+          524160,
+          524160,
+          524160,
+          524160
+        ]
+      }
+    }
+  },
+  "actions_ms": {
+    "zero": {
+      "dense": [
+        {
+          "reveal": {
+            "p50": 12.390681,
+            "p95": 15.435144
+          },
+          "select": {
+            "p50": 7.603304,
+            "p95": 9.337065
+          },
+          "edit": {
+            "p50": 8.1248225,
+            "p95": 9.387679
+          },
+          "undo": {
+            "p50": 8.211084,
+            "p95": 9.425294
+          }
+        },
+        {
+          "reveal": {
+            "p50": 12.294815,
+            "p95": 16.997998
+          },
+          "select": {
+            "p50": 7.979282,
+            "p95": 12.973154
+          },
+          "edit": {
+            "p50": 8.2618255,
+            "p95": 12.274073
+          },
+          "undo": {
+            "p50": 8.00797,
+            "p95": 10.891266
+          }
+        },
+        {
+          "reveal": {
+            "p50": 12.55365,
+            "p95": 14.081316
+          },
+          "select": {
+            "p50": 8.261256,
+            "p95": 9.428912
+          },
+          "edit": {
+            "p50": 8.2309415,
+            "p95": 9.953915
+          },
+          "undo": {
+            "p50": 8.07698,
+            "p95": 9.473527
+          }
+        }
+      ],
+      "pages": [
+        {
+          "reveal": {
+            "p50": 11.8691975,
+            "p95": 13.826632
+          },
+          "select": {
+            "p50": 7.9221435,
+            "p95": 9.343464
+          },
+          "edit": {
+            "p50": 8.042111,
+            "p95": 11.124589
+          },
+          "undo": {
+            "p50": 7.9183975,
+            "p95": 9.211949
+          }
+        },
+        {
+          "reveal": {
+            "p50": 13.5750965,
+            "p95": 17.984873
+          },
+          "select": {
+            "p50": 8.489424,
+            "p95": 14.442991
+          },
+          "edit": {
+            "p50": 8.5910245,
+            "p95": 11.483219
+          },
+          "undo": {
+            "p50": 9.1091335,
+            "p95": 11.996074
+          }
+        },
+        {
+          "reveal": {
+            "p50": 12.045697,
+            "p95": 16.750919
+          },
+          "select": {
+            "p50": 7.959141,
+            "p95": 9.970369
+          },
+          "edit": {
+            "p50": 7.6550135,
+            "p95": 8.572641
+          },
+          "undo": {
+            "p50": 7.8291495,
+            "p95": 8.983345
+          }
+        }
+      ]
+    },
+    "one": {
+      "dense": [
+        {
+          "reveal": {
+            "p50": 12.999091,
+            "p95": 14.154434
+          },
+          "select": {
+            "p50": 8.266319,
+            "p95": 9.508819
+          },
+          "edit": {
+            "p50": 8.6176115,
+            "p95": 10.322598
+          },
+          "undo": {
+            "p50": 8.513578,
+            "p95": 11.694029
+          }
+        },
+        {
+          "reveal": {
+            "p50": 12.0402175,
+            "p95": 14.910829
+          },
+          "select": {
+            "p50": 7.9395485,
+            "p95": 9.575413
+          },
+          "edit": {
+            "p50": 8.2115635,
+            "p95": 10.425868
+          },
+          "undo": {
+            "p50": 8.0581375,
+            "p95": 10.870303
+          }
+        },
+        {
+          "reveal": {
+            "p50": 13.1017115,
+            "p95": 16.503566
+          },
+          "select": {
+            "p50": 8.424062,
+            "p95": 11.324357
+          },
+          "edit": {
+            "p50": 8.274101,
+            "p95": 9.62035
+          },
+          "undo": {
+            "p50": 8.6840855,
+            "p95": 11.044799
+          }
+        }
+      ],
+      "pages": [
+        {
+          "reveal": {
+            "p50": 12.8770565,
+            "p95": 16.704171
+          },
+          "select": {
+            "p50": 8.285487,
+            "p95": 9.042883
+          },
+          "edit": {
+            "p50": 8.6758875,
+            "p95": 10.046481
+          },
+          "undo": {
+            "p50": 8.3002585,
+            "p95": 9.376243
+          }
+        },
+        {
+          "reveal": {
+            "p50": 12.8469265,
+            "p95": 14.302942
+          },
+          "select": {
+            "p50": 8.1596115,
+            "p95": 12.272795
+          },
+          "edit": {
+            "p50": 8.700028,
+            "p95": 10.862953
+          },
+          "undo": {
+            "p50": 8.436503,
+            "p95": 12.086341
+          }
+        },
+        {
+          "reveal": {
+            "p50": 12.6449985,
+            "p95": 14.563898
+          },
+          "select": {
+            "p50": 8.412586,
+            "p95": 9.376031
+          },
+          "edit": {
+            "p50": 8.6411625,
+            "p95": 11.530176
+          },
+          "undo": {
+            "p50": 8.9132085,
+            "p95": 10.829063
+          }
+        }
+      ]
+    },
+    "half": {
+      "dense": [
+        {
+          "reveal": {
+            "p50": 24.6967615,
+            "p95": 33.049977
+          },
+          "select": {
+            "p50": 14.2732295,
+            "p95": 16.924151
+          },
+          "edit": {
+            "p50": 14.0906805,
+            "p95": 16.807413
+          },
+          "undo": {
+            "p50": 14.4326045,
+            "p95": 16.425697
+          }
+        },
+        {
+          "reveal": {
+            "p50": 26.3804905,
+            "p95": 29.892102
+          },
+          "select": {
+            "p50": 14.958743,
+            "p95": 17.576122
+          },
+          "edit": {
+            "p50": 15.795985,
+            "p95": 17.603893
+          },
+          "undo": {
+            "p50": 15.422849,
+            "p95": 16.834293
+          }
+        },
+        {
+          "reveal": {
+            "p50": 24.9596725,
+            "p95": 29.333687
+          },
+          "select": {
+            "p50": 14.49968,
+            "p95": 16.821073
+          },
+          "edit": {
+            "p50": 14.25073,
+            "p95": 17.948504
+          },
+          "undo": {
+            "p50": 14.5128635,
+            "p95": 16.244784
+          }
+        }
+      ],
+      "pages": [
+        {
+          "reveal": {
+            "p50": 27.237681,
+            "p95": 39.836438
+          },
+          "select": {
+            "p50": 15.442478,
+            "p95": 18.933802
+          },
+          "edit": {
+            "p50": 15.47086,
+            "p95": 17.453232
+          },
+          "undo": {
+            "p50": 15.23032,
+            "p95": 17.092369
+          }
+        },
+        {
+          "reveal": {
+            "p50": 28.6404675,
+            "p95": 35.133856
+          },
+          "select": {
+            "p50": 17.1801085,
+            "p95": 20.793433
+          },
+          "edit": {
+            "p50": 16.945438,
+            "p95": 19.827651
+          },
+          "undo": {
+            "p50": 16.988163,
+            "p95": 21.069521
+          }
+        },
+        {
+          "reveal": {
+            "p50": 29.3547125,
+            "p95": 32.198714
+          },
+          "select": {
+            "p50": 17.300477,
+            "p95": 20.492662
+          },
+          "edit": {
+            "p50": 17.476056,
+            "p95": 24.387292
+          },
+          "undo": {
+            "p50": 17.9227595,
+            "p95": 22.530675
+          }
+        }
+      ]
+    },
+    "full": {
+      "dense": [
+        {
+          "reveal": {
+            "p50": 43.826706,
+            "p95": 88.682545
+          },
+          "select": {
+            "p50": 23.848317,
+            "p95": 29.252282
+          },
+          "edit": {
+            "p50": 23.7866485,
+            "p95": 29.502681
+          },
+          "undo": {
+            "p50": 23.090991,
+            "p95": 31.716528
+          }
+        },
+        {
+          "reveal": {
+            "p50": 42.0939605,
+            "p95": 59.048193
+          },
+          "select": {
+            "p50": 23.6039905,
+            "p95": 30.590695
+          },
+          "edit": {
+            "p50": 22.76686,
+            "p95": 26.472658
+          },
+          "undo": {
+            "p50": 23.097147,
+            "p95": 26.301937
+          }
+        },
+        {
+          "reveal": {
+            "p50": 42.293084,
+            "p95": 46.726628
+          },
+          "select": {
+            "p50": 22.847569,
+            "p95": 26.628646
+          },
+          "edit": {
+            "p50": 23.2527265,
+            "p95": 26.225392
+          },
+          "undo": {
+            "p50": 23.5701195,
+            "p95": 27.141043
+          }
+        }
+      ],
+      "pages": [
+        {
+          "reveal": {
+            "p50": 46.1363835,
+            "p95": 62.410486
+          },
+          "select": {
+            "p50": 24.492685,
+            "p95": 35.107685
+          },
+          "edit": {
+            "p50": 24.068893,
+            "p95": 31.10409
+          },
+          "undo": {
+            "p50": 25.725867,
+            "p95": 33.274359
+          }
+        },
+        {
+          "reveal": {
+            "p50": 41.3131305,
+            "p95": 69.964609
+          },
+          "select": {
+            "p50": 24.6078125,
+            "p95": 29.511185
+          },
+          "edit": {
+            "p50": 23.5023785,
+            "p95": 29.478908
+          },
+          "undo": {
+            "p50": 22.725797,
+            "p95": 32.434192
+          }
+        },
+        {
+          "reveal": {
+            "p50": 42.8004905,
+            "p95": 48.308862
+          },
+          "select": {
+            "p50": 23.607455,
+            "p95": 26.775663
+          },
+          "edit": {
+            "p50": 23.2826915,
+            "p95": 29.676747
+          },
+          "undo": {
+            "p50": 24.3145375,
+            "p95": 29.430204
+          }
+        }
+      ]
+    }
+  },
+  "action_flags": [],
+  "locked_tests": {
+    "editor": [
+      "test result: ok. 141 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.50s"
+    ],
+    "workspace": [
+      "test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+      "test result: ok. 69 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 15.88s",
+      "test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s"
+    ],
+    "storage": [
+      "test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+      "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s",
+      "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"
+    ]
+  }
+}

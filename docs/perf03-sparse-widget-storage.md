@@ -1,0 +1,42 @@
+# PERF-03 candidate measurements
+
+**Candidate `e9496d56634c681702818fcc77ceb1c610a7a314` completed the Linux validation.** On each 171,195-row fixture with no widgets, first-pass widget backing fell from 17,804,280 bytes to zero. The measured process peak fell by 16.98 MiB on each structure. Separately, a fully occupied 4,096-row fixture used 2,048 additional backing bytes and 2,056 additional peak bytes. The shipping gates and independent review determine the package disposition. [Default Windows release](https://github.com/nxway/nxmd/actions/runs/48770982784)
+
+The reference is verified PERF-02 closure `7d076aeb7b36c495dc98a2c72adb2b7007bffb0c`. Scope commit `7acfc8759796be226cc1e989881ea6d2d1f013b5` recorded the authorization before implementation. The candidate stores widgets for `ShapedDoc` and `PrepaintState` in optional 16-row pages. Logical insertion still advances one row for an absent widget. An occupied row creates its page and extends the directory if needed. Image grips and property-panel hitboxes traverse occupied entries in source order. The other nine channels retain their PERF-02 reservations. The only other Rust change is a regression covering adjacent pages, an unallocated interior page, out-of-bounds lookup and release of the final image owners. [Exact code change](https://github.com/nxway/nxmd/commit/e9496d56634c681702818fcc77ceb1c610a7a314) · [Research basis](https://github.com/nxway/nxmd/blob/0bef2539e2ff9f0f7badb6984c0f79387a2be01e/docs/perf03-widget-pages.md)
+
+## Memory and retirement
+
+The reference and candidate ran in separate matched Linux GPUI processes built from their actual source archives. Each had one fresh process per fixture for the full publication census and a second process for the allocator high-water mark with census disabled. The physical backing includes directory capacity and all allocated page slots. The 4 MiB sparse note has 1,712 actual chips distributed across 171,195 rows.
+
+| Fixture | First widget backing, reference → candidate | Peak live Rust payload, reference → candidate |
+| --- | ---: | ---: |
+| 100 KiB plain | 434,616 → 0 bytes | 5.58 → 5.17 MiB |
+| 4 MiB plain | 17,804,280 → 0 bytes | 125.04 → 108.06 MiB |
+| 4 MiB formatted | 17,804,280 → 0 bytes | 116.36 → 99.38 MiB |
+| 4 MiB sparse | 17,804,280 → 2,979,840 bytes | 126.97 → 112.83 MiB |
+| 4,096 rows, zero widgets | 425,984 → 0 bytes | 5.44 → 5.03 MiB |
+| 4,096 rows, 41 dispersed chips | 425,984 → 70,784 bytes | 5.47 → 5.13 MiB |
+| 4,096 rows, 41 adjacent chips | 425,984 → 7,056 bytes | 5.47 → 5.07 MiB |
+| 4,096 rows, 50% chips | 425,984 → 428,032 bytes | 7.34 → 7.34 MiB |
+| 4,096 rows, 4,095 chips and a decoded image | 425,984 → 428,032 bytes | 9.49 → 9.49 MiB |
+
+After close, both executables had 2,604,706 live Rust bytes for the large plain note, 2,605,134 for formatted, and 2,799,778 for the sparse note. Candidate-minus-reference post-close differences across all 28 fixtures ranged from −540 to +540 bytes. The new ownership regression constructed widgets on rows 15, 16 and 48. All three live image references retired when the row channel dropped. Windows process private memory, native handles and longer-term retirement are separate measurements.
+
+## Editor equivalence and actions
+
+All 112 fixture lifecycle processes passed. Both builds checked the original saved bytes after editing, checkpointing, saving and Undo. Every non-placeholder publication retained the required nine exact dense capacities and zero push-induced growth in those channels. All six ordered value digests and the source digest matched for every distinct state in all 28 fixtures. Twenty-seven fixtures also matched every frame in order. With 4,095 chips and one decoding image, the reference produced 15 positioned results and the candidate produced 17. The two additional candidate results repeated an observed value state before `asset-ready`. Removing adjacent duplicates yielded the same ordered transitions. Across the 28 cases the candidate traversed 5,387,651 rows in 266 complete positioned results.
+
+The fixtures exercised empty, newline-only, CRLF/BOM, 4,096/4,097 logical rows, mixed RTL/Unicode, actual table-grid reuse, a property panel, ready images and a controlled 11×7 math-provider raster. The separate image fixture transitioned from zero to 18 decoded widgets. The math fixture published a display raster, inline math and a chip. The 317 distinct locked Linux tests passed, including painted hit testing, UTF-16 IME caret handling, highlighted source after edit, Unicode table hit/Undo and the page-boundary ownership regression. Three opt-in measurements were ignored. The 20 library tests passed under both desktop and headless features.
+
+Three fresh counterbalanced pairs at each of four densities ran two warmups and 20 measured reveal/hit, select/copy, edit and Undo actions per process. None of the matched p50 or p95 differences exceeded the greater of 15 ms or 10% of its reference. The largest increase was 10.92 ms for p95 reveal in the second full-chip pair. The table shows the median of three process p95s in milliseconds.
+
+| Density | Reveal/hit, reference → candidate | Select/copy | Edit | Undo |
+| --- | ---: | ---: | ---: | ---: |
+| 0% | 15.44 → 16.75 | 9.43 → 9.97 | 9.95 → 11.12 | 9.47 → 9.21 |
+| 1% | 14.91 → 14.56 | 9.58 → 9.38 | 10.32 → 10.86 | 11.04 → 10.83 |
+| 50% | 29.89 → 35.13 | 16.92 → 20.49 | 17.60 → 19.83 | 16.43 → 21.07 |
+| Full-chip fixture | 59.05 → 62.41 | 29.25 → 29.51 | 26.47 → 29.68 | 27.14 → 32.43 |
+
+Each optimized access sample checked 524,288 real widget-row lookups per traversal order. At full-chip density the median sequential lookup increased from 0.87 to 1.34 ns and the permuted lookup from 1.44 to 2.10 ns. At zero occupancy the respective values were 0.93 → 0.82 and 1.52 → 1.33 ns. Ordered and permuted occupancy checksums agreed for every sample.
+
+The evidence includes all paired action samples, per-publication physical counters, separate heap traces, locked test transcripts and diagnostic executable hashes. The reference diagnostic SHA-256 is `690d82bb62ef3fa42667fb6568fe560dbe1b6a7f2c046816af1e7465622fd4d8`. The candidate diagnostic SHA-256 is `a27f308d5b989553ff4fb7e354270faee2730daaae4a2dd3d65dac260511e222`. [Reproduction](../scripts/acceptance/perf03/README.md) · [Structured results](evidence/perf03-sparse-widget/results.json) · [Raw receipts](evidence/perf03-sparse-widget/raw.zip)
