@@ -1,0 +1,191 @@
+{
+  "footprint": "UNVERIFIED",
+  "old_release": {
+    "id": 48592614220,
+    "conclusion": "failure"
+  },
+  "package": {
+    "manifest": {
+      "authenticode": "NotSigned",
+      "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+      "product": "nxmd",
+      "executable_sha256": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+      "version": "0.3.0-alpha",
+      "target": "x86_64-pc-windows-msvc"
+    },
+    "revision": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+    "archive_sha256": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+    "exe_sha256": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+    "exe_bytes": 17447424,
+    "archive_bytes": 6946145,
+    "machine": "0x8664",
+    "entries": 18
+  },
+  "continuation": 48769149664,
+  "checks": {
+    "Exercise responsive table layouts in native Windows windows": "success",
+    "Measure catalog filtering in the release build": "success",
+    "Measure source Find matcher": "success",
+    "Exercise packaged Quick Open and measure presented results": "success",
+    "Follow local links with the packaged editor": "success",
+    "Verify live fragment navigation after an NTFS junction redirect": "success",
+    "Native window smoke test": "success",
+    "Verify multiline mouse selection and clipboard on Windows": "success",
+    "Download comparison baseline": "success",
+    "Compare native process metrics": "success",
+    "Install Japanese basic typing on the disposable Windows runner": "success",
+    "Activate the Japanese input profile for the probe": "success",
+    "Observe native IME composition when the runner has Japanese input": "success"
+  },
+  "jobs": {
+    "native-release-continuation": {
+      "id": 149928493278,
+      "conclusion": "success"
+    },
+    "release-mode-test-harnesses": {
+      "id": 149928493548,
+      "conclusion": "success"
+    },
+    "standalone-native-dialogs": {
+      "id": 149928493601,
+      "conclusion": "success"
+    }
+  },
+  "artifacts": [
+    {
+      "id": 16515525969,
+      "sha256": "ef61f468ffdf26f93628cebadd0ce61853b36dbef9c7822a893e3639da610db2",
+      "entries": 43,
+      "markers": [
+        "editor-result.txt",
+        "gesture-results.txt",
+        "image-result.txt",
+        "move-result.txt",
+        "recovery-result.txt",
+        "result.txt",
+        "retention-result.txt",
+        "stabilization-result.txt"
+      ],
+      "receipt": {
+        "runner": "20261207.335.1",
+        "executable": "AF8143A5B54AB044F200695213C1511F79D00F0A9EAC79FC170FA373C5900A0C",
+        "source": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+        "archive": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+        "artifact": "16428252217",
+        "run": "48592614220"
+      },
+      "dialogs": "PASS: targeted context menus and accepted copy payload, mouse/middle tab close, selection undo/redo, long Markdown edit/undo and failed-save protection; native dialogs opened/cancelled; Open vault, New note and Save as copy accepted; all six dialog callbacks completed; note preserved; clean shutdown; persistent panic log verified."
+    },
+    {
+      "id": 16516360726,
+      "sha256": "db091f790b0db5a32e5c90d703327a8a33df80a7c9cf9f14b659096b902051c8",
+      "entries": 187,
+      "markers": [
+        "editor-result.txt",
+        "gesture-results.txt",
+        "image-result.txt",
+        "move-result.txt",
+        "recovery-result.txt",
+        "result.txt",
+        "retention-result.txt",
+        "stabilization-result.txt",
+        "table-layout/span/span-result.txt",
+        "table-layout/span-control/span-result.txt"
+      ],
+      "receipt": {
+        "archive": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+        "executable": "AF8143A5B54AB044F200695213C1511F79D00F0A9EAC79FC170FA373C5900A0C",
+        "artifact": "16428252217",
+        "runner": "20261207.335.1",
+        "run": "48592614220",
+        "source": "aad4cfaa1894ff76eba6467b14f970ea6b651587"
+      },
+      "dialogs": "PASS: targeted context menus and accepted copy payload, mouse/middle tab close, selection undo/redo, long Markdown edit/undo and failed-save protection; native dialogs opened/cancelled; Open vault, New note and Save as copy accepted; all six dialog callbacks completed; note preserved; clean shutdown; persistent panic log verified."
+    }
+  ],
+  "commands": {
+    "source": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+    "driver": "4b620ff0c499c49e2347e4f47bf3305877104d4f",
+    "original_runtime_scripts_identical": true,
+    "substitutions": [
+      "path to checked executable only"
+    ],
+    "checks": [
+      {
+        "job": "native-release-continuation",
+        "step": "Exercise responsive table layouts in native Windows windows",
+        "normalized_command_sha256": "a060735810e2d9a679a231bfadb1ed493f4dbb9f0dacced2463713c2c9091647"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Exercise packaged Quick Open and measure presented results",
+        "normalized_command_sha256": "e80635b7cb52960c89275f60f0386f963355a3dfc6bcb0a9f3efb8b34fe082c5"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Follow local links with the packaged editor",
+        "normalized_command_sha256": "a74ad85bf8ea3bdbd729e2d07ed1d9a3c6a21561ab7fbd7c434d97605368685f"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Verify live fragment navigation after an NTFS junction redirect",
+        "normalized_command_sha256": "afdd18914d3934f7fb60ce1890b503fd2314250446a7b0cbf3a37f72defe3701"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Native window smoke test",
+        "normalized_command_sha256": "3c77ea8865261d5f0b0e01ffcf9462bf791813079b89aaa7568803427f6d9a45"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Verify multiline mouse selection and clipboard on Windows",
+        "normalized_command_sha256": "b95f800d9f6dba6fafd380eba3f0a6887dc9269d55231b96fc6fe6b52bc1fa07"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Compare native process metrics",
+        "normalized_command_sha256": "dca236cb2d958a2c48c21ccf3659d70233a436f0b8fc046317e06989fe7af0fe"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Install Japanese basic typing on the disposable Windows runner",
+        "normalized_command_sha256": "b1deb89c34695571accaefaef472079c1a4fbf31437bb93d9687487215a00a9c"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Activate the Japanese input profile for the probe",
+        "normalized_command_sha256": "dc7ecc82f3e8e2bb19f7fc854e3310fd9a3553d295851bd62761142cf04d9d2b"
+      },
+      {
+        "job": "native-release-continuation",
+        "step": "Observe native IME composition when the runner has Japanese input",
+        "normalized_command_sha256": "f4abca57e532d29638824cd027125a688a411dac9520fc2ad144238c480bd749"
+      },
+      {
+        "job": "standalone-native-dialogs",
+        "step": "Verify executable matches checked-out commit",
+        "normalized_command_sha256": "e4e77c4355a14487af8a5a33a32419e9176c8da399acc8a9bedad9f123d0fc76"
+      },
+      {
+        "job": "standalone-native-dialogs",
+        "step": "Launch the fresh extracted package from an unrelated directory",
+        "normalized_command_sha256": "de71ca2508f70e04c6a226b76b135f1acce177d44d451a568e9ef38ea5c030c6"
+      },
+      {
+        "job": "standalone-native-dialogs",
+        "step": "Exercise native dialogs",
+        "normalized_command_sha256": "3c77ea8865261d5f0b0e01ffcf9462bf791813079b89aaa7568803427f6d9a45"
+      },
+      {
+        "job": "release-mode-test-harnesses",
+        "step": "Measure catalog filtering in the release build",
+        "normalized_command_sha256": "9d03af2af6c5591903d972069b67a73971b77b9963f54f10b32c306a84cebe45"
+      },
+      {
+        "job": "release-mode-test-harnesses",
+        "step": "Measure source Find matcher",
+        "normalized_command_sha256": "1fcf99f8a4bc93aee9f4e6be7f64c16fbc035689a733eca4457d644c18b9cf31"
+      }
+    ]
+  }
+}
