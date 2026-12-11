@@ -1,6 +1,6 @@
 # v0.4.0-alpha · Archived package continuation
 
-**HOLD · 11 December 2026.** The owner authorized separate validation and a private desktop kit. No integration or publication. The [original release job](https://github.com/nxway/nxmd/actions/runs/48864761607/job/150264919773) remains failed. The desktop footprint is UNVERIFIED. One required reference launch failed in the separate private-memory comparison.
+**HOLD · 11 December 2026.** The owner authorized separate validation and a private desktop kit. No integration or publication. The [original release job](https://github.com/nxway/nxmd/actions/runs/48864761607/job/150264919773) remains failed. The desktop footprint is UNVERIFIED. The [single replacement pair](#single-formatted-replay) completed the memory gate. The original failed reference is retained below.
 
 ## Identity and method
 
@@ -24,7 +24,7 @@
 | [Standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48868887118/artifacts/16566399129) | PASS. Unrelated working directory, portable restart state, all six callbacks, accepted targets, cancellations and original bytes. |
 | [Optimized test harnesses](https://github.com/nxway/nxmd/actions/runs/48868887118/job/150279674305) | PASS. Catalog filtering and Find matcher. |
 
-## Controlled memory gates
+## Original controlled memory gates
 
 [Paired workflow 48868643634](https://github.com/nxway/nxmd/actions/runs/48868643634) **FAIL**. The unchanged [scorer](https://github.com/nxway/nxmd/blob/2216b96b363f0413b21e5a7716a02085c4a0ea5d/scripts/paired/score.py) produced the identical [result](https://github.com/nxway/nxmd/actions/runs/48868643634/artifacts/16566369276) locally from all three hash-verified raw archives. Reference was integrated PERF-01 `33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5`, artifact 16204512557. The second lane ran the release first. Measurements are sampled private commit in MiB on the original verified fixtures at 1024 × 768. No incomplete launch contributes to a paired verdict.
 
@@ -39,8 +39,35 @@
 
 **Reference-only observation · acceptance impact unresolved.** In [lane 1](https://github.com/nxway/nxmd/actions/runs/48868643634/artifacts/16567569613), open the original formatted fixture, complete three exact edit/autosave/Undo cycles, copy all, close, wait through the 120-second sample and switch to the disposable alternate vault. The PERF-01 process was responding at the 15-second `switch persisted` timeout. The clipboard held the requested alternate path. Both the screenshot and session showed the runner's Documents directory. Original source SHA-256 was intact. One of three formatted references failed, zero of three release processes failed. This does not identify a cause, establish B08 or demonstrate a release regression. Preserve the failure. A complete matched reference and candidate pair with the original vault assertion is still needed for a three-pair decision. [Lane 2](https://github.com/nxway/nxmd/actions/runs/48868643634/artifacts/16567089017) · [Lane 3](https://github.com/nxway/nxmd/actions/runs/48868643634/artifacts/16567826783)
 
-## Private desktop route
+## Original private desktop route (superseded)
 
 [Kit and instructions](https://github.com/nxway/nxmd/tree/86373a690f233970ce50bce677ed03feff3153cc/scripts/release04-desktop) · kit SHA-256 `a43110784305ddf81994413cb4db784ecb42b86e832e0d3d1db84b9dcc0911b9`. The private handoff includes the unchanged inner ZIP. Use a disposable interactive VM. Microsoft Process Monitor 4.13 must be separately acquired and verified. The current Microsoft ZIP supplied 4.21 in the preparation environment and the archive mirror returned HTTP 503. Supply the pinned tool locally if needed. No alternate version qualifies automatically.
 
 The kit requires a separate qualification, then an uninterrupted capture with before and after file and registry witnesses, process exit, exact source checks, full exports, both rename endpoints, positive data and vault writes and supplemental ETW records. Preserve the private raw directory. Share the reviewed summary first. Offline analysis passed 15 synthetic controls, rejected the original 43,921-event failed preflight and checked the marker reader against a prior capture. PowerShell syntax and C# compilation were checked on Linux. No Windows kit execution or hosted observer retry was performed. No footprint waiver transfers. F4 monitoring, historical failures, PERF-03 deferral, production suspension and backlog remain unchanged.
+
+## Single formatted replay
+
+**Memory PASS. Release HOLD.** The owner authorized one complete replacement pair for the formatted 4 MiB comparison and a desktop kit update. No other workload was repeated. [Run 48885602237](https://github.com/nxway/nxmd/actions/runs/48885602237) at `7bc11ddbf91864a723d9795af85e1bf047e853c7` changed workflow selection only relative to the original lab. It ran the unchanged archived PERF-01 and release packages at 1024 x 768. No rebuild. [Replacement receipt](https://github.com/nxway/nxmd/actions/runs/48885602237/artifacts/16572919266) and [combined score](https://github.com/nxway/nxmd/actions/runs/48885602237/artifacts/16572979237).
+
+The three driver manifests matched byte for byte. The formatted fixture SHA-256 was `2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e` on all six scored launches. The same deadlines, source and clipboard checks, durable edit/Undo cycles, close and vault replacement assertions applied. Neither member of the original incomplete lane 1 enters this comparison. The previous failure and its unresolved cause stand.
+
+| Complete pair | PERF-01 private peak MiB | Release private peak MiB | Reduction MiB |
+|---|---:|---:|---:|
+| Replacement 1 | 222.48 | 177.04 | 45.44 |
+| Original 2 | 216.91 | 177.70 | 39.21 |
+| Original 3 | 222.84 | 175.86 | 46.99 |
+
+All three release peaks met the 220 and 260 MiB ceilings. Median paired savings were 45.44 MiB against a 20 MiB minimum. The unchanged scorer produced identical JSON locally from digest-checked artifacts. No failures, paired investigations or retirement triggers occurred in this score. The earlier plain, ordinary and instrumented measurements stand. Private evidence bundle SHA-256 `e7615a2a3d11c1a469987a8bd4fe92ea34cfd99297f669dbee1ca16d8ea68cc1`.
+
+### Private desktop kit for Microsoft Process Monitor 4.21
+
+This [updated verifier](https://github.com/nxway/nxmd/tree/956a5764c2e96fc93809da3a72cca1daab9ddbbf/scripts/release04-desktop) supersedes the earlier 4.13 handoff. Outer kit SHA-256 `c8816c8ef61a1290cf4155b348cf496827ac4ad757143ec304757a0e04331b2e`. The inner release ZIP is unchanged. The kit retrieves [Process Monitor directly from Microsoft](https://download.sysinternals.com/files/ProcessMonitor.zip) or takes an unchanged copy of that ZIP alongside Run.cmd. No mirrored fallback. [Windows Authenticode receipt](https://github.com/nxway/nxmd/actions/runs/48885602237/artifacts/16574198449) verified Sysinternals Procmon 4.21, Microsoft Corporation, status Valid. The kit rechecks the signature, certificate thumbprint, version and hashes before use.
+
+- Microsoft ZIP SHA-256 `f4156a80f127f65d40decdcedc7c50720f7bdbc9f81dce34e3a2f8d9737b561f`.
+- Procmon64.exe SHA-256 `29d4969de9fe274c1b89147612ecf7cf1df5e5ee3cb54daad6641fa9a64ff54f`.
+
+**Offline validation only.** Linux PowerShell compiled the helper, parsed the extracted scripts and passed 27 synthetic cases. The PML v9 x64 index and seven-column quoted UTF-8 CSV reconciled on five archived traces (38,957 / 43,921 / 62,383 / 65,140 / 135,718 events). The last archive included two out-of-order offsets. Physical record positions are checked for overlap independently of event order. Its product PID yielded 21 data and 22 vault writes, with zero unclassified destinations. It lacked the new surrounding witnesses and could not qualify. The 4.2 zero-event capture and the release's incomplete 43,921-event qualification were rejected.
+
+**Footprint UNVERIFIED.** Only static Microsoft file verification ran on hosted Windows. No 4.21 capture was executed. Its export and backing-file compatibility must be established locally before nxmd runs. The analyzer checks the binary index independently and relies on the complete Procmon CSV for event semantics. Unsupported formats or missing evidence stop qualification.
+
+In a clean interactive Windows x64 VM follow README.txt and run Run.cmd elevated. Require separate qualification, then a continuous workload capture with ordered file, registry and cross-directory rename witnesses before launch and after clean exit. Require exact autosave and final bytes, positive writes under data and vault, attributed mutations including rename endpoints and registry operations, and supplementary PID-scoped ETW. Retain the private raw directory and return the reviewed summary first. No hosted observer retry, transferred exception, integration, or publication.

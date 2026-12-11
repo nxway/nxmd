@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-11 · Revision 136
+Updated: 2026-12-11 · Revision 137
 
 **Your notes. Your files. Your machine.**
 
@@ -40,7 +40,9 @@ The deferred responsive-table branch contains the historical release-preparation
 
 ### v0.4.0-alpha · BLOCKED before integration
 
-**Owner-authorized continuation · HOLD.** [Archived-executable results and private verification kit](docs/release04-validation.md). All four native and harness jobs passed. All nine release memory launches were within the individual limits. Plain paired savings passed. One formatted PERF-01 reference timed out on vault replacement, so that comparison remains incomplete. Footprint is UNVERIFIED pending desktop evidence. The owner retained the integration and publication decision. The original hold follows.
+**Revision 137 · Memory PASS · Footprint UNVERIFIED.** The [one authorized replacement pair](docs/release04-validation.md#single-formatted-replay) and the two earlier complete pairs met the formatted gate with 45.44 MiB median savings and a 177.70 MiB maximum release peak. The earlier failed reference remains excluded and unexplained. The updated private desktop kit pins Microsoft-signed Procmon 4.21. Static signature and offline analyzer checks passed. Actual interactive Windows qualification and workload evidence remain required. No hosted capture, rebuild, waiver, integration or publication. All previous functional results stand. Owner retains the release decision.
+
+**Revision 136 · Historical hold.** [Archived-executable results and private verification kit](docs/release04-validation.md). All four native and harness jobs passed. All nine release memory launches were within the individual limits. Plain paired savings passed. One formatted PERF-01 reference timed out on vault replacement, so that comparison remains incomplete. Footprint is UNVERIFIED pending desktop evidence. The owner retained the integration and publication decision. The original hold follows.
 
 The [Windows release run](https://github.com/nxway/nxmd/actions/runs/48864761607/job/150264919773) failed the default footprint qualification on source `e510d16131981ba1e4b456ddcb6e51dac07cf362`. Main stays at `8d2c176cdfd0835c8361f6fad31bf1759844c664`. No release tag or public package. No observer retry or PERF-02 exception.
 
@@ -690,3 +692,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-11 | 134 | Owner authorized preparation, gated integration and publication of v0.4.0-alpha. PERF-03 remains deferred, performance production suspended and S5 planned. |
 | 2026-12-11 | 135 | Held v0.4.0-alpha on its release branch after default observer qualification failed before the footprint workload. Preserved evidence and stopped without integration or publication. |
 | 2026-12-11 | 136 | Recorded validation on the original archive, the failed formatted reference and the private desktop footprint route. No new footprint capture, integration or publication. |
+| 2026-12-11 | 137 | Completed formatted memory scoring with one authorized pair. Recorded the official 4.21 desktop route and preserved the footprint hold. |
