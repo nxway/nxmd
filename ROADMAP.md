@@ -74,6 +74,10 @@ The owner accepted the residual footprint risk solely for executable `af8143a5b5
 
 **Final bounded integrated validation · FAIL.** The same-host ETW preflight attributed 71 of 72 synthetic mutation records. The full keys of both harness registry witnesses were unverified. The guard stopped the traced product workload. PERF-02 remains open and PERF-03 production is paused. [Evidence, exact package and owner risk disposition](docs/perf02-integration.md#final-integrated-footprint-result--fail)
 
+## PERF-03 · Sparse widget storage
+
+**IN PROGRESS · 2026-12-11.** Production starts from verified PERF-02 closure `7d076aeb7b36c495dc98a2c72adb2b7007bffb0c` on `performance/sparse-widget-storage`. The authorized slice stores prepaint widgets in optional 16-row pages. Validation covers the other nine exact-capacity vectors, empty and dense documents, positive media, source bytes, geometry, interactions and retirement. The default Windows footprint check, exact-package native controls and independent review apply to this candidate. [Measured prototype](https://github.com/nxway/nxmd/blob/0bef2539e2ff9f0f7badb6984c0f79387a2be01e/docs/perf03-widget-pages.md)
+
 ## Autonomous performance engineering program
 
 The owner authorized the measured performance program on 2026-12-08. PERF-01 passed independent acceptance and was integrated. PERF-01 has completed post-integration validation. PERF-02 passed independent acceptance and was integrated. The owner accepted the footprint limitation for one integrated executable. All remaining validation passed on the archived package. The widget-only PERF-03 slice may now proceed. Production proceeds in order through exact row capacity, measured optional row channels starting with widgets, then a line-index improvement only where end-to-end benefit justifies it. PERF-07 may adopt a scoped allocation-only improvement on the same evidence standard. Each production package has its own branch, exact candidate, independent reviewer and post-integration validation. [Cumulative ledger, budgets and stop conditions](docs/performance-program.md)
@@ -652,3 +656,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-10 | 125 | Recorded the final bounded same-host ETW failure and submitted a candidate-specific owner risk decision. Retained the PERF-02 integration hold and paused PERF-03 production. |
 | 2026-12-11 | 126 | Preserved both revision 125 records, the S5 plan on main and the PERF-02 risk proposal. Recorded executable-specific owner acceptance of the unverified footprint and the remaining native validation gate. |
 | 2026-12-11 | 127 | Closed PERF-02 as CONDITIONAL PASS on the owner-accepted executable-specific exception after the [release continuation and standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48769149664). Integrated footprint remains UNVERIFIED and due on an interactive Windows VM. PERF-03 retains its independent and default footprint gates. |
+| 2026-12-11 | 128 | Started widget-only PERF-03 from the verified PERF-02 closure under the ordinary release and independent review gates. |
