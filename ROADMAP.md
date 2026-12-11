@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-11 · Revision 135
+Updated: 2026-12-11 · Revision 136
 
 **Your notes. Your files. Your machine.**
 
@@ -39,6 +39,8 @@ The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c2
 The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
 
 ### v0.4.0-alpha · BLOCKED before integration
+
+**Owner-authorized continuation · HOLD.** [Archived-executable results and private verification kit](docs/release04-validation.md). All four native and harness jobs passed. All nine release memory launches were within the individual limits. Plain paired savings passed. One formatted PERF-01 reference timed out on vault replacement, so that comparison remains incomplete. Footprint is UNVERIFIED pending desktop evidence. The owner retained the integration and publication decision. The original hold follows.
 
 The [Windows release run](https://github.com/nxway/nxmd/actions/runs/48864761607/job/150264919773) failed the default footprint qualification on source `e510d16131981ba1e4b456ddcb6e51dac07cf362`. Main stays at `8d2c176cdfd0835c8361f6fad31bf1759844c664`. No release tag or public package. No observer retry or PERF-02 exception.
 
@@ -687,3 +689,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-11 | 133 | Owner deferred PERF-03 before independent acceptance and suspended performance production work. Preserved revisions 128–132 from the evidence branch and documented the reactivation gates. |
 | 2026-12-11 | 134 | Owner authorized preparation, gated integration and publication of v0.4.0-alpha. PERF-03 remains deferred, performance production suspended and S5 planned. |
 | 2026-12-11 | 135 | Held v0.4.0-alpha on its release branch after default observer qualification failed before the footprint workload. Preserved evidence and stopped without integration or publication. |
+| 2026-12-11 | 136 | Recorded validation on the original archive, the failed formatted reference and the private desktop footprint route. No new footprint capture, integration or publication. |
