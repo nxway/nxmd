@@ -1,48 +1,40 @@
-name: Paired shipping qualification (validation branch)
+name: Single archived formatted pair and Microsoft file identity
 on:
   workflow_dispatch:
-    inputs:
-      baseline:
-        description: 'Accepted SHA,Actions artifact ID,ZIP SHA-256,EXE SHA-256'
-        type: string
-        required: true
-      candidate:
-        description: 'Subject SHA,Actions artifact ID,ZIP SHA-256,EXE SHA-256'
-        type: string
-        required: true
-      selection:
-        description: 'full, cold-dense, group, or comma-separated case IDs'
-        type: string
-        default: full
-        required: true
-      gates:
-        description: 'PERF-02 adds the 220/20/32 MiB shipping gates; later subjects retain comparable evidence'
-        type: choice
-        options: [perf02, observational]
-        default: perf02
 permissions: {contents: read, actions: read}
 env:
   PYTHONUTF8: '1'
-  BASELINE: ${{ inputs.baseline }}
-  CANDIDATE: ${{ inputs.candidate }}
-  SELECTION: ${{ inputs.selection }}
+  BASELINE: '33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5,16204512557,ccba676167f1ea96dd8ec2f94cc63385e758d87fbabeec94c01e5010fc7a13f2,01e67eaccef2427eafcac025dcb15bf1ad71336aeefc33c2d57bc659deb8d0fd'
+  CANDIDATE: 'e510d16131981ba1e4b456ddcb6e51dac07cf362,16565860012,221555e9acf7d23bbdc7318b830f6be3653fb891b1197b4fc0c76191bc28d542,8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b'
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: plan
-        run: python scripts/paired/plan.py "$SELECTION" "$GITHUB_OUTPUT"
-  compare:
-    needs: plan
+  signature-only:
     runs-on: windows-latest
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    timeout-minutes: 5
     steps:
+      - name: Check official static download without running Process Monitor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $url='https://download.sysinternals.com/files/ProcessMonitor.zip'
+          Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile official.zip
+          $zip=(Get-FileHash official.zip).Hash
+          if ($zip -ine 'f4156a80f127f65d40decdcedc7c50720f7bdbc9f81dce34e3a2f8d9737b561f') {throw 'Distribution changed'}
+          Expand-Archive official.zip distribution
+          $file=Get-Item distribution/Procmon64.exe
+          $sig=Get-AuthenticodeSignature -LiteralPath $file.FullName
+          $hash=(Get-FileHash $file.FullName).Hash
+          $version=$file.VersionInfo
+          @{url=$url;archive=$zip;sha256=$hash;version=$version.FileVersion;product=$version.ProductName;status=[string]$sig.Status;signer=$sig.SignerCertificate.Subject;thumbprint=$sig.SignerCertificate.Thumbprint;issuer=$sig.SignerCertificate.Issuer;timestamp=$sig.TimeStamperCertificate.Subject;observerExecuted=$false} | ConvertTo-Json | Tee-Object signature.json
+          if ($hash -ine '29d4969de9fe274c1b89147612ecf7cf1df5e5ee3cb54daad6641fa9a64ff54f' -or $version.FileVersion -cne '4.21' -or $sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(?:^|, )O=Microsoft Corporation(?:,|$)') {throw 'Unverified Procmon64'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: signature, path: signature.json, if-no-files-found: error}
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - shell: pwsh
+        run: if ($env:GITHUB_RUN_ATTEMPT -ne '1') {throw 'No replay retries'}
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: {ref: a4ae70e64e192b2a39eb23a4c4251aa82067510c, path: memory}
@@ -53,27 +45,41 @@ jobs:
         run: ./scripts/paired/packages.ps1
       - shell: pwsh
         env:
-          CASES: ${{ matrix.cases }}
-          LANE: ${{ matrix.lane }}
-          GATES: ${{ inputs.gates }}
+          CASES: peak-4096-formatted
+          LANE: '1'
+          GATES: perf02
         run: ./scripts/paired/compare.ps1
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: 'raw-${{ matrix.group }}-${{ matrix.lane }}-${{ github.run_attempt }}'
+          name: 'raw-memory-1-replay'
           path: evidence
           if-no-files-found: warn
           retention-days: 90
   score:
-    needs: [plan, compare]
-    if: always() && needs.plan.result == 'success'
+    needs: compare
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {pattern: 'raw-*-*-${{ github.run_attempt }}', path: data}
-      - env: {GATES: '${{ inputs.gates }}'}
-        run: python scripts/paired/score.py data "$SELECTION" "$GATES" score.json
+        with: {name: raw-memory-1-replay, path: data/raw-memory-1-replay}
+      - name: Score only the replacement pair with the two complete original pairs
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          set -euo pipefail
+          for lane in 2 3; do
+            if [[ "$lane" = 2 ]]; then
+              id=16567089017
+              digest=28f616b198a4e0baa2c31b8c25f9dc17a94efb108f89a200916ec0f1b5e5935a
+            else
+              id=16567826783
+              digest=aa96a9df7994b0028b03884cbfd9f15cbb2efc1b85901afbac5f572cbd7797ab
+            fi
+            gh api "repos/nxway/nxmd/actions/artifacts/$id/zip" > lane.zip
+            echo "$digest  lane.zip" | sha256sum -c
+            unzip -q lane.zip -d "data/raw-memory-$lane-1"
+          done
+          python scripts/paired/score.py data peak-4096-formatted perf02 score.json
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: 'score-${{ github.run_attempt }}', path: score.json, retention-days: 90}
+        with: {name: score, path: score.json, if-no-files-found: error}
