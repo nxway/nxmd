@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-11 · Revision 134
+Updated: 2026-12-11 · Revision 135
 
 **Your notes. Your files. Your machine.**
 
@@ -37,6 +37,14 @@ Evidence: [Stage 1 main CI #76](https://github.com/nxway/nxmd/actions/runs/46003
 The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c24148e37ba68` after reproducing a file result that followed a redirected alias, a repeating scroll request for an oversized caret, and a reachable caret reported unavailable at a fractional viewport edge. The corrected candidate passed final independent acceptance against main at `1a07d6f`. The clean integration preview differed from the candidate only in AGENTS.md, ROADMAP.md and README.md. All 236 workspace tests passed on the preview. Eight additional GPUI probes passed in each of three runs, including all three original blocker scenarios. The oversized caret stopped after one check, and the fractional-edge jump completed after two. F1 is DONE. The authorized merge at `b907631de28b35d3b908491d148b4ae2df8ca2d4` preserves the accepted Stage 3 commit and roadmap acceptance record `d5cab643b3772ceb8cc6f56268eb114f42901ae7`. Its production files, tests and workflows match the accepted candidate. Both Windows workflows passed on that merge. [Main Windows validation](https://github.com/nxway/nxmd/actions/runs/46484391514) · [Main native dialog validation](https://github.com/nxway/nxmd/actions/runs/46486860436). [Governance post-merge Windows validation](https://github.com/nxway/nxmd/actions/runs/46415270933)
 
 The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
+
+### v0.4.0-alpha · BLOCKED before integration
+
+The [Windows release run](https://github.com/nxway/nxmd/actions/runs/48864761607/job/150264919773) failed the default footprint qualification on source `e510d16131981ba1e4b456ddcb6e51dac07cf362`. Main stays at `8d2c176cdfd0835c8361f6fad31bf1759844c664`. No release tag or public package. No observer retry or PERF-02 exception.
+
+- **Missing evidence.** The signed Process Monitor 4.13 preflight failed at `scripts/footprint/qualify.ps1:53` before the traced application launch. The PML header and exported CSV both counted 43,921 events. Writer PID 3672 had 10,872 rows but none established the three required file writes or the registry value. The last exported event preceded writer exit by about 477 ms. The cause remains unresolved. This establishes neither a storage regression nor compliance. [Encrypted originals](https://github.com/nxway/nxmd/actions/runs/48864761607/artifacts/16565452048) · [Portable and ACL receipts](https://github.com/nxway/nxmd/actions/runs/48864761607/artifacts/16565675495)
+- **Unreleased artifact.** [16565860012](https://github.com/nxway/nxmd/actions/runs/48864761607/artifacts/16565860012) passed archive, commit, version, x64, notice and digest verification. ZIP SHA-256 `221555e9acf7d23bbdc7318b830f6be3653fb891b1197b4fc0c76191bc28d542`, unsigned executable SHA-256 `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b`.
+- **Partial validation.** 316 distinct locked Linux tests and 326 Windows test executions passed, along with portable startup, relocation, migration and split-permission recovery. All four Find and three Vault Search native jobs passed independently of the failed build step. [Separate tagged Windows builds](https://github.com/nxway/nxmd/actions/runs/48864948607) measured live Rust peaks of 125.60 MiB plain and 123.95 MiB formatted on the controlled 4 MiB fixtures, both below 145 MiB. These are diagnostic binaries. The shipping private-memory comparisons, remaining native smoke and IME checks, standalone dialogs, integration and publication require successful release validation. Physical testing remains deferred.
 
 ## Targeted GPUI decoration capacity correction
 
@@ -678,3 +686,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-11 | 132 | Retained the failed bounded matched-state replay, partial timing evidence and all original resource investigations. PERF-03 stays blocked before Stage 2. |
 | 2026-12-11 | 133 | Owner deferred PERF-03 before independent acceptance and suspended performance production work. Preserved revisions 128–132 from the evidence branch and documented the reactivation gates. |
 | 2026-12-11 | 134 | Owner authorized preparation, gated integration and publication of v0.4.0-alpha. PERF-03 remains deferred, performance production suspended and S5 planned. |
+| 2026-12-11 | 135 | Held v0.4.0-alpha on its release branch after default observer qualification failed before the footprint workload. Preserved evidence and stopped without integration or publication. |
