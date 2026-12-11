@@ -7413,7 +7413,76 @@ impl LineMark {
     }
 }
 
-/// Per-logical-line shaping output — parallel vecs of equal length: the shaped
+/// Append-only logical rows. Only pages containing widgets own payload slots.
+#[derive(Default)]
+struct WidgetRows {
+    len: usize,
+    pages: Vec<Option<Box<[Option<Block>; Self::PAGE]>>>,
+}
+
+impl WidgetRows {
+    const PAGE: usize = 16;
+
+    fn empty(len: usize) -> Self {
+        Self {
+            len,
+            pages: Vec::new(),
+        }
+    }
+
+    fn push(&mut self, value: Option<Block>) {
+        let row = self.len;
+        self.len += 1;
+        if let Some(value) = value {
+            let index = row / Self::PAGE;
+            if index >= self.pages.len() {
+                self.pages.resize_with(index + 1, || None);
+            }
+            let page =
+                self.pages[index].get_or_insert_with(|| Box::new(std::array::from_fn(|_| None)));
+            page[row % Self::PAGE] = Some(value);
+        }
+    }
+
+    fn get(&self, row: usize) -> Option<&Option<Block>> {
+        if row >= self.len {
+            return None;
+        }
+        Some(
+            self.pages
+                .get(row / Self::PAGE)
+                .and_then(Option::as_ref)
+                .map_or(&None, |p| &p[row % Self::PAGE]),
+        )
+    }
+
+    fn iter(&self) -> impl ExactSizeIterator<Item = &Option<Block>> {
+        (0..self.len).map(|row| &self[row])
+    }
+
+    fn occupied(&self) -> impl Iterator<Item = (usize, &Block)> {
+        self.pages
+            .iter()
+            .enumerate()
+            .filter_map(|(index, page)| Some((index, page.as_deref()?)))
+            .flat_map(|(page, values)| {
+                values
+                    .iter()
+                    .enumerate()
+                    .filter_map(move |(slot, v)| Some((page * Self::PAGE + slot, v.as_ref()?)))
+            })
+    }
+}
+
+impl std::ops::Index<usize> for WidgetRows {
+    type Output = Option<Block>;
+
+    fn index(&self, index: usize) -> &Self::Output {
+        self.get(index).expect("widget row index out of bounds")
+    }
+}
+
+/// Per-logical-line shaping output — parallel channels of equal length: the shaped
 /// source line, its row height, an optional inline-image widget, an optional
 /// fenced-code-block background, an optional table-row grid, the display→source
 /// map, and an optional gutter decoration (blockquote / list / checkbox).
@@ -7428,7 +7497,7 @@ struct ShapedDoc {
     layout_height: Pixels,
     wrapped: Vec<std::rc::Rc<WrappedLine>>,
     heights: Vec<Pixels>,
-    widgets: Vec<Option<Block>>,
+    widgets: WidgetRows,
     backgrounds: Vec<Option<CodeBg>>,
     tables: Vec<Option<TableRow>>,
     /// Per-line display→source byte map for lines with markers hidden (W6);
@@ -7988,6 +8057,38 @@ mod tests {
         utf16_to_byte,
     };
     use gpui::{AppContext as _, EntityInputHandler as _};
+
+    #[test]
+    fn widget_pages_keep_row_indices_and_release_their_images() {
+        use super::{Block, BlockImg, MathAlign, RenderImage, WidgetRows};
+        use std::sync::Arc;
+
+        let image = Arc::new(RenderImage::new(Vec::new()));
+        let weak = Arc::downgrade(&image);
+        let mut rows = WidgetRows::empty(15);
+        assert!(rows.pages.is_empty());
+        for row in 15..50 {
+            let widget = matches!(row, 15 | 16 | 48).then(|| Block::Image(BlockImg {
+                img: image.clone(),
+                width: gpui::px(4.),
+                height: gpui::px(4.),
+                resizable: true,
+                align: MathAlign::Left,
+            }));
+            rows.push(widget);
+        }
+        drop(image);
+        assert_eq!(rows.iter().len(), 50);
+        assert_eq!(rows.occupied().map(|(row, _)| row).collect::<Vec<_>>(), [15, 16, 48]);
+        assert!(rows.pages[2].is_none());
+        for row in 0..50 {
+            assert_eq!(rows[row].is_some(), matches!(row, 15 | 16 | 48));
+        }
+        assert!(rows.get(50).is_none());
+        assert_eq!(weak.strong_count(), 3);
+        drop(rows);
+        assert!(weak.upgrade().is_none());
+    }
 
     #[test]
     fn utf16_to_byte_counts_within_the_text() {
