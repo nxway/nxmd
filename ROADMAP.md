@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-11 · Revision 127
+Updated: 2026-12-11 · Revision 133
 
 **Your notes. Your files. Your machine.**
 
@@ -9,6 +9,8 @@ Updated: 2026-12-11 · Revision 127
 Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a source-preserving Live Preview workflow. Windows 10/11 x64 is the primary target. No Electron, embedded browser UI, mandatory account, cloud service or background service. Prefer reliable core workflows over feature breadth. Preserve ordinary Markdown files and user ownership of data. Adopt portable-by-design distribution with no application-owned writes to system profile directories or registry in normal use (OS-managed traces are outside this guarantee).
 
 ## Current checkpoint
+
+**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. S5 remains planned. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
 
 Repository: https://github.com/nxway/nxmd
 
@@ -54,13 +56,15 @@ The owner accepted the [allocation investigation and experiments](https://github
 
 ## PERF-02 · Exact row capacity
 
-The owner accepted the residual footprint risk solely for executable `af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c` from integrated source `aad4cfaa1894ff76eba6467b14f970ea6b651587`, artifact `16428252217`. All remaining release checks and standalone native dialogs passed on that executable. PERF-03 may proceed with sparse widget storage under its original gates and default footprint policy. [Exact-package decision and outstanding evidence](docs/perf02-integration.md#executable-specific-owner-disposition)
+The owner accepted the residual footprint risk solely for executable `af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c` from integrated source `aad4cfaa1894ff76eba6467b14f970ea6b651587`, artifact `16428252217`. All remaining release checks and standalone native dialogs passed on that executable. Integrated footprint remains **UNVERIFIED** pending verification on a suitable interactive Windows VM. [Exact-package decision and outstanding evidence](docs/perf02-integration.md#executable-specific-owner-disposition)
 
 **DONE · CONDITIONAL PASS — owner-accepted, integrated footprint deferred.** The owner accepted PERF-01 closure on main at `9dff31a4ed73195d73b17e9bba365cebd7929788`. PERF-02 changes only the initial capacity of the ten existing layout row vectors in `shape_document`. Each large shipping peak must be at most 220 MiB with median paired savings of at least 20 MiB per fixture. The 100 KiB control may add at most 32 MiB to neutral, and each 4 MiB tagged control may peak at 145 MiB live. Verify zero first-pass growth, identical publication contents, native interaction latency and matched retirement. Preserve the strict historical EOF probe, the prior selection-paint anomaly and F4 conditions. Independent PASS and integrated validation govern closure. [Frozen specification](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md#proposed-next-production-task--perf-02)
 
 **Stage 1 validated · 2026-12-10.** Submitted `754c6950fd5ff54d1e7085ac3f9d5931357d8d9b` for independent acceptance. All six 4 MiB shipping peaks were at most 179.34 MiB. Median paired savings were 42.59 MiB plain and 41.98 MiB formatted. All 177 compared layout publications agreed, including the 171,195-row cases. The original collector failures and their corrected replay remain separate. The previous EOF and selection-paint observations retain their dispositions. [Report, package, native controls and limitations](docs/perf02-exact-row-capacity.md)
 
 **Independent PASS · 2026-12-10.** Reviewer replays of the exact candidate package passed every shipping and tagged gate. Median paired savings were 41.36 MiB plain and 47.72 MiB formatted. All 177 compared publications agreed. The matched retirement investigation found no material candidate-specific growth within the measured interval. The owner preauthorized integration after this verdict. [Independent verdict and raw evidence](docs/perf02-independent.md)
+
+### Historical PERF-02 validation attempts
 
 **Integrated, validation blocked · 2026-12-10.** Main at `2cacad84f3694ad07e80222ef64befe6cf516e48` matches the accepted production code and tests. All 316 distinct locked Linux tests passed. Two Windows release runs saved and verified the expected file bytes, then produced empty Process Monitor write exports. The missing integrated footprint evidence holds closure and the standalone dialog run. The cause remains unresolved. PERF-03 production is paused. [Both attempt receipts, hashes and proposed diagnostic](docs/perf02-integration.md)
 
@@ -74,9 +78,22 @@ The owner accepted the residual footprint risk solely for executable `af8143a5b5
 
 **Final bounded integrated validation · FAIL.** The same-host ETW preflight attributed 71 of 72 synthetic mutation records. The full keys of both harness registry witnesses were unverified. The guard stopped the traced product workload. PERF-02 remains open and PERF-03 production is paused. [Evidence, exact package and owner risk disposition](docs/perf02-integration.md#final-integrated-footprint-result--fail)
 
+## PERF-03 · Sparse widget storage
+
+**DEFERRED — promising optimization, native acceptance incomplete.** The owner deferred candidate `e9496d56634c681702818fcc77ceb1c610a7a314` on `performance/sparse-widget-storage`. The original exact geometry and clipboard comparisons remain open. The bounded replay completed one of six launches and yielded zero complete pairs. All five incomplete launches, the partial timing data and all 13 F4 investigation flags remain recorded on `submission/perf03-sparse-widget-storage` at `e2b2934092ee7646e4bb8699dc387ee25b6449e4`. [Candidate evidence](https://github.com/nxway/nxmd/blob/e2b2934092ee7646e4bb8699dc387ee25b6449e4/docs/perf03-sparse-widget-storage.md) · [Final diagnostic](https://github.com/nxway/nxmd/blob/e2b2934092ee7646e4bb8699dc387ee25b6449e4/docs/perf03-matched-native-replay.md)
+
+### Reactivation conditions
+
+Resume only under renewed owner direction. Keep the existing budgets, correctness assertions and monitoring thresholds.
+
+1. Qualify a native Windows environment that can reliably open the intended disposable vault and verify its persisted session on both packages.
+2. Demonstrate matched ordinary and hovered rail states at identical pointer positions, viewport, DPI, focus and image readiness. Require exact agreement on all nine coordinates.
+3. Complete the counterbalanced clipboard comparison with exact source contents, original end-to-end timings and separate dispatch, publication and observation measurements. Resolve any material deviation under the frozen rule.
+4. Require a separate engineer to reproduce the critical measurements, review the resource flags and independently accept the exact candidate before integration. Retain the standard footprint and post-integration validation gates.
+
 ## Autonomous performance engineering program
 
-The owner authorized the measured performance program on 2026-12-08. PERF-01 passed independent acceptance and was integrated. PERF-01 has completed post-integration validation. PERF-02 passed independent acceptance and was integrated. The owner accepted the footprint limitation for one integrated executable. All remaining validation passed on the archived package. The widget-only PERF-03 slice may now proceed. Production proceeds in order through exact row capacity, measured optional row channels starting with widgets, then a line-index improvement only where end-to-end benefit justifies it. PERF-07 may adopt a scoped allocation-only improvement on the same evidence standard. Each production package has its own branch, exact candidate, independent reviewer and post-integration validation. [Cumulative ledger, budgets and stop conditions](docs/performance-program.md)
+The owner suspended further performance production work on 2026-12-11. Earlier standing authorization for automatic progression is paused across all packages. Keep the existing order, acceptance gates, backlog dispositions and F4 monitoring conditions. [Program ledger](docs/performance-program.md) · [Cumulative measurements and limitations](docs/performance-program-report.md)
 
 PERF-05 lossless Undo, PERF-04 cold layout and large-EOF reveal, and PERF-06B structural/search processing are isolated research. The owner retains the production decisions for representation or policy changes beyond the specified scope. The 25–40 MiB neutral, 40–70 MiB ordinary multi-note and 100–150 MiB controlled large-document figures are aspirations. Exact behavior, storage safety and F4 conditions govern every package. [Revision 109 evidence and next-package specification](https://github.com/nxway/nxmd/blob/7c76943c86e63d1e7887492a3296f5c393970188/docs/performance-initiative.md)
 
@@ -457,7 +474,7 @@ Plan schema and defaults for portable settings; editor typography, spacing, them
 
 Restore the workspace as closely as possible to its state before application shutdown. Preserve existing last-vault, recent-vault, open-tab order, active-tab and sidebar restoration. Extend portable session persistence to remember expanded/collapsed Explorer folders independently for each vault, including across vault switches and application restarts. Plan restoration of window size, position and maximized state, and per-document scroll and caret positions subject to valid source identity and geometry.
 
-Keep persistence local and executable-relative, maintain backward compatibility with existing session files, and handle missing, moved or deleted paths and changed monitor configurations safely. Coordinate with the open B08 session-publication reliability follow-up. Restoration must preserve note bytes, recovery and Undo contracts, avoid unnecessary recovery drafts, and avoid material startup overhead. Validate clean restart, per-vault state isolation, stale paths and old session files. This is a planning-only owner addition; implementation scope and acceptance require separate S5 authorization. Do not interrupt the active performance program.
+Keep persistence local and executable-relative, maintain backward compatibility with existing session files, and handle missing, moved or deleted paths and changed monitor configurations safely. Coordinate with the open B08 session-publication reliability follow-up. Restoration must preserve note bytes, recovery and Undo contracts, avoid unnecessary recovery drafts, and avoid material startup overhead. Validate clean restart, per-vault state isolation, stale paths and old session files. This is a planning-only owner addition; implementation scope and acceptance require separate S5 authorization. The performance program pause does not authorize S5.
 
 ### S6 — UX & Visual Polish
 
@@ -652,3 +669,9 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-10 | 125 | Recorded the final bounded same-host ETW failure and submitted a candidate-specific owner risk decision. Retained the PERF-02 integration hold and paused PERF-03 production. |
 | 2026-12-11 | 126 | Preserved both revision 125 records, the S5 plan on main and the PERF-02 risk proposal. Recorded executable-specific owner acceptance of the unverified footprint and the remaining native validation gate. |
 | 2026-12-11 | 127 | Closed PERF-02 as CONDITIONAL PASS on the owner-accepted executable-specific exception after the [release continuation and standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48769149664). Integrated footprint remains UNVERIFIED and due on an interactive Windows VM. PERF-03 retains its independent and default footprint gates. |
+| 2026-12-11 | 128 | Started widget-only PERF-03 from the verified PERF-02 closure under the ordinary release and independent review gates. |
+| 2026-12-11 | 129 | Recorded the exact sparse-widget candidate and its Linux equivalence, memory and interaction results for the default shipping gates and independent review. |
+| 2026-12-11 | 130 | Held PERF-03 after three frozen native geometry mismatches and two full-source clipboard p95 threshold crossings. Preserved the original scorer, paired shipping results, launch-order crop analysis and outstanding attribution. |
+| 2026-12-11 | 131 | Recorded owner authorization for one diagnostic replay of PERF-03 geometry and clipboard timing and assessment of the existing matched retirement evidence. |
+| 2026-12-11 | 132 | Retained the failed bounded matched-state replay, partial timing evidence and all original resource investigations. PERF-03 stays blocked before Stage 2. |
+| 2026-12-11 | 133 | Owner deferred PERF-03 before independent acceptance and suspended performance production work. Preserved revisions 128–132 from the evidence branch and documented the reactivation gates. |

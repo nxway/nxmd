@@ -1,17 +1,39 @@
-# Performance engineering program · integration checkpoint
+# Performance engineering program · cumulative summary
 
-**Current program status, 2026-12-11.** PERF-01 is closed. PERF-02 passed independent production acceptance. The owner accepted the integrated footprint as UNVERIFIED for one executable. All remaining release checks and standalone native dialogs passed. PERF-02 is closed as CONDITIONAL PASS, with integrated footprint deferred. [Current results and terms](perf02-integration.md#executable-specific-owner-disposition)
+**11 December 2026 · Production suspended pending owner direction.** Accepted main `7d076aeb7b36c495dc98a2c72adb2b7007bffb0c` contains PERF-01 and PERF-02. PERF-03 remains on its candidate branch. These measurements cover the original 4 MiB fixtures. Each comparison used its own reference launches, so the reductions cannot be added across stages.
+
+| Package | Disposition | Windows whole-process private peak, plain / formatted |
+|---|---|---|
+| PERF-01 · compact decorations | Integrated and closed | Independent medians fell from 697.4 / 445.2 MiB to 216.7 / 219.1 MiB. [Review](gpui-decoration-independent.md) |
+| PERF-02 · exact row capacity | Integrated · CONDITIONAL PASS | Median paired savings of 41.36 / 47.72 MiB versus integrated PERF-01. [Review](perf02-independent.md) |
+| PERF-03 · sparse widget storage | DEFERRED — promising optimization, native acceptance incomplete | Median paired savings of 25.27 / 19.48 MiB versus integrated PERF-02. [Candidate measurements](https://github.com/nxway/nxmd/blob/e2b2934092ee7646e4bb8699dc387ee25b6449e4/docs/perf03-sparse-widget-storage.md) |
+
+**PERF-02 footprint remains UNVERIFIED.** The owner accepted this risk solely for artifact `16428252217` from `aad4cfaa1894ff76eba6467b14f970ea6b651587`, executable SHA-256 `af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c`. All remaining checks passed on that executable. Complete write attribution remains due on an interactive Windows VM. Subsequent builds retain the default footprint policy. [Closure and original failures](perf02-integration.md)
+
+## Why PERF-03 was deferred
+
+Candidate [`e9496d56634c681702818fcc77ceb1c610a7a314`](https://github.com/nxway/nxmd/commit/e9496d56634c681702818fcc77ceb1c610a7a314) reduced peak live Rust allocations by about 16.98 MiB on each large fixture in both Linux and Windows diagnostic builds. A fully occupied 4,096-row Linux control added 2,056 peak bytes. All 317 locked Linux tests passed. All 28 fixtures matched ordered publication states, with two extra repeated pre-decode frames on one fixture. The packaged candidate passed its own default footprint, IME and dialog checks. [Windows release](https://github.com/nxway/nxmd/actions/runs/48770982784) · [Native dialogs](https://github.com/nxway/nxmd/actions/runs/48774932108) · [Tagged allocation evidence](https://github.com/nxway/nxmd/tree/552c2e3c465adec0998724bb240f3663c8e0edc4/docs/evidence/perf03-widget-tagged)
+
+- **Geometry.** All three original pairs differed by one pixel. In the sole completed replay launch, the candidate produced 311 → 312 → 311 as the rail changed from ordinary to hovered and back. All three reference launches retained hover ink. Two candidate launches failed the vault-session check. Matched geometry remains unverified. [Original comparison](https://github.com/nxway/nxmd/actions/runs/48772866169) · [All replay attempts](https://github.com/nxway/nxmd/blob/e2b2934092ee7646e4bb8699dc387ee25b6449e4/docs/perf03-matched-native-replay.md)
+- **Clipboard.** The original select-and-copy p95 differences were +19.36, +28.61 and −14.37 ms. Two crossed the greater of 15 ms or 10% of the paired baseline. Zero complete replay pairs left attribution unresolved. The single candidate p95 of 125.30 ms cannot settle this comparison.
+- **Resources.** All 108 matched close observations retained one window and zero drafts. The 13 investigations cover nine handle series, two rising private-memory medians, one thread series and one USER-object series. The +8 handle investigation threshold stands. Individual ownership and longer-term bounds remain uncertain. [Matched ledger](https://github.com/nxway/nxmd/blob/e2b2934092ee7646e4bb8699dc387ee25b6449e4/docs/evidence/perf03-sparse-widget/matched-replay/resource-ledger.json)
+
+The [reactivation conditions](../ROADMAP.md#reactivation-conditions) retain the existing independent review and validation requirements. Both large-EOF observations remain P2. B01 and B02 remain measured debt, B08 remains open at P2, and all other backlog and F4 monitoring conditions stand. [Program ledger](performance-program.md) · [F4 evidence](f4-hosted-completion.md)
+
+## Historical PERF-01 checkpoint
+
+The sections below preserve the original integration assessment and the subsequent owner decision. The cumulative summary above governs current work.
 
 **Subsequent owner disposition, 2026-12-09.** PERF-01 is closed. The original observations below are retained as recorded. The twelve-gesture diagnostic and single unchanged full standalone replay passed. The original first-capture failure remains unexplained. [Timing and replay evidence](perf01-selection-timing.md)
 
 
-## Decision
+### Original integration decision
 
 **PERF-01 passed independent engineering acceptance and was fast-forwarded into main. Post-integration validation remains open.** The Windows release build, its native smoke suite and 316 distinct locked Linux tests passed. A separately launched native dialog workflow failed a selection-paint assertion on the same packaged executable. The exact clipboard text had already passed. PERF-02 and PERF-03 production work is held at the prerequisite gate. [Independent verdict](gpui-decoration-independent.md) · [Windows release](https://github.com/nxway/nxmd/actions/runs/48139647636) · [Failed dialog run](https://github.com/nxway/nxmd/actions/runs/48143839330)
 
 The program baseline was `eaeba7f25ab5582e90d122bec162a4e568f7a470`. The accepted PERF-01 production change is `87165227fec4bfec7616d21b75007fe9c8a50362`. The integrated main and independent acceptance record are `33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5`. The code, tests, lockfile and workflows are identical between the candidate and the integration. The independent reviewer compared all 164 members of the pinned gpui-pre 0.3.12 source archive. The only modified source changes the decoration vector's initial capacity from 32 to zero for an empty line or one for a nonempty line. Additional decorations grow the vector through its existing append path. [Dependency provenance](gpui-decoration-capacity.md)
 
-## Measured improvement
+### Measured improvement
 
 Each 4 MiB shipping fixture contained 171,195 logical rows. Each result in the two process-peak rows below came from a fresh Windows process at the original 1024 × 768 hosted desktop size. The native driver checked complete clipboard text, edited and autosaved bytes, Undo restoration, closure and vault replacement. The 100 KiB increment subtracts the matching process's neutral tab. The tagged builds separately measure requested live Rust payload. [Source bytes, package checks and raw runs](gpui-decoration-validation.md) · [Independent Windows rerun](https://github.com/nxway/nxmd/actions/runs/48134798271)
 
@@ -29,7 +51,7 @@ The first fresh native rich-edit comparison measured 113.1 ms baseline and 124.4
 
 The independent lifecycle process measured 39.3 MiB private at neutral and 50.8, 51.8 and 51.8 MiB five seconds after three successive closes. Gross handles were 345, 354, 362 and 362 at those points. At 120 seconds after vault replacement, private commit was 47.8 MiB, working set 73.8 MiB, with 664 handles and 11 threads. Opening a native picker changed the retained platform state. The accepted F4 first-use conditions, gross thresholds and uncertainty about individual native owners still apply. New progressive growth, repeated per-operation accumulation, nonretiring owners, correctness regressions or Windows backend changes warrant renewed investigation. Physical GPU/display behavior and longer-term bounds remain unverified in this program. [Independent raw receipts](evidence/decoration-capacity/independent.zip) · [F4 audit](f4-hosted-completion.md)
 
-## Integration and remaining gate
+### Integration and remaining gate
 
 | Windows x64 artifact | Source | ZIP SHA-256 | Executable SHA-256 |
 |---|---|---|---|
@@ -42,7 +64,7 @@ Both downloaded ZIPs passed integrity, internal commit-stamp, manifest, executab
 
 Automatic approval review rejected dispatching an unchanged replay because another run could obscure the failed evidence. No second standalone run was dispatched. The minimum owner decision is whether to authorize a bounded diagnostic on the integrated package that records clipboard-to-first-correct-frame latency while preserving the original first-frame assertion and both screenshots. Review the timing evidence before deciding on a full unchanged dialog replay. A passing later frame alone cannot close this gate. PERF-02 requires successful post-integration validation, and no PERF-02 production branch was created.
 
-## Research disposition
+### Research disposition
 
 | Package | Result and decision |
 |---|---|
@@ -53,6 +75,6 @@ Automatic approval review rejected dispatching an unchanged replay because anoth
 | PERF-06A/B · indexing and structural scans | Across 2,404 seeded editor states per mode, the alternatives matched full recomputation. In 54 fresh processes with 540 measured actions, end-to-end gains varied between cohorts. In the quieter 4 MiB cohort median process p95 UI-thread CPU was 336.91 ms for reference, 472.80 for incremental indexing and 453.86 for shared line slices. Keep existing production paths. A forced catalog remove/recreate schedule yielded one result before catalog republication and all three afterward. The original transient assertion lacked revision tracing, so its original cause remains open. [Worker and catalog evidence](https://github.com/nxway/nxmd/blob/0f0b2140eb39439d2512c48cf1b6a81f2d273341/docs/perf-workers-research.md) |
 | PERF-07 · complete external verification | All eight external changes were detected across 24 application polling processes and 720 measured sweeps. Reusing the buffer saved less than 1 ms per two-second small-note poll in the quieter cohort and increased CPU in five of six large-note pairs. Keep complete production byte verification. B02 stays open. [Polling measurements](https://github.com/nxway/nxmd/blob/0f0b2140eb39439d2512c48cf1b6a81f2d273341/docs/perf-workers-research.md) |
 
-## Release readiness
+### Release readiness
 
 Hold this program's release recommendation until the separate native workflow gate has an accepted disposition. B01, B02, B08 and B09 retain their existing dispositions. The prior image-decode, white-client, session-publication and native-resource observations retain their recorded uncertainty. The 100–150 MiB large-file aspiration remains unproven for shipping whole-process memory. The next production decision concerns only the standalone selection receipt and the PERF-02 prerequisite. S5 and release publication remain outside this mandate.
