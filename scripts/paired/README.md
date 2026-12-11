@@ -39,3 +39,7 @@ gh workflow run windows-dialog-smoke.yml --repo nxway/nxmd --ref validation/perf
 ```
 
 A local replay against both historical tagged files reproduced the published 154.399640 and 152.162176 MiB high-water marks and correctly raised both 145 MiB failures when designating that older build as the candidate. A clean extraction of `87165227` accepted the pinned overlay, preserving the original allocator source SHA-256 `8c39421203777a7e576179d6958b1360e965e4afe95e7512b977a5546f2e8040`.
+
+### PERF-03 widget backing ledger
+
+This validation ref pins the tagged lane to integrated PERF-02 source `aad4cfaa` and PERF-03 candidate `e9496d56`. On each measured publication the allocator ledger records the capacities of the nine dense channels in wrapped, heights, backgrounds, tables, maps, marks, inline maths, wrap rows and RTL rows order. Its existing ten-channel byte sequence retains widget backing at index 2. The baseline uses the allocated dense widget-vector bytes. The candidate sums the allocated page directory capacity times its slot width and the actual byte sizes of allocated sixteen-slot pages. These are backing arrays only. The global requested-Rust high-water mark includes other live Rust allocations and checks the inherited 145 MiB budget for each candidate process. No change to a reservation, allocator policy, or product storage operation is needed for either measurement.
