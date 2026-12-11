@@ -17,6 +17,8 @@ python scripts/paired/adapt.py
 if ($LASTEXITCODE) {throw 'Pinned source adaptation failed'}
 python scripts/widget/prepare.py
 if ($LASTEXITCODE) {throw 'Widget fixture entry point preparation failed'}
+python scripts/widget/replay/prepare.py
+if ($LASTEXITCODE) {throw 'Matched diagnostic preparation failed'}
 $incomplete = @()
 $targets = @()
 foreach ($case in $cases) {
