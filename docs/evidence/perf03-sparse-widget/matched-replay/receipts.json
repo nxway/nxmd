@@ -1,0 +1,400 @@
+{
+  "2": {
+    "baseline": {
+      "pin": {
+        "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "artifact": "16428252217",
+        "zip": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+        "run": 48592614220,
+        "exe": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c"
+      },
+      "status": {
+        "end": "2026-12-11T19:44:11.0335682Z",
+        "order": 1,
+        "start": "2026-12-11T19:43:46.5018731Z",
+        "exe": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+        "side": "baseline",
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+        "lane": 2,
+        "status": "widget-decoded baseline exited 1",
+        "case": "widget-decoded",
+        "artifact": "16428252217",
+        "zip": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+        "machine": "runnervm97w80"
+      },
+      "host": "runnervm97w80",
+      "result": "FAIL: Pointer state ordinary unavailable; rail=207 button=137 decoded=468 0 window=96 1028 721 1 1 197014 840 840 pointer={X=108,Y=101} origin=8 31",
+      "screens": [
+        "failed-ordinary.png",
+        "failure.png"
+      ],
+      "geometry": [],
+      "actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "supplement-actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "qpc_samples": 0
+    },
+    "candidate": {
+      "pin": {
+        "commit": "e9496d56634c681702818fcc77ceb1c610a7a314",
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "artifact": "16517262387",
+        "zip": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+        "run": 48770982784,
+        "exe": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef"
+      },
+      "status": {
+        "end": "2026-12-11T19:43:46.4952482Z",
+        "order": 0,
+        "start": "2026-12-11T19:43:07.8640786Z",
+        "exe": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+        "side": "candidate",
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "commit": "e9496d56634c681702818fcc77ceb1c610a7a314",
+        "lane": 2,
+        "status": "widget-decoded candidate exited 1",
+        "case": "widget-decoded",
+        "artifact": "16517262387",
+        "zip": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+        "machine": "runnervm97w80"
+      },
+      "host": "runnervm97w80",
+      "result": "FAIL: Vault switch did not persist the selected directory: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\d92757dc089f4170b7eca83905659893\\gesture-vault",
+      "screens": [
+        "failure.png"
+      ],
+      "geometry": [],
+      "actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "supplement-actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "qpc_samples": 0
+    }
+  },
+  "1": {
+    "baseline": {
+      "pin": {
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "artifact": "16428252217",
+        "run": 48592614220,
+        "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+        "zip": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+        "exe": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c"
+      },
+      "status": {
+        "machine": "runnervm97w80",
+        "status": "widget-decoded baseline exited 1",
+        "exe": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+        "start": "2026-12-11T19:43:04.2287764Z",
+        "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "side": "baseline",
+        "end": "2026-12-11T19:43:37.4172390Z",
+        "case": "widget-decoded",
+        "artifact": "16428252217",
+        "zip": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+        "lane": 1,
+        "order": 0
+      },
+      "host": "runnervm97w80",
+      "result": "FAIL: Pointer state ordinary unavailable; rail=207 button=137 decoded=468 0 window=96 1028 721 1 1 131540 5576 5576 pointer={X=108,Y=101} origin=8 31",
+      "screens": [
+        "failed-ordinary.png",
+        "failure.png"
+      ],
+      "geometry": [],
+      "actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "supplement-actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "qpc_samples": 0
+    },
+    "candidate": {
+      "pin": {
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "artifact": "16517262387",
+        "run": 48770982784,
+        "commit": "e9496d56634c681702818fcc77ceb1c610a7a314",
+        "zip": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+        "exe": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef"
+      },
+      "status": {
+        "machine": "runnervm97w80",
+        "status": "widget-decoded candidate exited 1",
+        "exe": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+        "start": "2026-12-11T19:43:37.4231153Z",
+        "commit": "e9496d56634c681702818fcc77ceb1c610a7a314",
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "side": "candidate",
+        "end": "2026-12-11T19:44:01.2913166Z",
+        "case": "widget-decoded",
+        "artifact": "16517262387",
+        "zip": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+        "lane": 1,
+        "order": 1
+      },
+      "host": "runnervm97w80",
+      "result": "FAIL: Vault switch did not persist the selected directory: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\8de18ce3ea8d43bdb9820f3fd0227b70\\gesture-vault",
+      "screens": [
+        "failure.png"
+      ],
+      "geometry": [],
+      "actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "supplement-actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "qpc_samples": 0
+    }
+  },
+  "3": {
+    "baseline": {
+      "pin": {
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "run": 48592614220,
+        "exe": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+        "zip": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+        "artifact": "16428252217",
+        "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587"
+      },
+      "status": {
+        "case": "widget-decoded",
+        "machine": "runnervm97w80",
+        "start": "2026-12-11T19:42:59.6223546Z",
+        "side": "baseline",
+        "exe": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+        "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+        "end": "2026-12-11T19:43:35.6100330Z",
+        "zip": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+        "lane": 3,
+        "status": "widget-decoded baseline exited 1",
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "order": 0,
+        "artifact": "16428252217"
+      },
+      "host": "runnervm97w80",
+      "result": "FAIL: Pointer state ordinary unavailable; rail=207 button=137 decoded=468 0 window=96 1028 721 1 1 131622 1096 1096 pointer={X=108,Y=101} origin=8 31",
+      "screens": [
+        "failed-ordinary.png",
+        "failure.png"
+      ],
+      "geometry": [],
+      "actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "supplement-actions": {
+        "n": 0,
+        "p50": null,
+        "p95": null
+      },
+      "qpc_samples": 0
+    },
+    "candidate": {
+      "pin": {
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "run": 48770982784,
+        "exe": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+        "zip": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+        "artifact": "16517262387",
+        "commit": "e9496d56634c681702818fcc77ceb1c610a7a314"
+      },
+      "status": {
+        "case": "widget-decoded",
+        "machine": "runnervm97w80",
+        "start": "2026-12-11T19:43:35.6142241Z",
+        "side": "candidate",
+        "exe": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+        "commit": "e9496d56634c681702818fcc77ceb1c610a7a314",
+        "end": "2026-12-11T19:46:42.4799236Z",
+        "zip": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+        "lane": 3,
+        "status": "complete",
+        "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+        "order": 1,
+        "artifact": "16517262387"
+      },
+      "host": "runnervm97w80",
+      "result": "",
+      "screens": [
+        "gesture-fixture.png",
+        "matched-hovered.png",
+        "matched-ordinary-final.png",
+        "matched-ordinary.png",
+        "supplement-open--1.png",
+        "supplement-open-19.png",
+        "warm-open--1.png",
+        "warm-open-19.png"
+      ],
+      "geometry": [
+        {
+          "pointer": [
+            100,
+            70
+          ],
+          "origin": [
+            8,
+            31
+          ],
+          "rail_green": 97,
+          "window": [
+            96,
+            1028,
+            721,
+            1,
+            1,
+            197122,
+            3636,
+            3636
+          ],
+          "geometry": [
+            399,
+            272,
+            441,
+            311,
+            299,
+            138,
+            188,
+            213,
+            60
+          ],
+          "button_green": 29,
+          "screen_pointer": [
+            108,
+            101
+          ],
+          "state": "ordinary",
+          "focus_class": "Zed::Window",
+          "decoded": [
+            468,
+            0
+          ]
+        },
+        {
+          "pointer": [
+            504,
+            353
+          ],
+          "origin": [
+            8,
+            31
+          ],
+          "rail_green": 207,
+          "window": [
+            96,
+            1028,
+            721,
+            1,
+            1,
+            197122,
+            3636,
+            3636
+          ],
+          "geometry": [
+            399,
+            272,
+            441,
+            312,
+            299,
+            138,
+            188,
+            213,
+            60
+          ],
+          "button_green": 137,
+          "screen_pointer": [
+            512,
+            384
+          ],
+          "state": "hovered",
+          "focus_class": "Zed::Window",
+          "decoded": [
+            468,
+            0
+          ]
+        },
+        {
+          "pointer": [
+            100,
+            70
+          ],
+          "origin": [
+            8,
+            31
+          ],
+          "rail_green": 97,
+          "window": [
+            96,
+            1028,
+            721,
+            1,
+            1,
+            197122,
+            3636,
+            3636
+          ],
+          "geometry": [
+            399,
+            272,
+            441,
+            311,
+            299,
+            138,
+            188,
+            213,
+            60
+          ],
+          "button_green": 29,
+          "screen_pointer": [
+            108,
+            101
+          ],
+          "state": "ordinary-final",
+          "focus_class": "Zed::Window",
+          "decoded": [
+            468,
+            0
+          ]
+        }
+      ],
+      "actions": {
+        "n": 20,
+        "p50": 94.21885,
+        "p95": 125.2991
+      },
+      "supplement-actions": {
+        "n": 20,
+        "p50": 111.41535,
+        "p95": 136.3774
+      },
+      "qpc_samples": 22
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # PERF-03 candidate measurements
 
+**Paired diagnostic update.** PERF-03 remains blocked after one bounded native replay produced zero complete package pairs. [Disposition and retained evidence](perf03-matched-native-replay.md)
+
 **BLOCKED · candidate `e9496d56634c681702818fcc77ceb1c610a7a314` is held before independent acceptance.** The fixed native widget scorer failed all three decoded-widget geometry comparisons. Full-source clipboard p95 also crossed the material-change threshold in two pairs. The default Windows release and standalone dialogs passed. [Original widget score](https://github.com/nxway/nxmd/actions/runs/48772866169/artifacts/16517923345) · [Default release](https://github.com/nxway/nxmd/actions/runs/48770982784) · [Standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48774932108)
 
 On each 171,195-row fixture with no widgets, first-pass widget backing fell from 17,804,280 bytes to zero. Linux peak live Rust allocation fell by 16.98 MiB on each structure. On a fully occupied 4,096-row fixture, backing storage grew by 2,048 bytes and Linux peak live Rust allocation grew by 2,056 bytes.

@@ -1,0 +1,159 @@
+{
+  "failures": [
+    "widget-decoded lane 1 baseline: widget process incomplete",
+    "widget-decoded lane 1 candidate: widget process incomplete",
+    "widget-decoded lane 2 baseline: widget process incomplete",
+    "widget-decoded lane 2 candidate: widget process incomplete",
+    "widget-decoded lane 3 baseline: widget process incomplete"
+  ],
+  "paired": {},
+  "paired_investigations": [],
+  "retirement_investigations": [],
+  "launches": {
+    "widget-decoded": {
+      "1": {},
+      "2": {},
+      "3": {
+        "candidate": {
+          "status": {
+            "case": "widget-decoded",
+            "machine": "runnervm97w80",
+            "start": "2026-12-11T19:43:35.6142241Z",
+            "side": "candidate",
+            "exe": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+            "commit": "e9496d56634c681702818fcc77ceb1c610a7a314",
+            "end": "2026-12-11T19:46:42.4799236Z",
+            "zip": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+            "lane": 3,
+            "status": "complete",
+            "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f",
+            "order": 1,
+            "artifact": "16517262387"
+          },
+          "widget": {
+            "fixture_sha": "1edfa1c0b3ff8d8ab20b95cd790c0612349d2f9cdf20514e795671bf5b5d30b8",
+            "neutral_sha": "6995B9382B1C1A4AAFB64DB40741BBD6E55EC910EE66E09D3D31048ADD4A1CFB",
+            "pid": 3636,
+            "geometry": [
+              399,
+              272,
+              441,
+              311,
+              299,
+              138,
+              188,
+              213,
+              60
+            ],
+            "png_hashes": [
+              "EF2AC6B819D115D3CBFC7F59AC4AD87B4C4F9605111C9275AF3E6289547AD302",
+              "F241CE0B8FD0939DA200DC2F5900CE023FD5995EB33063A465CA0092B215A93D"
+            ],
+            "exe": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+            "exit_code": 0,
+            "machine": "runnervm97w80",
+            "commit": "e9496d56634c681702818fcc77ceb1c610a7a314"
+          },
+          "checkpoints": [
+            {
+              "private": 53731328,
+              "tick": 198781,
+              "handles": 768,
+              "working": 107986944,
+              "user": 44,
+              "idle_s": 5,
+              "index": -1,
+              "windows": 1,
+              "drafts": 0,
+              "threads": 23,
+              "gdi": 72,
+              "pid": 3636
+            },
+            {
+              "private": 52633600,
+              "tick": 208718,
+              "handles": 768,
+              "working": 107737088,
+              "user": 44,
+              "idle_s": 5,
+              "index": 9,
+              "windows": 1,
+              "drafts": 0,
+              "threads": 23,
+              "gdi": 72,
+              "pid": 3636
+            },
+            {
+              "private": 51609600,
+              "tick": 218656,
+              "handles": 756,
+              "working": 107610112,
+              "user": 42,
+              "idle_s": 5,
+              "index": 19,
+              "windows": 1,
+              "drafts": 0,
+              "threads": 21,
+              "gdi": 72,
+              "pid": 3636
+            },
+            {
+              "private": 51519488,
+              "tick": 243671,
+              "handles": 754,
+              "working": 107565056,
+              "user": 42,
+              "idle_s": 30,
+              "index": 19,
+              "windows": 1,
+              "drafts": 0,
+              "threads": 18,
+              "gdi": 72,
+              "pid": 3636
+            },
+            {
+              "private": 50970624,
+              "tick": 333687,
+              "handles": 724,
+              "working": 79433728,
+              "user": 35,
+              "idle_s": 120,
+              "index": 19,
+              "windows": 1,
+              "drafts": 0,
+              "threads": 11,
+              "gdi": 72,
+              "pid": 3636
+            }
+          ],
+          "retirement_investigations": [],
+          "latency_ms": {
+            "click-to-session": {
+              "n": 20,
+              "p50": 5.9222,
+              "p95": 7.2671,
+              "maximum": 34.5031
+            },
+            "click-to-both-images": {
+              "n": 20,
+              "p50": 297.48569999999995,
+              "p95": 341.784,
+              "maximum": 374.0796
+            },
+            "widget-source-copy": {
+              "n": 20,
+              "p50": 94.21885,
+              "p95": 125.2991,
+              "maximum": 137.7802
+            }
+          }
+        }
+      }
+    }
+  },
+  "pins": {
+    "baseline": "aad4cfaa1894ff76eba6467b14f970ea6b651587,16428252217,cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578,af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+    "candidate": "e9496d56634c681702818fcc77ceb1c610a7a314,16517262387,03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7,8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef"
+  },
+  "lab": "fa23dfcf6d06ec59ba2eecfe3a1a23100521955f"
+}

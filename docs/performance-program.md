@@ -1,5 +1,7 @@
 # Performance program ledger
 
+**Paired diagnostic update.** PERF-03 remains blocked after one bounded native replay produced zero complete package pairs. [Disposition and retained evidence](perf03-matched-native-replay.md)
+
 Owner mandate recorded 2026-12-08. The verified program baseline is `eaeba7f25ab5582e90d122bec162a4e568f7a470`. Sprint 4 is complete. S5 and release publication require separate authorization.
 
 | Package | Authorized outcome | Current evidence and gate |

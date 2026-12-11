@@ -1,0 +1,2784 @@
+{
+  "checkpoints": {
+    "retire-100-plain/1/baseline": {
+      "neutral": {
+        "handles": 347,
+        "threads": 14,
+        "user": 17,
+        "gdi": 46,
+        "private": 40980480,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 44601344,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 44601344,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44625920,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 11.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44609536.0,
+            "private_fast": 44609536
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              352,
+              358
+            ],
+            "threads": [
+              9,
+              11
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44519424,
+              44625920
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44613632,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44613632,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 350,
+              "threads": 8,
+              "user": 16,
+              "gdi": 46,
+              "private": 44511232,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 358.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44597248.0,
+            "private_fast": 44597248
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              358
+            ],
+            "threads": [
+              8,
+              10
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44511232,
+              44613632
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44634112,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44634112,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 12,
+              "user": 18,
+              "gdi": 46,
+              "private": 44724224,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44634112.0,
+            "private_fast": 44634112
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              354
+            ],
+            "threads": [
+              10,
+              12
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44634112,
+              44724224
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 677,
+        "threads": 20,
+        "user": 36,
+        "gdi": 72,
+        "private": 48934912,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-100-plain/1/candidate": {
+      "neutral": {
+        "handles": 346,
+        "threads": 14,
+        "user": 17,
+        "gdi": 46,
+        "private": 38096896,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44724224,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44724224,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44777472,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44724224.0,
+            "private_fast": 44724224
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              352,
+              358
+            ],
+            "threads": [
+              9,
+              10
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44683264,
+              44802048
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44785664,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44785664,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 9,
+              "user": 17,
+              "gdi": 46,
+              "private": 44744704,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 358.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44785664.0,
+            "private_fast": 44785664
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              359
+            ],
+            "threads": [
+              9,
+              10
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44744704,
+              44785664
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44789760,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44789760,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 358,
+              "threads": 11,
+              "user": 19,
+              "gdi": 46,
+              "private": 44830720,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44789760.0,
+            "private_fast": 44789760.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              356,
+              358
+            ],
+            "threads": [
+              10,
+              11
+            ],
+            "user": [
+              18,
+              19
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44785664,
+              44830720
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 671,
+        "threads": 19,
+        "user": 35,
+        "gdi": 72,
+        "private": 50028544,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-4096-plain/1/baseline": {
+      "neutral": {
+        "handles": 351,
+        "threads": 14,
+        "user": 18,
+        "gdi": 46,
+        "private": 37367808,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45993984,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45993984,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 46010368,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 46002176.0,
+            "private_fast": 46002176.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              358
+            ],
+            "threads": [
+              9,
+              10
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45961216,
+              46014464
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 360,
+              "threads": 11,
+              "user": 19,
+              "gdi": 46,
+              "private": 46145536,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 360,
+              "threads": 11,
+              "user": 19,
+              "gdi": 46,
+              "private": 46145536,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 352,
+              "threads": 9,
+              "user": 17,
+              "gdi": 46,
+              "private": 46055424,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 360.0,
+            "threads": 11.0,
+            "user": 19.0,
+            "gdi": 46.0,
+            "private_bytes": 46141440.0,
+            "private_fast": 46141440.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              352,
+              360
+            ],
+            "threads": [
+              9,
+              11
+            ],
+            "user": [
+              17,
+              19
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              46055424,
+              46149632
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45133824,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45133824,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 45178880,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 45133824.0,
+            "private_fast": 45133824.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              354
+            ],
+            "threads": [
+              10,
+              11
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45133824,
+              45187072
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 694,
+        "threads": 21,
+        "user": 42,
+        "gdi": 72,
+        "private": 51523584,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-4096-plain/1/candidate": {
+      "neutral": {
+        "handles": 347,
+        "threads": 14,
+        "user": 17,
+        "gdi": 46,
+        "private": 41000960,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44093440,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44093440,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44109824,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44093440.0,
+            "private_fast": 44093440
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              10,
+              10
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44093440,
+              44118016
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44965888,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44965888,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 350,
+              "threads": 8,
+              "user": 16,
+              "gdi": 46,
+              "private": 44875776,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44965888.0,
+            "private_fast": 44965888
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              356
+            ],
+            "threads": [
+              8,
+              10
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44875776,
+              44974080
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44961792,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44969984,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 45002752,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44961792.0,
+            "private_fast": 44961792.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              355
+            ],
+            "threads": [
+              10,
+              11
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44961792,
+              45002752
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 678,
+        "threads": 20,
+        "user": 37,
+        "gdi": 72,
+        "private": 50442240,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-100-plain/2/baseline": {
+      "neutral": {
+        "handles": 347,
+        "threads": 14,
+        "user": 17,
+        "gdi": 46,
+        "private": 40837120,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44814336,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44814336,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 10,
+              "user": 17,
+              "gdi": 46,
+              "private": 44814336,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44822528.0,
+            "private_fast": 44818432
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              352,
+              356
+            ],
+            "threads": [
+              9,
+              10
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44773376,
+              44826624
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44855296,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44855296,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 350,
+              "threads": 8,
+              "user": 16,
+              "gdi": 46,
+              "private": 44761088,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 358.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44855296.0,
+            "private_fast": 44855296
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              358
+            ],
+            "threads": [
+              8,
+              10
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44761088,
+              44855296
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 43864064,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 43864064,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 11,
+              "user": 19,
+              "gdi": 46,
+              "private": 43909120,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 43864064.0,
+            "private_fast": 43864064
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              10,
+              11
+            ],
+            "user": [
+              18,
+              19
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              43864064,
+              43909120
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 673,
+        "threads": 20,
+        "user": 35,
+        "gdi": 72,
+        "private": 49197056,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-100-plain/2/candidate": {
+      "neutral": {
+        "handles": 347,
+        "threads": 14,
+        "user": 17,
+        "gdi": 46,
+        "private": 37294080,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45682688,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45686784,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45682688,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 45682688.0,
+            "private_fast": 45682688
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              354
+            ],
+            "threads": [
+              10,
+              10
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45682688,
+              45686784
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45797376,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45821952,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 350,
+              "threads": 8,
+              "user": 16,
+              "gdi": 46,
+              "private": 45711360,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 45809664.0,
+            "private_fast": 45809664
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              356
+            ],
+            "threads": [
+              8,
+              10
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45711360,
+              45821952
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 44969984,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 44965888,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 12,
+              "user": 19,
+              "gdi": 46,
+              "private": 44994560,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 11.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44957696.0,
+            "private_fast": 44957696.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              11,
+              12
+            ],
+            "user": [
+              18,
+              19
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44957696,
+              45006848
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 690,
+        "threads": 21,
+        "user": 41,
+        "gdi": 72,
+        "private": 51236864,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-4096-plain/2/baseline": {
+      "neutral": {
+        "handles": 345,
+        "threads": 14,
+        "user": 16,
+        "gdi": 46,
+        "private": 41070592,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44982272,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44982272,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 9,
+              "user": 17,
+              "gdi": 46,
+              "private": 44941312,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 9.5,
+            "user": 17.5,
+            "gdi": 46.0,
+            "private_bytes": 44961792.0,
+            "private_fast": 44949504
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              9,
+              10
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44937216,
+              44982272
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44900352,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44896256,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 350,
+              "threads": 8,
+              "user": 16,
+              "gdi": 46,
+              "private": 44810240,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 358.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44896256.0,
+            "private_fast": 44896256
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              358
+            ],
+            "threads": [
+              8,
+              10
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44806144,
+              44908544
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 43970560,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 43970560,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 44015616,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 43970560.0,
+            "private_fast": 43970560
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              354
+            ],
+            "threads": [
+              10,
+              11
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              43970560,
+              44015616
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 673,
+        "threads": 20,
+        "user": 35,
+        "gdi": 72,
+        "private": 49418240,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-4096-plain/2/candidate": {
+      "neutral": {
+        "handles": 349,
+        "threads": 14,
+        "user": 18,
+        "gdi": 46,
+        "private": 40898560,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45207552,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45207552,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 9,
+              "user": 17,
+              "gdi": 46,
+              "private": 45170688,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 9.5,
+            "user": 17.5,
+            "gdi": 46.0,
+            "private_bytes": 45191168.0,
+            "private_fast": 45174784
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              354
+            ],
+            "threads": [
+              9,
+              10
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45162496,
+              45207552
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45264896,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45264896,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 350,
+              "threads": 8,
+              "user": 16,
+              "gdi": 46,
+              "private": 45174784,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 45264896.0,
+            "private_fast": 45264896.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              356
+            ],
+            "threads": [
+              8,
+              10
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45174784,
+              45264896
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45256704,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45256704,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 11,
+              "user": 19,
+              "gdi": 46,
+              "private": 45293568,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 45256704.0,
+            "private_fast": 45256704
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              10,
+              11
+            ],
+            "user": [
+              18,
+              19
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45256704,
+              45293568
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 673,
+        "threads": 20,
+        "user": 35,
+        "gdi": 72,
+        "private": 50515968,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-100-plain/3/baseline": {
+      "neutral": {
+        "handles": 349,
+        "threads": 14,
+        "user": 18,
+        "gdi": 46,
+        "private": 40841216,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44728320,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44728320,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44736512,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44728320.0,
+            "private_fast": 44728320.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              358
+            ],
+            "threads": [
+              10,
+              10
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44728320,
+              44748800
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44679168,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 358,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44683264,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 352,
+              "threads": 9,
+              "user": 17,
+              "gdi": 46,
+              "private": 44630016,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 358.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44666880.0,
+            "private_fast": 44666880.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              359
+            ],
+            "threads": [
+              8,
+              10
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44572672,
+              44683264
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 44855296,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 44855296,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 12,
+              "user": 19,
+              "gdi": 46,
+              "private": 44888064,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 11.0,
+            "user": 19.0,
+            "gdi": 46.0,
+            "private_bytes": 44855296.0,
+            "private_fast": 44855296.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              357
+            ],
+            "threads": [
+              11,
+              12
+            ],
+            "user": [
+              18,
+              19
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44855296,
+              44896256
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 674,
+        "threads": 20,
+        "user": 35,
+        "gdi": 72,
+        "private": 50188288,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-100-plain/3/candidate": {
+      "neutral": {
+        "handles": 347,
+        "threads": 14,
+        "user": 17,
+        "gdi": 46,
+        "private": 40828928,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 43872256,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 43868160,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 352,
+              "threads": 9,
+              "user": 16,
+              "gdi": 46,
+              "private": 43790336,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 11.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 43876352.0,
+            "private_fast": 43876352.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              354
+            ],
+            "threads": [
+              9,
+              11
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              43782144,
+              43884544
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44748800,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44748800,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 9,
+              "user": 17,
+              "gdi": 46,
+              "private": 44703744,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44748800.0,
+            "private_fast": 44748800
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              9,
+              10
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44703744,
+              44748800
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44867584,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44867584,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 358,
+              "threads": 12,
+              "user": 19,
+              "gdi": 46,
+              "private": 44929024,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44867584.0,
+            "private_fast": 44867584.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              356,
+              358
+            ],
+            "threads": [
+              10,
+              12
+            ],
+            "user": [
+              18,
+              19
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44867584,
+              44929024
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 673,
+        "threads": 20,
+        "user": 35,
+        "gdi": 72,
+        "private": 50044928,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-4096-plain/3/baseline": {
+      "neutral": {
+        "handles": 349,
+        "threads": 14,
+        "user": 18,
+        "gdi": 46,
+        "private": 37388288,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 46043136,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 46039040,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 46043136,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 46039040.0,
+            "private_fast": 46039040
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              10,
+              10
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              46039040,
+              46047232
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 46063616,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 46063616,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 350,
+              "threads": 8,
+              "user": 16,
+              "gdi": 46,
+              "private": 45977600,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 46063616.0,
+            "private_fast": 46063616
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              350,
+              356
+            ],
+            "threads": [
+              8,
+              10
+            ],
+            "user": [
+              16,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45977600,
+              46067712
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 46010368,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 46010368,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 46043136,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 46010368.0,
+            "private_fast": 46010368.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              354
+            ],
+            "threads": [
+              10,
+              11
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              46010368,
+              46047232
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 692,
+        "threads": 21,
+        "user": 42,
+        "gdi": 72,
+        "private": 51793920,
+        "drafts": 0,
+        "windows": 1
+      }
+    },
+    "retire-4096-plain/3/candidate": {
+      "neutral": {
+        "handles": 347,
+        "threads": 14,
+        "user": 17,
+        "gdi": 46,
+        "private": 40910848,
+        "drafts": 0,
+        "windows": 1
+      },
+      "cycles": [
+        {
+          "points": {
+            "closed-5": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45023232,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 354,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45019136,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45035520,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 354.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 45027328.0,
+            "private_fast": 45027328
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              10,
+              10
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45027328,
+              45035520
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44158976,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 44158976,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 354,
+              "threads": 9,
+              "user": 17,
+              "gdi": 46,
+              "private": 44122112,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 44158976.0,
+            "private_fast": 44158976
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              354,
+              356
+            ],
+            "threads": [
+              9,
+              10
+            ],
+            "user": [
+              17,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              44122112,
+              44158976
+            ]
+          }
+        },
+        {
+          "points": {
+            "closed-5": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45076480,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-30": {
+              "handles": 356,
+              "threads": 10,
+              "user": 18,
+              "gdi": 46,
+              "private": 45076480,
+              "drafts": 0,
+              "windows": 1
+            },
+            "closed-120": {
+              "handles": 356,
+              "threads": 11,
+              "user": 18,
+              "gdi": 46,
+              "private": 45113344,
+              "drafts": 0,
+              "windows": 1
+            }
+          },
+          "median60": {
+            "handles": 356.0,
+            "threads": 10.0,
+            "user": 18.0,
+            "gdi": 46.0,
+            "private_bytes": 45076480.0,
+            "private_fast": 45076480.0
+          },
+          "n": 60,
+          "range60": {
+            "handles": [
+              356,
+              356
+            ],
+            "threads": [
+              10,
+              11
+            ],
+            "user": [
+              18,
+              18
+            ],
+            "gdi": [
+              46,
+              46
+            ],
+            "private_bytes": [
+              45076480,
+              45113344
+            ]
+          }
+        }
+      ],
+      "replaced5": {
+        "handles": 676,
+        "threads": 20,
+        "user": 36,
+        "gdi": 72,
+        "private": 50348032,
+        "drafts": 0,
+        "windows": 1
+      }
+    }
+  },
+  "flags": [
+    {
+      "launch": "retire-4096-plain lane 1 candidate",
+      "counter": "handles",
+      "neutral": 347,
+      "closes": [
+        356,
+        350,
+        354
+      ],
+      "threshold": 8,
+      "median60": [
+        354.0,
+        356.0,
+        354.0
+      ],
+      "paired_median60": [
+        356.0,
+        360.0,
+        354.0
+      ],
+      "post_vault_5s": 678
+    },
+    {
+      "launch": "retire-100-plain lane 1 baseline",
+      "counter": "handles",
+      "neutral": 347,
+      "closes": [
+        358,
+        350,
+        354
+      ],
+      "threshold": 8,
+      "median60": [
+        356.0,
+        358.0,
+        354.0
+      ],
+      "paired_median60": [
+        354.0,
+        358.0,
+        356.0
+      ],
+      "post_vault_5s": 677
+    },
+    {
+      "launch": "retire-100-plain lane 1 candidate",
+      "counter": "handles",
+      "neutral": 346,
+      "closes": [
+        358,
+        354,
+        358
+      ],
+      "threshold": 8,
+      "median60": [
+        354.0,
+        358.0,
+        356.0
+      ],
+      "paired_median60": [
+        356.0,
+        358.0,
+        354.0
+      ],
+      "post_vault_5s": 671
+    },
+    {
+      "launch": "retire-100-plain lane 1 candidate",
+      "counter": "last_minute_median_private",
+      "closes": [
+        44724224,
+        44785664,
+        44789760.0
+      ],
+      "median60": [
+        44724224,
+        44785664,
+        44789760.0
+      ],
+      "paired_median60": [
+        44609536,
+        44597248,
+        44634112
+      ],
+      "post_vault_5s": 50028544
+    },
+    {
+      "launch": "retire-100-plain lane 2 baseline",
+      "counter": "handles",
+      "neutral": 347,
+      "closes": [
+        356,
+        350,
+        356
+      ],
+      "threshold": 8,
+      "median60": [
+        356.0,
+        358.0,
+        354.0
+      ],
+      "paired_median60": [
+        354.0,
+        356.0,
+        354.0
+      ],
+      "post_vault_5s": 673
+    },
+    {
+      "launch": "retire-100-plain lane 2 candidate",
+      "counter": "handles",
+      "neutral": 347,
+      "closes": [
+        354,
+        350,
+        356
+      ],
+      "threshold": 8,
+      "median60": [
+        354.0,
+        356.0,
+        354.0
+      ],
+      "paired_median60": [
+        356.0,
+        358.0,
+        354.0
+      ],
+      "post_vault_5s": 690
+    },
+    {
+      "launch": "retire-4096-plain lane 2 baseline",
+      "counter": "handles",
+      "neutral": 345,
+      "closes": [
+        356,
+        350,
+        354
+      ],
+      "threshold": 8,
+      "median60": [
+        356.0,
+        358.0,
+        354.0
+      ],
+      "paired_median60": [
+        354.0,
+        356.0,
+        354.0
+      ],
+      "post_vault_5s": 673
+    },
+    {
+      "launch": "retire-4096-plain lane 3 candidate",
+      "counter": "handles",
+      "neutral": 347,
+      "closes": [
+        356,
+        354,
+        356
+      ],
+      "threshold": 8,
+      "median60": [
+        354.0,
+        356.0,
+        356.0
+      ],
+      "paired_median60": [
+        354.0,
+        356.0,
+        354.0
+      ],
+      "post_vault_5s": 676
+    },
+    {
+      "launch": "retire-100-plain lane 3 baseline",
+      "counter": "handles",
+      "neutral": 349,
+      "closes": [
+        358,
+        352,
+        356
+      ],
+      "threshold": 8,
+      "median60": [
+        354.0,
+        358.0,
+        356.0
+      ],
+      "paired_median60": [
+        354.0,
+        356.0,
+        356.0
+      ],
+      "post_vault_5s": 674
+    },
+    {
+      "launch": "retire-100-plain lane 3 candidate",
+      "counter": "handles",
+      "neutral": 347,
+      "closes": [
+        352,
+        354,
+        358
+      ],
+      "threshold": 8,
+      "median60": [
+        354.0,
+        356.0,
+        356.0
+      ],
+      "paired_median60": [
+        354.0,
+        358.0,
+        356.0
+      ],
+      "post_vault_5s": 673
+    },
+    {
+      "launch": "retire-100-plain lane 3 candidate",
+      "counter": "threads",
+      "neutral": 14,
+      "closes": [
+        9,
+        9,
+        12
+      ],
+      "threshold": 2,
+      "median60": [
+        11.0,
+        10.0,
+        10.0
+      ],
+      "paired_median60": [
+        10.0,
+        10.0,
+        11.0
+      ],
+      "post_vault_5s": 20
+    },
+    {
+      "launch": "retire-100-plain lane 3 candidate",
+      "counter": "user",
+      "neutral": 17,
+      "closes": [
+        16,
+        17,
+        19
+      ],
+      "threshold": 4,
+      "median60": [
+        18.0,
+        18.0,
+        18.0
+      ],
+      "paired_median60": [
+        18.0,
+        18.0,
+        19.0
+      ],
+      "post_vault_5s": 35
+    },
+    {
+      "launch": "retire-100-plain lane 3 candidate",
+      "counter": "last_minute_median_private",
+      "closes": [
+        43876352.0,
+        44748800,
+        44867584.0
+      ],
+      "median60": [
+        43876352.0,
+        44748800,
+        44867584.0
+      ],
+      "paired_median60": [
+        44728320.0,
+        44666880.0,
+        44855296.0
+      ],
+      "post_vault_5s": 50044928
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-11 · Revision 131
+Updated: 2026-12-11 · Revision 132
 
 **Your notes. Your files. Your machine.**
 
@@ -75,6 +75,8 @@ The owner accepted the residual footprint risk solely for executable `af8143a5b5
 **Final bounded integrated validation · FAIL.** The same-host ETW preflight attributed 71 of 72 synthetic mutation records. The full keys of both harness registry witnesses were unverified. The guard stopped the traced product workload. PERF-02 remains open and PERF-03 production is paused. [Evidence, exact package and owner risk disposition](docs/perf02-integration.md#final-integrated-footprint-result--fail)
 
 ## PERF-03 · Sparse widget storage
+
+**Bounded replay complete · qualification FAIL.** One of six archived-package launches completed, with zero complete pairs. All three reference launches retained hover ink when the ordinary pointer state was required. Two candidate launches failed the original fixture-vault session oracle. The third showed 311 → 312 → 311 for ordinary/hovered/ordinary and a 125.30 ms original copy p95. Attribution remains unresolved. The 13 original retirement flags remain tracked. Stage 2 submission is held. [Evidence, phase timings and resource assessment](docs/perf03-matched-native-replay.md)
 
 **Bounded native measurement replay authorized.** Reuse the two archived shipping executables for one three-pair Windows campaign. Match the pointer, painted hover state, client viewport, DPI, focus and image readiness. Retain the original coordinate equality, source-copy timer and frozen scorer threshold. Supplement timing with a read-only clipboard sequence observer. Review the 13 original retirement triggers at matched checkpoints. Candidate submission remains held until disposition. Preserve the candidate's successful default footprint check and the original failed evidence.
 
@@ -666,3 +668,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-11 | 129 | Recorded the exact sparse-widget candidate and its Linux equivalence, memory and interaction results for the default shipping gates and independent review. |
 | 2026-12-11 | 130 | Held PERF-03 after three frozen native geometry mismatches and two full-source clipboard p95 threshold crossings. Preserved the original scorer, paired shipping results, launch-order crop analysis and outstanding attribution. |
 | 2026-12-11 | 131 | Recorded owner authorization for one diagnostic replay of PERF-03 geometry and clipboard timing and assessment of the existing matched retirement evidence. |
+| 2026-12-11 | 132 | Retained the failed bounded matched-state replay, partial timing evidence and all original resource investigations. PERF-03 stays blocked before Stage 2. |

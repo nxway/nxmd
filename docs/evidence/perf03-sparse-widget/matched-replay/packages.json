@@ -1,0 +1,36 @@
+[
+  {
+    "manifest": {
+      "authenticode": "NotSigned",
+      "commit": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+      "product": "nxmd",
+      "executable_sha256": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+      "version": "0.3.0-alpha",
+      "target": "x86_64-pc-windows-msvc"
+    },
+    "revision": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+    "archive_sha256": "cf8d1ce3a0bd1028daee7c3b0efb42c200c58ef526216c0872abf3fff69de578",
+    "exe_sha256": "af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c",
+    "exe_bytes": 17447424,
+    "archive_bytes": 6946145,
+    "machine": "0x8664",
+    "entries": 18
+  },
+  {
+    "manifest": {
+      "target": "x86_64-pc-windows-msvc",
+      "version": "0.3.0-alpha",
+      "executable_sha256": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+      "authenticode": "NotSigned",
+      "product": "nxmd",
+      "commit": "e9496d56634c681702818fcc77ceb1c610a7a314"
+    },
+    "revision": "e9496d56634c681702818fcc77ceb1c610a7a314",
+    "archive_sha256": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+    "exe_sha256": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+    "exe_bytes": 17439232,
+    "archive_bytes": 6945896,
+    "machine": "0x8664",
+    "entries": 18
+  }
+]

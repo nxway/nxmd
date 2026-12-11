@@ -1,0 +1,100 @@
+{
+  "widget-lane-1-1/widget-decoded/baseline/failed-ordinary.png": {
+    "geometry": [
+      399,
+      272,
+      441,
+      312,
+      299,
+      138,
+      188,
+      213,
+      60
+    ],
+    "crop_sha256": "179d58d04ae31c624a53e63e028874588f68bda2399038a5892e0814c7fb3c47"
+  },
+  "widget-lane-2-1/widget-decoded/baseline/failed-ordinary.png": {
+    "geometry": [
+      399,
+      272,
+      441,
+      312,
+      299,
+      138,
+      188,
+      213,
+      60
+    ],
+    "crop_sha256": "179d58d04ae31c624a53e63e028874588f68bda2399038a5892e0814c7fb3c47"
+  },
+  "widget-lane-3-1/widget-decoded/baseline/failed-ordinary.png": {
+    "geometry": [
+      399,
+      272,
+      441,
+      312,
+      299,
+      138,
+      188,
+      213,
+      60
+    ],
+    "crop_sha256": "179d58d04ae31c624a53e63e028874588f68bda2399038a5892e0814c7fb3c47"
+  },
+  "widget-lane-3-1/widget-decoded/candidate/gesture-fixture.png": {
+    "geometry": [
+      399,
+      272,
+      441,
+      311,
+      299,
+      138,
+      188,
+      213,
+      60
+    ],
+    "crop_sha256": "e27c1b75c7d6dc5c8d87be1af915ddc3bc3a220d63ec2b7b3705899a2587c5ae"
+  },
+  "widget-lane-3-1/widget-decoded/candidate/matched-hovered.png": {
+    "geometry": [
+      399,
+      272,
+      441,
+      312,
+      299,
+      138,
+      188,
+      213,
+      60
+    ],
+    "crop_sha256": "179d58d04ae31c624a53e63e028874588f68bda2399038a5892e0814c7fb3c47"
+  },
+  "widget-lane-3-1/widget-decoded/candidate/matched-ordinary-final.png": {
+    "geometry": [
+      399,
+      272,
+      441,
+      311,
+      299,
+      138,
+      188,
+      213,
+      60
+    ],
+    "crop_sha256": "e27c1b75c7d6dc5c8d87be1af915ddc3bc3a220d63ec2b7b3705899a2587c5ae"
+  },
+  "widget-lane-3-1/widget-decoded/candidate/matched-ordinary.png": {
+    "geometry": [
+      399,
+      272,
+      441,
+      311,
+      299,
+      138,
+      188,
+      213,
+      60
+    ],
+    "crop_sha256": "e27c1b75c7d6dc5c8d87be1af915ddc3bc3a220d63ec2b7b3705899a2587c5ae"
+  }
+}
