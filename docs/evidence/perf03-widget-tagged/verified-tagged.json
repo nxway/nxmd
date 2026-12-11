@@ -1,0 +1,291 @@
+{
+  "run": 48773279265,
+  "source": {
+    "baseline": {
+      "source": {
+        "runner": "20261129.326.1",
+        "validation": "cc3ea6fb44af59bc6db7219c1d28564522ed1f42",
+        "exe": "cc86110c04784a7de057894f465ffafe3c4e12d91f056d2d070fb298e7cd4e89",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "generator": "45E156C07A43141C2A14F29806A17AD934084388F0E03038FF995E1139202058",
+        "observer": "a4ae70e64e192b2a39eb23a4c4251aa82067510c",
+        "attempt": "1",
+        "allocator": "1CFE48227C1998E054A21F7B601046D3513CDA16213D1ADBDA76875E81CB4AD6",
+        "widget_ledger": "4849B0AAA9A973557EA7C8B5D826594EC40CA0F6328D89E73DCC4129DF53B918",
+        "overlay": "facb4ec0471f1555e82cedf87484964d21e91f2769e6c4d51d74aef6df07fa12",
+        "inject": "C55FA199EAC2EF07DABBDC359D3F350DF99AFFFF9747B7ED0B17AACF1E3BE6D4",
+        "rustc": [
+          "rustc 1.100.1 (20ddd0171 2026-11-25)",
+          "binary: rustc",
+          "commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
+          "commit-date: 2026-11-25",
+          "host: x86_64-pc-windows-msvc",
+          "release: 1.100.1",
+          "LLVM version: 23.1.5"
+        ],
+        "run": "48773279265",
+        "driver": "3B349A5E0539C490DC7537833D61D338ED474AB5A90413DE27F401F71DF684F9",
+        "side": "baseline",
+        "machine": "runnervmadfh8",
+        "lock": "CD5BD02BBA01ADCB628DBE04D2AF9DE4E7D20967F1953B5D0C7EC49434CB419D",
+        "source": "aad4cfaa1894ff76eba6467b14f970ea6b651587",
+        "screen": [
+          1024,
+          768
+        ]
+      },
+      "artifact": {
+        "id": 16517717289,
+        "bytes": 83402,
+        "digest": "sha256:fb8ac167d0b6d97ad70da0070699cab8dd2da2c559032a838e7395be307d788b",
+        "url": "https://github.com/nxway/nxmd/actions/runs/48773279265/artifacts/16517717289"
+      },
+      "fixtures": {
+        "plain": {
+          "fixture": {
+            "kib": 4096,
+            "style": "plain",
+            "bytes": 4194304,
+            "lines": 171195,
+            "scalars": 3966048,
+            "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+          },
+          "peak_live_bytes": 131704004,
+          "high_water_MiB": 125.60272598266602,
+          "within_145_MiB": true,
+          "layouts": 9,
+          "nine_dense_capacities": [
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195
+          ],
+          "channel_bytes": [
+            1369560,
+            684780,
+            17804280,
+            4108680,
+            4108680,
+            1369560,
+            8217360,
+            4108680,
+            1369560,
+            5478240
+          ],
+          "row_channel_backing_bytes": 48619380,
+          "widget_directory_bytes": 0,
+          "widget_payload_bytes": 17804280,
+          "widget_pages": 0,
+          "widget_directory_capacity": 0,
+          "widget_slot_bytes": 104,
+          "widget_directory_slot_bytes": 0,
+          "heap_sha256": "c2c0fe025d77437cced3f46bb83bc4e2040fa0b3a7dc98e4d69fea60230f6ffa",
+          "heap_records": 123,
+          "pid": 7856,
+          "start": "2026-12-11T11:34:02.5567504Z"
+        },
+        "formatted": {
+          "fixture": {
+            "kib": 4096,
+            "style": "formatted",
+            "bytes": 4194304,
+            "lines": 171195,
+            "scalars": 3966048,
+            "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+          },
+          "peak_live_bytes": 129970634,
+          "high_water_MiB": 123.94965553283691,
+          "within_145_MiB": true,
+          "layouts": 9,
+          "nine_dense_capacities": [
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195
+          ],
+          "channel_bytes": [
+            1369560,
+            684780,
+            17804280,
+            4108680,
+            4108680,
+            1369560,
+            8217360,
+            4108680,
+            1369560,
+            5478240
+          ],
+          "row_channel_backing_bytes": 48619380,
+          "widget_directory_bytes": 0,
+          "widget_payload_bytes": 17804280,
+          "widget_pages": 0,
+          "widget_directory_capacity": 0,
+          "widget_slot_bytes": 104,
+          "widget_directory_slot_bytes": 0,
+          "heap_sha256": "29d5072f2e0e412cc4dfeaf7003d72f3c609ac90657e9e070e315ef7f1377ef6",
+          "heap_records": 123,
+          "pid": 2400,
+          "start": "2026-12-11T11:34:45.3513625Z"
+        }
+      }
+    },
+    "candidate": {
+      "source": {
+        "generator": "45E156C07A43141C2A14F29806A17AD934084388F0E03038FF995E1139202058",
+        "validation": "cc3ea6fb44af59bc6db7219c1d28564522ed1f42",
+        "side": "candidate",
+        "observer": "a4ae70e64e192b2a39eb23a4c4251aa82067510c",
+        "widget_ledger": "4849B0AAA9A973557EA7C8B5D826594EC40CA0F6328D89E73DCC4129DF53B918",
+        "runner": "20261207.335.1",
+        "machine": "runnervm97w80",
+        "driver": "3B349A5E0539C490DC7537833D61D338ED474AB5A90413DE27F401F71DF684F9",
+        "exe": "c986ff9ef1d6e1a2a5f42acf84413e7f33181463f520f74df3aea116acab8564",
+        "allocator": "1CFE48227C1998E054A21F7B601046D3513CDA16213D1ADBDA76875E81CB4AD6",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "attempt": "1",
+        "rustc": [
+          "rustc 1.100.1 (20ddd0171 2026-11-25)",
+          "binary: rustc",
+          "commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
+          "commit-date: 2026-11-25",
+          "host: x86_64-pc-windows-msvc",
+          "release: 1.100.1",
+          "LLVM version: 23.1.5"
+        ],
+        "source": "e9496d56634c681702818fcc77ceb1c610a7a314",
+        "lock": "CD5BD02BBA01ADCB628DBE04D2AF9DE4E7D20967F1953B5D0C7EC49434CB419D",
+        "screen": [
+          1024,
+          768
+        ],
+        "inject": "C55FA199EAC2EF07DABBDC359D3F350DF99AFFFF9747B7ED0B17AACF1E3BE6D4",
+        "run": "48773279265",
+        "overlay": "54fdef8954d254fa0e988b5c65ff9cc99dfa390fe25f3746f9be13157f702e8f"
+      },
+      "artifact": {
+        "id": 16516519398,
+        "bytes": 83282,
+        "digest": "sha256:aed73257f3f6c168728c2e7384eba61c9ae3204deeb0312b8f540d8ef4931fc0",
+        "url": "https://github.com/nxway/nxmd/actions/runs/48773279265/artifacts/16516519398"
+      },
+      "fixtures": {
+        "plain": {
+          "fixture": {
+            "kib": 4096,
+            "style": "plain",
+            "bytes": 4194304,
+            "lines": 171195,
+            "scalars": 3966048,
+            "sha256": "4f6acdee298e24de088a12646bd976210d9bea637a63bad5f4e758a1604c2cee"
+          },
+          "peak_live_bytes": 113894528,
+          "high_water_MiB": 108.6182861328125,
+          "within_145_MiB": true,
+          "layouts": 10,
+          "nine_dense_capacities": [
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195
+          ],
+          "channel_bytes": [
+            1369560,
+            684780,
+            0,
+            4108680,
+            4108680,
+            1369560,
+            8217360,
+            4108680,
+            1369560,
+            5478240
+          ],
+          "row_channel_backing_bytes": 30815100,
+          "widget_directory_bytes": 0,
+          "widget_payload_bytes": 0,
+          "widget_pages": 0,
+          "widget_directory_capacity": 0,
+          "widget_slot_bytes": 104,
+          "widget_directory_slot_bytes": 8,
+          "heap_sha256": "2cc73a2ae3c0f3cd5ffb01d1f0222fc7da25f166a88f45f050cc1bcaed16e9cf",
+          "heap_records": 124,
+          "pid": 8364,
+          "start": "2026-12-11T11:34:49.1748317Z"
+        },
+        "formatted": {
+          "fixture": {
+            "kib": 4096,
+            "style": "formatted",
+            "bytes": 4194304,
+            "lines": 171195,
+            "scalars": 3966048,
+            "sha256": "2465c3c18783311b3e4ec292bc6727f5dfed08144c9c0b4a2037779e8e83b76e"
+          },
+          "peak_live_bytes": 112166738,
+          "high_water_MiB": 106.97053718566895,
+          "within_145_MiB": true,
+          "layouts": 9,
+          "nine_dense_capacities": [
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195,
+            171195
+          ],
+          "channel_bytes": [
+            1369560,
+            684780,
+            0,
+            4108680,
+            4108680,
+            1369560,
+            8217360,
+            4108680,
+            1369560,
+            5478240
+          ],
+          "row_channel_backing_bytes": 30815100,
+          "widget_directory_bytes": 0,
+          "widget_payload_bytes": 0,
+          "widget_pages": 0,
+          "widget_directory_capacity": 0,
+          "widget_slot_bytes": 104,
+          "widget_directory_slot_bytes": 8,
+          "heap_sha256": "43cfcb14f9a451c6b3b7a0d4da3b6d88274a36a236dd5c29b5be266c707c64fe",
+          "heap_records": 123,
+          "pid": 6836,
+          "start": "2026-12-11T11:34:06.4142866Z"
+        }
+      }
+    }
+  },
+  "pairs": {
+    "plain": {
+      "peak_reduction_MiB": 16.984439849853516,
+      "backing_reduction_MiB": 16.97948455810547
+    },
+    "formatted": {
+      "peak_reduction_MiB": 16.97911834716797,
+      "backing_reduction_MiB": 16.97948455810547
+    }
+  }
+}
