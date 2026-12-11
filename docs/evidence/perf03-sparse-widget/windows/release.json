@@ -1,0 +1,100 @@
+{
+  "release": {
+    "id": 48770982784,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48770982784",
+    "subject": "e9496d56634c681702818fcc77ceb1c610a7a314",
+    "conclusion": "success",
+    "jobs": {
+      "build": "success",
+      "editor-tests": "success",
+      "vault-search-native (250)": "success",
+      "find-native (4096)": "success",
+      "vault-search-native (1000)": "success",
+      "find-native (1024)": "success",
+      "vault-search-native (10000)": "success",
+      "find-native (100)": "success",
+      "find-native (10)": "success",
+      "decoration-controls": "skipped"
+    }
+  },
+  "shipping_package": {
+    "manifest": {
+      "target": "x86_64-pc-windows-msvc",
+      "version": "0.3.0-alpha",
+      "executable_sha256": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+      "authenticode": "NotSigned",
+      "product": "nxmd",
+      "commit": "e9496d56634c681702818fcc77ceb1c610a7a314"
+    },
+    "revision": "e9496d56634c681702818fcc77ceb1c610a7a314",
+    "archive_sha256": "03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+    "exe_sha256": "8e9202fff35e67b674c8678fa548606fe2cef8bbfc7cc2106039b71e55a39bef",
+    "exe_bytes": 17439232,
+    "archive_bytes": 6945896,
+    "machine": "0x8664",
+    "entries": 18
+  },
+  "artifacts": [
+    {
+      "id": 16517262387,
+      "name": "nxmd-windows-x64-v0.3.0-alpha-e9496d56634c681702818fcc77ceb1c610a7a314",
+      "digest": "sha256:03c8f2479b23b048801b5af9c8df7b3b1244757a33839ce14470b33eb65108e7",
+      "size_in_bytes": 6945896
+    },
+    {
+      "id": 16518405287,
+      "name": "nxmd-windows-validation-e9496d56634c681702818fcc77ceb1c610a7a314",
+      "digest": "sha256:66ffd4809cdc8ff8fe08c7c3bda18480abbe1aa4deb3bdaefe3acac23f7bf0cb",
+      "size_in_bytes": 6603747
+    },
+    {
+      "id": 16516449496,
+      "name": "footprint-originals-e9496d56634c681702818fcc77ceb1c610a7a314",
+      "digest": "sha256:1b360fafc569b4f28d523b644878b32952020cce09d949d7c2b9013c055904cf",
+      "size_in_bytes": 13776750
+    },
+    {
+      "id": 16517848693,
+      "name": "windows-dialog-regression-48774932108",
+      "digest": "sha256:edaccad71d93e4128e8d2a38d60408c46fa1d67be37ba37b09235a1676bb741f",
+      "size_in_bytes": 1146380
+    }
+  ],
+  "procmon": {
+    "monitorVersion": "4.13",
+    "sha256": "8E9202FFF35E67B674C8678FA548606FE2CEF8BBFC7CC2106039B71E55A39BEF",
+    "targetPid": 10008,
+    "originalHex": "636F6E74726F6C6C6564",
+    "finalHex": "636F6E74726F6C6C656478"
+  },
+  "qualification": {
+    "pmlCount": 65140,
+    "csvRows": 65140,
+    "targetRows": 22325,
+    "positiveWrites": 10720,
+    "registryWrites": 1,
+    "qualified": true
+  },
+  "footprint": {
+    "boundaries": {
+      "registry handle tag": 3,
+      "unsuccessful": 36,
+      "portable data": 56,
+      "NTFS metadata": 27,
+      "fixture vault": 32,
+      "Windows registry activity": 1
+    },
+    "payload_writes": {
+      "portable data": 21,
+      "NTFS metadata": 27,
+      "fixture vault": 22
+    },
+    "unclassified": []
+  },
+  "ime": "PASS",
+  "standalone_dialogs": {
+    "id": 48774932108,
+    "url": "https://github.com/nxway/nxmd/actions/runs/48774932108",
+    "conclusion": "success"
+  }
+}

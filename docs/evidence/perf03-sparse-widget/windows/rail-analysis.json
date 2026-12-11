@@ -1,0 +1,416 @@
+{
+  "1/baseline": {
+    "gesture-fixture.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          301,
+          337
+        ],
+        [
+          339,
+          375
+        ],
+        [
+          441,
+          442
+        ],
+        [
+          444,
+          449
+        ]
+      ],
+      "table_region_sha": "a82791bfb277e0bda70d73fb7a5b64283aace8a9a03d45711b46e217bc8dc0d6"
+    },
+    "warm-open--1.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open-19.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    }
+  },
+  "1/candidate": {
+    "gesture-fixture.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ],
+        [
+          441,
+          442
+        ],
+        [
+          444,
+          449
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open--1.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open-19.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    }
+  },
+  "2/baseline": {
+    "gesture-fixture.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ],
+        [
+          441,
+          442
+        ],
+        [
+          444,
+          449
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open--1.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open-19.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    }
+  },
+  "2/candidate": {
+    "gesture-fixture.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          301,
+          337
+        ],
+        [
+          339,
+          375
+        ],
+        [
+          441,
+          442
+        ],
+        [
+          444,
+          449
+        ]
+      ],
+      "table_region_sha": "a82791bfb277e0bda70d73fb7a5b64283aace8a9a03d45711b46e217bc8dc0d6"
+    },
+    "warm-open--1.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open-19.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    }
+  },
+  "3/baseline": {
+    "gesture-fixture.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          301,
+          337
+        ],
+        [
+          339,
+          375
+        ],
+        [
+          441,
+          442
+        ],
+        [
+          444,
+          449
+        ]
+      ],
+      "table_region_sha": "a82791bfb277e0bda70d73fb7a5b64283aace8a9a03d45711b46e217bc8dc0d6"
+    },
+    "warm-open--1.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open-19.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    }
+  },
+  "3/candidate": {
+    "gesture-fixture.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ],
+        [
+          441,
+          442
+        ],
+        [
+          444,
+          449
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open--1.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    },
+    "warm-open-19.png": {
+      "origin": [
+        8,
+        31
+      ],
+      "magenta": [
+        307,
+        263,
+        406,
+        302
+      ],
+      "rail_runs": [
+        [
+          300,
+          376
+        ]
+      ],
+      "table_region_sha": "78f9cf31b7a9127300b450f8432b6889b7b4d41d69c6b0ec94d9fc1c52e39961"
+    }
+  }
+}
