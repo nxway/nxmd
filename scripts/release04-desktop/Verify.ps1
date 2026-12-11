@@ -12,8 +12,8 @@ Add-Type -Path "$PSScriptRoot\Live.cs"
 $source='e510d16131981ba1e4b456ddcb6e51dac07cf362'
 $zipHash='221555e9acf7d23bbdc7318b830f6be3653fb891b1197b4fc0c76191bc28d542'
 $exeHash='8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b'
-$toolHash='aa0b10e936feea464348695f8a85a2dcafd2cb3dabd1d47d8a57e7594783b27b'
-$distHash='97330813853e0e514a11ee16a47d4c6fe90148fae834649839afb30487cc8b0b'
+$toolHash='29d4969de9fe274c1b89147612ecf7cf1df5e5ee3cb54daad6641fa9a64ff54f'
+$distHash='f4156a80f127f65d40decdcedc7c50720f7bdbc9f81dce34e3a2f8d9737b561f'
 $run=[guid]::NewGuid().ToString('N')
 $root=(New-Item -ItemType Directory -Path (Join-Path $env:TEMP "nx04-$run")).FullName
 Write-Host "PRIVATE evidence directory: $root"
@@ -25,8 +25,15 @@ function Check-Hash($file,$hash) {
 function Check-Tool {
     Check-Hash $tool $toolHash
     $signature=Get-AuthenticodeSignature -LiteralPath $tool
+    $ver=(Get-Item -LiteralPath $tool).VersionInfo
+    $report.signer=$signature.SignerCertificate.Subject
+    $report.thumbprint=$signature.SignerCertificate.Thumbprint
+    $report.signature=[string]$signature.Status
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(?:^|, )O=Microsoft Corporation(?:,|$)' -or
-        (Get-Item $tool).VersionInfo.FileVersion -ne '4.13') {throw 'Expected signed Microsoft Process Monitor 4.13 x64'}
+        $report.thumbprint -ine 'AB172913A2960A224809EE8A0C371CD47A079B72' -or
+        $ver.ProductName -cne 'Sysinternals Procmon' -or $ver.FileVersion -cne '4.21') {
+        throw 'Expected Microsoft-signed Sysinternals Process Monitor 4.21 x64'
+    }
 }
 function Monitor-Command($arguments,$seconds) {
     Check-Hash $tool $toolHash
@@ -61,6 +68,8 @@ function Witness($role) {
         $p=Start-Process $hostExe -WindowStyle Hidden -ArgumentList "-NoProfile -NonInteractive -File `"$PSScriptRoot\Witness.ps1`" `"$scratch`" `"$reg`"" -PassThru
         $a=Record-Actor $p $role $hostExe
         $a.reg=$reg; $a.files=$files
+        $a.renameFrom=Join-Path $scratch 'portable\data\rename.tmp'
+        $a.renameTo=Join-Path $scratch 'outside\renamed.txt'
         if (!$p.WaitForExit(30000) -or $p.ExitCode -ne 0) {throw "Failed witness $role"}
         $a.exitUtc=$p.ExitTime.ToUniversalTime().ToString('o')
         $markers=@()
@@ -69,8 +78,10 @@ function Witness($role) {
             $markers+="$id\$($names[$i])"
         }
         if ((Get-ItemPropertyValue -Path "HKCU:\$reg" -Name denied) -cne 'qualification') {throw 'Wrong registry witness'}
+        if ((Test-Path -LiteralPath $a.renameFrom) -or [IO.File]::ReadAllText($a.renameTo) -cne 'rename-check') {throw 'Wrong rename witness'}
+        $markers+="$id\outside\renamed.txt"
         $markers+="$id\denied"
-        # This fourth file is created by the controller after the witness process exits.
+        # This final file is created by the controller after the witness process exits.
         $drain="$id\drain.ok"
         [IO.File]::WriteAllText((Join-Path $folder $drain),'end')
         $markers+=$drain
@@ -197,32 +208,20 @@ try {
         $m.target -cne 'x86_64-pc-windows-msvc' -or $m.executable_sha256 -cne $exeHash -or
         (Get-Content (Join-Path $install 'commit.txt') -Raw).Trim() -cne $source) {throw 'Wrong package'}
     $report.stage='observer acquisition'
-    $existingTool=Join-Path $PSScriptRoot 'Procmon64.exe'
-    if (Test-Path -LiteralPath $existingTool) {
-        Check-Hash $existingTool $toolHash
-        $tool=Join-Path $root 'Procmon64.exe'
-        Copy-Item -LiteralPath $existingTool -Destination $tool
-        $report.distribution='Operator-provided pinned x64 binary'
+    $url='https://download.sysinternals.com/files/ProcessMonitor.zip'
+    $dist=Join-Path $PSScriptRoot 'ProcessMonitor.zip'
+    if (Test-Path -LiteralPath $dist) {
+        $report.distribution='Local copy of pinned Microsoft ZIP'
     } else {
-        $dist=Join-Path $PSScriptRoot 'ProcessMonitor.zip'
-        if (!(Test-Path $dist)) {
-            $dist=Join-Path $root 'ProcessMonitor.zip'
-            $url='https://download.sysinternals.com/files/ProcessMonitor.zip'
-            $urls=@($url,"https://web.archive.org/web/20261201050407id_/$url")
-            [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-            foreach ($u in $urls) {
-                try {
-                    Invoke-WebRequest -UseBasicParsing -Uri $u -TimeoutSec 45 -OutFile $dist
-                    Check-Hash $dist $distHash
-                    $report.distribution=$u
-                    break
-                } catch { Write-Warning "Unavailable or mismatched distribution at $u" }
-            }
-        }
-        Check-Hash $dist $distHash
-        Expand-Archive -LiteralPath $dist -DestinationPath (Join-Path $root 'observer')
-        $tool=Join-Path $root 'observer\Procmon64.exe'
+        $dist=Join-Path $root 'ProcessMonitor.zip'
+        $report.distribution=$url
+        [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 90 -OutFile $dist
     }
+    Check-Hash $dist $distHash
+    $report.distributionSha256=$distHash
+    Expand-Archive -LiteralPath $dist -DestinationPath (Join-Path $root 'observer')
+    $tool=Join-Path $root 'observer\Procmon64.exe'
     Check-Tool
     $data=Join-Path $install 'data'
     $vault=(New-Item -ItemType Directory -Path (Join-Path $root 'vault')).FullName

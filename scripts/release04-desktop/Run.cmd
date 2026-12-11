@@ -9,5 +9,6 @@ if errorlevel 2 exit /b 1
 if not errorlevel 1 exit /b 1
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -STA -File "%~dp0Verify.ps1" -DisposableDesktop -AcceptProcmonEula
 set "code=%errorlevel%"
+echo Verification exit code %code%
 pause
 exit /b %code%

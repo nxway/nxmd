@@ -18,23 +18,25 @@ Before you start
   driver and kernel traces observe the WHOLE guest. The full evidence can
   include command lines, paths, usernames, environment variables and registry
   data. Never upload the raw directory publicly. Use a short local folder.
-* Check the outer kit SHA-256 against the handoff. Inspect the scripts and
-  extract the kit completely. Keep the inner release ZIP intact. Use a
-  guest where the local policy permits reviewed scripts. If downloaded
-  files are marked from the Internet, follow local security policy.
+* Verify the outer kit SHA-256 from the handoff with PowerShell
+  Get-FileHash .\nxmd-v0.4.0-alpha-desktop-footprint-kit-4.21.zip
+  Review the scripts. Use a VM where reviewed local scripts are permitted.
+  Follow local policy for Internet-marked files. Extract the entire outer
+  archive to a short new local folder such as C:\nx04. Keep the inner ZIP
+  intact. Do not copy a personal profile or vault into this folder.
 * Read https://learn.microsoft.com/sysinternals/license-terms first.
-  Microsoft Process Monitor is not redistributed. The script can fetch
-  the Microsoft distribution and, if its hash differs, the pinned archived
-  copy. Internet access or a locally supplied tool is required. Prefer
-  placing a trusted signed Procmon64.exe 4.13 or original ProcessMonitor.zip
-  next to Run.cmd before starting. The current Microsoft ZIP may be newer.
-  The archive mirror may be unavailable. A failed hash, version or Microsoft
-  signature stops before nxmd runs. No silent fallback to another version.
+  The kit downloads https://download.sysinternals.com/files/ProcessMonitor.zip
+  from Microsoft. To pre-stage it, place the same unchanged Microsoft ZIP
+  beside Run.cmd. No third-party archive or separate EXE is needed.
+  Microsoft software is not redistributed. The kit verifies the distribution
+  hash before extraction, then the x64 tool hash, version, product name and
+  valid Microsoft certificate. If the official download changes or trust
+  cannot be verified, stop and keep the error. Never adjust the pins.
 
 Run
 ---
-1. In the clean VM, open an elevated command prompt in the extracted kit.
-   Run Run.cmd and confirm only if you accept the Sysinternals license.
+1. Right-click Run.cmd and select Run as administrator. Confirm Y only
+   in this disposable environment and if you accept the Microsoft license.
    The probe creates two temporary HKCU registry witness keys during the
    workload and one during qualification. It removes its own keys.
    Procmon may record EULA acceptance and load its signed driver in the VM.
@@ -55,12 +57,22 @@ What the script does
 First, qualify a separate capture with an identified writer and check its
 export before launching nxmd. Then start ONE uninterrupted Procmon recording
 and a supplemental file/registry ETW trace. A fresh writer flushes known
-portable, vault and outside file payloads plus an HKCU value. Verify exact
+portable, vault and outside file payloads, a cross-directory rename and
+an HKCU value. Verify exact
 readback, writer exit and marker progress in the backing PML. Launch the
 hash-verified executable with an isolated profile from an unrelated working
 directory, wait for focus and send Ctrl+End and x. Require "controlledx"
 within 12 seconds and again after clean exit. Repeat the witnesses with
 new identifiers after nxmd exits, before stopping either recorder.
+
+The current download passed static Windows Authenticode verification.
+signature.json is that receipt. The 4.21 capture path still needs real
+desktop qualification. Before nxmd starts, the independent writer capture
+must pass all witness checks and the observed PML v9 x64 index checks
+(including event count, valid nonoverlapping offsets and file extent).
+The matching UTF-8 CSV must contain the seven default English columns in
+order and a complete quoted record for every indexed event. Unsupported
+formats stop the run. The same checks apply to the workload.
 
 The live marker scan only checks progress. It does not award a pass. The
 final analyzer reads the full unfiltered CSV, reconciles the PML count,
@@ -90,9 +102,10 @@ Release ZIP SHA-256
 221555e9acf7d23bbdc7318b830f6be3653fb891b1197b4fc0c76191bc28d542
 nxmd.exe SHA-256
 8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b
-Microsoft ProcessMonitor.zip 4.13 SHA-256
-97330813853e0e514a11ee16a47d4c6fe90148fae834649839afb30487cc8b0b
-Microsoft Procmon64.exe 4.13 SHA-256
-aa0b10e936feea464348695f8a85a2dcafd2cb3dabd1d47d8a57e7594783b27b
-Original manifest: microsoft/winget-pkgs db7c2dc14af5d66b5a74a6ffdef1cb99fd2db072
+Microsoft ProcessMonitor.zip 4.21 SHA-256
+f4156a80f127f65d40decdcedc7c50720f7bdbc9f81dce34e3a2f8d9737b561f
+Microsoft Procmon64.exe 4.21 SHA-256
+29d4969de9fe274c1b89147612ecf7cf1df5e5ee3cb54daad6641fa9a64ff54f
+Microsoft code signing certificate thumbprint
+AB172913A2960A224809EE8A0C371CD47A079B72
 Policy reference: nxway/nxmd scripts/footprint at the above source.

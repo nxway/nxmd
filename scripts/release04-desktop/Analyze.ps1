@@ -14,20 +14,15 @@ function Test-Boundary($op, [string]$path, [string]$detail, [string]$data, [stri
 }
 
 function Measure-Trace($folder,$spec) {
-    $stream=[IO.File]::OpenRead((Join-Path $folder 'fixture.pml'))
-    try {
-        $reader=[IO.BinaryReader]::new($stream)
-        if ([Text.Encoding]::ASCII.GetString($reader.ReadBytes(4)) -cne 'PML_') {throw 'Bad PML header'}
-        $stream.Position=0x234
-        $total=$reader.ReadUInt32()
-    } finally { $stream.Dispose() }
-    $counts=[ordered]@{pml=$total;csv=0;productRows=0;dataWrites=0;vaultWrites=0;unclassified=0;boundaries=@{};witnesses=@{}}
+    $total=[Live]::EventCount((Join-Path $folder 'fixture.pml'))
+    [Live]::CheckCsv((Join-Path $folder 'fixture.csv'),$total)
+    $counts=[ordered]@{format='PML v9 x64 / UTF-8 CSV';pml=$total;csv=0;productRows=0;dataWrites=0;vaultWrites=0;unclassified=0;boundaries=@{};witnesses=@{}}
     $actors=@{}
     foreach ($a in $spec.actors) {
         $key=[string]$a.id
         if ($actors.ContainsKey($key)) {throw 'PID reuse in capture'}
         $actors[$key]=$a
-        $counts.witnesses[$a.role]=@{start=0;exit=0;files=@(0,0,0);registry=0}
+        $counts.witnesses[$a.role]=@{start=0;exit=0;files=@(0,0,0);registry=0;rename=0}
     }
     $issues=New-Object 'System.Collections.Generic.List[string]'
     $out=New-Object 'System.Collections.Generic.List[object]'
@@ -35,6 +30,7 @@ function Measure-Trace($folder,$spec) {
     Import-Csv -Encoding UTF8 -LiteralPath (Join-Path $folder 'fixture.csv') | ForEach-Object {
         $counts.csv++
         $row=$_
+        if ($row.PID -notmatch '^\d+$' -or !$row.Operation) {throw 'Invalid exported identity or operation'}
         $actor=$actors[[string]$row.PID]
         if ($row.Operation -match 'Events? (Lost|Dropped)|^(Dropped|Lost) Events?') {throw 'Capture reports event loss'}
         if ($null -ne $actor) {
@@ -57,6 +53,8 @@ function Measure-Trace($folder,$spec) {
                             if ($path -ieq $actor.files[$k]) { $r.files[$k]++ }
                         }
                     }
+                    if ($op -match '^SetRename' -and $path -ieq $actor.renameFrom -and
+                        $detail -match 'FileName: (.+)$' -and $Matches[1] -ieq $actor.renameTo) { $r.rename++ }
                     if ($op -eq 'RegSetValue' -and $path -ieq ('HKCU\'+$actor.reg+'\denied')) { $r.registry++ }
                 }
             } else {
@@ -94,7 +92,7 @@ function Measure-Trace($folder,$spec) {
         if ($r.start -le $last -or $r.exit -le $r.start) { $issues.Add("Missing or unordered process bounds for $($a.role)") }
         $last=$r.exit
         if ($a.role -ne 'product') {
-            if ($r.files -contains 0 -or !$r.registry) { $issues.Add("Incomplete file or registry witness for $($a.role)") }
+            if ($r.files -contains 0 -or !$r.registry -or !$r.rename) { $issues.Add("Incomplete file, rename or registry witness for $($a.role)") }
         } elseif (!$counts.dataWrites -or !$counts.vaultWrites -or $counts.unclassified) {
             $issues.Add('Missing positive payload or unattributed mutation')
         }

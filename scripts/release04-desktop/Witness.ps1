@@ -11,3 +11,8 @@ foreach ($name in 'portable\data\allowed.txt','vault\Note.md','outside\denied.tx
 }
 $key=[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($Reg)
 try { $key.SetValue('denied','qualification'); $key.Flush() } finally { $key.Dispose() }
+
+# Distinct source and destination trees exercise the CSV detail parser.
+$from=Join-Path $Root 'portable\data\rename.tmp'
+[IO.File]::WriteAllText($from,'rename-check')
+[IO.File]::Move($from,(Join-Path $Root 'outside\renamed.txt'))
