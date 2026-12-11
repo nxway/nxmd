@@ -24,7 +24,7 @@ Copy-Item THIRD_PARTY.md artifacts/THIRD_PARTY.md
 Copy-Item docs/windows-release.md artifacts/README-WINDOWS.md
 Copy-Item docs/portable.md artifacts/PORTABLE.md
 Copy-Item licenses/embedded-notices.txt artifacts/EMBEDDED-NOTICES.txt
-Copy-Item docs/foundation-alpha.md artifacts/RELEASE-NOTES.md
+Copy-Item docs/search-navigation-alpha.md artifacts/RELEASE-NOTES.md
 python scripts/windows-notices.py artifacts
 if ($LASTEXITCODE -ne 0) { throw 'Windows dependency notices could not be collected' }
 

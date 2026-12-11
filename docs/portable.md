@@ -16,6 +16,8 @@ One editor or migration owns an installation at a time. The OS releases its file
 
 ## Upgrading a portable installation
 
+For v0.3.0-alpha → v0.4.0-alpha, use the portable copy procedure below. The legacy migration command is only for versions that used the Windows profile. Navigation history is session-only. If nxmd reports a session write error, recheck the vault and tabs on restart because the last successful session may be older.
+
 Close nxmd and back up the entire installation, including pending recovery records in `data`. Back up your vault separately. Extract the new ZIP into a **new writable folder**. Before launching it, copy the old portable `data` directory into that folder. Keep the old extraction intact for rollback. Launch the new executable, verify the expected vault, tabs and recent history, and review pending drafts with Ctrl+Shift+R. Use one installation at a time with the same vault. A rollback to a backup restores that session snapshot. Preserve newer drafts and note edits before rolling back.
 
 ## Importing an existing Windows profile

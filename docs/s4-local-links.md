@@ -6,7 +6,7 @@ Ctrl+click a link, or put the caret inside its source and press Ctrl+Enter. A pl
 - A bare wiki name matches an exact filename across the current catalog and open notes. An incomplete catalog, duplicate matching paths, or a missing note produces a status message. Specify a path for duplicate names. Other explicit filenames follow the filesystem’s casing rules. A missing extension means `.md`. Only Markdown notes are supported.
 - Literal spaces and Unicode are supported. Percent escapes decode as UTF-8 once. Split the raw target at the first literal hash before decoding. Use `%23` in a filename and `%25` for a literal percent. Heading anchors use trimmed, case-insensitive ATX heading source text and spaces, without slug generation. The first matching heading wins. Triple-backtick fenced lines are skipped.
 - An anchor is resolved before tab activation. Open notes supply their committed source, including unsaved edits. A closed target supplies a contained file snapshot. Stage 3 validates the source identity and byte offset, places the caret and handles reveal after compatible layout. A missing heading leaves the current selection and document intact.
-- Resolution runs on the explicit gesture. Filesystem latency can delay a cold open. There is no link worker, retained result set or navigation history.
+- Resolution runs on the explicit gesture. Filesystem latency can delay a cold open. There is no link worker or retained result set. Successful visits use the shared Back/Forward history introduced in S4.5.
 
 ## Candidate verification
 

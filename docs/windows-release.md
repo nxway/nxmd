@@ -1,8 +1,10 @@
 # Windows release validation
 
-Download the `nxmd-windows-x64-v0.3.0-alpha-<commit>` artifact from a completed **Windows release** GitHub Actions run, extract the ZIP, and run `nxmd.exe`. Use a copy of your vault for initial testing. This unsigned pre-release application may trigger a Windows SmartScreen reputation warning. Check the trusted download source and compare the published archive hash and executable hash before deciding whether to run it. Follow local security policy.
+Download the `nxmd-windows-x64-v0.4.0-alpha-<commit>` artifact from a completed **Windows release** GitHub Actions run, extract the ZIP, and run `nxmd.exe`. Use a copy of your vault for initial testing. This unsigned pre-release application may trigger a Windows SmartScreen reputation warning. Check the trusted download source and compare the published archive hash and executable hash before deciding whether to run it. Follow local security policy.
 
 The artifact is uploaded after tests, release compilation and dependency inspection, before the GUI smoke test. Check the smoke-test step and the separate `nxmd-windows-validation-<commit>` artifact before treating the run as validated. A downloadable executable does not imply the entire workflow passed.
+
+For the public prerelease, use the [Windows x64 ZIP and SHA256SUMS.txt](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha). Compare both the archive and extracted nxmd.exe with the published hashes. Check package.json for the version, source commit, architecture and executable hash. Preserve the original Actions archive byte for byte when publishing. The default portable footprint check and separate dialog run must pass for that exact executable. No previous footprint exception applies.
 
 ## Runtime requirements
 

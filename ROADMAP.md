@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-11 · Revision 133
+Updated: 2026-12-11 · Revision 134
 
 **Your notes. Your files. Your machine.**
 
@@ -9,6 +9,8 @@ Updated: 2026-12-11 · Revision 133
 Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a source-preserving Live Preview workflow. Windows 10/11 x64 is the primary target. No Electron, embedded browser UI, mandatory account, cloud service or background service. Prefer reliable core workflows over feature breadth. Preserve ordinary Markdown files and user ownership of data. Adopt portable-by-design distribution with no application-owned writes to system profile directories or registry in normal use (OS-managed traces are outside this guarantee).
 
 ## Current checkpoint
+
+**v0.4.0-alpha · Release preparation authorized.** From accepted main `8d2c176cdfd0835c8361f6fad31bf1759844c664`, prepare [Search, Navigation & Performance Update](docs/search-navigation-alpha.md) on `release/v0.4.0-alpha`. Include Foundation, S4.1–S4.5 and PERF-01/02 only. Require locked suites, Windows release with default footprint, standalone native dialogs on the exact artifact and focused memory checks before integration and publication. Physical owner testing is deferred. The PERF-02 footprint exception cannot transfer.
 
 **Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. S5 remains planned. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
 
@@ -675,3 +677,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-11 | 131 | Recorded owner authorization for one diagnostic replay of PERF-03 geometry and clipboard timing and assessment of the existing matched retirement evidence. |
 | 2026-12-11 | 132 | Retained the failed bounded matched-state replay, partial timing evidence and all original resource investigations. PERF-03 stays blocked before Stage 2. |
 | 2026-12-11 | 133 | Owner deferred PERF-03 before independent acceptance and suspended performance production work. Preserved revisions 128–132 from the evidence branch and documented the reactivation gates. |
+| 2026-12-11 | 134 | Owner authorized preparation, gated integration and publication of v0.4.0-alpha. PERF-03 remains deferred, performance production suspended and S5 planned. |

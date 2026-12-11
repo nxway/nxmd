@@ -4,19 +4,20 @@ Native Rust Markdown editor using GPUI and zorite-editor. Local Markdown files a
 
 See the [project roadmap](ROADMAP.md) for the active milestone, acceptance gates and backlog.
 
-## v0.3.0-alpha portable prerelease
+## v0.4.0-alpha portable prerelease
 
-[Download for Windows x64](https://github.com/nxway/nxmd/releases/download/v0.3.0-alpha/nxmd-v0.3.0-alpha-windows-x64.zip) · [Release notes and checksums](https://github.com/nxway/nxmd/releases/tag/v0.3.0-alpha)
+[Download for Windows x64](https://github.com/nxway/nxmd/releases/download/v0.4.0-alpha/nxmd-v0.4.0-alpha-windows-x64.zip) · [Release notes and checksums](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha)
 
-Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. Press Ctrl+O to choose a local vault. Keep the executable and its adjacent `data` directory together. The unsigned alpha targets Windows 10/11 x64 desktops. The automated Windows environment is Server 2025 x64. See the runtime guide for the Microsoft VC++ x64 runtime requirement and the manual checklist for desktop acceptance. [Release notes and desktop checklist](docs/foundation-alpha.md) · [Runtime and verification](docs/windows-release.md) · [Upgrading an existing installation](docs/portable.md)
+Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. Press Ctrl+O to choose a local vault. Keep the executable and its adjacent `data` directory together. The unsigned alpha targets Windows 10/11 x64 desktops. The automated Windows environment is Server 2025 x64. See the runtime guide for the Microsoft VC++ x64 runtime requirement and verify the SHA-256 checksums before running. [What’s new and known limitations](docs/search-navigation-alpha.md) · [Runtime and verification](docs/windows-release.md) · [Upgrading an existing installation](docs/portable.md)
 
 | Shortcut | Action |
 |---|---|
 | Ctrl+O / Ctrl+N | Open a vault / create a note |
-| Ctrl+Shift+F | Search Markdown contents in the active vault. Use the arrow keys and Enter to open a result. (S4.3 test build) |
-| Ctrl+F | Find in the active Markdown note. Enter advances, Shift+Enter goes back, and Escape closes Find. (S4.2 test build) |
-| Ctrl+Alt+Left / Ctrl+Alt+Right | Back / Forward through document locations (S4.5 test build) |
-| Ctrl+P | Quick Open a note or image by name or relative path (S4.1 test build) |
+| Ctrl+Shift+F | Search Markdown contents in the active vault. Use the arrow keys and Enter to open a result. |
+| Ctrl+F | Find in the active Markdown note. Enter advances, Shift+Enter goes back, and Escape closes Find. |
+| Ctrl+Alt+Left / Ctrl+Alt+Right | Back / Forward through document locations |
+| Ctrl+P | Quick Open a note or image by name or relative path |
+| Ctrl+click / Ctrl+Enter | Follow a local Markdown link or wikilink under the pointer / caret |
 | Ctrl+S / Ctrl+W | Save / close the active tab |
 | Ctrl+Shift+R / F5 | Review recovery drafts / refresh the explorer |
 | Ctrl+Shift+L | Show or hide the sidebar |
@@ -24,6 +25,8 @@ Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. 
 | Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y | Undo / redo |
 | Ctrl+B / Ctrl+I / Ctrl+E | Bold / italic / inline code |
 | Ctrl+Home / Ctrl+End | Move to the start / end of the document. Add Shift to select. |
+
+Vault Search keeps focus in the query when you open a result. Click the note to edit it. Search runs locally without a persistent index. [Search limits](docs/s4-vault-search.md) · [Large-note memory measurements](docs/performance-program-report.md)
 
 ## Windows build
 
@@ -55,9 +58,9 @@ See [image behavior, safety limits and validation](docs/images.md) for Obsidian 
 
 ## Still incomplete
 
-Broader IME, clipboard and physical-display coverage; folder rename/move/delete controls; tab reordering; recent-vault picker; settings UI and configurable attachments location; follow-link actions; virtualized large-document rendering. Image paste inserts at the caret rather than replacing a selection. Basic external-file-drop semantics need native OS testing.
+Broader IME, clipboard and physical-display coverage; folder rename/move/delete controls; tab reordering; recent-vault picker; settings UI and configurable attachments location; virtualized large-document rendering. Image paste inserts at the caret rather than replacing a selection. Basic external-file-drop semantics need native OS testing.
 
-Foundation engineering is accepted. The runtime audit received a **CONDITIONAL PASS** for the measured package and workloads. Owner desktop acceptance and a separate publication decision remain release gates. See [foundation and safety decisions](docs/architecture.md). The Windows workflow records comparable process measurements; methodology and limitations are in the validation record.
+Foundation engineering is accepted. The runtime audit received a **CONDITIONAL PASS** for the measured package and workloads. Physical testing of this update is deferred. See [foundation and safety decisions](docs/architecture.md). The Windows workflow records comparable process measurements; methodology and limitations are in the validation record.
 
 ## Tests
 
@@ -70,4 +73,4 @@ Core tests exercise byte preservation, external-conflict refusal, containment, c
 
 See [measured validation and remaining Windows acceptance](docs/validation.md).
 
-On the development branch, Ctrl+click a local Markdown link or wikilink, or press Ctrl+Enter with the caret inside it. [Local link rules](docs/s4-local-links.md)
+[Local link rules](docs/s4-local-links.md) · [Previous Foundation notes](docs/foundation-alpha.md)
