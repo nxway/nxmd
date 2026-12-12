@@ -1,4 +1,4 @@
-name: NXMD Find matched resource checkpoints
+name: NXMD native status alignment
 on:
   push:
     branches: [validation/s51-visual-review]
@@ -8,28 +8,28 @@ permissions:
 jobs:
   interactions:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 48975130951
-          name: nxmd-windows-x64-v0.4.0-alpha-5dce760495017de477fb6b706c4f3bd9bba16e7c
+          run-id: 48978107862
+          name: nxmd-windows-x64-v0.4.0-alpha-ae299bd990024b4ffa6042f4c51b15860c44093a
           path: candidate
       - id: identity
         name: Require exact candidate
         shell: pwsh
         run: |
           $meta=Get-Content candidate/package.json -Raw|ConvertFrom-Json
-          if ($meta.commit -cne '5dce760495017de477fb6b706c4f3bd9bba16e7c' -or $meta.executable_sha256 -ne '7717bd96bb2c6a8abbf42942a58601dbb82a91723327e286d1ae617b910c64d6' -or $meta.executable_sha256 -ne (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Wrong RC'}
-          New-Item -ItemType Directory -Force smoke-results | Out-Null
-          Copy-Item candidate/package.json smoke-results/package.json
-      - name: Twelve original and 24 further matched cycles with closed and idle checkpoints
-        run: ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -FindKiB 10 -ResultDirectory smoke-results/find10
+          if ($meta.commit -cne 'ae299bd990024b4ffa6042f4c51b15860c44093a' -or $meta.executable_sha256 -ne '96d1a72d0ef3b837ba1e1ca49178a93750edefd96c66061da2e72d3fe97360af' -or $meta.executable_sha256 -ne (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Wrong RC'}
+          New-Item -ItemType Directory -Force snapshots | Out-Null
+          Copy-Item candidate/package.json snapshots/package.json
+      - name: Capture the saved, image and no-tab status in every palette
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/s51-visual-review.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: s51-handle-control-${{ github.run_id }}
-          path: smoke-results/
+          name: s51-native-status-${{ github.run_id }}
+          path: snapshots/
           if-no-files-found: error

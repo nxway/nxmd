@@ -89,7 +89,7 @@ function Shot($label,$archive,[switch]$Welcome) {
     ) -join "`r`n"
     [IO.File]::WriteAllText($note,$text)
     $before=(Get-FileHash $note).Hash
-    @{vault=$vault;tabs=@('Ridge survey.md','Weather.md');active=0;recent=@()}|ConvertTo-Json|Set-Content "$config/session.json" -Encoding utf8NoBOM
+    @{vault=$vault;tabs=@('Ridge survey.md','Trails/ridge.png');active=0;recent=@()}|ConvertTo-Json|Set-Content "$config/session.json" -Encoding utf8NoBOM
   }
   $params=@{FilePath=$exe;WorkingDirectory=$scratch;PassThru=$true}
   if ($label -in 'bright','dark') {$params.ArgumentList="--theme=$label"}
@@ -109,27 +109,11 @@ function Shot($label,$archive,[switch]$Welcome) {
     if ($Welcome) {Frame 'start';return}
     Keys '^{HOME}'
     Keys '{DOWN}{DOWN}'
-    Frame 'note'
-    Keys '{UP}{HOME}+{END}'
-    Frame 'selection'
-    Keys '^f'
-    Keys 'route'
-    Frame 'find'
-    Keys '{ESC}'
-    Keys '^{HOME}'
-    Keys '{DOWN}{DOWN}'
-    Keys '^p'
-    Keys 'e'
-    Frame 'quick'
-    Keys '{ESC}'
-    [void][WV]::MoveWindow($hwnd,3,3,700,$height,$true)
-    Frame 'narrow'
-    [void][WV]::MoveWindow($hwnd,3,3,$width,$height,$true)
-    Start-Sleep -Milliseconds 420
-    for ($i=0;$i -lt 10;$i++) { Keys '^f';Keys '{ESC}' }
-    Frame 'ten-dismissals'
-    Start-Sleep -Seconds 5
-    Frame 'idle'
+    Frame 'saved'
+    Keys '^w'
+    Frame 'image'
+    Keys '^w'
+    Frame 'no-tabs'
     if ((Get-FileHash $note).Hash -ne $before) {throw 'Markdown changed'}
     if ($archive -eq 'candidate' -and ([WV]::GetIcon($hwnd,-14) -eq [IntPtr]::Zero -or $proc.MainWindowTitle -cne 'NXMD')) {throw 'Icon or title missing'}
   } finally {
@@ -138,16 +122,14 @@ function Shot($label,$archive,[switch]$Welcome) {
       $session=Get-Content "$config/session.json" -Raw|ConvertFrom-Json
       $after=(Get-FileHash $note).Hash
       @{name=$label;before=$before;after=$after;tabs=$session.tabs;active=$session.active}|ConvertTo-Json|Set-Content "$out/$label.json"
-      if ($session.tabs[$session.active] -cne 'Ridge survey.md' -or $after -ne $before) {throw 'Final source or session mismatch'}
+      if ($session.tabs.Count -ne 0 -or $after -ne $before) {throw 'Final source or session mismatch'}
     }
   }
 }
 $failures=@()
-foreach ($theme in 'graphite','previous','dark','bright','welcome') {
+foreach ($theme in 'graphite','dark','bright') {
   try {
-    if ($theme -eq 'previous') { Shot $theme 'baseline' }
-    elseif ($theme -eq 'welcome') { Shot $theme 'candidate' -Welcome }
-    else { Shot $theme 'candidate' }
+    Shot $theme 'candidate'
   } catch {
     $failures+="$theme $($_.Exception.Message) $($_.ScriptStackTrace)"
     Write-Warning $failures[-1]
