@@ -1,6 +1,6 @@
-# nxmd — Product & Engineering Roadmap
+# NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 139
+Updated: 2026-12-12 · Revision 140
 
 **Your notes. Your files. Your machine.**
 
@@ -9,6 +9,8 @@ Updated: 2026-12-12 · Revision 139
 Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a source-preserving Live Preview workflow. Windows 10/11 x64 is the primary target. No Electron, embedded browser UI, mandatory account, cloud service or background service. Prefer reliable core workflows over feature breadth. Preserve ordinary Markdown files and user ownership of data. Adopt portable-by-design distribution with no application-owned writes to system profile directories or registry in normal use (OS-managed traces are outside this guarantee).
 
 ## Current checkpoint
+
+**S5.1 · Visual Foundation & Branding · ACTIVE.** Owner authorized Sprint 5 planning and this implementation slice only on `feature/s5-visual-foundation` from published main `14e72dc075407198ae045e0679c7051802dce897`. The two-stage acceptance policy applies. See the [S5 plan](#s5--settings--customization).
 
 **[v0.4.0-alpha · Published Windows x64 prerelease](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha).** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** [Release notes](docs/search-navigation-alpha.md) · [Validation record](docs/release04-validation.md). Physical testing remains deferred.
 
@@ -131,7 +133,7 @@ PERF-05 lossless Undo, PERF-04 cold layout and large-EOF reveal, and PERF-06B st
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
 | S4 | Sprint 4 — Search & Navigation | DONE · S4.1–S4.5 integrated and validated | F5 |
-| S5 | Sprint 5 — Settings & Customization | PLANNED | S4 |
+| S5 | Sprint 5 — Settings & Customization | ACTIVE · S5.1 only | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
 Only one active implementation milestone by default. Later milestones describe intent, not authorization to begin. No calendar commitments until the work is scoped. A merge or release always needs explicit owner authorization. An urgent confirmed blocker can interrupt this order under the change-control rules below.
@@ -492,17 +494,27 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 ### S5 — Settings & Customization
 
-Plan schema and defaults for portable settings; editor typography, spacing, theme colors, attachment location, and other actually needed controls. Default dark, minimal interface; preserve layout invalidation and source bytes. Include validation for malformed configs and settings changes. Avoid feature/plugin sprawl. Final sub-scope to be approved after S4.
+#### S5.1 — Visual Foundation & Branding · ACTIVE
+
+- The official product name is **NXMD** on current product surfaces, display metadata, future release titles, About and settings. Preserve technical identifiers, compatibility, storage paths, URLs and historical records. Slogan **Your notes. Your files. Your machine.**
+- Use only approved red C1.1 (right-hand fractured NX monogram), preserving proportions and negative space across themes. Prefer the original vector. Identify any faithful trace and supply comparisons. Verify application, window and executable icons at 16, 24, 32, 48, 64 and 256 px.
+- Native GPUI with a precise industrial visual language. Rectangular controls, thin separators, compact spacing, monochrome line icons and restrained states. Preserve existing workspace responsibilities. No web runtime, decorative effects or interaction redesign.
+- Central typed color tokens cover the full shell, editor and interactions. Exactly three built-ins. Graphite is the production default (canvas #171717, Explorer #111111, raised #222222, edge #343434, ink #DEDEDE, identity red #C02F36). Dark and Bright are neutral alternatives. Document the palettes, platform and brand exceptions, and geometry versus paint invalidation.
+- Preserve Live Preview, source, selection, Undo, IME, navigation, storage, recovery, geometry and accepted performance work. Stage 1 requires design documentation, native Windows before/after screenshots, package provenance, locked suites, default footprint, exact-package dialogs and proportionate regressions. The v0.4.0-alpha exception cannot transfer. A separate reviewer performs Stage 2 engineering and native acceptance. Only that stage may integrate after independent PASS and owner visual approval, with successful post-integration validation required. No release authorization.
+
+#### S5.2 — Settings and Custom · PLANNED
+
+Reserve Custom for full color customization. Settings UI, portable settings schema and defaults, persisted theme selection and custom editing require separate authorization. Future planning includes editor typography, spacing, attachment location, malformed configuration handling and settings changes without losing state.
 
 #### Persistent Workspace State & Session Restoration — PLANNED
 
 Restore the workspace as closely as possible to its state before application shutdown. Preserve existing last-vault, recent-vault, open-tab order, active-tab and sidebar restoration. Extend portable session persistence to remember expanded/collapsed Explorer folders independently for each vault, including across vault switches and application restarts. Plan restoration of window size, position and maximized state, and per-document scroll and caret positions subject to valid source identity and geometry.
 
-Keep persistence local and executable-relative, maintain backward compatibility with existing session files, and handle missing, moved or deleted paths and changed monitor configurations safely. Coordinate with the open B08 session-publication reliability follow-up. Restoration must preserve note bytes, recovery and Undo contracts, avoid unnecessary recovery drafts, and avoid material startup overhead. Validate clean restart, per-vault state isolation, stale paths and old session files. This is a planning-only owner addition; implementation scope and acceptance require separate S5 authorization. The performance program pause does not authorize S5.
+Keep persistence local and executable-relative, maintain backward compatibility with existing session files, and handle missing, moved or deleted paths and changed monitor configurations safely. Coordinate with the open B08 session-publication reliability follow-up. Restoration must preserve note bytes, recovery and Undo contracts, avoid unnecessary recovery drafts, and avoid material startup overhead. Validate clean restart, per-vault state isolation, stale paths and old session files. This is a planning-only owner addition; implementation scope and acceptance require separate S5 authorization. S5.1 does not authorize persistence work.
 
 ### S6 — UX & Visual Polish
 
-Refine typography, spacing, file tree, tabs, table affordances, icons and branding (nxmd). Review keyboard workflows, accessibility and existing manual feedback. Keep native responsiveness and avoid unnecessary decoration. Scope/next release version to be agreed after S5; do not treat these as already approved features.
+Refine typography, spacing, file tree, tabs, table affordances, icons and branding (NXMD). Review keyboard workflows, accessibility and existing manual feedback. Keep native responsiveness and avoid unnecessary decoration. Scope/next release version to be agreed after S5; do not treat these as already approved features.
 
 ## Backlog and change control
 
@@ -705,3 +717,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-11 | 137 | Completed formatted memory scoring with one authorized pair. Recorded the official 4.21 desktop route and preserved the footprint hold. |
 | 2026-12-12 | 138 | Owner accepted the exact archived executable with portable footprint UNVERIFIED and authorized integration and prerelease publication. Default future gates remain intact. |
 | 2026-12-12 | 139 | Published the annotated v0.4.0-alpha prerelease and verified public downloads against the accepted archive. Retained the executable-specific conditional disposition. |
+| 2026-12-12 | 140 | Owner authorized S5 planning and S5.1 only. Recorded NXMD, C1.1, the three palettes, design direction and visual approval gate before implementation. |
