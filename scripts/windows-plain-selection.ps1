@@ -54,6 +54,10 @@ public static class PlainSelection {
 [void][NativeSmoke]::SetForegroundWindow($mainWindow)
 Wait-SmokeForeground $mainWindow
 [void][PlainSelection]::MoveWindow($mainWindow,0,0,850,650,$true)
+# Start outside the editor so the six-dot row grip cannot join the text ink.
+$park=[NativeSmoke]::ScreenPoint($mainWindow,20,20)
+$parked=[Drawing.Point]::new($park[0],$park[1])
+[System.Windows.Forms.Cursor]::Position=$parked
 Start-Sleep -Milliseconds 400
 $origin=[NativeSmoke]::ScreenPoint($mainWindow,0,0)
 $dpi=[PlainSelection]::GetDpiForWindow($mainWindow)
@@ -73,8 +77,38 @@ if ($TypedBreak) {
     $text=Read-SmokeSnapshot $note
     $before=(Get-FileHash $note).Hash
 }
+# Prove the hover transition on the actual first row. Keep the full scan
+# rectangle and original ink threshold, including all gutter pixels.
+$frame=Capture-Images "$SelectionEnding-parked.png"
+try { $parkedRows=[PlainSelection]::Ink($frame,$area) } finally { $frame.Dispose() }
+if (!$parkedRows.Count) { throw 'No text in parked selection fixture' }
+$line=$parkedRows[0]
+[System.Windows.Forms.Cursor]::Position=[Drawing.Point]::new(
+    ($line.Left+[int]($line.Width/2)), ($line.Top+[int]($line.Height/2)))
+Wait-ImageCondition {
+    $bmp=Capture-Images ''
+    try {
+        $hover=[PlainSelection]::Ink($bmp,$area)
+        if ($hover.Count -and $hover[0].Left -lt $line.Left -and $hover[0].Right -eq $line.Right) {
+            $bmp.Save((Join-Path $resultDir.FullName "$SelectionEnding-hover.png"))
+            return $true
+        }
+        return $false
+    } finally { $bmp.Dispose() }
+} 'The first row did not expose a grip beside the text'
+[System.Windows.Forms.Cursor]::Position=$parked
+Wait-ImageCondition {
+    $bmp=Capture-Images ''
+    try {
+        $clear=[PlainSelection]::Ink($bmp,$area)
+        return ($clear.Count -and $clear[0].Equals($line))
+    } finally { $bmp.Dispose() }
+} 'The first row did not return to its hover-free bounds'
 $frame=Capture-Images "$SelectionEnding-idle.png"
 try { $rows=[PlainSelection]::Ink($frame,$area) } finally {$frame.Dispose()}
+if (![System.Windows.Forms.Cursor]::Position.Equals($parked) -or !$rows.Count -or !$rows[0].Equals($line)) {
+    throw 'Unstable selection measurement after leaving the first row'
+}
 if (($WrappedMarkdown -and $rows.Count -lt 5) -or (!$WrappedMarkdown -and $rows.Count -ne 3)) { throw "Expected three text rows, observed $($rows.Count) in $area" }
 function GlyphBoundary($Row,$Column,$Length) {
     [Drawing.Point]::new($Row.Left+[int]($Row.Width*$Column/$Length),$Row.Top+[int]($Row.Height/2))
