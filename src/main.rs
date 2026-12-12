@@ -83,6 +83,10 @@ fn run() -> Result<()> {
         .run(move |cx| {
             if let Some(preset) = preset {
                 preset.install(cx);
+            } else {
+                // The application owns the initial paint globals. A default is
+                // not an explicit launch override of a saved preference.
+                theme::GRAPHITE.install(cx);
             }
             zorite_editor::bind_keys(cx);
             ui::bind_workspace_keys(cx);

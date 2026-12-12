@@ -133,6 +133,7 @@ mod window {
             let profile = Rc::new(Portable::acquire(dir.path().join("data")).unwrap());
             profile.prepare().unwrap();
             cx.update(|cx| {
+                theme::GRAPHITE.install(cx);
                 zorite_editor::bind_keys(cx);
                 bind_workspace_keys(cx);
             });

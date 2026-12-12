@@ -204,7 +204,10 @@ impl Workspace {
         let active = session.active;
         let catalog = vault.clone().map(nxmd::catalog::Catalog::new);
         let preferences = settings::Store::load(&portable, cx.try_global::<crate::theme::Preset>().copied());
-        preferences.active().install(cx);
+        // Preserve the host's initial paint setup when the colors already agree.
+        if preferences.active() != crate::theme::palette(cx) {
+            preferences.active().install(cx);
+        }
         let mut app = Self {
             preferences,
             settings: None,
