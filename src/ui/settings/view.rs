@@ -1,0 +1,601 @@
+use super::*;
+use crate::design::{button, logo};
+
+const CHOICES: [(Choice, &str); 4] = [
+    (Choice::Graphite, "Graphite"),
+    (Choice::Dark, "Dark"),
+    (Choice::Bright, "Bright"),
+    (Choice::Custom, "Custom"),
+];
+
+pub(super) fn action(
+    c: Palette,
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex()
+        .items_center()
+        .justify_center()
+        .px_2()
+        .h(px(28.))
+        .flex_shrink_0()
+        .text_size(px(12.))
+        .bg(rgb(c.surface))
+        .border_1()
+        .border_color(rgb(c.popup_border))
+        .cursor_pointer()
+        .hover(move |e| e.bg(rgb(c.hover)))
+        .active(move |e| e.bg(rgb(c.pressed)))
+        .child(label.into())
+}
+
+fn row() -> Div {
+    div().flex().items_center().gap_2().flex_shrink_0()
+}
+fn small(c: Palette, text: impl Into<SharedString>) -> Div {
+    div()
+        .text_size(px(12.))
+        .text_color(rgb(c.muted))
+        .child(text.into())
+}
+fn title(label: &'static str) -> Div {
+    div()
+        .text_size(px(18.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(label)
+}
+fn warning(p: Palette) -> Option<&'static str> {
+    [
+        (p.editor_text, p.canvas, "document"),
+        (p.text, p.canvas, "interface"),
+        (p.text, p.surface, "surface"),
+        (p.text, p.explorer, "Explorer"),
+        (p.popup_text, p.popup, "menu"),
+        (p.on_accent, p.accent_fill, "button"),
+        (p.status, p.status_bar, "status"),
+        (p.link, p.canvas, "link"),
+        (p.heading, p.canvas, "heading"),
+        (p.muted, p.canvas, "secondary text"),
+    ]
+    .into_iter()
+    .find_map(|(fg, bg, label)| (theme::contrast(fg, bg) < 4.5).then_some(label))
+}
+
+// Keep the settings controls usable even for an all-black imported palette.
+// This fallback never changes a preview value or the user's saved colors.
+fn controls(p: Palette) -> Palette {
+    if [
+        (p.text, p.canvas),
+        (p.text, p.explorer),
+        (p.text, p.surface),
+        (p.on_accent, p.accent_fill),
+        (p.muted, p.canvas),
+        (p.text, p.hover),
+        (p.text, p.tree_selected),
+        (p.icon, p.canvas),
+    ]
+    .iter()
+    .any(|&(a, b)| theme::contrast(a, b) < 3.)
+    {
+        theme::GRAPHITE
+    } else {
+        p
+    }
+}
+
+fn card(p: Palette) -> Div {
+    let line = move |w, color| div().h(px(3.)).w(relative(w)).bg(rgb(color));
+    div()
+        .h(px(47.))
+        .flex()
+        .w_full()
+        .bg(rgb(p.canvas))
+        .child(
+            div()
+                .w(relative(0.23))
+                .h_full()
+                .bg(rgb(p.explorer))
+                .border_r_1()
+                .border_color(rgb(p.border))
+                .child(
+                    div()
+                        .mt_2()
+                        .h(px(7.))
+                        .bg(rgb(p.tree_selected))
+                        .border_l_2()
+                        .border_color(rgb(p.tab_indicator)),
+                ),
+        )
+        .child(
+            div()
+                .flex_1()
+                .flex()
+                .flex_col()
+                .justify_center()
+                .gap_1()
+                .px_2()
+                .child(line(0.62, p.heading))
+                .child(line(0.93, p.editor_text))
+                .child(line(0.77, p.muted))
+                .child(line(0.4, p.link)),
+        )
+}
+
+fn sample(p: Palette) -> Div {
+    div()
+        .p_3()
+        .bg(rgb(p.canvas))
+        .border_1()
+        .border_color(rgb(p.border))
+        .flex()
+        .flex_col()
+        .gap_1()
+        .flex_shrink_0()
+        .child(
+            div()
+                .text_size(px(16.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(p.heading))
+                .child("Field notes"),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap_1()
+                .text_color(rgb(p.editor_text))
+                .child("Review the")
+                .child(div().text_color(rgb(p.link)).child("project plan"))
+                .child("and update the")
+                .child(div().bg(rgba(p.selection_rgba)).child("checklist"))
+                .child(div().w(px(1.)).h(px(17.)).bg(rgb(p.caret))),
+        )
+}
+
+fn appearance(p: &Panel, c: Palette, compact: bool, cx: &mut Context<Workspace>) -> Div {
+    if let Some(pick) = &p.picker {
+        return pick.render(c, &p.draft, cx);
+    }
+    let mut body = div()
+        .flex()
+        .flex_col()
+        .gap_3()
+        .child(title("Appearance"))
+        .child(small(
+            c,
+            "Preview a theme across NXMD. Save to use it on your next launch.",
+        ))
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap_2()
+                .flex_shrink_0()
+                .children(CHOICES.map(|(choice, label)| {
+                    let selected = p.draft.theme == choice;
+                    let colors = p.draft.colors(choice);
+                    div()
+                        .id(("theme", choice as usize))
+                        .flex_1()
+                        .min_w(px(71.))
+                        .h(px(80.))
+                        .flex()
+                        .flex_col()
+                        .border_1()
+                        .border_color(rgb(if selected { c.focus } else { c.border }))
+                        .bg(rgb(c.surface))
+                        .cursor_pointer()
+                        .hover(move |e| e.bg(rgb(c.hover)))
+                        .child(card(colors))
+                        .child(
+                            row()
+                                .flex_1()
+                                .justify_center()
+                                .text_size(px(12.))
+                                .child(label),
+                        )
+                        .on_click(cx.listener(move |s, _, _, cx| {
+                            if let Some(p) = &mut s.settings {
+                                p.choose(choice);
+                                s.preview(cx);
+                            }
+                        }))
+                })),
+        );
+    if let Some(base) = p.draft.theme.preset() {
+        return body.child(sample(p.draft.colors(p.draft.theme))).child(
+            row()
+                .flex_wrap()
+                .child(
+                    action(c, "seed-custom", format!("Start Custom from {base:?}")).on_click(
+                        cx.listener(move |s, _, _, cx| {
+                            if let Some(p) = &mut s.settings {
+                                p.seed(base);
+                                s.preview(cx);
+                            }
+                        }),
+                    ),
+                )
+                .child(small(c, "Replaces the Custom preview until you save.")),
+        );
+    }
+
+    body = body.child(
+        row()
+            .flex_wrap()
+            .child(small(c, format!("Based on {:?}", p.draft.base)))
+            .child(div().flex_1())
+            .child(
+                action(c, "theme-import", "Import JSON")
+                    .on_click(cx.listener(|s, _, w, cx| s.theme_dialog(false, w, cx))),
+            )
+            .child(
+                action(c, "theme-export", "Export JSON")
+                    .on_click(cx.listener(|s, _, w, cx| s.theme_dialog(true, w, cx))),
+            )
+            .child(
+                action(c, "reset-all", "Reset all").on_click(cx.listener(|s, _, _, cx| {
+                    if let Some(p) = &mut s.settings {
+                        p.draft.reset(|_| true);
+                        s.preview(cx);
+                    }
+                })),
+            ),
+    );
+    for (index, tokens) in TOKENS.chunk_by(|a, b| a.group == b.group).enumerate() {
+        let group = tokens[0].group;
+        body = body.child(
+            row()
+                .border_t_1()
+                .border_color(rgb(c.border))
+                .pt_2()
+                .child(
+                    div()
+                        .flex_1()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(group),
+                )
+                .child(
+                    action(c, ("reset-group", index), "Reset group").on_click(cx.listener(
+                        move |s, _, _, cx| {
+                            if let Some(p) = &mut s.settings {
+                                p.draft.reset(|t| t.group == group);
+                                s.preview(cx);
+                            }
+                        },
+                    )),
+                ),
+        );
+        let mut list = div().flex().flex_col().gap_1().flex_shrink_0();
+        for pair in tokens.chunks(if compact { 1 } else { 2 }) {
+            let mut line = row().gap_3();
+            for &t in pair {
+                let value = p.draft.custom.get(t);
+                let swatch = if t.alpha() { rgba(value) } else { rgb(value) };
+                let control = div()
+                    .id(t.name)
+                    .flex_1()
+                    .min_w_0()
+                    .h(px(30.))
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .px_1()
+                    .cursor_pointer()
+                    .hover(move |e| e.bg(rgb(c.hover)))
+                    .child(
+                        div()
+                            .size(px(18.))
+                            .flex_shrink_0()
+                            .bg(swatch)
+                            .border_1()
+                            .border_color(rgb(c.popup_border)),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .text_ellipsis()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .child(t.label),
+                    )
+                    .child(small(c, theme::hex(value, t.alpha())))
+                    .on_click(cx.listener(move |s, _, w, cx| s.edit_color(t, w, cx)));
+                line = line.child(
+                    row().flex_1().min_w_0().gap_1().child(control).child(
+                        div()
+                            .id(SharedString::from(format!("reset-{}", t.name)))
+                            .flex()
+                            .size(px(28.))
+                            .items_center()
+                            .justify_center()
+                            .text_color(rgb(c.muted))
+                            .cursor_pointer()
+                            .hover(move |e| e.bg(rgb(c.hover)))
+                            .tooltip(move |_, cx| {
+                                crate::design::tip(format!("Reset {}", t.label).into(), cx)
+                            })
+                            .child("↺")
+                            .on_click(cx.listener(move |s, _, _, cx| {
+                                if let Some(p) = &mut s.settings {
+                                    p.draft.reset(|other| other == t);
+                                    s.preview(cx);
+                                }
+                            })),
+                    ),
+                );
+            }
+            if !compact && pair.len() == 1 {
+                line = line.child(div().flex_1());
+            }
+            list = list.child(line);
+        }
+        body = body.child(list);
+    }
+    body
+}
+
+fn shortcuts(c: Palette) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap_2()
+        .child(title("Shortcuts"))
+        .children(
+            [
+                ("Settings", "Ctrl+,"),
+                ("Save settings or note", "Ctrl+S"),
+                ("Dismiss", "Esc"),
+                ("Quick Open", "Ctrl+P"),
+                ("Find in note", "Ctrl+F"),
+                ("Search vault", "Ctrl+Shift+F"),
+                ("Next / previous match in Find", "Enter / Shift+Enter"),
+                ("Follow local link", "Ctrl+Enter / Ctrl+Click"),
+                ("Back / Forward", "Ctrl+Alt+Left / Right"),
+                ("Open vault", "Ctrl+O"),
+                ("New note", "Ctrl+N"),
+                ("Close tab", "Ctrl+W"),
+                ("Show or hide Explorer", "Ctrl+Shift+L"),
+                ("Refresh", "F5"),
+                ("Recovery", "Ctrl+Shift+R"),
+                ("Undo", "Ctrl+Z"),
+                ("Redo", "Ctrl+Y"),
+                ("Cut / Copy / Paste", "Ctrl+X / C / V"),
+            ]
+            .map(|(name, key)| {
+                row()
+                    .flex_wrap()
+                    .pb_2()
+                    .border_b_1()
+                    .border_color(rgb(c.border))
+                    .child(div().flex_1().child(name))
+                    .child(small(c, key))
+            }),
+        )
+}
+fn about(c: Palette) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap_3()
+        .child(title("About"))
+        .child(row().mt_3().child(logo(52.)).child(title("NXMD")))
+        .child(small(
+            c,
+            format!("Version {} · Portable", env!("CARGO_PKG_VERSION")),
+        ))
+        .child("Your notes. Your files. Your machine.")
+        .child(small(
+            c,
+            "A local Markdown editor built with Rust and GPUI.",
+        ))
+        .child(small(
+            c,
+            "Preferences are stored in data/settings.json beside NXMD.",
+        ))
+        .child(small(
+            c,
+            "See LICENSE and the third-party notices distributed with this build.",
+        ))
+}
+
+impl Workspace {
+    pub(in crate::ui) fn settings_panel(
+        &self,
+        w: &Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let p = self.settings.as_ref()?;
+        let actual = theme::palette(cx);
+        let c = controls(actual);
+        let size = w.viewport_size();
+        let width = (size.width - px(24.)).clamp(px(1.), px(840.));
+        let height = (size.height - px(24.)).clamp(px(1.), px(580.));
+        let compact = width < px(755.);
+        let rail = if compact { 108. } else { 158. };
+        let nav = div()
+            .w(px(rail))
+            .flex_shrink_0()
+            .h_full()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .bg(rgb(c.explorer))
+            .border_r_1()
+            .border_color(rgb(c.border))
+            .p_2()
+            .child(row().h(px(36.)).px_1().child(logo(24.)).child("Settings"))
+            .children(
+                [
+                    (Section::Appearance, "Appearance"),
+                    (Section::Shortcuts, "Shortcuts"),
+                    (Section::About, "About"),
+                ]
+                .map(|(section, label)| {
+                    let selected = p.section == section;
+                    div()
+                        .id(("section", section as usize))
+                        .flex()
+                        .items_center()
+                        .h(px(32.))
+                        .px_2()
+                        .text_size(px(12.))
+                        .when(selected, |d| {
+                            d.bg(rgb(c.tree_selected))
+                                .border_l_2()
+                                .border_color(rgb(c.focus))
+                        })
+                        .cursor_pointer()
+                        .hover(move |d| d.bg(rgb(c.hover)))
+                        .child(label)
+                        .on_click(cx.listener(move |s, _, w, cx| {
+                            if let Some(p) = &mut s.settings
+                                && p.ready(cx)
+                            {
+                                p.section = section;
+                                p.picker = None;
+                                p.scroll = ScrollHandle::new();
+                                w.focus(&p.focus, cx);
+                                cx.notify();
+                            }
+                        }))
+                }),
+            );
+        let body = match p.section {
+            Section::Appearance => appearance(p, c, compact, cx),
+            Section::Shortcuts => shortcuts(c),
+            Section::About => about(c),
+        };
+        let content = div()
+            .id(if p.picker.is_some() {
+                "picker-scroll"
+            } else {
+                "settings-scroll"
+            })
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .when(p.picker.is_none(), |el| el.track_scroll(&p.scroll));
+        let error = self.preferences.error();
+        let mut messages = Vec::new();
+        if let Some(text) = error {
+            messages.push(format!(
+                "{text}. Close NXMD and check the file before saving."
+            ));
+        }
+        if let Some(text) = &p.message {
+            messages.push(text.clone());
+        }
+        if p.picker.as_ref().is_some_and(|p| p.invalid) {
+            messages.push("Invalid color · Check HEX and channel values".into());
+        }
+        if let Some(label) = warning(actual) {
+            messages.push(format!("Low contrast · {label}"));
+        }
+        if !p.chosen && self.preferences.launch.is_some() {
+            messages.push("Launch override · Select a theme to change your saved choice".into());
+        }
+        let footer = row()
+            .flex_wrap()
+            .border_t_1()
+            .border_color(rgb(c.border))
+            .p_3()
+            .justify_end()
+            .when(!messages.is_empty(), |el| {
+                el.child(
+                    div()
+                        .id("feedback")
+                        .min_w(px(100.))
+                        .flex_1()
+                        .max_h(px(68.))
+                        .overflow_y_scroll()
+                        .text_size(px(12.))
+                        .text_color(rgb(c.text))
+                        .child(messages.join("  ·  ")),
+                )
+            })
+            .child(
+                action(c, "cancel-settings", "Cancel  ·  Esc")
+                    .on_click(cx.listener(|s, _, w, cx| s.close_settings(false, w, cx))),
+            )
+            .child(
+                action(
+                    Palette {
+                        hover: c.action_hover,
+                        pressed: c.accent_fill,
+                        ..c
+                    },
+                    "save-settings",
+                    "Save changes",
+                )
+                .when(p.ready(cx) && error.is_none(), |d| {
+                    d.bg(rgb(c.accent_fill))
+                        .text_color(rgb(c.on_accent))
+                        .border_color(rgb(c.accent_fill))
+                        .on_click(cx.listener(|s, _, w, cx| s.close_settings(true, w, cx)))
+                })
+                .when(!p.ready(cx) || error.is_some(), |d| {
+                    d.opacity(0.55).cursor_default()
+                }),
+            );
+        let pane = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .h_full()
+            .min_w_0()
+            .child(content.child(body.p(px(if compact { 12. } else { 22. }))))
+            .child(footer);
+        let panel = div()
+            .flex()
+            .relative()
+            .w(width)
+            .h(height)
+            .overflow_hidden()
+            .bg(rgb(c.canvas))
+            .border_1()
+            .border_color(rgb(c.popup_border))
+            .child(nav)
+            .child(pane)
+            .child(
+                div().absolute().top_1().right_1().child(
+                    button(c, "settings-x", "close", "Dismiss · Esc")
+                        .on_click(cx.listener(|s, _, w, cx| s.close_settings(false, w, cx))),
+                ),
+            );
+        Some(
+            div()
+                .absolute()
+                .inset_0()
+                .occlude()
+                .bg(rgba(actual.scrim_rgba))
+                .flex()
+                .items_center()
+                .justify_center()
+                .font_family("Segoe UI")
+                .text_size(px(13.))
+                .text_color(rgb(c.text))
+                .track_focus(&p.focus)
+                .key_context("Settings")
+                .on_action(
+                    cx.listener(|s, _: &CancelSettings, w, cx| s.close_settings(false, w, cx)),
+                )
+                .on_action(cx.listener(|s, _: &ApplySettings, w, cx| s.close_settings(true, w, cx)))
+                .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| {
+                    if e.pressed_button == Some(MouseButton::Left) {
+                        s.drag_color(e.position, cx)
+                    } else {
+                        s.release_color()
+                    }
+                }))
+                .on_mouse_up(
+                    MouseButton::Left,
+                    cx.listener(|s, _, _, _| s.release_color()),
+                )
+                .child(panel)
+                .into_any_element(),
+        )
+    }
+}

@@ -1624,6 +1624,19 @@ impl EditorState {
         cx.notify();
     }
 
+    /// Update overlay paint without retiring document geometry or table metrics.
+    pub fn set_menu_colors(&mut self, style: &SyntaxStyle, cx: &mut Context<Self>) {
+        if let Some(st) = &mut self.markdown_style {
+            st.popover_bg = style.popover_bg;
+            st.popover_border = style.popover_border;
+            st.popover_fg = style.popover_fg;
+            st.popover_hover = style.popover_hover;
+            st.popover_divider = style.popover_divider;
+            st.popover_danger = style.popover_danger;
+            cx.notify();
+        }
+    }
+
     /// Set the host-localized labels for the context menus / chrome. Replace
     /// on every language switch so the current editors pick it up.
     pub fn set_labels(&mut self, labels: Labels, cx: &mut Context<Self>) {
@@ -6133,6 +6146,9 @@ pub struct EditorPaint {
     pub control: Hsla,
     pub on_control: Hsla,
     pub grip: Hsla,
+    pub row_grip: Hsla,
+    pub grid_control: Hsla,
+    pub grid_ink: Hsla,
 }
 impl gpui::Global for EditorPaint {}
 
@@ -7891,7 +7907,7 @@ struct ShapeCaches {
 
 /// A hash of the inputs shared by every line's run build (font + palette) —
 /// part of the per-line cache key, so a theme or font change misses cleanly.
-fn line_run_epoch(font: &Font, st: Option<&SyntaxStyle>) -> u64 {
+fn line_run_epoch(font: &Font, base_color: Hsla, st: Option<&SyntaxStyle>) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     font.hash(&mut h);
@@ -7901,8 +7917,11 @@ fn line_run_epoch(font: &Font, st: Option<&SyntaxStyle>) -> u64 {
         c.l.to_bits().hash(h);
         c.a.to_bits().hash(h);
     };
+    // A live palette can change inherited ink without changing source or font.
+    hash_hsla(base_color, &mut h);
     if let Some(st) = st {
         for c in [
+            st.rule, st.alert_note, st.alert_tip, st.alert_important, st.alert_warning,
             st.marker, st.code, st.code_bg, st.link, st.tag, st.quote, st.mark_bg,
             st.grid, st.grid_shade, st.alert_caution,
         ] {

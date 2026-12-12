@@ -4,13 +4,14 @@ Extract the Windows x64 ZIP into a writable directory and run `nxmd.exe`. To mov
 
 | State | Through F1 | Portable installation |
 | --- | --- | --- |
+| Appearance in S5.2 builds | None | `data/settings.json` |
 | Session, tabs, active note and sidebar | Windows local application data, under `nxmd/session.json` (XDG/HOME fallback) | `data/profile/session.json`, with atomic staging in its parent |
 | Recovery generations and file leases | `nxmd/recovery-v1/doc-*/` in the old profile | `data/profile/recovery-v1/doc-*/`, including checkpoint staging |
 | Bounded diagnostics and crash log | `nxmd/logs/` in the old profile | `data/logs/` |
 | Installation ownership and migration | Per-draft leases only | `data/instance.lock` and temporary `data/.import-*/` |
 | Images and derived editor state | Memory | Memory |
 
-The directory containing the running executable determines the root. Future application-owned settings and persistent caches belong under this root. Before opening the editor, startup tests session-file writes and creates a uniquely named recovery slot under the portable recovery root. It locks the lease, publishes two successive checkpoints, retires the second generation and checks that the lease and directory were removed. Failure stops startup with the operation and location. A process killed during this check can leave a `.preflight-*` directory. Draft discovery and legacy import ignore that namespace. Later changes to permissions, available space or media can still interrupt recovery. The normal checkpoint, save and close protections continue to apply. Startup errors appear in a native Windows dialog. An existing malformed session is retained for inspection. Keep vault and application data directories disjoint. A vault can sit beside `data` in the installation. Back up or move such a vault separately before removing the installation.
+The directory containing the running executable determines the root. Any future persistent caches belong under this root. Before opening the editor, startup tests session-file writes and creates a uniquely named recovery slot under the portable recovery root. It locks the lease, publishes two successive checkpoints, retires the second generation and checks that the lease and directory were removed. Failure stops startup with the operation and location. A process killed during this check can leave a `.preflight-*` directory. Draft discovery and legacy import ignore that namespace. Later changes to permissions, available space or media can still interrupt recovery. The normal checkpoint, save and close protections continue to apply. Startup errors appear in a native Windows dialog. An existing malformed session is retained for inspection. Keep vault and application data directories disjoint. A vault can sit beside `data` in the installation. Back up or move such a vault separately before removing the installation.
 
 One editor or migration owns an installation at a time. The OS releases its file lock on process exit or death. The empty lock file can survive a clean shutdown. Leave it in place. A second editor using a separate installation has its own profile. Ordinary vault conflict checks still apply if both edit the same notes. The diagnostic panic probe only owns a log and cannot open an editor. Use a local filesystem with working file locks and same-volume rename. Close NXMD before moving files, disconnecting media or changing directory permissions.
 
@@ -29,6 +30,14 @@ Close NXMD and back up the entire installation, including pending recovery recor
 Only this explicit command reads `%LOCALAPPDATA%\nxmd`. It copies the validated session, supported checksummed draft records and newly created empty lease files. Legacy logs and unrelated files stay behind. It locks the source draft leases through publication, rechecks the slot list and session, syncs copied files and publishes the profile with a single no-overwrite directory rename. A busy lease, malformed record, inaccessible source or destination collision aborts the import. The old format has no installation-wide lock. Closing legacy processes prevents new drafts or session edits after the snapshot. The procedure provides process-interruption recovery. Filesystem and hardware behavior govern power-loss durability.
 
 An interrupted import may leave a hidden `.import-*` directory. While an incomplete stage is present and no published profile exists, ordinary startup stops. Retry the import after closing the old editor. The abandoned stage is ignored during retry and can be inspected and removed after checking the new profile. A completed import refuses to run again in the same extraction. To roll back, close the portable editor, retain its entire directory (including any newer drafts), and reopen the legacy installation with its original profile. Notes saved to the vault are shared user files. Rolling back a profile does not rewind those files.
+
+## Appearance in S5.2 builds
+
+Open Settings with Ctrl+, or the gear on the tab strip. Choose a palette, then use Save changes or Ctrl+S. Escape discards the preview. The CLI overrides `--theme=graphite`, `--theme=dark` and `--theme=bright` last for one launch. Explicitly select a theme to change the saved preference.
+
+A missing `data/settings.json` uses Graphite. Keep this file when moving your profile. An unreadable, malformed or unsupported file blocks settings publication. Close NXMD and inspect it before moving it aside or restoring a backup. The portable owner stages and syncs a small JSON file beside its destination and checks the loaded bytes before replacement. If publication fails, the preview stays open with an error. The session and recovery stores are independent.
+
+Custom can import and export a complete version 1 palette on request. Choose a new .json filename outside the installation's data directory and .obsidian folders. Existing files are never replaced by export. An exported file contains the reset preset and colors only. Import previews the colors until saved. The native file dialogs retain Windows shell history behavior.
 
 ## Recent vaults on Windows
 

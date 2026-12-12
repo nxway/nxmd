@@ -80,7 +80,7 @@ fn matches(snapshot: &Snapshot, query: &str) -> Matches {
 
 pub(super) struct Picker {
     vault: VaultId,
-    field: Entity<EditorState>,
+    pub(super) field: Entity<EditorState>,
     _subscription: Subscription,
     results: Matches,
     selected: usize,
@@ -247,7 +247,7 @@ impl Workspace {
                                 .when(i == p.selected, |e| {
                                     e.bg(rgb(colors.result)).border_l_2().border_color(rgb(colors.focus))
                                 })
-                                .hover(|e| e.bg(rgb(colors.hover)))
+                                .hover(|e| e.bg(rgb(colors.popup_hover)))
                                 .cursor_pointer()
                                 .child(crate::design::icon(colors, if nxmd::images::supported(&path) {
                                     "image"
@@ -283,7 +283,7 @@ impl Workspace {
             .overflow_hidden()
             .flex()
             .flex_col()
-            .text_color(rgb(colors.text))
+            .text_color(rgb(colors.popup_text))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_action(cx.listener(|s, _: &QuickPrevious, _, cx| s.step_picker(false, cx)))
             .on_action(cx.listener(|s, _: &QuickNext, _, cx| s.step_picker(true, cx)))

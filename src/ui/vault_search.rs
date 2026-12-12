@@ -41,7 +41,7 @@ struct Activation {
     origin: Option<(PathBuf, Option<EntityId>)>,
 }
 pub(super) struct Search {
-    field: Entity<EditorState>,
+    pub(super) field: Entity<EditorState>,
     _subscriptions: [Subscription; 2],
     input_scroll: ScrollHandle,
     list: UniformListScrollHandle,

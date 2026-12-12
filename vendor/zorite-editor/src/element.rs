@@ -906,7 +906,7 @@ impl Element for EditorElement {
                 // A scrolled wide table shifts every affordance with its content.
                 let left = editor.table_left(t, i, &bounds);
                 let accent = editor.markdown_style.as_ref().map_or(t.border, |s| s.link);
-                let accent = paint.map_or(accent, |p| p.control);
+                let accent = paint.map_or(accent, |p| p.grid_control);
                 let g = px(PILL_ACROSS);
                 let zone = Bounds::new(
                     point(left - g, top - g),
@@ -2184,7 +2184,7 @@ impl Element for EditorElement {
         // on_mouse_down's hit-tests.
         if let Some(a) = &prepaint.row_aff {
             draw_outline(a.outline, a.accent, window);
-            paint_table_pill(a, false, mouse, paint.map(|p| p.on_control), window);
+            paint_table_pill(a, false, mouse, paint.map(|p| p.grid_ink), window);
             window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
             window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
             table_row_add_rects.push((a.plus, a.row));
@@ -2192,7 +2192,7 @@ impl Element for EditorElement {
         }
         if let Some(a) = &prepaint.col_aff {
             draw_outline(a.outline, a.accent, window);
-            paint_table_pill(a, true, mouse, paint.map(|p| p.on_control), window);
+            paint_table_pill(a, true, mouse, paint.map(|p| p.grid_ink), window);
             window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
             window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
             table_col_add_rects.push((a.plus, a.row, a.col));
@@ -2231,6 +2231,7 @@ impl Element for EditorElement {
             let ed = self.editor.read(cx);
             let accent = ed.markdown_style.as_ref().map_or(text_color, |s| s.link);
             let mut dot_c = ed.markdown_style.as_ref().map_or(text_color, |s| s.marker);
+            dot_c = paint.map_or(dot_c, |p| p.row_grip);
             dot_c.a = (dot_c.a * 1.6).min(0.9);
             if let Some((bs, be, t)) = ed.line_drag {
                 let y = prepaint.line_tops.get(t).copied().unwrap_or_else(|| {
@@ -3012,7 +3013,7 @@ fn shape_document(
     // Table regions (W4c); content-fit column widths shared by each region's rows.
     let regions: &[markdown_syntax::TableRegion] = if md.is_some() { &scan.tables } else { &[] };
     // Shared component of the per-line run-cache key (see `CachedLineRuns`).
-    let run_epoch = line_run_epoch(base_font, md);
+    let run_epoch = line_run_epoch(base_font, base_color, md);
     // Per-row content-key memo, valid for this (scan generation, epoch).
     let row_keys_epoch = {
         use std::hash::{Hash, Hasher};

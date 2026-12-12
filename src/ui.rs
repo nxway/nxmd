@@ -1,6 +1,7 @@
 mod find;
 mod navigation;
 mod quick_open;
+mod settings;
 mod vault_search;
 use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
@@ -20,6 +21,9 @@ pub(crate) fn bind_workspace_keys(cx: &mut App) {
     find::bind_keys(cx);
     vault_search::bind_keys(cx);
     cx.bind_keys([
+        KeyBinding::new("ctrl-,", OpenSettings, None),
+        KeyBinding::new("escape", CancelSettings, Some("Settings")),
+        KeyBinding::new("ctrl-s", ApplySettings, Some("Settings")),
         KeyBinding::new("ctrl-alt-left", HistoryBack, None),
         KeyBinding::new("ctrl-alt-right", HistoryForward, None),
         KeyBinding::new("f5", RefreshExplorer, None),
@@ -50,6 +54,9 @@ actions!(
         ToggleSidebar,
         DismissMenu,
         RefreshExplorer,
+        OpenSettings,
+        CancelSettings,
+        ApplySettings,
         HistoryBack,
         HistoryForward,
         QuickOpen,
@@ -102,6 +109,8 @@ enum NewPath {
     Move,
 }
 pub struct Workspace {
+    preferences: settings::Store,
+    settings: Option<settings::Panel>,
     vault_search: Option<vault_search::Search>,
     search_worker: Option<Task<()>>,
     search_open: Option<Task<()>>,
@@ -194,7 +203,11 @@ impl Workspace {
         };
         let active = session.active;
         let catalog = vault.clone().map(nxmd::catalog::Catalog::new);
+        let preferences = settings::Store::load(&portable, cx.try_global::<crate::theme::Preset>().copied());
+        preferences.active().install(cx);
         let mut app = Self {
+            preferences,
+            settings: None,
             vault_search: None,
             search_worker: None,
             search_open: None,
@@ -245,6 +258,9 @@ impl Workspace {
         app.focus_active(window, cx);
         if app.vault.is_some() {
             app.persist();
+        }
+        if app.preferences.error().is_some() {
+            app.status = "Settings could not be loaded · See Settings (Ctrl+,)".into();
         }
         app
     }
@@ -1347,8 +1363,8 @@ impl Workspace {
                     .flex()
                     .items_center()
                     .cursor_pointer()
-                    .text_color(rgb(if !directory && i == 2 { colors.danger } else { colors.text }))
-                    .hover(|s| s.bg(rgb(colors.hover)))
+                    .text_color(rgb(if !directory && i == 2 { colors.danger } else { colors.popup_text }))
+                    .hover(|s| s.bg(rgb(colors.popup_hover)))
                     .child(label)
                     .on_click(cx.listener(move |s, _, w, cx| {
                         cx.stop_propagation();
@@ -1710,7 +1726,7 @@ impl Render for Workspace {
                         .font_family("Segoe UI")
                         .text_size(px(18.))
                         .line_height(relative(1.65))
-                        .text_color(rgb(colors.text))
+                        .text_color(rgb(colors.editor_text))
                         .child(editor),
                 )
                 .into_any_element()
@@ -1761,9 +1777,10 @@ impl Render for Workspace {
                 )
                 .into_any_element()
         };
-        div()
+        let workspace = div()
             .relative()
             .track_focus(&self.focus)
+            .on_action(cx.listener(Self::open_settings))
             .size_full()
             .flex()
             .flex_col()
@@ -1884,6 +1901,8 @@ impl Render for Workspace {
                                             .flex()
                                             .children(tabs),
                                     )
+                                    .child(button(colors, "settings", "settings", "Settings · Ctrl+,")
+                                        .on_click(cx.listener(|s, _, w, cx| s.open_settings(&OpenSettings, w, cx))))
                                     .children([false, true].map(|forward| {
                                         let (id, label, arrow) = if forward {
                                             ("history-forward", "Forward · Ctrl+Alt+Right", "→")
@@ -2009,7 +2028,7 @@ impl Render for Workspace {
                     .justify_between()
                     .border_t_1()
                     .border_color(rgb(colors.border))
-                    .bg(rgb(colors.explorer))
+                    .bg(rgb(colors.status_bar))
                     .text_size(px(11.))
                     .child(
                         div()
@@ -2019,9 +2038,9 @@ impl Render for Workspace {
                             .min_w_0()
                             .child(div().size(px(6.)).flex_shrink_0().bg(rgb(
                                 if active.is_some_and(|t| t.issue.is_some()) {
-                                    colors.danger
+                                    colors.status_issue
                                 } else {
-                                    colors.focus
+                                    colors.status_ok
                                 },
                             )))
                             .child(div().text_color(rgb(status_color)).child(save_label)),
@@ -2050,6 +2069,8 @@ impl Render for Workspace {
                     })),
             )
             .children(menu)
-            .children(self.quick_open_panel(window, cx))
+            .children(self.quick_open_panel(window, cx));
+        // Sibling focus trees keep Settings keystrokes out of note and workspace actions.
+        div().relative().size_full().child(workspace).children(self.settings_panel(window, cx))
     }
 }

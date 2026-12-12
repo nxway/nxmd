@@ -1,6 +1,6 @@
 # NXMD for Windows x64
 
-Development builds include the C1.1 icon and Graphite, Dark and Bright palettes. Run `nxmd.exe` for Graphite, or pass `--theme=dark` or `--theme=bright` before an optional vault path. No setting is written. Keep the executable name and portable folder structure unchanged. These changes are newer than the v0.4.0-alpha release. Verify the commit and executable digest in `package.json` for the exact build.
+Development builds include the C1.1 icon and Settings (Ctrl+,). Graphite is the default. Choose Graphite, Dark, Bright or Custom and press Ctrl+S to commit. Escape discards the preview. Use `--theme=graphite`, `--theme=dark` or `--theme=bright` before an optional vault path for a one-launch override. See PORTABLE.md for settings and theme files. Keep the executable name and portable folder structure unchanged. These changes are newer than the v0.4.0-alpha release. Verify the commit and executable digest in `package.json` for the exact build.
 
 ## Windows release validation
 
