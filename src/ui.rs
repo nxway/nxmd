@@ -2014,9 +2014,16 @@ impl Render for Workspace {
                     .child(
                         div()
                             .flex()
+                            .items_center()
                             .gap(px(8.))
                             .min_w_0()
-                            .child(div().size(px(6.)).bg(rgb(if active.is_some_and(|t| t.issue.is_some()) { colors.danger } else { colors.focus })))
+                            .child(div().size(px(6.)).flex_shrink_0().bg(rgb(
+                                if active.is_some_and(|t| t.issue.is_some()) {
+                                    colors.danger
+                                } else {
+                                    colors.focus
+                                },
+                            )))
                             .child(div().text_color(rgb(status_color)).child(save_label)),
                     )
                     .child(
