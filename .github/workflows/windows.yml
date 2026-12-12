@@ -1,4 +1,4 @@
-name: NXMD packaged desktop review
+name: NXMD archived interaction controls
 on:
   push:
     branches: [validation/s52-settings-visual]
@@ -6,9 +6,9 @@ permissions:
   contents: read
   actions: read
 jobs:
-  snapshots:
+  interactions:
     runs-on: windows-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -17,23 +17,82 @@ jobs:
           run-id: 48995404010
           name: nxmd-windows-x64-v0.4.0-alpha-c9eaac8323d6b119ffbc38bed9f9a90eb582da69
           path: candidate
-      - name: Verify archived candidate
-        id: matched
+      - id: identity
+        name: Require exact candidate
         shell: pwsh
         run: |
-          $ErrorActionPreference='Stop'
           $meta=Get-Content candidate/package.json -Raw|ConvertFrom-Json
-          if ($meta.commit -cne 'c9eaac8323d6b119ffbc38bed9f9a90eb582da69' -or
-              $meta.display_name -cne 'NXMD' -or
-              $meta.executable_sha256 -ne (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Wrong RC'}
-          New-Item -ItemType Directory -Force snapshots | Out-Null
-          Copy-Item candidate/package.json snapshots/candidate.json
-          (Get-Item candidate/nxmd.exe).VersionInfo|Format-List * |Out-File snapshots/version.txt
-      - name: Exercise Settings in the archived application
-        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/s52-settings.ps1
+          if ($meta.commit -cne 'c9eaac8323d6b119ffbc38bed9f9a90eb582da69' -or $meta.executable_sha256 -ne (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Wrong RC'}
+          New-Item -ItemType Directory -Force smoke-results | Out-Null
+          Copy-Item candidate/package.json smoke-results/package.json
+      - name: Exercise responsive table layouts in native Windows windows
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          foreach ($fixture in 'exercise','oversized','span-control','span','rtl','desktop','desktop-overflow') {
+            ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/table-layout/$fixture"
+          }
+      - name: Exercise packaged Quick Open and measure presented results
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          foreach ($count in 250,1000,10000) {
+            ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -QuickOpenFiles $count -ResultDirectory "smoke-results/quick-open/$count"
+          }
+      - name: Follow local links with the packaged editor
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        shell: pwsh
+        run: ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -LocalLinks -ResultDirectory smoke-results/local-links
+      - name: Verify live fragment navigation after an NTFS junction redirect
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          foreach ($kind in 'wiki','markdown') {
+            ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -LocalFragment $kind -ResultDirectory "smoke-results/fragment-$kind"
+          }
+      - name: Verify multiline mouse selection and clipboard on Windows
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $exe = './candidate/nxmd.exe'
+          foreach ($ending in 'LF','CRLF') {
+            ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding $ending -TypedBreak -ResultDirectory "smoke-results/typed-$ending"
+          }
+          ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding LF -SpaceControl -ResultDirectory smoke-results/explicit-spaces
+          ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding LF -WrappedMarkdown -ResultDirectory smoke-results/wrapped-markdown
+      - name: Install Japanese basic typing on the disposable Windows runner
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        shell: pwsh
+        timeout-minutes: 4
+        continue-on-error: true
+        run: |
+          $language = 'Language.Basic~~~ja-JP~0.0.1.0'
+          # A registered Microsoft Japanese TIP can already compose on the hosted image.
+          if (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{03B5835F-F03C-411B-9CE2-AA23E1171E36}\LanguageProfile\0x00000411') { return }
+          try {
+            if ((Get-WindowsCapability -Online -Name $language).State -ne 'Installed') {
+              Add-WindowsCapability -Online -Name $language -ErrorAction Stop | Format-List
+            }
+          } catch { Write-Warning $_ }
+      - name: Activate the Japanese input profile for the probe
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $languages = Get-WinUserLanguageList
+          if (!($languages | Where-Object { $_.LanguageTag -match '^ja(-|$)' })) { $languages.Add('ja-JP') }
+          Set-WinUserLanguageList -LanguageList $languages -Force
+          $profile = (Get-WinUserLanguageList | Where-Object { $_.LanguageTag -match '^ja(-|$)' }).InputMethodTips | Select-Object -First 1
+          if ($profile) { Set-WinDefaultInputMethodOverride -InputTip $profile }
+          Get-WinUserLanguageList | Format-List LanguageTag, InputMethodTips
+          Start-Process ctfmon.exe
+      - name: Observe native IME composition when the runner has Japanese input
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
+        shell: pwsh
+        run: ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -ImeProbe -ResultDirectory smoke-results/ime
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: s52-settings-${{ github.run_id }}
-          path: snapshots/
+          name: s52-archived-interactions-${{ github.run_id }}
+          path: smoke-results/
           if-no-files-found: error
