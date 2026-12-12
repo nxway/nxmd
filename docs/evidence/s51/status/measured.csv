@@ -1,0 +1,511 @@
+message,theme,logical_width,dpi,side_device_px,previous_center_delta_device_px,corrected_center_delta_device_px
+All changes saved,Bright,700,96,6,-6.0,0.0
+All changes saved,Bright,700,120,7,-7.5,0.5
+All changes saved,Bright,700,144,9,-9.0,0.0
+All changes saved,Bright,700,168,10,-10.5,0.5
+All changes saved,Bright,700,192,12,-12.0,0.0
+All changes saved,Bright,700,216,13,-13.5,-0.5
+All changes saved,Bright,700,240,15,-14.5,-0.5
+All changes saved,Bright,700,264,16,-16.5,-0.5
+All changes saved,Bright,700,288,18,-17.5,-0.5
+All changes saved,Bright,700,312,19,-19.5,0.5
+All changes saved,Bright,700,336,21,-20.5,0.5
+All changes saved,Bright,700,360,22,-22.5,0.5
+All changes saved,Bright,700,384,24,-23.5,0.5
+All changes saved,Bright,700,408,25,-25.5,-0.5
+All changes saved,Bright,700,432,27,-26.5,-0.5
+All changes saved,Bright,700,456,28,-28.5,-0.5
+All changes saved,Bright,700,480,30,-29.5,-0.5
+All changes saved,Bright,1100,96,6,-6.0,0.0
+All changes saved,Bright,1100,120,7,-7.5,0.5
+All changes saved,Bright,1100,144,9,-9.0,0.0
+All changes saved,Bright,1100,168,10,-10.5,0.5
+All changes saved,Bright,1100,192,12,-12.0,0.0
+All changes saved,Bright,1100,216,13,-13.5,-0.5
+All changes saved,Bright,1100,240,15,-14.5,-0.5
+All changes saved,Bright,1100,264,16,-16.5,-0.5
+All changes saved,Bright,1100,288,18,-17.5,-0.5
+All changes saved,Bright,1100,312,19,-19.5,0.5
+All changes saved,Bright,1100,336,21,-20.5,0.5
+All changes saved,Bright,1100,360,22,-22.5,0.5
+All changes saved,Bright,1100,384,24,-23.5,0.5
+All changes saved,Bright,1100,408,25,-25.5,-0.5
+All changes saved,Bright,1100,432,27,-26.5,-0.5
+All changes saved,Bright,1100,456,28,-28.5,-0.5
+All changes saved,Bright,1100,480,30,-29.5,-0.5
+All changes saved,Dark,700,96,6,-6.0,0.0
+All changes saved,Dark,700,120,7,-7.5,0.5
+All changes saved,Dark,700,144,9,-9.0,0.0
+All changes saved,Dark,700,168,10,-10.5,0.5
+All changes saved,Dark,700,192,12,-12.0,0.0
+All changes saved,Dark,700,216,13,-13.5,-0.5
+All changes saved,Dark,700,240,15,-14.5,-0.5
+All changes saved,Dark,700,264,16,-16.5,-0.5
+All changes saved,Dark,700,288,18,-17.5,-0.5
+All changes saved,Dark,700,312,19,-19.5,0.5
+All changes saved,Dark,700,336,21,-20.5,0.5
+All changes saved,Dark,700,360,22,-22.5,0.5
+All changes saved,Dark,700,384,24,-23.5,0.5
+All changes saved,Dark,700,408,25,-25.5,-0.5
+All changes saved,Dark,700,432,27,-26.5,-0.5
+All changes saved,Dark,700,456,28,-28.5,-0.5
+All changes saved,Dark,700,480,30,-29.5,-0.5
+All changes saved,Dark,1100,96,6,-6.0,0.0
+All changes saved,Dark,1100,120,7,-7.5,0.5
+All changes saved,Dark,1100,144,9,-9.0,0.0
+All changes saved,Dark,1100,168,10,-10.5,0.5
+All changes saved,Dark,1100,192,12,-12.0,0.0
+All changes saved,Dark,1100,216,13,-13.5,-0.5
+All changes saved,Dark,1100,240,15,-14.5,-0.5
+All changes saved,Dark,1100,264,16,-16.5,-0.5
+All changes saved,Dark,1100,288,18,-17.5,-0.5
+All changes saved,Dark,1100,312,19,-19.5,0.5
+All changes saved,Dark,1100,336,21,-20.5,0.5
+All changes saved,Dark,1100,360,22,-22.5,0.5
+All changes saved,Dark,1100,384,24,-23.5,0.5
+All changes saved,Dark,1100,408,25,-25.5,-0.5
+All changes saved,Dark,1100,432,27,-26.5,-0.5
+All changes saved,Dark,1100,456,28,-28.5,-0.5
+All changes saved,Dark,1100,480,30,-29.5,-0.5
+All changes saved,Graphite,700,96,6,-6.0,0.0
+All changes saved,Graphite,700,120,7,-7.5,0.5
+All changes saved,Graphite,700,144,9,-9.0,0.0
+All changes saved,Graphite,700,168,10,-10.5,0.5
+All changes saved,Graphite,700,192,12,-12.0,0.0
+All changes saved,Graphite,700,216,13,-13.5,-0.5
+All changes saved,Graphite,700,240,15,-14.5,-0.5
+All changes saved,Graphite,700,264,16,-16.5,-0.5
+All changes saved,Graphite,700,288,18,-17.5,-0.5
+All changes saved,Graphite,700,312,19,-19.5,0.5
+All changes saved,Graphite,700,336,21,-20.5,0.5
+All changes saved,Graphite,700,360,22,-22.5,0.5
+All changes saved,Graphite,700,384,24,-23.5,0.5
+All changes saved,Graphite,700,408,25,-25.5,-0.5
+All changes saved,Graphite,700,432,27,-26.5,-0.5
+All changes saved,Graphite,700,456,28,-28.5,-0.5
+All changes saved,Graphite,700,480,30,-29.5,-0.5
+All changes saved,Graphite,1100,96,6,-6.0,0.0
+All changes saved,Graphite,1100,120,7,-7.5,0.5
+All changes saved,Graphite,1100,144,9,-9.0,0.0
+All changes saved,Graphite,1100,168,10,-10.5,0.5
+All changes saved,Graphite,1100,192,12,-12.0,0.0
+All changes saved,Graphite,1100,216,13,-13.5,-0.5
+All changes saved,Graphite,1100,240,15,-14.5,-0.5
+All changes saved,Graphite,1100,264,16,-16.5,-0.5
+All changes saved,Graphite,1100,288,18,-17.5,-0.5
+All changes saved,Graphite,1100,312,19,-19.5,0.5
+All changes saved,Graphite,1100,336,21,-20.5,0.5
+All changes saved,Graphite,1100,360,22,-22.5,0.5
+All changes saved,Graphite,1100,384,24,-23.5,0.5
+All changes saved,Graphite,1100,408,25,-25.5,-0.5
+All changes saved,Graphite,1100,432,27,-26.5,-0.5
+All changes saved,Graphite,1100,456,28,-28.5,-0.5
+All changes saved,Graphite,1100,480,30,-29.5,-0.5
+Local files · No account,Bright,700,96,6,-6.0,0.0
+Local files · No account,Bright,700,120,7,-7.5,0.5
+Local files · No account,Bright,700,144,9,-9.0,0.0
+Local files · No account,Bright,700,168,10,-10.5,0.5
+Local files · No account,Bright,700,192,12,-12.0,0.0
+Local files · No account,Bright,700,216,13,-13.5,-0.5
+Local files · No account,Bright,700,240,15,-14.5,-0.5
+Local files · No account,Bright,700,264,16,-16.5,-0.5
+Local files · No account,Bright,700,288,18,-17.5,-0.5
+Local files · No account,Bright,700,312,19,-19.5,0.5
+Local files · No account,Bright,700,336,21,-20.5,0.5
+Local files · No account,Bright,700,360,22,-22.5,0.5
+Local files · No account,Bright,700,384,24,-23.5,0.5
+Local files · No account,Bright,700,408,25,-25.5,-0.5
+Local files · No account,Bright,700,432,27,-26.5,-0.5
+Local files · No account,Bright,700,456,28,-28.5,-0.5
+Local files · No account,Bright,700,480,30,-29.5,-0.5
+Local files · No account,Bright,1100,96,6,-6.0,0.0
+Local files · No account,Bright,1100,120,7,-7.5,0.5
+Local files · No account,Bright,1100,144,9,-9.0,0.0
+Local files · No account,Bright,1100,168,10,-10.5,0.5
+Local files · No account,Bright,1100,192,12,-12.0,0.0
+Local files · No account,Bright,1100,216,13,-13.5,-0.5
+Local files · No account,Bright,1100,240,15,-14.5,-0.5
+Local files · No account,Bright,1100,264,16,-16.5,-0.5
+Local files · No account,Bright,1100,288,18,-17.5,-0.5
+Local files · No account,Bright,1100,312,19,-19.5,0.5
+Local files · No account,Bright,1100,336,21,-20.5,0.5
+Local files · No account,Bright,1100,360,22,-22.5,0.5
+Local files · No account,Bright,1100,384,24,-23.5,0.5
+Local files · No account,Bright,1100,408,25,-25.5,-0.5
+Local files · No account,Bright,1100,432,27,-26.5,-0.5
+Local files · No account,Bright,1100,456,28,-28.5,-0.5
+Local files · No account,Bright,1100,480,30,-29.5,-0.5
+Local files · No account,Dark,700,96,6,-6.0,0.0
+Local files · No account,Dark,700,120,7,-7.5,0.5
+Local files · No account,Dark,700,144,9,-9.0,0.0
+Local files · No account,Dark,700,168,10,-10.5,0.5
+Local files · No account,Dark,700,192,12,-12.0,0.0
+Local files · No account,Dark,700,216,13,-13.5,-0.5
+Local files · No account,Dark,700,240,15,-14.5,-0.5
+Local files · No account,Dark,700,264,16,-16.5,-0.5
+Local files · No account,Dark,700,288,18,-17.5,-0.5
+Local files · No account,Dark,700,312,19,-19.5,0.5
+Local files · No account,Dark,700,336,21,-20.5,0.5
+Local files · No account,Dark,700,360,22,-22.5,0.5
+Local files · No account,Dark,700,384,24,-23.5,0.5
+Local files · No account,Dark,700,408,25,-25.5,-0.5
+Local files · No account,Dark,700,432,27,-26.5,-0.5
+Local files · No account,Dark,700,456,28,-28.5,-0.5
+Local files · No account,Dark,700,480,30,-29.5,-0.5
+Local files · No account,Dark,1100,96,6,-6.0,0.0
+Local files · No account,Dark,1100,120,7,-7.5,0.5
+Local files · No account,Dark,1100,144,9,-9.0,0.0
+Local files · No account,Dark,1100,168,10,-10.5,0.5
+Local files · No account,Dark,1100,192,12,-12.0,0.0
+Local files · No account,Dark,1100,216,13,-13.5,-0.5
+Local files · No account,Dark,1100,240,15,-14.5,-0.5
+Local files · No account,Dark,1100,264,16,-16.5,-0.5
+Local files · No account,Dark,1100,288,18,-17.5,-0.5
+Local files · No account,Dark,1100,312,19,-19.5,0.5
+Local files · No account,Dark,1100,336,21,-20.5,0.5
+Local files · No account,Dark,1100,360,22,-22.5,0.5
+Local files · No account,Dark,1100,384,24,-23.5,0.5
+Local files · No account,Dark,1100,408,25,-25.5,-0.5
+Local files · No account,Dark,1100,432,27,-26.5,-0.5
+Local files · No account,Dark,1100,456,28,-28.5,-0.5
+Local files · No account,Dark,1100,480,30,-29.5,-0.5
+Local files · No account,Graphite,700,96,6,-6.0,0.0
+Local files · No account,Graphite,700,120,7,-7.5,0.5
+Local files · No account,Graphite,700,144,9,-9.0,0.0
+Local files · No account,Graphite,700,168,10,-10.5,0.5
+Local files · No account,Graphite,700,192,12,-12.0,0.0
+Local files · No account,Graphite,700,216,13,-13.5,-0.5
+Local files · No account,Graphite,700,240,15,-14.5,-0.5
+Local files · No account,Graphite,700,264,16,-16.5,-0.5
+Local files · No account,Graphite,700,288,18,-17.5,-0.5
+Local files · No account,Graphite,700,312,19,-19.5,0.5
+Local files · No account,Graphite,700,336,21,-20.5,0.5
+Local files · No account,Graphite,700,360,22,-22.5,0.5
+Local files · No account,Graphite,700,384,24,-23.5,0.5
+Local files · No account,Graphite,700,408,25,-25.5,-0.5
+Local files · No account,Graphite,700,432,27,-26.5,-0.5
+Local files · No account,Graphite,700,456,28,-28.5,-0.5
+Local files · No account,Graphite,700,480,30,-29.5,-0.5
+Local files · No account,Graphite,1100,96,6,-6.0,0.0
+Local files · No account,Graphite,1100,120,7,-7.5,0.5
+Local files · No account,Graphite,1100,144,9,-9.0,0.0
+Local files · No account,Graphite,1100,168,10,-10.5,0.5
+Local files · No account,Graphite,1100,192,12,-12.0,0.0
+Local files · No account,Graphite,1100,216,13,-13.5,-0.5
+Local files · No account,Graphite,1100,240,15,-14.5,-0.5
+Local files · No account,Graphite,1100,264,16,-16.5,-0.5
+Local files · No account,Graphite,1100,288,18,-17.5,-0.5
+Local files · No account,Graphite,1100,312,19,-19.5,0.5
+Local files · No account,Graphite,1100,336,21,-20.5,0.5
+Local files · No account,Graphite,1100,360,22,-22.5,0.5
+Local files · No account,Graphite,1100,384,24,-23.5,0.5
+Local files · No account,Graphite,1100,408,25,-25.5,-0.5
+Local files · No account,Graphite,1100,432,27,-26.5,-0.5
+Local files · No account,Graphite,1100,456,28,-28.5,-0.5
+Local files · No account,Graphite,1100,480,30,-29.5,-0.5
+Read-only image,Bright,700,96,6,-6.0,0.0
+Read-only image,Bright,700,120,7,-7.5,0.5
+Read-only image,Bright,700,144,9,-9.0,0.0
+Read-only image,Bright,700,168,10,-10.5,0.5
+Read-only image,Bright,700,192,12,-12.0,0.0
+Read-only image,Bright,700,216,13,-13.5,-0.5
+Read-only image,Bright,700,240,15,-14.5,-0.5
+Read-only image,Bright,700,264,16,-16.5,-0.5
+Read-only image,Bright,700,288,18,-17.5,-0.5
+Read-only image,Bright,700,312,19,-19.5,0.5
+Read-only image,Bright,700,336,21,-20.5,0.5
+Read-only image,Bright,700,360,22,-22.5,0.5
+Read-only image,Bright,700,384,24,-23.5,0.5
+Read-only image,Bright,700,408,25,-25.5,-0.5
+Read-only image,Bright,700,432,27,-26.5,-0.5
+Read-only image,Bright,700,456,28,-28.5,-0.5
+Read-only image,Bright,700,480,30,-29.5,-0.5
+Read-only image,Bright,1100,96,6,-6.0,0.0
+Read-only image,Bright,1100,120,7,-7.5,0.5
+Read-only image,Bright,1100,144,9,-9.0,0.0
+Read-only image,Bright,1100,168,10,-10.5,0.5
+Read-only image,Bright,1100,192,12,-12.0,0.0
+Read-only image,Bright,1100,216,13,-13.5,-0.5
+Read-only image,Bright,1100,240,15,-14.5,-0.5
+Read-only image,Bright,1100,264,16,-16.5,-0.5
+Read-only image,Bright,1100,288,18,-17.5,-0.5
+Read-only image,Bright,1100,312,19,-19.5,0.5
+Read-only image,Bright,1100,336,21,-20.5,0.5
+Read-only image,Bright,1100,360,22,-22.5,0.5
+Read-only image,Bright,1100,384,24,-23.5,0.5
+Read-only image,Bright,1100,408,25,-25.5,-0.5
+Read-only image,Bright,1100,432,27,-26.5,-0.5
+Read-only image,Bright,1100,456,28,-28.5,-0.5
+Read-only image,Bright,1100,480,30,-29.5,-0.5
+Read-only image,Dark,700,96,6,-6.0,0.0
+Read-only image,Dark,700,120,7,-7.5,0.5
+Read-only image,Dark,700,144,9,-9.0,0.0
+Read-only image,Dark,700,168,10,-10.5,0.5
+Read-only image,Dark,700,192,12,-12.0,0.0
+Read-only image,Dark,700,216,13,-13.5,-0.5
+Read-only image,Dark,700,240,15,-14.5,-0.5
+Read-only image,Dark,700,264,16,-16.5,-0.5
+Read-only image,Dark,700,288,18,-17.5,-0.5
+Read-only image,Dark,700,312,19,-19.5,0.5
+Read-only image,Dark,700,336,21,-20.5,0.5
+Read-only image,Dark,700,360,22,-22.5,0.5
+Read-only image,Dark,700,384,24,-23.5,0.5
+Read-only image,Dark,700,408,25,-25.5,-0.5
+Read-only image,Dark,700,432,27,-26.5,-0.5
+Read-only image,Dark,700,456,28,-28.5,-0.5
+Read-only image,Dark,700,480,30,-29.5,-0.5
+Read-only image,Dark,1100,96,6,-6.0,0.0
+Read-only image,Dark,1100,120,7,-7.5,0.5
+Read-only image,Dark,1100,144,9,-9.0,0.0
+Read-only image,Dark,1100,168,10,-10.5,0.5
+Read-only image,Dark,1100,192,12,-12.0,0.0
+Read-only image,Dark,1100,216,13,-13.5,-0.5
+Read-only image,Dark,1100,240,15,-14.5,-0.5
+Read-only image,Dark,1100,264,16,-16.5,-0.5
+Read-only image,Dark,1100,288,18,-17.5,-0.5
+Read-only image,Dark,1100,312,19,-19.5,0.5
+Read-only image,Dark,1100,336,21,-20.5,0.5
+Read-only image,Dark,1100,360,22,-22.5,0.5
+Read-only image,Dark,1100,384,24,-23.5,0.5
+Read-only image,Dark,1100,408,25,-25.5,-0.5
+Read-only image,Dark,1100,432,27,-26.5,-0.5
+Read-only image,Dark,1100,456,28,-28.5,-0.5
+Read-only image,Dark,1100,480,30,-29.5,-0.5
+Read-only image,Graphite,700,96,6,-6.0,0.0
+Read-only image,Graphite,700,120,7,-7.5,0.5
+Read-only image,Graphite,700,144,9,-9.0,0.0
+Read-only image,Graphite,700,168,10,-10.5,0.5
+Read-only image,Graphite,700,192,12,-12.0,0.0
+Read-only image,Graphite,700,216,13,-13.5,-0.5
+Read-only image,Graphite,700,240,15,-14.5,-0.5
+Read-only image,Graphite,700,264,16,-16.5,-0.5
+Read-only image,Graphite,700,288,18,-17.5,-0.5
+Read-only image,Graphite,700,312,19,-19.5,0.5
+Read-only image,Graphite,700,336,21,-20.5,0.5
+Read-only image,Graphite,700,360,22,-22.5,0.5
+Read-only image,Graphite,700,384,24,-23.5,0.5
+Read-only image,Graphite,700,408,25,-25.5,-0.5
+Read-only image,Graphite,700,432,27,-26.5,-0.5
+Read-only image,Graphite,700,456,28,-28.5,-0.5
+Read-only image,Graphite,700,480,30,-29.5,-0.5
+Read-only image,Graphite,1100,96,6,-6.0,0.0
+Read-only image,Graphite,1100,120,7,-7.5,0.5
+Read-only image,Graphite,1100,144,9,-9.0,0.0
+Read-only image,Graphite,1100,168,10,-10.5,0.5
+Read-only image,Graphite,1100,192,12,-12.0,0.0
+Read-only image,Graphite,1100,216,13,-13.5,-0.5
+Read-only image,Graphite,1100,240,15,-14.5,-0.5
+Read-only image,Graphite,1100,264,16,-16.5,-0.5
+Read-only image,Graphite,1100,288,18,-17.5,-0.5
+Read-only image,Graphite,1100,312,19,-19.5,0.5
+Read-only image,Graphite,1100,336,21,-20.5,0.5
+Read-only image,Graphite,1100,360,22,-22.5,0.5
+Read-only image,Graphite,1100,384,24,-23.5,0.5
+Read-only image,Graphite,1100,408,25,-25.5,-0.5
+Read-only image,Graphite,1100,432,27,-26.5,-0.5
+Read-only image,Graphite,1100,456,28,-28.5,-0.5
+Read-only image,Graphite,1100,480,30,-29.5,-0.5
+Review file,Bright,700,96,6,-6.0,0.0
+Review file,Bright,700,120,7,-7.5,0.5
+Review file,Bright,700,144,9,-9.0,0.0
+Review file,Bright,700,168,10,-10.5,0.5
+Review file,Bright,700,192,12,-12.0,0.0
+Review file,Bright,700,216,13,-13.5,-0.5
+Review file,Bright,700,240,15,-14.5,-0.5
+Review file,Bright,700,264,16,-16.5,-0.5
+Review file,Bright,700,288,18,-17.5,-0.5
+Review file,Bright,700,312,19,-19.5,0.5
+Review file,Bright,700,336,21,-20.5,0.5
+Review file,Bright,700,360,22,-22.5,0.5
+Review file,Bright,700,384,24,-23.5,0.5
+Review file,Bright,700,408,25,-25.5,-0.5
+Review file,Bright,700,432,27,-26.5,-0.5
+Review file,Bright,700,456,28,-28.5,-0.5
+Review file,Bright,700,480,30,-29.5,-0.5
+Review file,Bright,1100,96,6,-6.0,0.0
+Review file,Bright,1100,120,7,-7.5,0.5
+Review file,Bright,1100,144,9,-9.0,0.0
+Review file,Bright,1100,168,10,-10.5,0.5
+Review file,Bright,1100,192,12,-12.0,0.0
+Review file,Bright,1100,216,13,-13.5,-0.5
+Review file,Bright,1100,240,15,-14.5,-0.5
+Review file,Bright,1100,264,16,-16.5,-0.5
+Review file,Bright,1100,288,18,-17.5,-0.5
+Review file,Bright,1100,312,19,-19.5,0.5
+Review file,Bright,1100,336,21,-20.5,0.5
+Review file,Bright,1100,360,22,-22.5,0.5
+Review file,Bright,1100,384,24,-23.5,0.5
+Review file,Bright,1100,408,25,-25.5,-0.5
+Review file,Bright,1100,432,27,-26.5,-0.5
+Review file,Bright,1100,456,28,-28.5,-0.5
+Review file,Bright,1100,480,30,-29.5,-0.5
+Review file,Dark,700,96,6,-6.0,0.0
+Review file,Dark,700,120,7,-7.5,0.5
+Review file,Dark,700,144,9,-9.0,0.0
+Review file,Dark,700,168,10,-10.5,0.5
+Review file,Dark,700,192,12,-12.0,0.0
+Review file,Dark,700,216,13,-13.5,-0.5
+Review file,Dark,700,240,15,-14.5,-0.5
+Review file,Dark,700,264,16,-16.5,-0.5
+Review file,Dark,700,288,18,-17.5,-0.5
+Review file,Dark,700,312,19,-19.5,0.5
+Review file,Dark,700,336,21,-20.5,0.5
+Review file,Dark,700,360,22,-22.5,0.5
+Review file,Dark,700,384,24,-23.5,0.5
+Review file,Dark,700,408,25,-25.5,-0.5
+Review file,Dark,700,432,27,-26.5,-0.5
+Review file,Dark,700,456,28,-28.5,-0.5
+Review file,Dark,700,480,30,-29.5,-0.5
+Review file,Dark,1100,96,6,-6.0,0.0
+Review file,Dark,1100,120,7,-7.5,0.5
+Review file,Dark,1100,144,9,-9.0,0.0
+Review file,Dark,1100,168,10,-10.5,0.5
+Review file,Dark,1100,192,12,-12.0,0.0
+Review file,Dark,1100,216,13,-13.5,-0.5
+Review file,Dark,1100,240,15,-14.5,-0.5
+Review file,Dark,1100,264,16,-16.5,-0.5
+Review file,Dark,1100,288,18,-17.5,-0.5
+Review file,Dark,1100,312,19,-19.5,0.5
+Review file,Dark,1100,336,21,-20.5,0.5
+Review file,Dark,1100,360,22,-22.5,0.5
+Review file,Dark,1100,384,24,-23.5,0.5
+Review file,Dark,1100,408,25,-25.5,-0.5
+Review file,Dark,1100,432,27,-26.5,-0.5
+Review file,Dark,1100,456,28,-28.5,-0.5
+Review file,Dark,1100,480,30,-29.5,-0.5
+Review file,Graphite,700,96,6,-6.0,0.0
+Review file,Graphite,700,120,7,-7.5,0.5
+Review file,Graphite,700,144,9,-9.0,0.0
+Review file,Graphite,700,168,10,-10.5,0.5
+Review file,Graphite,700,192,12,-12.0,0.0
+Review file,Graphite,700,216,13,-13.5,-0.5
+Review file,Graphite,700,240,15,-14.5,-0.5
+Review file,Graphite,700,264,16,-16.5,-0.5
+Review file,Graphite,700,288,18,-17.5,-0.5
+Review file,Graphite,700,312,19,-19.5,0.5
+Review file,Graphite,700,336,21,-20.5,0.5
+Review file,Graphite,700,360,22,-22.5,0.5
+Review file,Graphite,700,384,24,-23.5,0.5
+Review file,Graphite,700,408,25,-25.5,-0.5
+Review file,Graphite,700,432,27,-26.5,-0.5
+Review file,Graphite,700,456,28,-28.5,-0.5
+Review file,Graphite,700,480,30,-29.5,-0.5
+Review file,Graphite,1100,96,6,-6.0,0.0
+Review file,Graphite,1100,120,7,-7.5,0.5
+Review file,Graphite,1100,144,9,-9.0,0.0
+Review file,Graphite,1100,168,10,-10.5,0.5
+Review file,Graphite,1100,192,12,-12.0,0.0
+Review file,Graphite,1100,216,13,-13.5,-0.5
+Review file,Graphite,1100,240,15,-14.5,-0.5
+Review file,Graphite,1100,264,16,-16.5,-0.5
+Review file,Graphite,1100,288,18,-17.5,-0.5
+Review file,Graphite,1100,312,19,-19.5,0.5
+Review file,Graphite,1100,336,21,-20.5,0.5
+Review file,Graphite,1100,360,22,-22.5,0.5
+Review file,Graphite,1100,384,24,-23.5,0.5
+Review file,Graphite,1100,408,25,-25.5,-0.5
+Review file,Graphite,1100,432,27,-26.5,-0.5
+Review file,Graphite,1100,456,28,-28.5,-0.5
+Review file,Graphite,1100,480,30,-29.5,-0.5
+Saving…,Bright,700,96,6,-6.0,0.0
+Saving…,Bright,700,120,7,-7.5,0.5
+Saving…,Bright,700,144,9,-9.0,0.0
+Saving…,Bright,700,168,10,-10.5,0.5
+Saving…,Bright,700,192,12,-12.0,0.0
+Saving…,Bright,700,216,13,-13.5,-0.5
+Saving…,Bright,700,240,15,-14.5,-0.5
+Saving…,Bright,700,264,16,-16.5,-0.5
+Saving…,Bright,700,288,18,-17.5,-0.5
+Saving…,Bright,700,312,19,-19.5,0.5
+Saving…,Bright,700,336,21,-20.5,0.5
+Saving…,Bright,700,360,22,-22.5,0.5
+Saving…,Bright,700,384,24,-23.5,0.5
+Saving…,Bright,700,408,25,-25.5,-0.5
+Saving…,Bright,700,432,27,-26.5,-0.5
+Saving…,Bright,700,456,28,-28.5,-0.5
+Saving…,Bright,700,480,30,-29.5,-0.5
+Saving…,Bright,1100,96,6,-6.0,0.0
+Saving…,Bright,1100,120,7,-7.5,0.5
+Saving…,Bright,1100,144,9,-9.0,0.0
+Saving…,Bright,1100,168,10,-10.5,0.5
+Saving…,Bright,1100,192,12,-12.0,0.0
+Saving…,Bright,1100,216,13,-13.5,-0.5
+Saving…,Bright,1100,240,15,-14.5,-0.5
+Saving…,Bright,1100,264,16,-16.5,-0.5
+Saving…,Bright,1100,288,18,-17.5,-0.5
+Saving…,Bright,1100,312,19,-19.5,0.5
+Saving…,Bright,1100,336,21,-20.5,0.5
+Saving…,Bright,1100,360,22,-22.5,0.5
+Saving…,Bright,1100,384,24,-23.5,0.5
+Saving…,Bright,1100,408,25,-25.5,-0.5
+Saving…,Bright,1100,432,27,-26.5,-0.5
+Saving…,Bright,1100,456,28,-28.5,-0.5
+Saving…,Bright,1100,480,30,-29.5,-0.5
+Saving…,Dark,700,96,6,-6.0,0.0
+Saving…,Dark,700,120,7,-7.5,0.5
+Saving…,Dark,700,144,9,-9.0,0.0
+Saving…,Dark,700,168,10,-10.5,0.5
+Saving…,Dark,700,192,12,-12.0,0.0
+Saving…,Dark,700,216,13,-13.5,-0.5
+Saving…,Dark,700,240,15,-14.5,-0.5
+Saving…,Dark,700,264,16,-16.5,-0.5
+Saving…,Dark,700,288,18,-17.5,-0.5
+Saving…,Dark,700,312,19,-19.5,0.5
+Saving…,Dark,700,336,21,-20.5,0.5
+Saving…,Dark,700,360,22,-22.5,0.5
+Saving…,Dark,700,384,24,-23.5,0.5
+Saving…,Dark,700,408,25,-25.5,-0.5
+Saving…,Dark,700,432,27,-26.5,-0.5
+Saving…,Dark,700,456,28,-28.5,-0.5
+Saving…,Dark,700,480,30,-29.5,-0.5
+Saving…,Dark,1100,96,6,-6.0,0.0
+Saving…,Dark,1100,120,7,-7.5,0.5
+Saving…,Dark,1100,144,9,-9.0,0.0
+Saving…,Dark,1100,168,10,-10.5,0.5
+Saving…,Dark,1100,192,12,-12.0,0.0
+Saving…,Dark,1100,216,13,-13.5,-0.5
+Saving…,Dark,1100,240,15,-14.5,-0.5
+Saving…,Dark,1100,264,16,-16.5,-0.5
+Saving…,Dark,1100,288,18,-17.5,-0.5
+Saving…,Dark,1100,312,19,-19.5,0.5
+Saving…,Dark,1100,336,21,-20.5,0.5
+Saving…,Dark,1100,360,22,-22.5,0.5
+Saving…,Dark,1100,384,24,-23.5,0.5
+Saving…,Dark,1100,408,25,-25.5,-0.5
+Saving…,Dark,1100,432,27,-26.5,-0.5
+Saving…,Dark,1100,456,28,-28.5,-0.5
+Saving…,Dark,1100,480,30,-29.5,-0.5
+Saving…,Graphite,700,96,6,-6.0,0.0
+Saving…,Graphite,700,120,7,-7.5,0.5
+Saving…,Graphite,700,144,9,-9.0,0.0
+Saving…,Graphite,700,168,10,-10.5,0.5
+Saving…,Graphite,700,192,12,-12.0,0.0
+Saving…,Graphite,700,216,13,-13.5,-0.5
+Saving…,Graphite,700,240,15,-14.5,-0.5
+Saving…,Graphite,700,264,16,-16.5,-0.5
+Saving…,Graphite,700,288,18,-17.5,-0.5
+Saving…,Graphite,700,312,19,-19.5,0.5
+Saving…,Graphite,700,336,21,-20.5,0.5
+Saving…,Graphite,700,360,22,-22.5,0.5
+Saving…,Graphite,700,384,24,-23.5,0.5
+Saving…,Graphite,700,408,25,-25.5,-0.5
+Saving…,Graphite,700,432,27,-26.5,-0.5
+Saving…,Graphite,700,456,28,-28.5,-0.5
+Saving…,Graphite,700,480,30,-29.5,-0.5
+Saving…,Graphite,1100,96,6,-6.0,0.0
+Saving…,Graphite,1100,120,7,-7.5,0.5
+Saving…,Graphite,1100,144,9,-9.0,0.0
+Saving…,Graphite,1100,168,10,-10.5,0.5
+Saving…,Graphite,1100,192,12,-12.0,0.0
+Saving…,Graphite,1100,216,13,-13.5,-0.5
+Saving…,Graphite,1100,240,15,-14.5,-0.5
+Saving…,Graphite,1100,264,16,-16.5,-0.5
+Saving…,Graphite,1100,288,18,-17.5,-0.5
+Saving…,Graphite,1100,312,19,-19.5,0.5
+Saving…,Graphite,1100,336,21,-20.5,0.5
+Saving…,Graphite,1100,360,22,-22.5,0.5
+Saving…,Graphite,1100,384,24,-23.5,0.5
+Saving…,Graphite,1100,408,25,-25.5,-0.5
+Saving…,Graphite,1100,432,27,-26.5,-0.5
+Saving…,Graphite,1100,456,28,-28.5,-0.5
+Saving…,Graphite,1100,480,30,-29.5,-0.5

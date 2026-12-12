@@ -1,0 +1,110 @@
+diff --git a/src/ui.rs b/src/ui.rs
+index 71a6d1c..eeacde5 100644
+--- a/src/ui.rs
++++ b/src/ui.rs
+@@ -2017,14 +2017,14 @@ impl Render for Workspace {
+                             .items_center()
+                             .gap(px(8.))
+                             .min_w_0()
+-                            .child(div().size(px(6.)).flex_shrink_0().bg(rgb(
++                            .child(div().debug_selector(|| "status-square".into()).size(px(6.)).flex_shrink_0().bg(rgb(
+                                 if active.is_some_and(|t| t.issue.is_some()) {
+                                     colors.danger
+                                 } else {
+                                     colors.focus
+                                 },
+                             )))
+-                            .child(div().text_color(rgb(status_color)).child(save_label)),
++                            .child(div().debug_selector(|| save_label.into()).text_color(rgb(status_color)).child(save_label)),
+                     )
+                     .child(
+                         div()
+diff --git a/src/ui/find_tests.rs b/src/ui/find_tests.rs
+index eb4f5c4..d465e4b 100644
+--- a/src/ui/find_tests.rs
++++ b/src/ui/find_tests.rs
+@@ -678,3 +678,84 @@ fn preset_paint_preserves_live_source_geometry_and_undo(cx: &mut TestAppContext)
+         original.as_bytes()
+     );
+ }
++
++#[cfg(debug_assertions)]
++#[gpui::test]
++fn status_row_alignment(cx: &mut TestAppContext) {
++    use crate::theme::Preset;
++    let f = Fixture::new(cx, "Status\n");
++    std::fs::copy("tests/fixtures/sample.png", f.root.join("pic.png")).unwrap();
++    let mut visual = gpui::VisualTestContext::from_window(f.view.into(), cx);
++    let mut errors = Vec::new();
++    for label in [
++        "All changes saved",
++        "Saving…",
++        "Review file",
++        "Read-only image",
++        "Local files · No account",
++    ] {
++        f.view
++            .update(cx, |s, w, cx| match label {
++                "All changes saved" => assert_eq!(s.tabs.len(), 1),
++                "Saving…" => s.tabs[s.active].dirty = Some(Instant::now()),
++                "Review file" => s.tabs[s.active].issue = Some("External edit".into()),
++                "Read-only image" => {
++                    let tab = &mut s.tabs[s.active];
++                    tab.dirty = None;
++                    tab.issue = None;
++                    s.navigate(s.document("pic.png".into()), w, cx).unwrap();
++                }
++                _ => {
++                    s.tabs.clear();
++                    s.active = 0;
++                }
++            })
++            .unwrap();
++        for preset in [Preset::Graphite, Preset::Dark, Preset::Bright] {
++            cx.update(|cx| preset.install(cx));
++            for width in [700., 1100.] {
++                cx.simulate_window_resize(f.view.into(), size(px(width), px(730.)));
++                for dpi in [
++                    96, 120, 144, 168, 192, 216, 240, 264, 288, 312, 336, 360, 384, 408, 432, 456,
++                    480,
++                ] {
++                    let scale = dpi as f32 / 96.;
++                    cx.simulate_window_scale_factor_change(f.view.into(), scale);
++                    f.draw(cx);
++                    let square = visual.debug_bounds("status-square").unwrap();
++                    let text = visual.debug_bounds(label).unwrap();
++                    let dy = f32::from(square.center().y - text.center().y);
++                    f.view
++                        .update(cx, |_, w, _| assert_eq!(w.scale_factor(), scale))
++                        .unwrap();
++                    println!(
++                        "ROW|{label}|{preset:?}|{width}|{dpi}|{}|{}|{}|{}|{dy}",
++                        f32::from(square.size.width),
++                        f32::from(square.size.height),
++                        f32::from(square.center().y),
++                        f32::from(text.center().y)
++                    );
++                    // Taffy snaps fixed lengths in device pixels, rounding half toward zero.
++                    let side = (6.0 * scale - 0.5).ceil() as i32;
++                    let physical = square.size.to_device_pixels(scale);
++                    // Centers of odd and even pixel boxes can differ by half a device pixel.
++                    let twice =
++                        |b: Bounds<Pixels>| (f32::from(b.center().y) * scale * 2.).round() as i32;
++                    if physical.width.0 != side
++                        || physical.height.0 != side
++                        || (twice(square) - twice(text)).abs() > 1
++                    {
++                        errors.push((label, preset, width, dpi, dy));
++                    }
++                }
++            }
++        }
++    }
++    assert_eq!(std::fs::read(f.root.join("note.md")).unwrap(), b"Status\n");
++    assert!(
++        errors.is_empty(),
++        "{} failures, first {:?}",
++        errors.len(),
++        errors.first()
++    );
++}

@@ -100,7 +100,7 @@ The [desktop capture](https://github.com/nxway/nxmd/actions/runs/48976072738) us
 ### Review notes
 
 - The shared 1014 × 710 scene keeps the document heading, image and table in the same positions. In Graphite, a slim red edge and tinted fill identify the open row. The visible header, image, table and list in the 700 × 710 view retain their order as the image shrinks and table cells wrap.
-- Dark separates selection from the background by luminance. On Bright, the light rail and gray selected row keep saturation out of the text area. Neutral links are subtler than in Graphite. Review their discoverability, especially on Bright. The status square is high relative to the label baseline. The Windows caption is light across all three themes on this runner.
+- Dark separates selection from the background by luminance. On Bright, the light rail and gray selected row keep saturation out of the text area. Neutral links are subtler than in Graphite. Review their discoverability, especially on Bright. The initial capture showed a raised status square. The [status refinement](evidence/s51/status/status-review.pdf) centers it in the label row and preserves its fixed 6 × 6 logical pixel size. The Windows caption is light across all three themes on this runner.
 - Contrast ratios below use WCAG relative luminance of the base token pairs. Unit tests cover 13 pairs per palette at 4.5:1 or better. Translucent overlaps, custom Markdown colors, rasterization, visual acuity and individual displays can change perceived contrast.
 
 | Foreground / background | Graphite | Dark | Bright |
@@ -112,4 +112,4 @@ The [desktop capture](https://github.com/nxway/nxmd/actions/runs/48976072738) us
 | Text / active Find | 5.38 | 5.01 | 7.32 |
 | Text / active navigation | 6.84 | 4.93 | 8.17 |
 
-Owner review covers C1.1 fidelity and the preferred contrast, typography, spacing and interaction emphasis. The native screenshots and simulated scale tests do not establish physical display, high-DPI taskbar or personal visual approval.
+The owner approved the overall visual direction, palettes, branding and interface geometry. The original nine-page comparison predates the status refinement. The native screenshots and simulated scale tests do not establish physical display, high-DPI taskbar or personal visual approval.
