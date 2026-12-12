@@ -94,7 +94,7 @@ Check-EditorSource $table $tablePath 'Table navigation changed source or failed 
 [System.Windows.Forms.SendKeys]::SendWait('^{HOME}')
 $shot=Capture-Images 'editor-table-wide.png';$shot.Dispose()
 # Hover the first body row in the established wide fixture. Locate the painted
-# green vertical +/- pill rather than clicking before its hitbox is published.
+# Graphite red vertical +/- control rather than clicking before its hitbox is published.
 $origin = [NativeSmoke]::ScreenPoint($mainWindow,0,0)
 $hover = [NativeSmoke]::ScreenPoint($mainWindow,380,209)
 [System.Windows.Forms.Cursor]::Position = [Drawing.Point]::new($hover[0],$hover[1])
@@ -102,7 +102,7 @@ $deletePoint = [int[]]@(0,0)
 Wait-ImageCondition {
     $frame = Capture-Images ''
     try {
-        $accent = [Drawing.Color]::FromArgb(255,179,207,162).ToArgb()
+        $accent = [Drawing.Color]::FromArgb(255,192,47,54).ToArgb()
         for ($y=$hover[1]-28; $y -lt $hover[1]+30; $y+=2) {
             for ($x=$origin[0]+278; $x -lt $hover[0]; $x+=2) {
                 # A 7 px wide vertical stroke, 25 px tall, identifies the pill.

@@ -24,7 +24,7 @@ Inspected current upstream sources before implementing the editor integration:
 
 Markdown remains the editor's source text. We do not parse and serialize it through an AST on save. Each tab retains its own editor and undo history. The host does not reparse Markdown on edits; parsing/projection belongs to the reused engine. This engine uses a String, not a rope, and its auto-growing layout is not yet a verified large-document solution. Do not claim incremental or bounded-cost editing without profiling it.
 
-No HTTP client is initialized and no remote image loader is installed by nxmd. Framework dependencies may contain networking support; nxmd does not use it.
+No HTTP client is initialized and no remote image loader is installed by NXMD. Framework dependencies may contain networking support; NXMD does not use it.
 
 ## Accepted editor and Windows contracts
 

@@ -61,6 +61,9 @@ fn demo_markdown_style() -> SyntaxStyle {
         block_label: None,
         block_label_gen: 0,
         block_ref_count: None,
+        heading: None,
+        grid: hsla(0., 0., 0.5, 0.55),
+        grid_shade: hsla(0., 0., 1., 0.06),
         marker: hsla(0., 0., 0.5, 0.55), // dimmed gray syntax markers
         code: hsla(0.09, 0.6, 0.72, 1.), // warm inline code text
         code_bg: hsla(0., 0., 1., 0.06), // faint code chip background

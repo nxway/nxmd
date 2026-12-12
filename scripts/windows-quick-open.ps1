@@ -20,8 +20,8 @@ public static class QuickFrame {
             int length=0,border=0;
             for(int y=0;y<height;y++){
                 int color=img.GetPixel(x0+left-3+x,y0+start+y).ToArgb()&0xffffff;
-                border=color==0x2c352e?border+1:0;edge=Math.Max(edge,border);
-                if(color==0xb3cfa2){
+                border=color==0x494949?border+1:0;edge=Math.Max(edge,border);
+                if(color==0xe3545b){
                     length++;
                     if(length>best){best=length;mid=start+y-length/2;}
                 }else length=0;

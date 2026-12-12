@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 fn main() {
     if let Err(error) = run() {
-        let message = format!("nxmd could not start.\n\n{error:#}");
+        let message = format!("NXMD could not start.\n\n{error:#}");
         eprintln!("{message}");
         #[cfg(windows)]
         {
@@ -22,7 +22,7 @@ fn main() {
                 MessageBoxW(
                     std::ptr::null_mut(),
                     text.as_ptr(),
-                    windows_sys::w!("nxmd"),
+                    windows_sys::w!("NXMD"),
                     MB_OK | MB_ICONERROR,
                 );
             }
@@ -33,7 +33,14 @@ fn main() {
 
 fn run() -> Result<()> {
     let root = portable::data_root()?;
-    let arg = std::env::args_os().nth(1);
+    let mut args = std::env::args_os().skip(1);
+    let first = args.next();
+    let (preset, arg) = match first.as_deref().and_then(|arg| arg.to_str()) {
+        Some("--theme=dark") => (theme::Preset::Dark, args.next()),
+        Some("--theme=bright") => (theme::Preset::Bright, args.next()),
+        Some("--theme=graphite") => (theme::Preset::Graphite, args.next()),
+        _ => (theme::Preset::default(), first),
+    };
     if arg.as_deref() == Some(std::ffi::OsStr::new("--test-panic-log")) {
         // Diagnostic subprocesses only open a bounded log. They have no session or editor.
         diagnostics::init(&root)?;
@@ -74,6 +81,7 @@ fn run() -> Result<()> {
     gpui_platform::application()
         .with_assets(design::Assets)
         .run(move |cx| {
+            preset.install(cx);
             zorite_editor::bind_keys(cx);
             ui::bind_workspace_keys(cx);
             let bounds = Bounds::centered(None, size(px(1100.), px(760.)), cx);
@@ -81,7 +89,7 @@ fn run() -> Result<()> {
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     titlebar: Some(TitlebarOptions {
-                        title: Some("nxmd".into()),
+                        title: Some("NXMD".into()),
                         ..Default::default()
                     }),
                     ..Default::default()

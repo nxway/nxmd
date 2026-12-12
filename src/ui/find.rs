@@ -227,6 +227,7 @@ impl Workspace {
     }
 
     pub(super) fn find_panel(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let colors = crate::theme::palette(cx);
         use crate::design::*;
         let f = self.find.as_ref()?;
         let label = if f.versions.is_none() {
@@ -254,7 +255,7 @@ impl Workspace {
             "No matches".into()
         };
         let control = |id, label, hint: &'static str| {
-            crate::review::action(id, label).tooltip(move |_, cx| tip(hint.into(), cx))
+            crate::review::action(colors, id, label).tooltip(move |_, cx| tip(hint.into(), cx))
         };
         Some(
             div()
@@ -267,8 +268,7 @@ impl Workspace {
                 .items_center()
                 .gap_1()
                 .px_1()
-                .bg(rgb(SURFACE))
-                .rounded_sm()
+                .bg(rgb(colors.surface))
                 .child(
                     div()
                         .id("find-query")
@@ -277,11 +277,11 @@ impl Workspace {
                         .h(px(26.))
                         .track_scroll(&f.scroll)
                         .overflow_y_scroll()
-                        .text_color(rgb(TEXT))
+                        .text_color(rgb(colors.text))
                         .text_size(px(14.))
                         .child(f.field.clone()),
                 )
-                .child(div().text_color(rgb(MUTED)).child(label))
+                .child(div().text_color(rgb(colors.muted)).child(label))
                 .child(
                     control("find-prev", "↑", "Previous match · Shift+Enter")
                         .on_click(cx.listener(|s, _, w, cx| s.step_find(true, w, cx))),

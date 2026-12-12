@@ -81,7 +81,7 @@ function Resize-Gesture([int]$X,[int]$Y,[string]$Before,[string]$After) {
             $hit=0
             for ($dx=-2;$dx -le 2;$dx++) {
                 $pixel=$frame.GetPixel($p[0]+$dx,$p[1])
-                if ($pixel.G -gt 145 -and $pixel.R -gt 95 -and $pixel.G -gt $pixel.R -and $pixel.G -gt $pixel.B) {$hit++}
+                if (($pixel.ToArgb() -band 0xffffff) -in 0xff8187,0xc02f36) {$hit++}
             }
             $hit -ge 1
         } finally {$frame.Dispose()}

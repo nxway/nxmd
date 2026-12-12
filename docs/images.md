@@ -15,7 +15,7 @@ skipped. Pasting while another batch is running reports that it is busy. Image p
 currently inserts at the caret (it does not replace selected text). No remote images
 are fetched, and vault metadata is excluded from discovery and attachment resolution.
 
-Existing attachments stay at their original paths. A cross-directory note move checks currently resolved images before moving the file. If an image would become ambiguous, missing or point to another file, update its Markdown link before retrying. nxmd never moves the images as part of a note rename. Other Markdown tools may require an explicit relative path after a move when nxmd uses a unique vault basename.
+Existing attachments stay at their original paths. A cross-directory note move checks currently resolved images before moving the file. If an image would become ambiguous, missing or point to another file, update its Markdown link before retrying. NXMD never moves the images as part of a note rename. Other Markdown tools may require an explicit relative path after a move when NXMD uses a unique vault basename.
 
 ## Synchronization and lookup
 
@@ -65,7 +65,7 @@ are additional transient/framework costs; 32 MiB is not a total-process RAM prom
 - No mixed-prose inline wiki image rendering or `|300` / `|300x200` sizing. Standard
   inline Markdown images retain the editor's existing behavior.
 - No automatic link rewriting on file moves. Move related files deliberately;
-  nxmd never silently rewrites other notes.
+  NXMD never silently rewrites other notes.
 - Image context menus open the viewer; binary file rename/copy/trash controls are
   not added. Existing Markdown file operations remain available.
 - Filesystem containment and optimistic saves retain the documented races against

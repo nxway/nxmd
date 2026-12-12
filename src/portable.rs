@@ -74,7 +74,7 @@ impl Portable {
             options.share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE);
         }
         let owner = options.open(path)?;
-        owner.try_lock().context("Cannot take ownership of portable data. Close other nxmd instances using this installation and retry")?;
+        owner.try_lock().context("Cannot take ownership of portable data. Close other NXMD instances using this installation and retry")?;
         Ok(Self {
             root,
             _owner: owner,
@@ -93,7 +93,7 @@ impl Portable {
         let vault = Vault::open(path)?;
         ensure!(
             !vault.root.starts_with(&self.root) && !self.root.starts_with(&vault.root),
-            "Choose a vault separate from nxmd's portable data directory"
+            "Choose a vault separate from NXMD's portable data directory"
         );
         Ok(vault)
     }

@@ -315,7 +315,7 @@ fn mouse_controls_and_move_preserve_live_bytes(cx: &mut TestAppContext) {
     let buttons = f
         .view
         .update(cx, |_, w, _| {
-            let color = Background::from(rgb(crate::design::SURFACE));
+            let color = Background::from(rgb(crate::theme::GRAPHITE.surface));
             let to_px = |p: ScaledPixels| px(f64::from(p) as f32 / w.scale_factor());
             let mut positions = Vec::new();
             for q in w.painted_quads() {
@@ -620,4 +620,61 @@ fn oversized_and_wrapped_find_hits_settle(cx: &mut TestAppContext) {
         assert_eq!(f.settled(cx), JumpStatus::Visible);
         assert_eq!(ia_bands(&f, cx), bands);
     }
+}
+
+#[gpui::test]
+fn preset_paint_preserves_live_source_geometry_and_undo(cx: &mut TestAppContext) {
+    use crate::theme::Preset;
+    let original = "# Field notes\r\n\r\nalpha **東京**\r\n| A | B |\r\n|---|---|\r\n| a | b |";
+    let f = Fixture::new(cx, original);
+    f.keys(cx, "ctrl-home x ctrl-end left left left");
+    f.draw(cx);
+    let sample = |cx: &mut TestAppContext| {
+        f.view
+            .update(cx, |s, _, cx| {
+                let tab = &s.tabs[s.active];
+                assert_eq!(tab.editor().unwrap(), &f.doc);
+                let e = f.doc.read(cx);
+                (
+                    e.committed_text().to_owned(),
+                    e.selection_generation(),
+                    tab.generation,
+                    e.bounds_for_offset(1).unwrap(),
+                    e.bounds_for_offset(e.cursor()).unwrap(),
+                )
+            })
+            .unwrap()
+    };
+    let before = sample(cx);
+    assert_eq!(before.0, format!("x{original}"));
+    for preset in [Preset::Graphite, Preset::Dark, Preset::Bright] {
+        cx.update(|cx| {
+            preset.install(cx);
+            f.doc.update(cx, |e, cx| {
+                e.set_markdown_style(preset.palette().markdown_style(), cx)
+            });
+        });
+        f.draw(cx);
+        assert_eq!(sample(cx), before);
+        f.keys(cx, "ctrl-f");
+        f.paste(cx, "alpha");
+        assert_eq!(f.settled(cx), JumpStatus::Visible);
+        f.view
+            .update(cx, |_, w, _| {
+                let active = Background::from(rgb(preset.palette().find_active));
+                assert!(w.painted_quads().iter().any(|q| q.background == active));
+            })
+            .unwrap();
+        f.keys(cx, "escape");
+        f.draw(cx);
+        assert_eq!(sample(cx), before);
+    }
+    f.keys(cx, "ctrl-z");
+    assert_eq!(sample(cx).0, original);
+    f.keys(cx, "ctrl-y");
+    assert_eq!(sample(cx).0, before.0);
+    assert_eq!(
+        std::fs::read(f.root.join("note.md")).unwrap(),
+        original.as_bytes()
+    );
 }

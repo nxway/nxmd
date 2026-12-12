@@ -51,23 +51,23 @@ Boost Software License 1.0 used by clipboard-win and error-code.
 
 ## Foundation distribution
 
-nxmd's MIT license covers the application and its eleven repository SVG icons.
+NXMD's MIT license covers the application and its eleven repository SVG icons.
 System fonts, Windows DLLs, the VC++ Redistributable and Microsoft development
 tools are supplied separately. The ZIP contains one native executable. Compiled
 Rust code, Rust standard-library code and Windows backend shaders are included
 in it. The runtime import list and the locked Windows dependency tree ship with
 the package.
 
-nxmd also ships a local Apache-2.0 patch to gpui-pre 0.3.12. In
-`src/text_system.rs`, nxmd changed the initial capacity of the per-line
+NXMD also ships a local Apache-2.0 patch to gpui-pre 0.3.12. In
+`src/text_system.rs`, NXMD changed the initial capacity of the per-line
 decoration vector. Its source archive, checksum and update procedure are
 recorded in [the patch notes](https://github.com/nxway/nxmd/blob/performance/gpui-decoration-capacity/docs/gpui-decoration-capacity.md).
 
 The local gpui-pre-windows 0.3.12 fork carries Zed Industries' Apache-2.0
-license. nxmd changed dialog.rs, gpui_windows.rs, platform.rs and window.rs,
+license. NXMD changed dialog.rs, gpui_windows.rs, platform.rs and window.rs,
 and added picker.rs. Those changes cover keyboard ordering, OLE drop-target
 retirement, persistent picker apartments and Open Vault's shell-history option.
-The editor fork retains the MIT license for its source and palette. nxmd's
+The editor fork retains the MIT license for its source and palette. NXMD's
 editor changes cover source preservation, committed edits, published layout,
 navigation and responsive tables.
 

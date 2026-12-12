@@ -9,7 +9,7 @@ public static class FindRevealFrame {
         for(int y=top;y<bottom;y++)
             for(int x=left;x<right;x++) {
                 int rgb=b.GetPixel(x,y).ToArgb()&0xffffff;
-                if(rgb==0x977c45 || rgb==0x997e48) {
+                if(rgb==0x784e19) {
                     if(x<lo)lo=x;
                     if(x>hi)hi=x;
                 }

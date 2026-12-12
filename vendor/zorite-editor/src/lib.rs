@@ -3171,7 +3171,6 @@ impl EditorState {
                 .id(id)
                 .w(px(22.))
                 .h(px(22.))
-                .rounded(px(4.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -3182,7 +3181,6 @@ impl EditorState {
             div()
                 .w(px(14.))
                 .h(px(14.))
-                .rounded(px(3.))
                 .bg(fill)
                 .border_1()
                 .border_color(border)
@@ -6121,6 +6119,27 @@ impl Focusable for EditorState {
 
 impl EventEmitter<EditorEvent> for EditorState {}
 
+/// Host paint tokens. These overlays do not participate in source or layout identity.
+#[derive(Clone, Copy)]
+pub struct EditorPaint {
+    pub caret: Hsla,
+    pub selection: Hsla,
+    pub active_line: Hsla,
+    pub placeholder: Hsla,
+    pub find: (Hsla, Hsla),
+    pub jump: (Hsla, Hsla),
+    pub scroll_thumb: Hsla,
+    pub outline: Hsla,
+    pub control: Hsla,
+    pub on_control: Hsla,
+    pub grip: Hsla,
+}
+impl gpui::Global for EditorPaint {}
+
+/// Menu colors for plain fields, without turning on Markdown for those editors.
+pub struct PlainMenu(pub SyntaxStyle);
+impl gpui::Global for PlainMenu {}
+
 impl Render for EditorState {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
@@ -6216,7 +6235,7 @@ impl Render for EditorState {
                 let count = suggestions.len();
                 // Menu chrome from the host's theme (fallbacks match the former
                 // hardcoded dark menu when no markdown style is set).
-                let st = self.markdown_style.as_ref();
+                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
                 let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
                 let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
                 let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
@@ -6280,7 +6299,6 @@ impl Render for EditorState {
                         .right(px(2.))
                         .w(px(6.))
                         .h(px(thumb_h))
-                        .rounded(px(3.))
                         .bg(thumb_c)
                 });
 
@@ -6364,7 +6382,6 @@ impl Render for EditorState {
                         .id(id)
                         .w(px(28.))
                         .h(px(24.))
-                        .rounded(px(4.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -6547,8 +6564,6 @@ impl Render for EditorState {
                         .bg(menu_bg)
                         .border_1()
                         .border_color(menu_border)
-                        .rounded(px(6.))
-                        .shadow_md()
                         .text_color(menu_fg)
                         .text_size(px(13.))
                         .flex()
@@ -6573,8 +6588,6 @@ impl Render for EditorState {
                                 .bg(menu_bg)
                                 .border_1()
                                 .border_color(menu_border)
-                                .rounded(px(6.))
-                                .shadow_md()
                                 // Clip rows + thumb to the rounded box.
                                 .overflow_hidden()
                                 .text_color(menu_fg)
@@ -6615,7 +6628,7 @@ impl Render for EditorState {
             .children(self.table_menu.map(|anchor| {
                 // Menu chrome from the host's theme (fallbacks match the former
                 // hardcoded dark menu when no markdown style is set).
-                let st = self.markdown_style.as_ref();
+                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
                 let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
                 let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
                 let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
@@ -6835,7 +6848,6 @@ impl Render for EditorState {
                         .right(px(2.))
                         .w(px(6.))
                         .h(px(thumb_h))
-                        .rounded(px(3.))
                         .bg(thumb_c)
                 });
                 gpui::deferred(
@@ -6848,8 +6860,6 @@ impl Render for EditorState {
                             .bg(menu_bg)
                             .border_1()
                             .border_color(menu_border)
-                            .rounded(px(6.))
-                            .shadow_md()
                             .overflow_hidden()
                             .text_color(menu_fg)
                             .text_size(px(13.))
@@ -6879,7 +6889,7 @@ impl Render for EditorState {
             // The image right-click menu: Word-style object actions on an inline
             // image (Delete), anchored at the click. Chrome matches the table menu.
             .children(self.prop_menu.map(|(row, anchor)| {
-                let st = self.markdown_style.as_ref();
+                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
                 let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
                 let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
                 let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
@@ -6901,8 +6911,6 @@ impl Render for EditorState {
                             .bg(menu_bg)
                             .border_1()
                             .border_color(menu_border)
-                            .rounded(px(6.))
-                            .shadow_md()
                             .overflow_hidden()
                             .text_color(menu_fg)
                             .text_size(px(13.))
@@ -6947,7 +6955,7 @@ impl Render for EditorState {
                 )
             }))
             .children(self.image_menu.map(|(line, anchor)| {
-                let st = self.markdown_style.as_ref();
+                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
                 let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
                 let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
                 let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
@@ -6961,8 +6969,6 @@ impl Render for EditorState {
                             .bg(menu_bg)
                             .border_1()
                             .border_color(menu_border)
-                            .rounded(px(6.))
-                            .shadow_md()
                             .overflow_hidden()
                             .text_color(menu_fg)
                             .text_size(px(13.))
@@ -6994,7 +7000,7 @@ impl Render for EditorState {
                 // The code block's language picker (Cditor-inspired): the host's
                 // highlighter languages, scrollable past the cap, current one
                 // checked. Selecting rewrites the opening fence (one undo step).
-                let st = self.markdown_style.as_ref();
+                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
                 let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
                 let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
                 let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
@@ -7019,7 +7025,6 @@ impl Render for EditorState {
                         .right(px(2.))
                         .w(px(6.))
                         .h(px(thumb_h))
-                        .rounded(px(3.))
                         .bg(thumb_c)
                 });
                 gpui::deferred(
@@ -7032,8 +7037,6 @@ impl Render for EditorState {
                             .bg(menu_bg)
                             .border_1()
                             .border_color(menu_border)
-                            .rounded(px(6.))
-                            .shadow_md()
                             .overflow_hidden()
                             .text_color(menu_fg)
                             .text_size(px(13.))
@@ -7901,9 +7904,12 @@ fn line_run_epoch(font: &Font, st: Option<&SyntaxStyle>) -> u64 {
     if let Some(st) = st {
         for c in [
             st.marker, st.code, st.code_bg, st.link, st.tag, st.quote, st.mark_bg,
+            st.grid, st.grid_shade, st.alert_caution,
         ] {
             hash_hsla(c, &mut h);
         }
+        st.heading.is_some().hash(&mut h);
+        if let Some(color) = st.heading { hash_hsla(color, &mut h); }
         st.mono.hash(&mut h);
         st.block_label_gen.hash(&mut h);
     }

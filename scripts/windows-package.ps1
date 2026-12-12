@@ -32,10 +32,13 @@ $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-J
 if ($LASTEXITCODE -ne 0) { throw 'Cannot read application version' }
 $version = ($metadata.packages | Where-Object name -eq 'nxmd').version
 if (!$version) { throw 'Missing nxmd package version' }
+$display = (Get-Item artifacts/nxmd.exe).VersionInfo
+if ($display.ProductName -cne 'NXMD' -or $display.ProductVersion -cne $version) {throw 'Expected NXMD version resource'}
 $signature = (Get-AuthenticodeSignature artifacts/nxmd.exe).Status.ToString()
 if ($signature -ne 'NotSigned') { throw "Unexpected Authenticode status for this alpha: $signature" }
 @{
     product = 'nxmd'
+    display_name = 'NXMD'
     version = $version
     target = 'x86_64-pc-windows-msvc'
     commit = (git rev-parse HEAD).Trim()

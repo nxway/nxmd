@@ -20,7 +20,7 @@ public static class VaultFrame {
         for(int i=x;i<x+24;i++) {
             int run=0;
             for(int j=y+100;j<Math.Min(b.Height,y+610);j++) {
-                if((b.GetPixel(i,j).ToArgb()&0xffffff)==0xb3cfa2) {
+                if((b.GetPixel(i,j).ToArgb()&0xffffff)==0xe3545b) {
                     if(++run>=25)return j-y-12;
                 }else run=0;
             }
@@ -32,9 +32,9 @@ public static class VaultFrame {
             int run=0;
             for(int i=x+268;i<Math.Min(b.Width,x+875);i+=2){
                 var c=b.GetPixel(i,j);
-                // Single-range navigation uses the editor's FF9500DD active
+                // Single-range navigation uses the editor's Graphite 773138 active
                 // fill. Look for its painted band inside the document body.
-                if(c.R>=219 && c.R<=230 && c.G>=126 && c.G<=139 && c.B<=12){
+                if((c.ToArgb() & 0xffffff)==0x773138){
                     if(++run>=12)return true;
                 }else run=0;
             }

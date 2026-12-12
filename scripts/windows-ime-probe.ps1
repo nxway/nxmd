@@ -63,7 +63,7 @@ function Type-Ka {
 }
 function Restart-ImeApp {
     $script:process = Start-Process -FilePath $exe -ArgumentList "`"$($vault.FullName)`"" -PassThru
-    Wait-ImageCondition { $process.Refresh(); $process.MainWindowTitle -ceq 'nxmd' } 'IME fixture did not reopen'
+    Wait-ImageCondition { $process.Refresh(); $process.MainWindowTitle -ceq 'NXMD' } 'IME fixture did not reopen'
     $script:mainWindow = $process.MainWindowHandle
     Enable-JapaneseInput
 }

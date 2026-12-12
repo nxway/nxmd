@@ -1,4 +1,8 @@
-# Windows release validation
+# NXMD for Windows x64
+
+Development builds include the C1.1 icon and Graphite, Dark and Bright palettes. Run `nxmd.exe` for Graphite, or pass `--theme=dark` or `--theme=bright` before an optional vault path. No setting is written. Keep the executable name and portable folder structure unchanged. These changes are newer than the v0.4.0-alpha release. Verify the commit and executable digest in `package.json` for the exact build.
+
+## Windows release validation
 
 Download the `nxmd-windows-x64-v0.4.0-alpha-<commit>` artifact from a completed **Windows release** GitHub Actions run, extract the ZIP, and run `nxmd.exe`. Use a copy of your vault for initial testing. This unsigned pre-release application may trigger a Windows SmartScreen reputation warning. Check the trusted download source and compare the published archive hash and executable hash before deciding whether to run it. Follow local security policy.
 
@@ -36,7 +40,7 @@ The smoke test uses a temporary vault and a disposable portable executable direc
 
 File/folder pickers and the trash confirmation now use GPUI's asynchronous native
 prompt APIs. On Windows, GPUI owns the dialog, serializes requests and runs the
-modal loops on bounded persistent COM apartment workers for independent owners. nxmd no longer invokes rfd
+modal loops on bounded persistent COM apartment workers for independent owners. NXMD no longer invokes rfd
 synchronously while a GPUI event handler holds application state.
 
 Diagnostic files are written per process under `data/logs`.

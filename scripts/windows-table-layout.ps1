@@ -26,7 +26,7 @@ function Get-ExerciseDivider($Frame) {
         $votes = 0
         foreach ($y in 285..305) {
             $c = $Frame.GetPixel($x,$y)
-            if ($c.R -eq 87 -and $c.G -eq 97 -and $c.B -eq 90) { $votes++ }
+            if ($c.R -eq 87 -and $c.G -eq 87 -and $c.B -eq 87) { $votes++ }
         }
         if ($votes -ge 18) { $x }
     })
@@ -36,8 +36,8 @@ function Get-ExerciseDivider($Frame) {
 # Locate the painted overflow thumb and its track on the last row of the
 # 780 px native test window. The bottom border spans the visible grid.
 function Get-TableThumb($Frame) {
-    $border = [Drawing.Color]::FromArgb(87,97,90).ToArgb()
-    $thumb = [Drawing.Color]::FromArgb(118,131,121).ToArgb()
+    $border = [Drawing.Color]::FromArgb(87,87,87).ToArgb()
+    $thumb = [Drawing.Color]::FromArgb(137,137,137).ToArgb()
     for ($y=688; $y -ge 120; $y--) {
         if ($Frame.GetPixel(350,$y).ToArgb() -ne $border -or $Frame.GetPixel(650,$y).ToArgb() -ne $border) { continue }
         $ink = @(for ($x=300; $x -lt 755; $x++) {
@@ -56,7 +56,7 @@ Wait-SmokeForeground $mainWindow
 # Detect the vertical grid lines in the short acceptance fixtures. The frame
 # can highlight a divider when reopening; move the pointer away before capture.
 function Get-GridRails($Frame, [int]$Right, [int]$Left=303) {
-    $border=[Drawing.Color]::FromArgb(87,97,90).ToArgb()
+    $border=[Drawing.Color]::FromArgb(87,87,87).ToArgb()
     for ($x=$Left; $x -lt $Right; $x++) {
         $ys=@(for ($y=120; $y -lt 500; $y++) {
             if ($Frame.GetPixel($x,$y).ToArgb() -eq $border) { $y }
@@ -108,7 +108,7 @@ if ($TableFixture -eq 'desktop-overflow') {
     try {
         $rails=@(Get-GridRails $frame 980 45)
         if ($rails.Count -ne 3) {throw "Expected three on-screen rails for manual widths; found $($rails.x -join ',')"}
-        $border=[Drawing.Color]::FromArgb(87,97,90).ToArgb()
+        $border=[Drawing.Color]::FromArgb(87,87,87).ToArgb()
         $start=$rails[2].x+25
         $edge=0
         for ($y=120; $y -lt 410 -and !$edge; $y++) {
@@ -118,14 +118,14 @@ if ($TableFixture -eq 'desktop-overflow') {
             }
         }
         if (!$edge) {throw 'Cannot locate right clipping boundary from a painted horizontal grid line'}
-        $accent=[Drawing.Color]::FromArgb(138,158,130).ToArgb()
+        $accent=[Drawing.Color]::FromArgb(209,93,99).ToArgb()
         $inside=@(for ($y=120; $y -lt 410; $y++) {
             if ($frame.GetPixel(($edge-18),$y).ToArgb() -eq $accent) { $y }
         })
         if ($inside.Count -lt 2) {throw 'Expected both horizontal edges of the active cell inside the grid'}
         $leaked=@(for ($y=120; $y -lt 410; $y++) {
             $c=$frame.GetPixel(($edge+12),$y)
-            if ($c.G -gt 60 -and $c.G -gt $c.R -and $c.R -gt $c.B) { $y }
+            if ($c.R -gt 60 -and $c.R -gt $c.B -and $c.B -gt $c.G) { $y }
         })
         @{rails=$rails.x;gridRight=$edge;insideOutlineRows=$inside;outsideX=$edge+12;outsideInkRows=$leaked} | ConvertTo-Json | Set-Content (Join-Path $ResultDirectory 'active-outline.json')
         if ($leaked.Count) {throw "Active price-cell outline painted beyond the grid at x=$($edge+12), y=$($leaked -join ',')"}
@@ -144,7 +144,7 @@ if ($TableFixture -in 'span-control','span') {
         # check the bottom border for the distinctive painted scroll thumb.
         $rails=@(Get-GridRails $frame 950)
         if ($rails.Count -ne 5) { throw "Expected five visible borders, found $($rails.Count)" }
-        $ink=[Drawing.Color]::FromArgb(118,131,121).ToArgb()
+        $ink=[Drawing.Color]::FromArgb(137,137,137).ToArgb()
         for ($y=140; $y -lt 380; $y++) {
             $count=0
             for ($x=$rails[0].x; $x -le $rails[-1].x; $x++) {

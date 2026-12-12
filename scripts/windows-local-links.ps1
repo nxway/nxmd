@@ -50,7 +50,7 @@ $hit=$null
 for ($y=$origin[1]+100;$y -lt [Math]::Min($bmp.Height,$origin[1]+440);$y++) {
     for ($x=$origin[0]+300;$x -lt [Math]::Min($bmp.Width,$origin[0]+540);$x++) {
         $c=$bmp.GetPixel($x,$y)
-        if (($c.ToArgb() -band 0xffffff) -eq 0xb3cfa2) { $hit=@($x,$y);break }
+        if (($c.ToArgb() -band 0xffffff) -eq 0xff898e) { $hit=@($x,$y);break }
     }
 }
 $bmp.Dispose()

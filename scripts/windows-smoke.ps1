@@ -392,7 +392,7 @@ try {
         if ($process.HasExited) { throw "Native app exited before opening a window; exit code $($process.ExitCode)" }
     } until ($process.MainWindowHandle -ne 0 -or [DateTime]::UtcNow -gt $deadline)
     if ($process.MainWindowHandle -eq 0) { throw 'No native top-level window appeared within 45 seconds' }
-    if ($process.MainWindowTitle -ne 'nxmd') { throw "Unexpected window title: $($process.MainWindowTitle)" }
+    if ($process.MainWindowTitle -cne 'NXMD') { throw "Unexpected window title: $($process.MainWindowTitle)" }
     Start-Sleep -Seconds 3
     $process.Refresh()
     if ($process.HasExited) { throw 'Native application terminated during startup smoke test' }
@@ -446,7 +446,7 @@ try {
     } 'Missing modal warning for rejected vault'
     $warning=[Windows.Automation.AutomationElement]::FromHandle((Wait-Dialog))
     $labels=($warning.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ' '
-    if (!$labels.Contains('Cannot open the selected vault') -or !$labels.Contains("Choose a vault separate from nxmd's portable data directory")) {
+    if (!$labels.Contains('Cannot open the selected vault') -or !$labels.Contains("Choose a vault separate from NXMD's portable data directory")) {
         throw "Missing vault containment explanation: $labels"
     }
     # TaskDialog places its OK button inside a child container. Dismiss the

@@ -1,8 +1,12 @@
-# nxmd
+# <img src="assets/brand/c11.svg" width="54" alt=""> NXMD
+
+**Your notes. Your files. Your machine.**
 
 Native Rust Markdown editor using GPUI and zorite-editor. Local Markdown files are the storage format. No browser UI, account or cloud service.
 
 See the [project roadmap](ROADMAP.md) for the active milestone, acceptance gates and backlog.
+
+Development builds on the S5.1 branch open in Graphite. For a neutral palette, launch `nxmd.exe --theme=dark` or `nxmd.exe --theme=bright`. The choice lasts for this process. See the [design system and icon sources](docs/s5-visual-foundation.md). The published alpha predates these changes.
 
 ## v0.4.0-alpha portable prerelease
 
@@ -40,7 +44,7 @@ cargo build --locked --release
 .\target\release\nxmd.exe C:\Notes
 ```
 
-Extract the executable into a writable folder. nxmd keeps sessions, recovery and logs in `data/` beside it. Close nxmd and move the whole folder to relocate the application. Existing Windows users can explicitly import their legacy profile before first launch. [Portable storage, migration and rollback](docs/portable.md)
+Extract the executable into a writable folder. NXMD keeps sessions, recovery and logs in `data/` beside it. Close NXMD and move the whole folder to relocate the application. Existing Windows users can explicitly import their legacy profile before first launch. [Portable storage, migration and rollback](docs/portable.md)
 
 The vault argument is optional; the previous session is restored otherwise. Ctrl+O opens a directory, Ctrl+N creates a note, Ctrl+S saves. Ctrl+W closes a tab; Ctrl+Shift+L toggles the sidebar. Standard editing shortcuts are supplied by zorite-editor. Right-click a Markdown file for rename/move, save as copy or recoverable deletion; these actions target the clicked file. Close tabs with their × button, middle-click or Ctrl+W. Drag the explorer divider to resize it; width and visibility are restored with the session. Save-as-copy refuses to overwrite existing files.
 

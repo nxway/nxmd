@@ -304,6 +304,7 @@ impl Element for EditorElement {
         window: &mut Window,
         cx: &mut App,
     ) -> PrepaintState {
+        let paint = cx.try_global::<EditorPaint>().copied();
         let editor = self.editor.read(cx);
         // Reveal-on-caret (markers, raw-on-caret widgets, per-construct reveal)
         // applies only while the editor is focused. An unfocused editor — always
@@ -372,7 +373,7 @@ impl Element for EditorElement {
                 &editor.placeholder,
                 font_size,
                 font.clone(),
-                hsla(0., 0., 0.5, 0.5),
+                paint.map_or(hsla(0., 0., 0.5, 0.5), |p| p.placeholder),
                 wrap_width,
             );
             let n = w.len();
@@ -905,6 +906,7 @@ impl Element for EditorElement {
                 // A scrolled wide table shifts every affordance with its content.
                 let left = editor.table_left(t, i, &bounds);
                 let accent = editor.markdown_style.as_ref().map_or(t.border, |s| s.link);
+                let accent = paint.map_or(accent, |p| p.control);
                 let g = px(PILL_ACROSS);
                 let zone = Bounds::new(
                     point(left - g, top - g),
@@ -951,7 +953,7 @@ impl Element for EditorElement {
                             // drag right must decrease it.
                             factor: range / f32::from(avail - th_w).max(1.)
                                 * if t.rtl { -1. } else { 1. },
-                            color: th_c,
+                            color: paint.map_or(th_c, |p| p.scroll_thumb),
                         },
                         window.insert_hitbox(grab, HitboxBehavior::Normal),
                     ));
@@ -1254,9 +1256,16 @@ impl Element for EditorElement {
             // The active range has its own paint receipt, including the case
             // where the projection produces no glyphs. The unclipped extent
             // lets the shared reveal path scroll a table horizontally.
-            let (muted, current) = match matches.ranges {
-                SearchRanges::Literal(_) => (0x9cae634f, 0xd8ad5ba8),
-                SearchRanges::Custom { .. } => (0xFFD60055, 0xFF9500DD),
+            let (muted, current) = match (paint, &matches.ranges) {
+                (Some(p), SearchRanges::Literal(_)) => p.find,
+                (Some(p), SearchRanges::Custom { .. }) => p.jump,
+                (None, _) => {
+                    let (muted, current) = match matches.ranges {
+                        SearchRanges::Literal(_) => (0x9cae634f, 0xd8ad5ba8),
+                        SearchRanges::Custom { .. } => (0xFFD60055, 0xFF9500DD),
+                    };
+                    (rgba(muted).into(), rgba(current).into())
+                }
             };
             let active = matches.active_range();
             for row in visible.clone() {
@@ -1307,7 +1316,7 @@ impl Element for EditorElement {
                     search.extend(range_quads(
                         range.start.max(start),
                         range.end.min(end),
-                        rgba(muted).into(),
+                        muted,
                         false,
                         None,
                         window,
@@ -1319,7 +1328,7 @@ impl Element for EditorElement {
                 search.extend(range_quads(
                     r.start,
                     r.end,
-                    rgba(current).into(),
+                    current,
                     false,
                     Some(&mut bands),
                     window,
@@ -1360,13 +1369,14 @@ impl Element for EditorElement {
             })
             .unwrap_or_default();
 
+        let caret_ink = paint.map_or(text_color, |p| p.caret);
         let (cursor, selections) = if editor.content.is_empty() {
             let c = fill(
                 Bounds::new(
                     point(bounds.left(), bounds.top()),
                     size(px(CARET_WIDTH), base_lh),
                 ),
-                text_color,
+                caret_ink,
             );
             (Some(c), Vec::new())
         } else if editor.selected_range.is_empty() {
@@ -1386,7 +1396,7 @@ impl Element for EditorElement {
                         point(x, bounds.top() + top + px(IMG_ROW_PAD / 2.)),
                         size(px(CARET_WIDTH), img_h),
                     ),
-                    text_color,
+                    caret_ink,
                 );
                 (Some(c), Vec::new())
             } else if let Some(t) = tables.get(row).and_then(Option::as_ref)
@@ -1402,7 +1412,7 @@ impl Element for EditorElement {
                 let y = bounds.top() + top + px(6.) + y_off;
                 let c = fill(
                     Bounds::new(point(x, y), size(px(CARET_WIDTH), base_lh)),
-                    text_color,
+                    caret_ink,
                 );
                 (Some(c), Vec::new())
             } else {
@@ -1419,7 +1429,7 @@ impl Element for EditorElement {
                     })
                     .map(|mut b| {
                         b.size.width = px(CARET_WIDTH);
-                        fill(b, text_color)
+                        fill(b, caret_ink)
                     });
                 (caret, Vec::new())
             }
@@ -1438,7 +1448,7 @@ impl Element for EditorElement {
                 range_quads(
                     editor.selected_range.start,
                     editor.selected_range.end,
-                    color,
+                    paint.map_or(color, |p| p.selection),
                     true,
                     None,
                     window,
@@ -1453,7 +1463,7 @@ impl Element for EditorElement {
                 let mut tint = text_color;
                 tint.a = 0.035;
                 fill(Bounds::new(point(bounds.left(), caret.bounds.top()),
-                    size(bounds.size.width, caret.bounds.size.height)), tint)
+                    size(bounds.size.width, caret.bounds.size.height)), paint.map_or(tint, |p| p.active_line))
             });
         PrepaintState {
             active_line,
@@ -1513,6 +1523,7 @@ impl Element for EditorElement {
         window: &mut Window,
         cx: &mut App,
     ) {
+        let paint = cx.try_global::<EditorPaint>().copied();
         let focus = self.editor.read(cx).focus_handle.clone();
         window.handle_input(
             &focus,
@@ -1544,6 +1555,7 @@ impl Element for EditorElement {
             .markdown_style
             .as_ref()
             .map_or(text_color, |s| s.link);
+        let grip_color = paint.map_or(grip_color, |p| p.grip);
         let image_resize = self.editor.read(cx).image_resize();
         // Window-space bounds of each painted image + its logical line, collected
         // for the next frame's grip hit-testing (committed below).
@@ -1654,7 +1666,7 @@ impl Element for EditorElement {
                                 point(content_left, origin.y),
                                 size(table_w, total_h),
                             ),
-                            corner_radii: Corners::all(px(6.)),
+                            corner_radii: Corners::all(px(1.)),
                             background: hsla(0., 0., 0., 0.).into(),
                             border_widths: Edges::all(px(1.)),
                             border_color: t.border,
@@ -1921,11 +1933,11 @@ impl Element for EditorElement {
                 {
                     window.set_cursor_style(CursorStyle::PointingHand, hb);
                 }
-                // Done: a solid accent fill with a white check (Notion-style).
+                let accent = paint.map_or(accent, |p| p.control);
                 // Open: an empty outline.
                 window.paint_quad(PaintQuad {
                     bounds: box_bounds,
-                    corner_radii: Corners::all(px(3.)),
+                    corner_radii: Corners::all(px(1.)),
                     background: if checked {
                         accent.into()
                     } else {
@@ -1942,7 +1954,7 @@ impl Element for EditorElement {
                     pb.line_to(point(bx + px(s * 0.42), by + px(s * 0.70)));
                     pb.line_to(point(bx + px(s * 0.76), by + px(s * 0.28)));
                     if let Ok(path) = pb.build() {
-                        window.paint_path(path, gpui::white());
+                        window.paint_path(path, paint.map_or(gpui::white(), |p| p.on_control));
                     }
                 }
             }
@@ -2000,7 +2012,7 @@ impl Element for EditorElement {
                 // keeping `image_grips` parallel to `image_rects`.
                 if w.resizable {
                     let grip = EditorState::image_grip(img_bounds);
-                    window.paint_quad(fill(grip, grip_color).corner_radii(Corners::all(px(3.))));
+                    window.paint_quad(fill(grip, grip_color).corner_radii(Corners::all(px(1.))));
                     if let Some(hitbox) = prepaint.image_grips.get(image_rects.len()) {
                         window.set_cursor_style(CursorStyle::ResizeLeftRight, hitbox);
                     }
@@ -2165,14 +2177,14 @@ impl Element for EditorElement {
         if let Some((rect, accent)) = prepaint.caret_cell {
             let mut c = accent;
             c.a *= 0.55;
-            draw_outline(rect, c, window);
+            draw_outline(rect, paint.map_or(c, |p| p.outline), window);
         }
         // Hovered row/column: accent outline + a border pill with "+" / "−"
         // (Cditor-style — no fill highlight). Rects are committed for
         // on_mouse_down's hit-tests.
         if let Some(a) = &prepaint.row_aff {
             draw_outline(a.outline, a.accent, window);
-            paint_table_pill(a, false, mouse, window);
+            paint_table_pill(a, false, mouse, paint.map(|p| p.on_control), window);
             window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
             window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
             table_row_add_rects.push((a.plus, a.row));
@@ -2180,7 +2192,7 @@ impl Element for EditorElement {
         }
         if let Some(a) = &prepaint.col_aff {
             draw_outline(a.outline, a.accent, window);
-            paint_table_pill(a, true, mouse, window);
+            paint_table_pill(a, true, mouse, paint.map(|p| p.on_control), window);
             window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
             window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
             table_col_add_rects.push((a.plus, a.row, a.col));
@@ -2382,7 +2394,7 @@ impl Element for EditorElement {
                 let hovered = hb.is_some_and(|h| h.is_hovered(window));
                 window.paint_quad(PaintQuad {
                     bounds: bounds_,
-                    corner_radii: Corners::all(px(4.)),
+                    corner_radii: Corners::all(px(1.)),
                     background: chip.bg.into(),
                     border_widths: Edges::all(px(0.)),
                     border_color: chip.fg,
@@ -3538,8 +3550,8 @@ fn shape_document(
                     // 0 for the first body row; None for the header/separator.
                     body_index: idx.checked_sub(r.lines.start + 2),
                     style: r.style,
-                    border: md.map_or(base_color, |m| m.marker),
-                    shade: md.map_or(hsla(0., 0., 0., 0.), |m| m.code_bg),
+                    border: md.map_or(base_color, |m| m.grid),
+                    shade: md.map_or(hsla(0., 0., 0., 0.), |m| m.grid_shade),
                     rtl: r.rtl,
                 }))
             });
@@ -4573,7 +4585,7 @@ fn paint_prop_panel(
         if row_bounds.contains(&mouse) {
             window.paint_quad(PaintQuad {
                 bounds: row_bounds,
-                corner_radii: Corners::all(px(6.)),
+                corner_radii: Corners::all(px(1.)),
                 background: gpui::transparent_black().into(),
                 border_widths: Edges::all(px(1.)),
                 border_color: p.hover_border,
@@ -4650,7 +4662,7 @@ fn paint_prop_panel(
                     point(mirror(x, pw), row_top + (p.row_h - ph) / 2.),
                     size(pw, ph),
                 );
-                window.paint_quad(fill(pb, bg).corner_radii(Corners::all(px(6.))));
+                window.paint_quad(fill(pb, bg).corner_radii(Corners::all(px(1.))));
                 let _ = shaped.paint(
                     point(pb.origin.x + px(PILL_PAD_X), ty),
                     line_h,
@@ -4731,7 +4743,7 @@ fn paint_chip(
     let box_w = pad_x * 2. + icon_w + gap + shaped.width();
     window.paint_quad(PaintQuad {
         bounds: Bounds::new(origin, size(box_w, row_h)),
-        corner_radii: Corners::all(px(6.)),
+        corner_radii: Corners::all(px(1.)),
         background: bg.into(),
         border_widths: Edges::all(px(1.)),
         border_color: border,

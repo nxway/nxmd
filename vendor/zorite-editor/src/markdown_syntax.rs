@@ -28,6 +28,11 @@ pub struct SyntaxStyle {
     /// Dimmed color for the syntax markers themselves (`**`, `*`, `~~`, `[`,
     /// `]`, `[[`, `]]`, `]( … )`).
     pub marker: Hsla,
+    /// Optional ATX heading ink. None inherits the line color.
+    pub heading: Option<Hsla>,
+    /// Grid strokes and shaded rows have independent contrast requirements.
+    pub grid: Hsla,
+    pub grid_shade: Hsla,
     /// Inline `code` text color.
     pub code: Hsla,
     /// Inline `code` background.
@@ -157,7 +162,7 @@ pub(crate) fn styled_runs(
 ) -> Vec<TextRun> {
     let spans = md.map(|s| scan(text, s)).unwrap_or_default();
     let squiggle = UnderlineStyle {
-        color: Some(hsla(0., 0.8, 0.55, 1.)),
+        color: Some(md.map_or(hsla(0., 0.8, 0.55, 1.), |st| st.alert_caution)),
         thickness: px(1.5),
         wavy: true,
     };
@@ -454,7 +459,7 @@ fn hidden_spans(
     }
 
     let squiggle = UnderlineStyle {
-        color: Some(hsla(0., 0.8, 0.55, 1.)),
+        color: Some(md.alert_caution),
         thickness: px(1.5),
         wavy: true,
     };
@@ -655,6 +660,7 @@ fn apply_heading(
             marker_end..end,
             Style {
                 bold: true,
+                color: st.heading,
                 ..Default::default()
             },
         );
@@ -3050,6 +3056,9 @@ pub(super) mod tests {
             block_label_gen: 0,
             block_ref_count: None,
             marker: c,
+            heading: None,
+            grid: c,
+            grid_shade: c,
             code: c,
             code_bg: c,
             link: c,

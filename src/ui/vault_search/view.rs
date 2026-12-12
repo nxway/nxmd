@@ -1,5 +1,4 @@
 use super::*;
-use crate::design::{ACCENT, BORDER, HOVER, MUTED, SURFACE, TEXT};
 
 pub(crate) fn bind_keys(cx: &mut App) {
     let field = Some("VaultSearch > SingleLineInput");
@@ -13,6 +12,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
 }
 impl Workspace {
     pub(in crate::ui) fn search_sidebar(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let colors = crate::theme::palette(cx);
         let p = self.vault_search.as_ref()?;
         let ticket = p.ticket.clone();
         let list = uniform_list(
@@ -36,7 +36,7 @@ impl Workspace {
                         let snippet = StyledText::new(h.snippet.clone()).with_highlights([(
                             h.ink.clone(),
                             HighlightStyle {
-                                color: Some(rgb(ACCENT).into()),
+                                color: Some(rgb(colors.accent).into()),
                                 font_weight: Some(FontWeight::BOLD),
                                 ..Default::default()
                             },
@@ -51,9 +51,9 @@ impl Workspace {
                                 .flex_col()
                                 .justify_center()
                                 .when(i == p.selected, |row| {
-                                    row.bg(rgb(HOVER)).border_l_2().border_color(rgb(ACCENT))
+                                    row.bg(rgb(colors.result)).border_l_2().border_color(rgb(colors.focus))
                                 })
-                                .hover(|row| row.bg(rgb(HOVER)))
+                                .hover(|row| row.bg(rgb(colors.hover)))
                                 .cursor_pointer()
                                 .on_click(cx.listener(move |s, _, w, cx| {
                                     s.activate_search(&ticket, i, w, cx)
@@ -80,7 +80,7 @@ impl Workspace {
                                                             .min_w_0()
                                                             .flex_1()
                                                             .text_size(px(10.))
-                                                            .text_color(rgb(MUTED))
+                                                            .text_color(rgb(colors.muted))
                                                             .text_ellipsis()
                                                             .child(path.clone()),
                                                     )
@@ -96,7 +96,7 @@ impl Workspace {
                                         .items_center()
                                         .child(
                                             div()
-                                                .text_color(rgb(MUTED))
+                                                .text_color(rgb(colors.muted))
                                                 .child(format!("{} ", h.line)),
                                         )
                                         .child(
@@ -138,7 +138,7 @@ impl Workspace {
                 JumpStatus::Visible => None,
             })
         });
-        let control = |id, label| crate::review::action(id, label).text_size(px(12.));
+        let control = |id, label| crate::review::action(colors, id, label).text_size(px(12.));
         Some(
             div()
                 .key_context("VaultSearch")
@@ -170,11 +170,10 @@ impl Workspace {
                         .mx_2()
                         .px_1()
                         .h(px(28.))
-                        .bg(rgb(SURFACE))
+                        .bg(rgb(colors.surface))
                         .border_1()
-                        .border_color(rgb(BORDER))
-                        .rounded_sm()
-                        .text_color(rgb(TEXT))
+                        .border_color(rgb(colors.border))
+                        .text_color(rgb(colors.text))
                         .text_size(px(14.))
                         .id("vault-search-query")
                         .track_scroll(&p.input_scroll)
@@ -206,7 +205,7 @@ impl Workspace {
                         div()
                             .px_2()
                             .text_size(px(11.))
-                            .text_color(rgb(MUTED))
+                            .text_color(rgb(colors.muted))
                             .child(summary),
                     )
                 })
@@ -214,7 +213,7 @@ impl Workspace {
                     div()
                         .px_2()
                         .text_size(px(11.))
-                        .text_color(rgb(MUTED))
+                        .text_color(rgb(colors.muted))
                         .child(msg)
                 }))
                 .child(list)

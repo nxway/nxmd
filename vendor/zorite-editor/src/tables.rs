@@ -1706,11 +1706,12 @@ pub(crate) fn paint_table_pill(
     a: &TableAffordance,
     sep_h: bool,
     mouse: Point<Pixels>,
+    ink: Option<Hsla>,
     window: &mut Window,
 ) {
     let pill = a.plus.union(&a.minus);
-    window.paint_quad(fill(pill, a.accent).corner_radii(Corners::all(px(6.))));
-    let white = hsla(0., 0., 1., 1.);
+    window.paint_quad(fill(pill, a.accent).corner_radii(Corners::all(px(1.))));
+    let white = ink.unwrap_or_else(|| hsla(0., 0., 1., 1.));
     let arm = px(4.);
     let th = px(1.5);
     let glyph = |b: &Bounds<Pixels>, plus: bool, window: &mut Window| {

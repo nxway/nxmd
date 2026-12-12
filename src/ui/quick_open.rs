@@ -1,6 +1,5 @@
 //! Transient filename picker. Only the displayed paths survive a catalog scan.
 use super::*;
-use crate::design::{ACCENT, BORDER, HOVER, MUTED, SIDEBAR, SURFACE, TEXT};
 use nxmd::catalog::Snapshot;
 use std::collections::BinaryHeap;
 
@@ -209,6 +208,7 @@ impl Workspace {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
+        let colors = crate::theme::palette(cx);
         let p = self.quick_open.as_ref()?;
         let available = window.viewport_size();
         let height = px(ROW * (p.results.paths.len().min(8) as f32))
@@ -245,11 +245,11 @@ impl Workspace {
                                 .gap_3()
                                 .items_center()
                                 .when(i == p.selected, |e| {
-                                    e.bg(rgb(HOVER)).border_l_2().border_color(rgb(ACCENT))
+                                    e.bg(rgb(colors.result)).border_l_2().border_color(rgb(colors.focus))
                                 })
-                                .hover(|e| e.bg(rgb(HOVER)))
+                                .hover(|e| e.bg(rgb(colors.hover)))
                                 .cursor_pointer()
-                                .child(crate::design::icon(if nxmd::images::supported(&path) {
+                                .child(crate::design::icon(colors, if nxmd::images::supported(&path) {
                                     "image"
                                 } else {
                                     "note"
@@ -261,7 +261,7 @@ impl Workspace {
                                         .min_w_0()
                                         .text_ellipsis()
                                         .text_size(px(11.))
-                                        .text_color(rgb(MUTED))
+                                        .text_color(rgb(colors.muted))
                                         .child(dir),
                                 )
                                 .on_click(cx.listener(move |s, _, w, cx| {
@@ -277,15 +277,13 @@ impl Workspace {
         let panel = div().key_context("QuickPanel")
             .occlude()
             .w(px(480.).min((available.width - px(24.)).max(px(1.))))
-            .bg(rgb(SURFACE))
+            .bg(rgb(colors.popup))
             .border_1()
-            .border_color(rgb(BORDER))
-            .rounded_lg()
-            .shadow_lg()
+            .border_color(rgb(colors.popup_border))
             .overflow_hidden()
             .flex()
             .flex_col()
-            .text_color(rgb(TEXT))
+            .text_color(rgb(colors.text))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_action(cx.listener(|s, _: &QuickPrevious, _, cx| s.step_picker(false, cx)))
             .on_action(cx.listener(|s, _: &QuickNext, _, cx| s.step_picker(true, cx)))
@@ -309,7 +307,7 @@ impl Workspace {
                     .px_3()
                     .pt_2()
                     .text_size(px(11.))
-                    .text_color(rgb(ACCENT))
+                    .text_color(rgb(colors.accent))
                     .child("Quick Open"),
             )
             .child(
@@ -324,14 +322,14 @@ impl Workspace {
                     .overflow_y_scroll()
                     .child(p.field.clone()),
             )
-            .child(div().h(px(1.)).bg(rgb(BORDER)))
+            .child(div().h(px(1.)).bg(rgb(colors.popup_border)))
             .when(!p.results.paths.is_empty(), |el| el.child(results))
             .when(p.results.paths.is_empty(), |el| {
                 el.child(
                     div()
                         .px_3()
                         .py_3()
-                        .text_color(rgb(MUTED))
+                        .text_color(rgb(colors.muted))
                         .child(if p.ready {
                             "No matching files"
                         } else {
@@ -344,9 +342,9 @@ impl Workspace {
                     div()
                         .px_3()
                         .py_1()
-                        .bg(rgb(SIDEBAR))
+                        .bg(rgb(colors.explorer))
                         .text_size(px(11.))
-                        .text_color(rgb(MUTED))
+                        .text_color(rgb(colors.muted))
                         .child(format!("Showing {LIMIT} of {} matches", p.results.total)),
                 )
             });
@@ -358,7 +356,7 @@ impl Workspace {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(rgba(0x00000068))
+                .bg(rgba(colors.scrim_rgba))
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(|s, _, w, cx| {

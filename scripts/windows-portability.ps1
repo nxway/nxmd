@@ -32,7 +32,7 @@ function Wait-Window($Child) {
 }
 function Close-Editor($Child) {
     $w=Wait-Window $Child
-    if ($w.Current.ClassName -eq '#32770' -or $Child.MainWindowTitle -ne 'nxmd') {throw 'Expected editable nxmd window'}
+    if ($w.Current.ClassName -eq '#32770' -or $Child.MainWindowTitle -cne 'NXMD') {throw 'Expected editable nxmd window'}
     if (!$Child.CloseMainWindow() -or !$Child.WaitForExit(15000) -or $Child.ExitCode -ne 0) {throw 'Failed graceful exit'}
 }
 function Assert-Refused($Child,[string]$Reason) {
@@ -47,7 +47,7 @@ try {
     $exe=Copy-PortableExecutable $Executable (Join-Path $scratch 'Clean extraction Я')
     $p=Start-Isolated $exe ("`""+$vault+"`"")
     $null=Wait-Window $p
-    Assert-Refused (Start-Isolated $exe) 'Close other nxmd instances'
+    Assert-Refused (Start-Isolated $exe) 'Close other NXMD instances'
     Close-Editor $p
     $moved=Join-Path $scratch 'Relocated 東京'
     Move-Item -LiteralPath (Split-Path $exe) -Destination $moved

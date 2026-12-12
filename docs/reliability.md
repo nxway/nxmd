@@ -10,7 +10,7 @@ Windows saves compare the actual disk bytes to the loaded baseline and skip repl
 
 ## Session restoration in the alpha
 
-The workspace saves session metadata separately from committed note bytes and recovery generations. If session publication fails, nxmd reports the error and the visible workspace can differ from the last saved session. A restart can restore older tabs or an older vault. The current version has no automatic session retry. Note and recovery bytes survived the tested denials. Keep the portable profile when investigating a session error. B08 remains open at P2.
+The workspace saves session metadata separately from committed note bytes and recovery generations. If session publication fails, NXMD reports the error and the visible workspace can differ from the last saved session. A restart can restore older tabs or an older vault. The current version has no automatic session retry. Note and recovery bytes survived the tested denials. Keep the portable profile when investigating a session error. B08 remains open at P2.
 
 Undo retains up to 256 whole-source snapshots without a total byte budget (B01). External verification periodically rereads eligible note bytes (B02). Both costs were measured in F4. The upstream demo build issue B09 is separate from application and editor-library validation. [Measured limits and follow-up](../ROADMAP.md)
 

@@ -19,8 +19,8 @@ public static class FindFrame {
             int run=0;
             for(int i=x+265;i<Math.Min(b.Width,x+875);i+=2){
                 var c=b.GetPixel(i,j);
-                // Current-match amber composited onto the dark body or table.
-                if(c.R>=139 && c.R<=166 && c.G>=110 && c.G<=139 && c.B>=62 && c.B<=89){
+                // Graphite current-match fill on the body or table.
+                if((c.ToArgb() & 0xffffff)==0x784e19){
                     if(++run>=8)return new[]{i-14-x,j-y};
                 }else run=0;
             }

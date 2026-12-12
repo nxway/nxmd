@@ -347,7 +347,7 @@ impl Workspace {
                     .with_local_links()
                     .with_viewport_scroll(self.document_scroll.clone())
                     .with_text(doc.text.clone());
-                e.set_markdown_style(crate::theme::markdown_style(), cx);
+                e.set_markdown_style(crate::theme::palette(cx).markdown_style(), cx);
                 self.bind_note_images(&mut e, &path);
                 e
             });
@@ -1234,6 +1234,7 @@ impl Workspace {
 impl Workspace {
     fn tree_row(&self, index: usize, cx: &mut Context<Self>) -> AnyElement {
         use crate::design::*;
+        let colors = crate::theme::palette(cx);
         let (entry, depth) = &self.entries[index];
         let path = entry.path.clone();
         let directory = entry.directory;
@@ -1248,29 +1249,30 @@ impl Workspace {
         let right = path.clone();
         div()
             .id(SharedString::from(format!("tree:{}", path.display())))
+            .relative()
             .h(px(30.))
-            .w(px(self.sidebar_width - 16.))
+            .w(px(self.sidebar_width))
             .px(px(8.))
-            .mx(px(8.))
-            .rounded(px(4.))
+
             .flex()
             .items_center()
             .gap(px(6.))
-            .pl(px(8. + *depth as f32 * 14.))
+            .pl(px(16. + *depth as f32 * 14.))
             .cursor_pointer()
-            .bg(rgb(if active { SURFACE } else { SIDEBAR }))
-            .text_color(rgb(if active { ACCENT } else { TEXT }))
-            .hover(|s| s.bg(rgb(HOVER)))
+            .bg(rgb(if active { colors.tree_selected } else { colors.explorer }))
+            .text_color(rgb(colors.text))
+            .hover(|s| s.bg(rgb(colors.hover)))
+            .when(active, |row| row.child(div().absolute().left_0().top_0().bottom_0().w(px(2.)).bg(rgb(colors.focus))))
             .tooltip(move |_, cx| tip(tooltip.clone(), cx))
             .child(if directory {
-                icon(if expanded { "down" } else { "chevron" })
+                icon(colors, if expanded { "down" } else { "chevron" })
                     .size(px(12.))
                     .into_any_element()
             } else {
                 div().w(px(12.)).into_any_element()
             })
             .child(
-                icon(if directory {
+                icon(colors, if directory {
                     "folder"
                 } else if nxmd::images::supported(&path) {
                     "image"
@@ -1278,11 +1280,11 @@ impl Workspace {
                     "note"
                 })
                 .text_color(rgb(if directory {
-                    MUTED
+                    colors.muted
                 } else if active {
-                    ACCENT
+                    colors.accent
                 } else {
-                    MUTED
+                    colors.muted
                 })),
             )
             .child(div().flex_1().min_w_0().text_ellipsis().child(name))
@@ -1324,7 +1326,7 @@ impl Workspace {
             .into_any_element()
     }
     fn menu_view(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        use crate::design::*;
+        let colors = crate::theme::palette(cx);
         let (path, directory, position) = self.menu.clone()?;
         let names: Vec<&'static str> = if nxmd::images::supported(&path) && !directory {
             vec!["Open image"]
@@ -1344,10 +1346,9 @@ impl Workspace {
                     .px_3()
                     .flex()
                     .items_center()
-                    .rounded(px(4.))
                     .cursor_pointer()
-                    .text_color(rgb(if !directory && i == 2 { DANGER } else { TEXT }))
-                    .hover(|s| s.bg(rgb(HOVER)))
+                    .text_color(rgb(if !directory && i == 2 { colors.danger } else { colors.text }))
+                    .hover(|s| s.bg(rgb(colors.hover)))
                     .child(label)
                     .on_click(cx.listener(move |s, _, w, cx| {
                         cx.stop_propagation();
@@ -1364,11 +1365,9 @@ impl Workspace {
                 .top(position.y)
                 .w(px(228.))
                 .p(px(5.))
-                .rounded(px(7.))
-                .bg(rgb(SURFACE))
+                .bg(rgb(colors.popup))
                 .border_1()
-                .border_color(rgb(BORDER))
-                .shadow_md()
+                .border_color(rgb(colors.popup_border))
                 .on_mouse_down_out(cx.listener(|s, _, _, cx| {
                     s.menu = None;
                     cx.notify();
@@ -1378,7 +1377,7 @@ impl Workspace {
                         .px_3()
                         .py_2()
                         .text_size(px(11.))
-                        .text_color(rgb(MUTED))
+                        .text_color(rgb(colors.muted))
                         .text_ellipsis()
                         .child(
                             path.file_name()
@@ -1395,6 +1394,7 @@ impl Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::design::*;
+        let colors = crate::theme::palette(cx);
         self.sync_vault_search(false, cx);
         self.sync_find(cx);
         let find_panel = self.find_panel(window, cx);
@@ -1423,9 +1423,9 @@ impl Render for Workspace {
             })
             .unwrap_or("Local files · No account");
         let status_color = if active.is_some_and(|t| t.issue.is_some()) {
-            DANGER
+            colors.danger
         } else {
-            MUTED
+            colors.status
         };
         let issue = active.and_then(|t| t.issue.clone());
         let recovery_banner = self.pending.first().map(|c| {
@@ -1463,29 +1463,29 @@ impl Render for Workspace {
                     .items_center()
                     .gap(px(8.))
                     .border_b_2()
-                    .border_color(rgb(if selected { ACCENT } else { SIDEBAR }))
-                    .bg(rgb(if selected { BG } else { SIDEBAR }))
-                    .text_color(rgb(if selected { TEXT } else { MUTED }))
+                    .border_color(rgb(if selected { colors.tab_indicator } else { colors.tab_strip }))
+                    .bg(rgb(if selected { colors.tab_active } else { colors.tab_strip }))
+                    .text_color(rgb(if selected { colors.text } else { colors.muted }))
                     .cursor_pointer()
-                    .hover(|s| s.bg(rgb(SURFACE)))
+                    .hover(|s| s.bg(rgb(colors.surface)))
                     .tooltip(move |_, cx| tip(tooltip.clone(), cx))
                     .child(
-                        icon(if matches!(t.content, TabContent::Image) {
+                        icon(colors, if matches!(t.content, TabContent::Image) {
                             "image"
                         } else {
                             "note"
                         })
                         .size(px(14.))
                         .text_color(rgb(if selected {
-                            ACCENT
+                            colors.accent
                         } else {
-                            MUTED
+                            colors.muted
                         })),
                     )
                     .child(div().flex_1().min_w_0().text_ellipsis().child(title))
                     .child(
                         div()
-                            .text_color(rgb(if t.issue.is_some() { DANGER } else { ACCENT }))
+                            .text_color(rgb(if t.issue.is_some() { colors.danger } else { colors.accent }))
                             .child(if t.issue.is_some() {
                                 "!"
                             } else if t.dirty.is_some() {
@@ -1495,7 +1495,7 @@ impl Render for Workspace {
                             }),
                     )
                     .child(
-                        button(("tab-close", i), "close", "Close tab · Ctrl+W")
+                        button(colors, ("tab-close", i), "close", "Close tab · Ctrl+W")
                             .size(px(22.))
                             .on_mouse_down(
                                 MouseButton::Left,
@@ -1537,7 +1537,7 @@ impl Render for Workspace {
             .h_full()
             .flex()
             .flex_col()
-            .bg(rgb(SIDEBAR))
+            .bg(rgb(colors.explorer))
             .child(
                 div()
                     .h(px(64.))
@@ -1545,16 +1545,9 @@ impl Render for Workspace {
                     .flex()
                     .items_center()
                     .gap(px(10.))
-                    .child(
-                        div()
-                            .size(px(30.))
-                            .rounded(px(7.))
-                            .bg(rgb(SURFACE))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(icon("book").text_color(rgb(ACCENT))),
-                    )
+                    .border_b_1()
+                    .border_color(rgb(colors.border))
+                    .child(logo(34.))
                     .child(
                         div()
                             .min_w_0()
@@ -1569,18 +1562,19 @@ impl Render for Workspace {
                             .child(
                                 div()
                                     .text_size(px(10.))
-                                    .text_color(rgb(MUTED))
-                                    .child("LOCAL WORKSPACE"),
+                                    .text_color(rgb(colors.muted))
+                                    .child("LOCAL VAULT"),
                             ),
                     )
                     .child(
-                        button("open-vault", "down", "Open another vault · Ctrl+O")
+                        button(colors, "open-vault", "down", "Open another vault · Ctrl+O")
                             .on_click(cx.listener(|s, _, w, cx| s.open_vault(&OpenVault, w, cx))),
                     ),
             )
             .child(
                 div()
                     .h(px(40.))
+                    .font_weight(FontWeight::SEMIBOLD)
                     .px(px(16.))
                     .flex()
                     .items_center()
@@ -1594,7 +1588,7 @@ impl Render for Workspace {
                                 div()
                                     .id("explorer-view")
                                     .text_size(px(10.))
-                                    .text_color(rgb(if searching { MUTED } else { TEXT }))
+                                    .text_color(rgb(if searching { colors.muted } else { colors.text }))
                                     .cursor_pointer()
                                     .child("EXPLORER")
                                     .on_click(cx.listener(|s, _, w, cx| {
@@ -1608,7 +1602,7 @@ impl Render for Workspace {
                                 div()
                                     .id("search-view")
                                     .text_size(px(10.))
-                                    .text_color(rgb(if searching { ACCENT } else { MUTED }))
+                                    .text_color(rgb(if searching { colors.accent } else { colors.muted }))
                                     .cursor_pointer()
                                     .child("SEARCH")
                                     .on_click(cx.listener(|s, _, w, cx| {
@@ -1620,13 +1614,13 @@ impl Render for Workspace {
                         div()
                             .flex()
                             .gap(px(2.))
-                            .child(button("new-note", "plus", "New note · Ctrl+N").on_click(
+                            .child(button(colors, "new-note", "plus", "New note · Ctrl+N").on_click(
                                 cx.listener(|s, _, w, cx| {
                                     s.creation_dir = None;
                                     s.new_note(&NewNote, w, cx);
                                 }),
                             ))
-                            .child(button("new-folder", "folder-plus", "New folder").on_click(
+                            .child(button(colors, "new-folder", "folder-plus", "New folder").on_click(
                                 cx.listener(|s, _, w, cx| {
                                     s.creation_dir = None;
                                     s.new_folder(w, cx);
@@ -1643,8 +1637,11 @@ impl Render for Workspace {
                     .flex()
                     .items_center()
                     .text_size(px(11.))
-                    .text_color(rgb(MUTED))
-                    .child("nxmd  /  a space for your words"),
+                    .text_color(rgb(colors.muted))
+                    .border_t_1()
+                    .border_color(rgb(colors.border))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("NXMD"),
             );
         let is_image = image_path.is_some();
         let main_content = if let Some(path) = image_path {
@@ -1673,17 +1670,17 @@ impl Render for Workspace {
                         .child(img(image).w(px(w)).h(px(h)).object_fit(ObjectFit::Contain))
                         .child(
                             div()
-                                .text_color(rgb(MUTED))
+                                .text_color(rgb(colors.muted))
                                 .child(format!("{} × {} · Read only", size.0, size.1)),
                         )
                         .into_any_element()
                 }
                 ImageState::Error(error) => div()
-                    .text_color(rgb(DANGER))
+                    .text_color(rgb(colors.danger))
                     .child(error)
                     .into_any_element(),
                 _ => div()
-                    .text_color(rgb(MUTED))
+                    .text_color(rgb(colors.muted))
                     .child("Loading image…")
                     .into_any_element(),
             };
@@ -1713,7 +1710,7 @@ impl Render for Workspace {
                         .font_family("Segoe UI")
                         .text_size(px(18.))
                         .line_height(relative(1.65))
-                        .text_color(rgb(TEXT))
+                        .text_color(rgb(colors.text))
                         .child(editor),
                 )
                 .into_any_element()
@@ -1725,18 +1722,18 @@ impl Render for Workspace {
                 .items_center()
                 .justify_center()
                 .gap(px(14.))
-                .child(icon("book").size(px(40.)).text_color(rgb(ACCENT)))
+                .child(logo(84.))
                 .child(
                     div()
                         .text_size(px(28.))
-                        .font_weight(FontWeight::LIGHT)
-                        .child("Room to think."),
+                        .font_weight(FontWeight::BOLD)
+                        .child("NXMD"),
                 )
                 .child(
                     div()
                         .text_size(px(13.))
-                        .text_color(rgb(MUTED))
-                        .child("Your notes, on your disk. Pick a note or start something new."),
+                        .text_color(rgb(colors.muted))
+                        .child("Your notes. Your files. Your machine."),
                 )
                 .child(
                     div()
@@ -1744,11 +1741,11 @@ impl Render for Workspace {
                         .mt(px(10.))
                         .px(px(18.))
                         .py(px(9.))
-                        .rounded(px(6.))
-                        .bg(rgb(SURFACE))
-                        .text_color(rgb(ACCENT))
+                        .bg(rgb(colors.accent_fill))
+                        .text_color(rgb(colors.on_accent))
+                        .font_weight(FontWeight::SEMIBOLD)
                         .cursor_pointer()
-                        .hover(|s| s.bg(rgb(HOVER)))
+                        .hover(|s| s.bg(rgb(colors.action_hover)))
                         .child(if self.vault.is_some() {
                             "Create a note   Ctrl+N"
                         } else {
@@ -1770,8 +1767,8 @@ impl Render for Workspace {
             .size_full()
             .flex()
             .flex_col()
-            .bg(rgb(BG))
-            .text_color(rgb(TEXT))
+            .bg(rgb(colors.canvas))
+            .text_color(rgb(colors.text))
             .font_family("Segoe UI")
             .text_size(px(13.))
             .when(self.find.is_some(), |el| el.key_context("FindOpen"))
@@ -1836,9 +1833,10 @@ impl Render for Workspace {
                             .id("sidebar-resize")
                             .w(px(3.))
                             .h_full()
-                            .bg(rgb(BORDER))
+                            .bg(rgb(colors.canvas))
+                            .border_l_1().border_color(rgb(colors.border))
                             .cursor(CursorStyle::ResizeLeftRight)
-                            .hover(|s| s.bg(rgb(ACCENT)))
+                            .hover(|s| s.bg(rgb(colors.accent)))
                             .on_mouse_down(
                                 MouseButton::Left,
                                 cx.listener(|s, _, _, cx| {
@@ -1859,12 +1857,12 @@ impl Render for Workspace {
                                     .flex_shrink_0()
                                     .flex()
                                     .items_center()
-                                    .bg(rgb(SIDEBAR))
+                                    .bg(rgb(colors.tab_strip))
                                     .border_b_1()
-                                    .border_color(rgb(BORDER))
+                                    .border_color(rgb(colors.border))
                                     .child(
                                         div().px(px(8.)).child(
-                                            button(
+                                            button(colors,
                                                 "toggle-sidebar",
                                                 "panel",
                                                 "Toggle explorer · Ctrl+Shift+L",
@@ -1894,9 +1892,9 @@ impl Render for Workspace {
                                         };
                                         let enabled = self.history.available(forward) && self.quick_open.is_none();
                                         div().id(id).w(px(26.)).text_center().child(arrow)
-                                            .text_color(rgb(if enabled { TEXT } else { MUTED }))
+                                            .text_color(rgb(if enabled { colors.text } else { colors.muted }))
                                             .tooltip(move |_, cx| tip(label.into(), cx))
-                                            .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(rgb(HOVER)))
+                                            .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(rgb(colors.hover)))
                                                 .on_click(cx.listener(move |s, _, w, cx| s.travel_history(forward, w, cx))))
                                     })),
                             )
@@ -1909,7 +1907,7 @@ impl Render for Workspace {
                                     .items_center()
                                     .justify_between()
                                     .text_size(px(11.))
-                                    .text_color(rgb(MUTED))
+                                    .text_color(rgb(colors.muted))
                                     .child(
                                         div()
                                             .flex_1()
@@ -1918,7 +1916,7 @@ impl Render for Workspace {
                                             .child(active_path.clone()),
                                     )
                                     .when(find_panel.is_none(), |el| {
-                                        el.child(div().text_color(rgb(ACCENT)).child(if is_image {
+                                        el.child(div().text_color(rgb(colors.accent)).child(if is_image {
                                             "IMAGE"
                                         } else {
                                             "LIVE PREVIEW"
@@ -1928,12 +1926,12 @@ impl Render for Workspace {
                             )
                             .child(main_content)
                             .children(issue.map(|message| {
-                                div().bg(rgb(SURFACE)).p_2().child(message).child(
+                                div().bg(rgb(colors.surface)).p_2().child(message).child(
                                     div()
                                         .flex()
                                         .gap_2()
                                         .child(
-                                            crate::review::action("disk", "Inspect disk").on_click(
+                                            crate::review::action(colors, "disk", "Inspect disk").on_click(
                                                 cx.listener(|s, _, _, cx| {
                                                     let r = s
                                                         .vault
@@ -1951,13 +1949,13 @@ impl Render for Workspace {
                                             ),
                                         )
                                         .child(
-                                            crate::review::action("conf-copy", "Save as copy…")
+                                            crate::review::action(colors, "conf-copy", "Save as copy…")
                                                 .on_click(
                                                     cx.listener(|s, _, w, cx| s.save_copy(w, cx)),
                                                 ),
                                         )
                                         .child(
-                                            crate::review::action(
+                                            crate::review::action(colors,
                                                 "conf-reload",
                                                 "Keep draft and reload disk",
                                             )
@@ -1966,7 +1964,7 @@ impl Render for Workspace {
                                             ),
                                         )
                                         .child(
-                                            crate::review::action(
+                                            crate::review::action(colors,
                                                 "conf-close",
                                                 "Keep draft and close",
                                             )
@@ -1982,14 +1980,14 @@ impl Render for Workspace {
                                     .items_center()
                                     .gap_2()
                                     .p_2()
-                                    .bg(rgb(SURFACE))
+                                    .bg(rgb(colors.surface))
                                     .child(
-                                        crate::review::action("restore", "Restore draft…")
+                                        crate::review::action(colors, "restore", "Restore draft…")
                                             .on_click(cx.listener(|s, _, w, cx| {
                                                 s.recover(&Recover, w, cx)
                                             })),
                                     )
-                                    .child(crate::review::action("later", "Later").on_click(
+                                    .child(crate::review::action(colors, "later", "Later").on_click(
                                         cx.listener(|s, _, _, cx| {
                                             s.pending.clear();
                                             s.status =
@@ -2010,15 +2008,15 @@ impl Render for Workspace {
                     .items_center()
                     .justify_between()
                     .border_t_1()
-                    .border_color(rgb(BORDER))
-                    .bg(rgb(SIDEBAR))
+                    .border_color(rgb(colors.border))
+                    .bg(rgb(colors.explorer))
                     .text_size(px(11.))
                     .child(
                         div()
                             .flex()
                             .gap(px(8.))
                             .min_w_0()
-                            .child(div().text_color(rgb(ACCENT)).child("•"))
+                            .child(div().size(px(6.)).bg(rgb(if active.is_some_and(|t| t.issue.is_some()) { colors.danger } else { colors.focus })))
                             .child(div().text_color(rgb(status_color)).child(save_label)),
                     )
                     .child(
@@ -2027,7 +2025,7 @@ impl Render for Workspace {
                             .min_w_0()
                             .mx(px(20.))
                             .text_ellipsis()
-                            .text_color(rgb(MUTED))
+                            .text_color(rgb(colors.muted))
                             .child(
                                 if self.status == "Local Markdown · Live Preview"
                                     || self.status == "Saved locally"
@@ -2038,7 +2036,7 @@ impl Render for Workspace {
                                 },
                             ),
                     )
-                    .child(div().text_color(rgb(MUTED)).child(if is_image {
+                    .child(div().text_color(rgb(colors.muted)).child(if is_image {
                         "Image  ·  Read only"
                     } else {
                         "Markdown  ·  UTF-8"

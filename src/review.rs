@@ -1,6 +1,6 @@
 //! A recovered document has no save-to-original action. Closing the review
 //! retains the checkpoint and releases its lease for a later review.
-use crate::{design::*, ui::Save};
+use crate::ui::Save;
 use gpui::*;
 use nxmd::{
     recovery::{Candidate, Draft, Slot},
@@ -11,15 +11,20 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 use zorite_editor::{EditorEvent, EditorState};
-pub fn action(id: &'static str, label: &'static str) -> Stateful<Div> {
+pub fn action(
+    colors: &'static crate::theme::Palette,
+    id: &'static str,
+    label: &'static str,
+) -> Stateful<Div> {
     div()
         .id(id)
         .px_2()
         .py_1()
-        .rounded_sm()
-        .bg(rgb(SURFACE))
-        .text_color(rgb(ACCENT))
+        .bg(rgb(colors.surface))
+        .text_color(rgb(colors.accent))
         .cursor_pointer()
+        .hover(|s| s.bg(rgb(colors.hover)))
+        .active(|s| s.bg(rgb(colors.pressed)))
         .child(label)
 }
 pub fn copy_to(path: &Path, text: &str) -> anyhow::Result<()> {
@@ -50,7 +55,7 @@ pub fn inspect(text: String, cx: &mut App) -> anyhow::Result<()> {
     cx.open_window(
         WindowOptions {
             titlebar: Some(TitlebarOptions {
-                title: Some("nxmd — Disk version".into()),
+                title: Some("NXMD — Disk version".into()),
                 ..Default::default()
             }),
             ..Default::default()
@@ -61,12 +66,13 @@ pub fn inspect(text: String, cx: &mut App) -> anyhow::Result<()> {
 }
 struct Disk(String);
 impl Render for Disk {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let colors = crate::theme::palette(cx);
         div()
             .id("disk-preview")
             .size_full()
-            .bg(rgb(BG))
-            .text_color(rgb(TEXT))
+            .bg(rgb(colors.canvas))
+            .text_color(rgb(colors.text))
             .p_4()
             .overflow_y_scroll()
             .child(self.0.clone())
@@ -76,7 +82,7 @@ pub fn open(candidate: Candidate, cx: &mut App) -> anyhow::Result<()> {
     cx.open_window(
         WindowOptions {
             titlebar: Some(TitlebarOptions {
-                title: Some("nxmd — Recovered draft".into()),
+                title: Some("NXMD — Recovered draft".into()),
                 ..Default::default()
             }),
             ..Default::default()
@@ -246,10 +252,11 @@ fn same_destination(a: &Path, b: &Path) -> bool {
 }
 impl Render for Review {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let colors = crate::theme::palette(cx);
         div()
             .size_full()
-            .bg(rgb(BG))
-            .text_color(rgb(TEXT))
+            .bg(rgb(colors.canvas))
+            .text_color(rgb(colors.text))
             .p_4()
             .flex()
             .flex_col()
@@ -264,11 +271,11 @@ impl Render for Review {
                     .flex()
                     .gap_2()
                     .child(
-                        action("rec-copy", "Save as copy…")
+                        action(colors, "rec-copy", "Save as copy…")
                             .on_click(cx.listener(|s, _, w, cx| s.copy(&Save, w, cx))),
                     )
                     .child(
-                        action("rec-discard", "Discard draft…").on_click(cx.listener(
+                        action(colors, "rec-discard", "Discard draft…").on_click(cx.listener(
                             |s, _, w, cx| {
                                 if s.busy {
                                     return;

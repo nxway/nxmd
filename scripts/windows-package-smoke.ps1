@@ -23,7 +23,7 @@ try {
     do {
         $process.Refresh()
         if ($process.HasExited) { throw "Early process exit: $($process.ExitCode)" }
-        if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle -eq 'nxmd') { break }
+        if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle -ceq 'NXMD') { break }
         if ($timer.Elapsed.TotalSeconds -gt 35) { throw 'Editable window unavailable' }
         Start-Sleep -Milliseconds 100
     } while ($true)

@@ -42,7 +42,7 @@ public static class PlainSelection {
         for(int y=area.Top;y<area.Bottom;y++)
             for(int x=area.Left;x<area.Right;x++) {
                 Color c=bmp.GetPixel(x,y);
-                if(Math.Abs(c.R-64)<=3 && Math.Abs(c.G-74)<=3 && Math.Abs(c.B-61)<=3) {
+                if(Math.Abs(c.R-94)<=3 && Math.Abs(c.G-39)<=3 && Math.Abs(c.B-43)<=3) {
                     var pixel=new Rectangle(x,y,1,1);
                     bounds=bounds.IsEmpty ? pixel : Rectangle.Union(bounds,pixel);
                 }

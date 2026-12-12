@@ -15,7 +15,7 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 @{vault=$testVault.FullName; tabs=@('Recovery.md'); active=0} | ConvertTo-Json | Set-Content (Join-Path $config 'session.json') -Encoding utf8NoBOM
 function Start-RecoveryApp {
     $script:process = Start-Process -FilePath $exe -ArgumentList "`"$($testVault.FullName)`"" -PassThru
-    Wait-ImageCondition { $process.Refresh(); $process.MainWindowTitle -ceq 'nxmd' } 'Recovery workspace did not launch'
+    Wait-ImageCondition { $process.Refresh(); $process.MainWindowTitle -ceq 'NXMD' } 'Recovery workspace did not launch'
     $script:mainWindow = $process.MainWindowHandle
     [void][NativeSmoke]::SetForegroundWindow($mainWindow)
     Wait-ImageCondition { [NativeSmoke]::GetForegroundWindow() -eq $mainWindow } 'Recovery workspace has no foreground focus'

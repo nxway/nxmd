@@ -44,7 +44,7 @@ public static class SelectionQA {
         var o=Origin(h);
         SendMessage(h,0x20a,(IntPtr)(steps*120<<16),Pos(o.X+475,o.Y+210));
     }
-    static bool Tint(Color c) => Math.Abs(c.R-64)<=3 && Math.Abs(c.G-74)<=3 && Math.Abs(c.B-61)<=3;
+    static bool Tint(Color c) => Math.Abs(c.R-94)<=3 && Math.Abs(c.G-39)<=3 && Math.Abs(c.B-43)<=3;
     // Compare the painted selection with the union of glyph ink over a complete
     // visual line. A scanline through an accent alone cannot locate its text.
     public static int[] Bands(Bitmap b,IntPtr h,int width,bool wrapped){
@@ -71,14 +71,18 @@ public static class SelectionQA {
         if(count<(wrapped?3:1))throw new Exception("Too few native highlight bands: "+count);
         return new[]{firstL,firstR,firstY,count};
     }
+    static bool Rail(Color c) {
+        int stroke=c.ToArgb() & 0xffffff;
+        return stroke==0x575757 || stroke==0xd15d63 || stroke==0xc02f36;
+    }
     public static int[] Rails(Bitmap b,IntPtr h){
         var o=Origin(h);int[] xs=new int[4];int count=0;
         for(int x=o.X+278;x<Math.Min(o.X+1090,b.Width);x++){
             int votes=0;
             for(int y=o.Y+260;y<o.Y+500;y++){
                 var c=b.GetPixel(x,y);
-                // A hovered row/column uses the brighter green frame.
-                if(c.G>50 && c.G<220 && c.R>40 && c.G>=c.R && c.B<=c.G) votes++;
+                // Count only the three Graphite strokes: grid, active cell and hovered controls.
+                if(Rail(c)) votes++;
             }
             if(votes>190 && (count==0 || x-xs[count-1]>3)){
                 if(count==4)throw new Exception("Unexpected additional grid boundary at x="+x);
@@ -110,7 +114,7 @@ public static class SelectionQA {
             int run=0;
             for(int x=o.X+275;x<Math.Min(b.Width,o.X+width-15);x++){
                 var c=b.GetPixel(x,y);
-                if(c.G>50 && c.G<145 && c.R>40 && c.G>=c.R && c.B<=c.G){if(++run==110){found++;break;}}
+                if(Rail(c)){if(++run==110){found++;break;}}
                 else run=0;
             }
         }
@@ -261,7 +265,7 @@ $presented=@{frame=$null}
 Wait-ImageCondition {
     $frame=Capture-Images ''
     $pixel=$frame.GetPixel($chrome[0],$chrome[1])
-    if ($pixel.R -eq 20 -and $pixel.G -eq 24 -and $pixel.B -eq 21) {
+    if ($pixel.R -eq 17 -and $pixel.G -eq 17 -and $pixel.B -eq 17) {
         $presented.frame=$frame
         return $true
     }
