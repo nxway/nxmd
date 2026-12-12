@@ -1,4 +1,4 @@
-name: NXMD packaged desktop review
+name: NXMD Find matched resource checkpoints
 on:
   push:
     branches: [validation/s51-visual-review]
@@ -6,42 +6,6 @@ permissions:
   contents: read
   actions: read
 jobs:
-  snapshots:
-    runs-on: windows-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 48975130951
-          name: nxmd-windows-x64-v0.4.0-alpha-5dce760495017de477fb6b706c4f3bd9bba16e7c
-          path: candidate
-      - name: Identify both release archives
-        id: matched
-        shell: pwsh
-        run: |
-          $ErrorActionPreference='Stop'
-          $meta=Get-Content candidate/package.json -Raw|ConvertFrom-Json
-          if ($meta.commit -cne '5dce760495017de477fb6b706c4f3bd9bba16e7c' -or
-              $meta.display_name -cne 'NXMD' -or
-              $meta.executable_sha256 -ne (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Wrong RC'}
-          New-Item -ItemType Directory -Force snapshots | Out-Null
-          Copy-Item candidate/package.json snapshots/candidate.json
-          Invoke-WebRequest 'https://github.com/nxway/nxmd/releases/download/v0.4.0-alpha/nxmd-v0.4.0-alpha-windows-x64.zip' -OutFile old.zip
-          if ((Get-FileHash old.zip).Hash -ne '221555e9acf7d23bbdc7318b830f6be3653fb891b1197b4fc0c76191bc28d542') {throw 'Baseline archive mismatch'}
-          Expand-Archive old.zip baseline
-          if ((Get-FileHash baseline/nxmd.exe).Hash -ne '8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b') {throw 'Wrong baseline'}
-          Copy-Item baseline/package.json snapshots/baseline.json
-          (Get-Item candidate/nxmd.exe).VersionInfo|Format-List * |Out-File snapshots/version.txt
-      - name: Capture the unmodified applications
-        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/s51-visual-review.ps1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: s51-visual-review-${{ github.run_id }}
-          path: snapshots/
-          if-no-files-found: error
   interactions:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -61,54 +25,11 @@ jobs:
           if ($meta.commit -cne '5dce760495017de477fb6b706c4f3bd9bba16e7c' -or $meta.executable_sha256 -ne '7717bd96bb2c6a8abbf42942a58601dbb82a91723327e286d1ae617b910c64d6' -or $meta.executable_sha256 -ne (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Wrong RC'}
           New-Item -ItemType Directory -Force smoke-results | Out-Null
           Copy-Item candidate/package.json smoke-results/package.json
-      - name: Responsive tables
-        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        run: |
-          foreach ($case in 'desktop','span','rtl','desktop-overflow') {
-            ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -TableFixture $case -ResultDirectory "smoke-results/tables/$case"
-          }
-      - name: Exact source and selection
-        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        run: ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -SelectionEnding LF -TypedBreak -ResultDirectory smoke-results/selection
-      - name: Local link and history
-        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        run: ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -LocalLinks -ResultDirectory smoke-results/links
-      - name: Quick Open
-        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        run: ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -QuickOpenFiles 250 -ResultDirectory smoke-results/quick
-      - name: Install Japanese basic typing on the disposable Windows runner
-        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        shell: pwsh
-        timeout-minutes: 4
-        continue-on-error: true
-        run: |
-          $language = 'Language.Basic~~~ja-JP~0.0.1.0'
-          # A registered Microsoft Japanese TIP can already compose on the hosted image.
-          if (Test-Path 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{03B5835F-F03C-411B-9CE2-AA23E1171E36}\LanguageProfile\0x00000411') { return }
-          try {
-            if ((Get-WindowsCapability -Online -Name $language).State -ne 'Installed') {
-              Add-WindowsCapability -Online -Name $language -ErrorAction Stop | Format-List
-            }
-          } catch { Write-Warning $_ }
-      - name: Activate the Japanese input profile for the probe
-        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          $languages = Get-WinUserLanguageList
-          if (!($languages | Where-Object { $_.LanguageTag -match '^ja(-|$)' })) { $languages.Add('ja-JP') }
-          Set-WinUserLanguageList -LanguageList $languages -Force
-          $profile = (Get-WinUserLanguageList | Where-Object { $_.LanguageTag -match '^ja(-|$)' }).InputMethodTips | Select-Object -First 1
-          if ($profile) { Set-WinDefaultInputMethodOverride -InputTip $profile }
-          Get-WinUserLanguageList | Format-List LanguageTag, InputMethodTips
-          Start-Process ctfmon.exe
-      - name: Observe native IME composition when the runner has Japanese input
-        if: ${{ !cancelled() && steps.identity.outcome == 'success' }}
-        shell: pwsh
-        run: ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -ImeProbe -ResultDirectory smoke-results/ime
+      - name: Twelve original and 24 further matched cycles with closed and idle checkpoints
+        run: ./scripts/windows-smoke.ps1 -Executable ./candidate/nxmd.exe -FindKiB 10 -ResultDirectory smoke-results/find10
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: s51-visual-interactions-${{ github.run_id }}
+          name: s51-handle-control-${{ github.run_id }}
           path: smoke-results/
           if-no-files-found: error

@@ -55,7 +55,24 @@ if ($FindReveal) {
     return
 }
 $queries=@();$reveals=@();$resources=@();$rapid=@()
-for($i=-2;$i -lt 12;$i++){
+Add-Type -TypeDefinition @'
+using System.Runtime.InteropServices;
+public static class NativeCount {
+  [DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr p,uint n);
+}
+'@
+function Checkpoint([int]$index,[string]$state) {
+  $row=Res $index
+  $row.state=$state
+  $row.utc=[DateTime]::UtcNow.ToString('o')
+  $row.user=[NativeCount]::GetGuiResources($process.Handle,1)
+  $row.gdi=[NativeCount]::GetGuiResources($process.Handle,0)
+  $row.pid=$process.Id
+  $row.threadIds=@($process.Threads | ForEach-Object {$_.Id})
+  $row | ConvertTo-Json -Compress | Add-Content (Join-Path $resultDir 'closed.jsonl')
+}
+Checkpoint -2 'before'
+for($i=-2;$i -lt 36;$i++){
     Key '^f'
     PasteFind 'no-such-S42-987';Ink 'empty'
     if($i -eq 0){$frame=Capture-Images 'find-empty.png';$frame.Dispose()}
@@ -80,6 +97,12 @@ for($i=-2;$i -lt 12;$i++){
         Click-Control 47;Ink 'empty'
     }else{
         Key '{ESC}';Ink 'empty'
+    }
+    Checkpoint ($i+1) 'closed'
+    if ($i -in 11,23,35) {
+        if ((Get-FileHash $note).Hash -cne $before) {throw 'Search changed the fixture'}
+        Start-Sleep -Seconds 6
+        Checkpoint ($i+1) 'idle'
     }
     if($i -in -1,5,11){$resources+=Res ($i+1)}
 }
