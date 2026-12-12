@@ -1,0 +1,99 @@
+diff --git a/src/ui/settings/tests.rs b/src/ui/settings/tests.rs
+index d2a3138..0d591f9 100644
+--- a/src/ui/settings/tests.rs
++++ b/src/ui/settings/tests.rs
+@@ -418,4 +418,94 @@ mod window {
+             })
+             .unwrap();
+     }
++
++    #[gpui::test]
++    fn supplemental_file_dialog_ownership(cx: &mut TestAppContext) {
++        let f = AppFixture::open(cx);
++        f.keys(cx, "ctrl-,");
++        let target = f.dir.path().join("colors.json");
++        f.view.update(cx, |s,w,cx| {
++            let p = s.settings.as_mut().unwrap();
++            p.seed(Preset::Bright);
++            p.draft.custom.canvas=0x203040;
++            s.preview(cx);
++            s.theme_dialog(true,w,cx);
++        }).unwrap();
++        cx.simulate_new_path_selection(|_|Some(target.clone()));
++        cx.run_until_parked();
++        let data=std::fs::read(&target).unwrap();
++        let mut t: ThemeFile=serde_json::from_slice(&data).unwrap();
++        assert_eq!(t.colors.canvas,0x203040);
++        assert_eq!(t.base,Preset::Bright);
++        t.colors.canvas=0x080808;
++        t.colors.selection_rgba=0x44221255;
++        let valid=serde_json::to_vec(&t).unwrap();
++        for response in ["cancel","bad","valid"] {
++            std::fs::write(&target,if response=="bad"{b"{}".as_slice()}else{&valid}).unwrap();
++            f.view.update(cx, |s,w,cx|{ assert!(!s.dialog_busy);s.theme_dialog(false,w,cx); }).unwrap();
++            assert!(cx.did_prompt_for_paths());
++            cx.simulate_path_prompt_response(|o|{
++                assert!(!o.directories && o.files && !o.multiple);
++                (response!="cancel").then(||vec![target.clone()])
++            });
++            cx.run_until_parked();
++            f.draw(cx);
++            f.view.update(cx,|s,w,cx|{
++                assert!(!s.dialog_busy);
++                let panel=s.settings.as_ref().unwrap();
++                assert!(panel.focus.is_focused(w));
++                if response=="valid" {assert_eq!(panel.draft.custom,t.colors);}
++                else {assert_eq!(panel.draft.custom.canvas,0x203040);}
++                if response=="bad"{assert!(panel.message.as_ref().unwrap().contains("failed"));}
++                assert_eq!(theme::palette(cx),panel.draft.custom);
++            }).unwrap();
++            assert!(!f.path().exists());
++        }
++        f.keys(cx,"ctrl-s");
++        assert_eq!(Preferences::parse(&std::fs::read(f.path()).unwrap()).unwrap().custom,t.colors);
++    }
++
++    #[gpui::test]
++    fn supplemental_preview_and_ime(cx: &mut TestAppContext) {
++        use gpui::EntityInputHandler;
++        let f=AppFixture::open(cx);
++        f.keys(cx,"ctrl-f a");
++        let find=f.view.update(cx, |s,w,cx|{
++            let editor=s.find.as_ref().unwrap().field.clone();
++            editor.update(cx,|e,cx|e.replace_and_mark_text_in_range(None,"検",None,w,cx));
++            editor
++        }).unwrap();
++        f.keys(cx,"ctrl-,");
++        f.view.update(cx, |s,w,cx| {
++            assert!(s.settings.is_none());
++            find.update(cx,|e,cx|e.unmark_text(w,cx));
++        }).unwrap();
++        f.keys(cx,"ctrl-,");
++        let field=f.view.update(cx,|s,w,cx|{
++            s.settings.as_mut().unwrap().choose(Choice::Custom);
++            let t=*TOKENS.iter().find(|t|t.name=="line_rgba").unwrap();
++            s.edit_color(t,w,cx);
++            let field=s.settings.as_ref().unwrap().picker.as_ref().unwrap().hex_field().upgrade().unwrap();
++            field.read(cx).focus_handle(cx).focus(w,cx);
++            field
++        }).unwrap();
++        f.draw(cx);
++        f.view.update(cx,|_,w,cx|field.update(cx,|e,cx|e.replace_and_mark_text_in_range(None,"色",None,w,cx))).unwrap();
++        f.keys(cx,"ctrl-s");
++        assert!(!f.path().exists());
++        f.view.update(cx,|s,w,cx|{
++            assert!(s.settings.is_some());
++            field.update(cx,|e,cx|e.unmark_text(w,cx));
++        }).unwrap();
++        cx.update(|cx|cx.write_to_clipboard(ClipboardItem::new_string("#001122BB".into())));
++        f.keys(cx,"ctrl-a ctrl-v");
++        f.view.update(cx,|_,_,cx|assert_eq!(theme::palette(cx).line_rgba,0x001122BB)).unwrap();
++        f.keys(cx,"escape");
++        f.view.update(cx,|s,w,cx|{
++            assert!(s.find_field_focused(w,cx));
++            assert_eq!(s.find.as_ref().unwrap().field,find);
++            assert_eq!(theme::palette(cx),theme::GRAPHITE);
++        }).unwrap();
++        assert!(!f.path().exists());
++    }
+ }

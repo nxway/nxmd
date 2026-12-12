@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 145
+Updated: 2026-12-12 · Revision 146
 
 **Your notes. Your files. Your machine.**
 
@@ -10,13 +10,13 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**[S5.2 · Settings and Custom](#s52--settings-and-custom--active) · ACTIVE.** Owner authorized Stage 1 on `feature/s5-settings-and-custom` from `fb2ab6663900d28e6987aeab59255ffeb7099e46`.
+**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED at Stage 1.** [Candidate, screenshots and receipts](docs/s5-settings-validation.md). Default footprint qualification failed before the traced launch. Destination compliance is UNVERIFIED. Independent acceptance and integration remain pending.
 
 **S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. No new release.
 
 **[v0.4.0-alpha · Published Windows x64 prerelease](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha).** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** [Release notes](docs/search-navigation-alpha.md) · [Validation record](docs/release04-validation.md). Physical testing remains deferred.
 
-**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. Only S5.2 is active. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
+**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. S5.2 is on validation hold. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
 
 Repository: https://github.com/nxway/nxmd
 
@@ -135,7 +135,7 @@ PERF-05 lossless Undo, PERF-04 cold layout and large-EOF reveal, and PERF-06B st
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
 | S4 | Sprint 4 — Search & Navigation | DONE · S4.1–S4.5 integrated and validated | F5 |
-| S5 | Sprint 5 — Settings & Customization | S5.1 DONE · S5.2 ACTIVE | S4 |
+| S5 | Sprint 5 — Settings & Customization | S5.1 DONE · S5.2 BLOCKED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
 Only one active implementation milestone by default. Later milestones describe intent, not authorization to begin. No calendar commitments until the work is scoped. A merge or release always needs explicit owner authorization. An urgent confirmed blocker can interrupt this order under the change-control rules below.
@@ -524,7 +524,13 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 - Central typed color tokens cover the full shell, editor and interactions. Exactly three built-ins. Graphite is the production default (canvas #171717, Explorer #111111, raised #222222, edge #343434, ink #DEDEDE, identity red #C02F36). Dark and Bright are neutral alternatives. Document the palettes, platform and brand exceptions, and geometry versus paint invalidation.
 - Preserve Live Preview, source, selection, Undo, IME, navigation, storage, recovery, geometry and accepted performance work. Stage 1 requires design documentation, native Windows before/after screenshots, package provenance, locked suites, default footprint, exact-package dialogs and proportionate regressions. The v0.4.0-alpha exception cannot transfer. A separate reviewer performs Stage 2 engineering and native acceptance. Only that stage may integrate after independent PASS and owner visual approval, with successful post-integration validation required. No release authorization.
 
-#### S5.2 — Settings and Custom · ACTIVE
+#### S5.2 — Settings and Custom · BLOCKED
+
+**Revision 146 · Stage 1 validation hold.** [Settings and Custom](docs/s5-settings.md) on `feature/s5-settings-and-custom` from `fb2ab6663900d28e6987aeab59255ffeb7099e46`. [Candidate c9eaac8323d6b119ffbc38bed9f9a90eb582da69](docs/s5-settings-validation.md) retains the original built-in palette values. All 61 roles can be edited. The portable owner publishes preferences separately from session and recovery.
+
+- The first build exposed six failed Find paint checks in an unthemed test host. The application now initializes default paint. Unchanged locked Linux and Windows suites passed. [Packaged Settings](https://github.com/nxway/nxmd/actions/runs/48996227119), [native interactions and IME](https://github.com/nxway/nxmd/actions/runs/48996439876) and [standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48996292926) passed on [artifact 16624924345](https://github.com/nxway/nxmd/actions/runs/48995404010/artifacts/16624924345), EXE SHA-256 `fdc595f947a92d5f0723a17ef0ce2b24504fca5a38b6612c16e43a9036481fb7`.
+- [Default Windows release](https://github.com/nxway/nxmd/actions/runs/48995404010) failed at the Process Monitor canary. Preserve [the failed receipt](https://github.com/nxway/nxmd/actions/runs/48995404010/artifacts/16625862206) and [encrypted originals](https://github.com/nxway/nxmd/actions/runs/48995404010/artifacts/16625762875). No footprint exception applies. Return the missing evidence to the owner. No independent verdict or integration.
+- [Dialog follow-up](https://github.com/nxway/nxmd/actions/runs/48996587628) observed a substantial first-use step, 719 gross handles at matched pairs four through eight and 711 after idle. Keep F4 thresholds, attribution uncertainty, all backlog and historical observations, PERF-03 deferral and the suspension of performance development.
 
 **Revision 145 · Owner authorization before implementation.** Build native GPUI Settings with an always accessible button, Ctrl+comma, Escape, section navigation and independently scrollable Appearance, read-only Shortcuts and About. Keep Graphite, Dark and Bright immutable and add one saved Custom palette. Expose all 52 roles and only justified additional independent colors. Provide a native picker, HEX, RGB, alpha, contrast warnings, live preview, individual/category/complete reset, and versioned JSON import/export. Keep C1.1 intact.
 
@@ -749,3 +755,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 143 | S5.1 independent engineering and native PASS. Owner accepted status correction. Resolved the validation hold by observing both hover states without masking text. Integration validation pending. |
 | 2026-12-12 | 144 | S5.1 DONE following independent PASS, owner visual approval and post-integration validation at 1fde5d4. Default footprint and exact-package dialogs passed. S5.2 remains planned. |
 | 2026-12-12 | 145 | Owner authorized S5.2 Settings and Custom, separate portable preferences and live palette editing. Stage 1 only on the feature branch. |
+| 2026-12-12 | 146 | S5.2 Stage 1 implementation and packaged native evidence recorded. Hold for unverified portable footprint following failed observer qualification. |

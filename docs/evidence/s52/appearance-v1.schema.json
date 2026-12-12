@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "rgb": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "maxLength": 7
+    },
+    "rgba": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{8}$",
+      "maxLength": 9
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "canvas": {
+          "$ref": "#/$defs/rgb"
+        },
+        "explorer": {
+          "$ref": "#/$defs/rgb"
+        },
+        "surface": {
+          "$ref": "#/$defs/rgb"
+        },
+        "border": {
+          "$ref": "#/$defs/rgb"
+        },
+        "text": {
+          "$ref": "#/$defs/rgb"
+        },
+        "muted": {
+          "$ref": "#/$defs/rgb"
+        },
+        "icon": {
+          "$ref": "#/$defs/rgb"
+        },
+        "hover": {
+          "$ref": "#/$defs/rgb"
+        },
+        "pressed": {
+          "$ref": "#/$defs/rgb"
+        },
+        "focus": {
+          "$ref": "#/$defs/rgb"
+        },
+        "tree_selected": {
+          "$ref": "#/$defs/rgb"
+        },
+        "tab_strip": {
+          "$ref": "#/$defs/rgb"
+        },
+        "tab_active": {
+          "$ref": "#/$defs/rgb"
+        },
+        "tab_indicator": {
+          "$ref": "#/$defs/rgb"
+        },
+        "accent": {
+          "$ref": "#/$defs/rgb"
+        },
+        "accent_fill": {
+          "$ref": "#/$defs/rgb"
+        },
+        "on_accent": {
+          "$ref": "#/$defs/rgb"
+        },
+        "action_hover": {
+          "$ref": "#/$defs/rgb"
+        },
+        "danger": {
+          "$ref": "#/$defs/rgb"
+        },
+        "status": {
+          "$ref": "#/$defs/rgb"
+        },
+        "status_bar": {
+          "$ref": "#/$defs/rgb"
+        },
+        "status_ok": {
+          "$ref": "#/$defs/rgb"
+        },
+        "status_issue": {
+          "$ref": "#/$defs/rgb"
+        },
+        "editor_text": {
+          "$ref": "#/$defs/rgb"
+        },
+        "caret": {
+          "$ref": "#/$defs/rgb"
+        },
+        "selection_rgba": {
+          "$ref": "#/$defs/rgba"
+        },
+        "line_rgba": {
+          "$ref": "#/$defs/rgba"
+        },
+        "placeholder": {
+          "$ref": "#/$defs/rgb"
+        },
+        "row_grip": {
+          "$ref": "#/$defs/rgb"
+        },
+        "find_rgba": {
+          "$ref": "#/$defs/rgba"
+        },
+        "find_active": {
+          "$ref": "#/$defs/rgb"
+        },
+        "jump_rgba": {
+          "$ref": "#/$defs/rgba"
+        },
+        "jump_active": {
+          "$ref": "#/$defs/rgb"
+        },
+        "result": {
+          "$ref": "#/$defs/rgb"
+        },
+        "marker": {
+          "$ref": "#/$defs/rgb"
+        },
+        "heading": {
+          "$ref": "#/$defs/rgb"
+        },
+        "link": {
+          "$ref": "#/$defs/rgb"
+        },
+        "code": {
+          "$ref": "#/$defs/rgb"
+        },
+        "code_bg_rgba": {
+          "$ref": "#/$defs/rgba"
+        },
+        "tag": {
+          "$ref": "#/$defs/rgb"
+        },
+        "quote": {
+          "$ref": "#/$defs/rgb"
+        },
+        "rule": {
+          "$ref": "#/$defs/rgb"
+        },
+        "mark_rgba": {
+          "$ref": "#/$defs/rgba"
+        },
+        "alert_note": {
+          "$ref": "#/$defs/rgb"
+        },
+        "alert_tip": {
+          "$ref": "#/$defs/rgb"
+        },
+        "alert_important": {
+          "$ref": "#/$defs/rgb"
+        },
+        "alert_warning": {
+          "$ref": "#/$defs/rgb"
+        },
+        "alert_caution": {
+          "$ref": "#/$defs/rgb"
+        },
+        "grid": {
+          "$ref": "#/$defs/rgb"
+        },
+        "grid_shade_rgba": {
+          "$ref": "#/$defs/rgba"
+        },
+        "cell_outline": {
+          "$ref": "#/$defs/rgb"
+        },
+        "scroll_thumb": {
+          "$ref": "#/$defs/rgb"
+        },
+        "media_grip": {
+          "$ref": "#/$defs/rgb"
+        },
+        "grid_control": {
+          "$ref": "#/$defs/rgb"
+        },
+        "grid_ink": {
+          "$ref": "#/$defs/rgb"
+        },
+        "popup": {
+          "$ref": "#/$defs/rgb"
+        },
+        "popup_border": {
+          "$ref": "#/$defs/rgb"
+        },
+        "popup_text": {
+          "$ref": "#/$defs/rgb"
+        },
+        "popup_hover": {
+          "$ref": "#/$defs/rgb"
+        },
+        "tooltip": {
+          "$ref": "#/$defs/rgb"
+        },
+        "scrim_rgba": {
+          "$ref": "#/$defs/rgba"
+        }
+      },
+      "required": [
+        "canvas",
+        "explorer",
+        "surface",
+        "border",
+        "text",
+        "muted",
+        "icon",
+        "hover",
+        "pressed",
+        "focus",
+        "tree_selected",
+        "tab_strip",
+        "tab_active",
+        "tab_indicator",
+        "accent",
+        "accent_fill",
+        "on_accent",
+        "action_hover",
+        "danger",
+        "status",
+        "status_bar",
+        "status_ok",
+        "status_issue",
+        "editor_text",
+        "caret",
+        "selection_rgba",
+        "line_rgba",
+        "placeholder",
+        "row_grip",
+        "find_rgba",
+        "find_active",
+        "jump_rgba",
+        "jump_active",
+        "result",
+        "marker",
+        "heading",
+        "link",
+        "code",
+        "code_bg_rgba",
+        "tag",
+        "quote",
+        "rule",
+        "mark_rgba",
+        "alert_note",
+        "alert_tip",
+        "alert_important",
+        "alert_warning",
+        "alert_caution",
+        "grid",
+        "grid_shade_rgba",
+        "cell_outline",
+        "scroll_thumb",
+        "media_grip",
+        "grid_control",
+        "grid_ink",
+        "popup",
+        "popup_border",
+        "popup_text",
+        "popup_hover",
+        "tooltip",
+        "scrim_rgba"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "title": "NXMD portable settings v1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "theme": {
+          "enum": [
+            "graphite",
+            "dark",
+            "bright",
+            "custom"
+          ]
+        },
+        "base": {
+          "enum": [
+            "graphite",
+            "dark",
+            "bright"
+          ]
+        },
+        "custom": {
+          "$ref": "#/$defs/palette"
+        }
+      },
+      "required": [
+        "version",
+        "theme",
+        "base",
+        "custom"
+      ]
+    },
+    {
+      "title": "NXMD exported theme v1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "base": {
+          "enum": [
+            "graphite",
+            "dark",
+            "bright"
+          ]
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        }
+      },
+      "required": [
+        "version",
+        "base",
+        "colors"
+      ]
+    }
+  ]
+}

@@ -12,6 +12,8 @@ Contrast warnings check common text and surface pairs against 4.5:1. They cannot
 
 ## Version 1 files
 
+[JSON Schema](evidence/s52/appearance-v1.schema.json) · [Graphite theme template](evidence/s52/graphite.theme.json) · [Stage 1 results and desktop screenshots](s5-settings-validation.md)
+
 | File | Required fields |
 |---|---|
 | Portable `data/settings.json` | `version` 1, `theme` (graphite, dark, bright or custom), `base` (one built-in), `custom` (complete colors) |
