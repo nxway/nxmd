@@ -4,7 +4,9 @@ Download the `nxmd-windows-x64-v0.4.0-alpha-<commit>` artifact from a completed 
 
 The artifact is uploaded after tests, release compilation and dependency inspection, before the GUI smoke test. Check the smoke-test step and the separate `nxmd-windows-validation-<commit>` artifact before treating the run as validated. A downloadable executable does not imply the entire workflow passed.
 
-For the public prerelease, use the [Windows x64 ZIP and SHA256SUMS.txt](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha). Compare both the archive and extracted nxmd.exe with the published hashes. Check package.json for the version, source commit, architecture and executable hash. Preserve the original Actions archive byte for byte when publishing. The default portable footprint check and separate dialog run must pass for that exact executable. No previous footprint exception applies.
+For the public prerelease, use the [Windows x64 ZIP and SHA256SUMS.txt](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha). Compare both the archive and extracted nxmd.exe with the published hashes. Check package.json for the version, source commit, architecture and executable hash. Preserve the original Actions archive byte for byte when publishing. The default policy requires the portable footprint check and a separate native dialog run on each exact executable.
+
+**CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** For v0.4.0-alpha only, the owner authorized publication of the archived executable with SHA-256 `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b`. Native dialogs passed. Footprint is UNVERIFIED because observer qualification failed before the traced workload. The prior PERF-02 exception remains separate. Every subsequent executable requires the default check. See the [release record](release04-validation.md).
 
 ## Runtime requirements
 

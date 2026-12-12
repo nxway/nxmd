@@ -2,6 +2,8 @@
 
 Find a note, jump to a passage and return to where you were. Your vault stays a folder of local Markdown files. Search runs offline, with no account, cloud service or persistent content index.
 
+**Portable footprint remains UNVERIFIED for this build.** Portable startup, save and recovery tests passed. The Windows tracing tool failed its readiness check before the traced editor session began. We therefore cannot confirm all filesystem and registry write destinations. The failed check does not demonstrate a storage regression. The owner accepted this uncertainty for this exact executable only. Future builds still require footprint validation.
+
 ## Try it
 
 - **Ctrl+P** opens Quick Open. Type part of a filename or folder path, choose a note or image with the arrow keys and press Enter. Paths distinguish notes with the same name.
@@ -28,3 +30,14 @@ Vault Search retains up to 500 result snippets, limits queries to 4 KiB and skip
 If session publication fails, nxmd reports an error and may restore older tabs or a previous vault on restart. There is no automatic retry for that failed publication. Check your saved files and recovery drafts separately. Keep the application data directory outside your vault. Windows may retain its own execution traces.
 
 Long-term native resource bounds, physical display behavior and broader IME coverage remain under observation. Historical selection-paint and image-readiness observations have unresolved causes.
+
+## Release identity
+
+**CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.**
+
+The portable ZIP is the original Windows x64 artifact from [source `e510d16131981ba1e4b456ddcb6e51dac07cf362`](https://github.com/nxway/nxmd/commit/e510d16131981ba1e4b456ddcb6e51dac07cf362). The public notes include the subsequent validation decision. The files inside the ZIP retain their build-time wording.
+
+- ZIP SHA-256 `221555e9acf7d23bbdc7318b830f6be3653fb891b1197b4fc0c76191bc28d542`
+- nxmd.exe SHA-256 `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b`
+
+[Validation record and limitations](https://github.com/nxway/nxmd/blob/main/docs/release04-validation.md)

@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-11 · Revision 137
+Updated: 2026-12-12 · Revision 138
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,7 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**v0.4.0-alpha · Release preparation authorized.** From accepted main `8d2c176cdfd0835c8361f6fad31bf1759844c664`, prepare [Search, Navigation & Performance Update](docs/search-navigation-alpha.md) on `release/v0.4.0-alpha`. Include Foundation, S4.1–S4.5 and PERF-01/02 only. Require locked suites, Windows release with default footprint, standalone native dialogs on the exact artifact and focused memory checks before integration and publication. Physical owner testing is deferred. The PERF-02 footprint exception cannot transfer.
+**v0.4.0-alpha · Integration and prerelease authorized.** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** [Release notes](docs/search-navigation-alpha.md) · [Validation record](docs/release04-validation.md). Physical testing remains deferred.
 
 **Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. S5 remains planned. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
 
@@ -38,7 +38,11 @@ The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c2
 
 The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
 
-### v0.4.0-alpha · BLOCKED before integration
+### v0.4.0-alpha · Owner disposition
+
+**Revision 138.** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** The owner authorized publication of the unchanged artifact 16565860012 from `e510d16131981ba1e4b456ddcb6e51dac07cf362` following validation record `cbbe4ce2dfe42e93e763372384e9d78809a4e053`. This applies only to executable SHA-256 `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b`. Footprint remains UNVERIFIED. Observer qualification failed before the traced workload, establishing neither a storage regression nor complete destination compliance. No interactive VM is available. The default gate remains mandatory on future executables. The separate historical PERF-02 exception is unchanged. Completed validation stands.
+
+#### Historical holds before owner acceptance
 
 **Revision 137 · Memory PASS · Footprint UNVERIFIED.** The [one authorized replacement pair](docs/release04-validation.md#single-formatted-replay) and the two earlier complete pairs met the formatted gate with 45.44 MiB median savings and a 177.70 MiB maximum release peak. The earlier failed reference remains excluded and unexplained. The updated private desktop kit pins Microsoft-signed Procmon 4.21. Static signature and offline analyzer checks passed. Actual interactive Windows qualification and workload evidence remain required. No hosted capture, rebuild, waiver, integration or publication. All previous functional results stand. Owner retains the release decision.
 
@@ -693,3 +697,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-11 | 135 | Held v0.4.0-alpha on its release branch after default observer qualification failed before the footprint workload. Preserved evidence and stopped without integration or publication. |
 | 2026-12-11 | 136 | Recorded validation on the original archive, the failed formatted reference and the private desktop footprint route. No new footprint capture, integration or publication. |
 | 2026-12-11 | 137 | Completed formatted memory scoring with one authorized pair. Recorded the official 4.21 desktop route and preserved the footprint hold. |
+| 2026-12-12 | 138 | Owner accepted the exact archived executable with portable footprint UNVERIFIED and authorized integration and prerelease publication. Default future gates remain intact. |

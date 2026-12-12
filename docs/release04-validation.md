@@ -1,4 +1,12 @@
-# v0.4.0-alpha · Archived package continuation
+# v0.4.0-alpha · Release decision
+
+**CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.**
+
+On 12 December 2026 the owner authorized integration and prerelease publication of [artifact 16565860012](https://github.com/nxway/nxmd/actions/runs/48864761607/artifacts/16565860012) from `e510d16131981ba1e4b456ddcb6e51dac07cf362` after reviewing [revision 137](https://github.com/nxway/nxmd/commit/cbbe4ce2dfe42e93e763372384e9d78809a4e053). The authorization covers only nxmd.exe SHA-256 `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b`. All completed functional, storage, recovery, native and memory results stand.
+
+**Portable footprint UNVERIFIED.** The observer failed before the traced workload. The failure neither demonstrates a storage regression nor establishes complete filesystem and registry destination compliance. An interactive VM is unavailable. Verification remains deferred pending separately authorized capture on a suitable Windows desktop. No additional observer campaign is authorized. The original workflow remains failed. The default gate still applies to every future executable. No PERF-02 waiver carries forward.
+
+## Historical validation and holds
 
 **HOLD · 11 December 2026.** The owner authorized separate validation and a private desktop kit. No integration or publication. The [original release job](https://github.com/nxway/nxmd/actions/runs/48864761607/job/150264919773) remains failed. The desktop footprint is UNVERIFIED. The [single replacement pair](#single-formatted-replay) completed the memory gate. The original failed reference is retained below.
 

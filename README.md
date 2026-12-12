@@ -10,6 +10,8 @@ See the [project roadmap](ROADMAP.md) for the active milestone, acceptance gates
 
 Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. Press Ctrl+O to choose a local vault. Keep the executable and its adjacent `data` directory together. The unsigned alpha targets Windows 10/11 x64 desktops. The automated Windows environment is Server 2025 x64. See the runtime guide for the Microsoft VC++ x64 runtime requirement and verify the SHA-256 checksums before running. [What’s new and known limitations](docs/search-navigation-alpha.md) · [Runtime and verification](docs/windows-release.md) · [Upgrading an existing installation](docs/portable.md)
 
+**v0.4.0-alpha limitation.** Portable footprint verification is deferred for this executable. The tracing tool failed qualification before the application workload, leaving complete file and registry write destinations unverified. [Validation details](docs/release04-validation.md)
+
 | Shortcut | Action |
 |---|---|
 | Ctrl+O / Ctrl+N | Open a vault / create a note |
