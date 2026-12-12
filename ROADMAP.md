@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 146
+Updated: 2026-12-12 · Revision 147
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,7 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED at Stage 1.** [Candidate, screenshots and receipts](docs/s5-settings-validation.md). Default footprint qualification failed before the traced launch. Destination compliance is UNVERIFIED. Independent acceptance and integration remain pending.
+**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED at Stage 2.** [Independent engineering and native functional FAIL](docs/s5-settings-independent.md). Invalid JSON can bypass settings protection. The observer qualified, but the original destination check failed. Portable footprint compliance remains UNVERIFIED. No integration.
 
 **S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. No new release.
 
@@ -526,6 +526,13 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 #### S5.2 — Settings and Custom · BLOCKED
 
+**Revision 147 · Independent acceptance FAIL.** The owner authorized independent engineering and native review plus one bounded qualification attempt on archived candidate `c9eaac8323d6b119ffbc38bed9f9a90eb582da69`. [Stage 2 decisions, regression probes and receipts](docs/s5-settings-independent.md) · [Windows run](https://github.com/nxway/nxmd/actions/runs/49028809274). Main remains `fb2ab6663900d28e6987aeab59255ffeb7099e46`. Conditional integration did not activate.
+
+- **S5.2-IA-01 · P1 · OPEN.** Seven invalid JSON forms bypass the documented schema. On Windows, Save replaced invalid settings after explicit theme selection, and a malformed import changed Custom. No automatic overwrite observed. Require strict object and string forms, preservation of original bytes and rejected drafts, and fresh native retest.
+- **S5.2-IA-02 · P2 · OPEN observation.** A surviving Disk version window kept an unsaved Bright preview after workspace closure in GPUI simulation. No settings publication. Verify native survival, rollback after accepted close and behavior on veto. Return disposition to the owner.
+- **Footprint UNVERIFIED.** The pre-launch canary passed. The original gate retained 483 unclassified occurrences in the extended trace. The supplementary direct-note assumption also failed on the nested journal rename. Preserve all captures, positive destination requirements and default rules. No repeat or exception. Owner direction required on attribution and corrective scope.
+- Retain the six original Find failures and unchanged passing checks, F4 monitoring, unresolved ownership, backlog, PERF-03 deferral and suspended performance work. No S5.3 or release.
+
 **Revision 146 · Stage 1 validation hold.** [Settings and Custom](docs/s5-settings.md) on `feature/s5-settings-and-custom` from `fb2ab6663900d28e6987aeab59255ffeb7099e46`. [Candidate c9eaac8323d6b119ffbc38bed9f9a90eb582da69](docs/s5-settings-validation.md) retains the original built-in palette values. All 61 roles can be edited. The portable owner publishes preferences separately from session and recovery.
 
 - The first build exposed six failed Find paint checks in an unthemed test host. The application now initializes default paint. Unchanged locked Linux and Windows suites passed. [Packaged Settings](https://github.com/nxway/nxmd/actions/runs/48996227119), [native interactions and IME](https://github.com/nxway/nxmd/actions/runs/48996439876) and [standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48996292926) passed on [artifact 16624924345](https://github.com/nxway/nxmd/actions/runs/48995404010/artifacts/16624924345), EXE SHA-256 `fdc595f947a92d5f0723a17ef0ce2b24504fca5a38b6612c16e43a9036481fb7`.
@@ -756,3 +763,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 144 | S5.1 DONE following independent PASS, owner visual approval and post-integration validation at 1fde5d4. Default footprint and exact-package dialogs passed. S5.2 remains planned. |
 | 2026-12-12 | 145 | Owner authorized S5.2 Settings and Custom, separate portable preferences and live palette editing. Stage 1 only on the feature branch. |
 | 2026-12-12 | 146 | S5.2 Stage 1 implementation and packaged native evidence recorded. Hold for unverified portable footprint following failed observer qualification. |
+| 2026-12-12 | 147 | Owner authorized independent S5.2 review and one archived-package footprint attempt. Engineering and Windows native functional FAIL on IA-01. IA-02 recorded. Observer qualified, destination gate failed, compliance UNVERIFIED. Integration blocked. |

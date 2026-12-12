@@ -33,6 +33,8 @@ An interrupted import may leave a hidden `.import-*` directory. While an incompl
 
 ## Appearance in S5.2 builds
 
+> **Development build warning.** The [S5.2 independent review](s5-settings-independent.md) found that candidate `c9eaac8` accepts some invalid JSON arrays and object-form choices. An explicit Save can replace such a settings file. Use a disposable profile for testing.
+
 Open Settings with Ctrl+, or the gear on the tab strip. Choose a palette, then use Save changes or Ctrl+S. Escape discards the preview. The CLI overrides `--theme=graphite`, `--theme=dark` and `--theme=bright` last for one launch. Explicitly select a theme to change the saved preference.
 
 A missing `data/settings.json` uses Graphite. Keep this file when moving your profile. An unreadable, malformed or unsupported file blocks settings publication. Close NXMD and inspect it before moving it aside or restoring a backup. The portable owner stages and syncs a small JSON file beside its destination and checks the loaded bytes before replacement. If publication fails, the preview stays open with an error. The session and recovery stores are independent.

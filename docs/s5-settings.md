@@ -1,5 +1,7 @@
 # Settings and Custom colors
 
+> **Development build warning.** The [S5.2 independent review](s5-settings-independent.md) found that candidate `c9eaac8` accepts some invalid JSON arrays and object-form choices. An explicit Save can replace such a settings file. Use a disposable profile for testing.
+
 In S5.2 development builds, use **Ctrl+,** or the gear to the left of Back. The gear stays on the tab strip when Explorer is hidden. Appearance opens first. The Shortcuts and About pages are read-only.
 
 Select **Graphite**, **Dark**, **Bright** or **Custom** for a live preview. The first three are immutable. To copy a preset into Custom, select it and choose **Start Custom from …**. This replaces the draft and sets the reset colors. Simply switching between themes keeps Custom intact.

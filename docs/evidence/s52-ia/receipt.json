@@ -1,0 +1,71 @@
+{
+  "commit": "c9eaac8323d6b119ffbc38bed9f9a90eb582da69",
+  "exe": "fdc595f947a92d5f0723a17ef0ce2b24504fca5a38b6612c16e43a9036481fb7",
+  "invalid_input_reproduction": {
+    "wire/before": {
+      "sha256": "2c9acb08c21f33c9cfbbe03f4287802b0aa6fb832d20da3e9a982ac462b1e35a",
+      "valid": false
+    },
+    "wire/after": {
+      "sha256": "89769ada2b2b347c219c205c0683ff1aa617b054eb6fce67f2c6a57d55f44fc1",
+      "valid": true
+    },
+    "import/import": {
+      "sha256": "6b77cb9c210727552dbd291694762caf79b5051aba0052eb9604c91536c7527c",
+      "valid": false
+    },
+    "import/draft": {
+      "sha256": "8ed91f188f2cbc648bb4bc0d8e755c11f65ef36ac8d931997fc78606a31ca20f",
+      "valid": true
+    }
+  },
+  "observer_qualified": true,
+  "destination_gate": "FAIL",
+  "destination_compliance": "UNVERIFIED",
+  "raw_rows": 449526,
+  "supplemental_gate": "FAIL",
+  "monitor_rows": 1087,
+  "payload_writes": {
+    "portable data": 24,
+    "NTFS metadata": 32,
+    "fixture vault": 24,
+    "unclassified": 1
+  },
+  "publications": [
+    [
+      ".tmpRSfSG1",
+      ".nxmd-save-55bc0d8ce3cf22ea450fd56d9e5a61d42895b0357afe25c5ea42916ad59b3d6e\\editor"
+    ],
+    [
+      ".tmpzLzo3L",
+      "settings.json"
+    ],
+    [
+      ".tmpvOdAXm",
+      "explicit.json"
+    ],
+    [
+      ".tmpHl4l4o",
+      "settings.json"
+    ]
+  ],
+  "journal_to_note": "SetRenameInformationEx",
+  "unclassified": {
+    "RegCreateKey": 348,
+    "RegSetValue": 130,
+    "WriteFile": 1,
+    "RegDeleteValue": 4
+  },
+  "key_dispositions": {
+    "REG_OPENED_EXISTING_KEY": 316,
+    "REG_CREATED_NEW_KEY": 32
+  },
+  "etw": {
+    "Microsoft-Windows-Kernel-Registry": 71386,
+    "Microsoft-Windows-Kernel-File": 19978,
+    "Registry1 disposition 2": 316,
+    "Registry5 disposition -": 145,
+    "Registry1 disposition 1": 32,
+    "Registry6 disposition -": 4
+  }
+}
