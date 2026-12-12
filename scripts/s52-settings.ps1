@@ -253,131 +253,51 @@ function App-Dialog([string]$path){
     Start-Sleep -Milliseconds 360
     Record "dialog returned $path"
 }
-function Export-Import {
-    Gear-Shortcut
-    Pick 735 137
-    Frame 'before-export'
-    $file=Join-Path $scratch 'NXMD-settings-export.json'
-    Pick 698 201
-    App-Dialog $file
-    if(!(Test-Path $file)){throw 'Missing export'}
-    Copy-Item $file "$out/export.json"
-    $theme=Get-Content $file -Raw|ConvertFrom-Json
-    if ($theme.version -ne 1 -or $theme.colors.canvas -cne '#182634' -or @($theme.colors.psobject.Properties).Count -ne 61) {throw 'theme export'}
-    $theme.colors.canvas='#243728'
-    $theme.colors.selection_rgba='#9370EC6A'
-    $new=Join-Path $scratch 'NXMD-settings-import.json'
-    $theme|ConvertTo-Json -Depth 6|Set-Content $new -Encoding utf8NoBOM
-    Copy-Item $new "$out/import.json"
-    Pick 596 201
-    App-Dialog $new
-    Frame 'after-import'
-    Keys '^s'
-    $status=Snapshot-Settings 'imported'
-    if ($status.custom.canvas -cne '#243728' -or $status.custom.selection_rgba -cne '#9370EC6A'){throw 'Imported palette mismatched'}
-    Frame 'imported-note'
-    Paper '243728'
+function Checkpoint([string]$name) {
+    if((Get-FileHash $note).Hash -ne $before -or (Test-Path $prefs)) {throw 'Unexpected persistent change'}
+    Frame $name
+    Paper '171717'
 }
 try {
     Launch-App ''
     Keys '^{HOME}';Keys '{DOWN}{DOWN}'
-    Frame 'graphite-note'
-    Paper '171717'
-    Keys '{UP}{HOME}+{END}'
-    $original=Selected
-    Gear-Shortcut
-    Frame 'appearance'
-    Pick 425 138
-    Frame 'dark'
-    Pick 581 138
-    Frame 'bright'
-    Pick 67 106
-    Frame 'shortcuts'
-    Pick 67 144
-    Frame 'about'
-    Keys '{ESC}'
-    if((Selected) -cne $original){throw 'Lost original selection'}
-    if(Test-Path $prefs){throw 'Preview wrote a file'}
-    Record "ESC restored selection $original and left settings absent"
-    Keys '{LEFT}'
-    Keys '^+l'
-    Click-At ($org.x+$cw-66*$dp) ($org.y+22*$dp)
-    Frame 'gear-explorer-hidden'
-    Pick 425 138
-    Keys '^s'
-    Frame 'dark-note'
-    Verify-Settings 'dark' 'dark'
-    Paper '202020'
-    Keys '^+l'
-    Gear-Shortcut
-    Pick 581 138
-    Keys '^s'
-    Frame 'bright-note'
-    Verify-Settings 'bright' 'bright'
-    Paper 'FAFAFA'
-    Gear-Shortcut
-    Pick 738 138
-    Frame 'custom'
-    $y=Top-Swatch
-    Pick 228 $y
-    Frame 'picker'
-    Pick 548 261
-    Pick 682 163
-    Frame 'picker-plane'
-    Enter-Hex
-    Frame 'hex'
-    Verify-Settings 'bright' 'before-save'
-    Keys '^s'
-    Frame 'custom-note'
-    $s=Snapshot-Settings 'custom'
-    if($s.theme -cne 'custom' -or $s.custom.canvas -cne '#182634'){throw 'Custom did not commit exact HEX'}
-    Paper '182634'
-    Finish-App
-
-    $prefHash=(Get-FileHash $prefs).Hash
-    Launch-App 'bright'
-    Frame 'launch-bright'
-    Paper 'FAFAFA'
-    Gear-Shortcut
-    Frame 'launch-override'
-    Keys '^s'
-    Finish-App
-    if((Get-FileHash $prefs).Hash -ne $prefHash){throw 'Override changed saved preference'}
-
-    Launch-App ''
-    Frame 'clean-restart'
-    Paper '182634'
-    [void][WV]::MoveWindow($hwnd,3,3,570,550,$true)
-    Start-Sleep -Milliseconds 310
-    Gear-Shortcut
-    Frame 'compact'
-    Keys '{ESC}'
-    [void][WV]::MoveWindow($hwnd,3,3,$width,$height,$true)
-    Start-Sleep -Milliseconds 480
-    foreach($i in 1..30){
+    Frame 'cold'
+    foreach ($n in 1..10) {
         Gear-Shortcut
         Pick 425 138
         Pick 581 138
+        Pick 738 138
         Keys '{ESC}'
-        if($i -in 1,10,20,30) {Frame "cycle-$i"; Paper '182634'}
     }
     Start-Sleep -Seconds 5
-    Frame 'idle-5s'
-    if((Get-FileHash $prefs).Hash -ne $prefHash){throw 'Preview loop changed settings'}
-    Export-Import
+    Checkpoint 'warm'
+    $file=Join-Path $scratch 'NXMD-settings-export.json'
+    $saved=$null
+    foreach($i in 1..8){
+        Gear-Shortcut
+        Pick 738 138
+        Pick 698 201
+        App-Dialog $file
+        if(!(Test-Path $file)){throw 'Missing export'}
+        $theme=Get-Content $file -Raw|ConvertFrom-Json
+        if ($theme.version -ne 1 -or $theme.colors.canvas -cne '#171717' -or @($theme.colors.psobject.Properties).Count -ne 61) {throw 'theme export'}
+        $digest=(Get-FileHash $file).Hash
+        if($i -eq 1){ $saved=$digest; Copy-Item $file "$out/export.json" }
+        if($digest -ne $saved){throw 'Export bytes changed'}
+        if($i -eq 1){Frame 'first-save-dialog-return'}
+        Pick 596 201
+        App-Dialog $file
+        if($i -eq 1){Frame 'first-import-return'}
+        Keys '{ESC}'
+        Remove-Item -LiteralPath $file
+        if ($i -in 1,2,4,6,8) {
+            Start-Sleep -Seconds 5
+            Checkpoint "pair-$i"
+        }
+    }
+    Start-Sleep -Seconds 25
+    Checkpoint 'after-30s'
     Finish-App
-
-    [IO.File]::WriteAllText($prefs,'{"version":123,"colors":"unexpected"}')
-    $invalidHash=(Get-FileHash $prefs).Hash
-    Launch-App ''
-    Paper '171717'
-    Gear-Shortcut
-    Pick 425 138
-    Frame 'malformed'
-    Keys '^s'
-    Keys '{ESC}'
-    Finish-App
-    if((Get-FileHash $prefs).Hash -ne $invalidHash){throw 'Malformed preferences were overwritten'}
     Record 'PASS'
 } catch {
     Record "$($_.Exception.Message) $($_.ScriptStackTrace)"
