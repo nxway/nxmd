@@ -1,0 +1,24 @@
+{
+  "package": {
+    "product": "nxmd",
+    "display_name": "NXMD",
+    "commit": "5dce760495017de477fb6b706c4f3bd9bba16e7c",
+    "authenticode": "NotSigned",
+    "version": "0.4.0-alpha",
+    "executable_sha256": "7717bd96bb2c6a8abbf42942a58601dbb82a91723327e286d1ae617b910c64d6",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "zip_sha256": "58e86bf5bfb8b13e4c15053279077a86589fae2ec62a2ebc206b2915c5440610",
+  "zip_count": 18,
+  "exe_size": 17507328,
+  "ico_sha256": "1cd5d28fcc453487082f4707a850a50635850512f9ed14dfc8fe74e57c407a90",
+  "pe_group": 1,
+  "pe_icon_png_sha256": {
+    "16": "a13846a764687d435f9f08b25ba8acb16a4cf9be2050c5d92382c8a152758d2e",
+    "24": "3061a416425f8b0214967452ab4140601a316148b98b0f83926e9f481b698857",
+    "32": "b2daf3c7da91ab335f4b79bb5dd0135e2c558fafaec011b7513ddab2ad355961",
+    "48": "bf7e1c311669aa63fa551946698fa4279e6ba8ebc46a9b72a3469fdea1588313",
+    "64": "061e8d920890a72d0e9465ca1b94ccfccc14e86edc9065087def329ac6bd7faa",
+    "256": "eff4e6d5692e6e2f8882885b0bf3e4264024d1a2f3a65d25746bb229f39d06a5"
+  }
+}

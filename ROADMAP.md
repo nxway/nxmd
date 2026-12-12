@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 140
+Updated: 2026-12-12 · Revision 141
 
 **Your notes. Your files. Your machine.**
 
@@ -10,11 +10,11 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**S5.1 · Visual Foundation & Branding · ACTIVE.** Owner authorized Sprint 5 planning and this implementation slice only on `feature/s5-visual-foundation` from published main `14e72dc075407198ae045e0679c7051802dce897`. The two-stage acceptance policy applies. See the [S5 plan](#s5--settings--customization).
+**S5.1 · Visual Foundation & Branding · HOLD.** [Candidate, tests and unresolved footprint](docs/s5-visual-validation.md) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). Owner authorized Sprint 5 planning and this implementation slice only on `feature/s5-visual-foundation` from published main `14e72dc075407198ae045e0679c7051802dce897`. The two-stage acceptance policy applies. See the [S5 plan](#s5--settings--customization).
 
 **[v0.4.0-alpha · Published Windows x64 prerelease](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha).** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** [Release notes](docs/search-navigation-alpha.md) · [Validation record](docs/release04-validation.md). Physical testing remains deferred.
 
-**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. S5 remains planned. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
+**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. S5.1 is the only authorized implementation slice. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
 
 Repository: https://github.com/nxway/nxmd
 
@@ -133,7 +133,7 @@ PERF-05 lossless Undo, PERF-04 cold layout and large-EOF reveal, and PERF-06B st
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
 | S4 | Sprint 4 — Search & Navigation | DONE · S4.1–S4.5 integrated and validated | F5 |
-| S5 | Sprint 5 — Settings & Customization | ACTIVE · S5.1 only | S4 |
+| S5 | Sprint 5 — Settings & Customization | HOLD · S5.1 validation | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
 Only one active implementation milestone by default. Later milestones describe intent, not authorization to begin. No calendar commitments until the work is scoped. A merge or release always needs explicit owner authorization. An urgent confirmed blocker can interrupt this order under the change-control rules below.
@@ -494,7 +494,15 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 ### S5 — Settings & Customization
 
-#### S5.1 — Visual Foundation & Branding · ACTIVE
+#### S5.1 — Visual Foundation & Branding · HOLD
+
+**Revision 141 · Stage 1.** Candidate `5dce760495017de477fb6b706c4f3bd9bba16e7c` preserves the technical identities and existing version. [C1.1 trace](assets/brand/README.md), [52 tokens and three launch presets](docs/s5-visual-foundation.md), [nine-page review](docs/evidence/s51/visual-review.pdf) and [validation ledger](docs/s5-visual-validation.md). [Windows archive 16617935556](https://github.com/nxway/nxmd/actions/runs/48975130951/artifacts/16617935556) contains EXE SHA-256 `7717bd96bb2c6a8abbf42942a58601dbb82a91723327e286d1ae617b910c64d6`.
+
+- Locked suites on Linux and Windows, portable relocation and recovery ACL, native Find and Vault Search, [standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48975996834), [desktop, tables, selection, links, history, Quick Open and IME](https://github.com/nxway/nxmd/actions/runs/48976072738) passed. 29 native frames at 96 DPI, with separate simulated scale controls. Physical visual approval remains with the owner.
+- **[Windows release workflow failed](https://github.com/nxway/nxmd/actions/runs/48975130951). Footprint UNVERIFIED.** Missing Process Monitor canary writes before the traced application launch. Preserve failed receipts, default policy and executable-specific limits of past exceptions. A qualified trace of this executable remains necessary. No exemption assumed.
+- Keep the 10 KiB Find +9 handles / +3 threads observation. The [bounded follow-up](https://github.com/nxway/nxmd/actions/runs/48976589933) went from 373 warm to 380 and finished at 376 handles with no sustained increase in the observed interval. Individual ownership and longer bounds remain open. Preserve F4 monitoring and historical observations.
+- No independent verdict, owner visual decision, integration, S5.2 or publication. The original implementation authorization follows.
+
 
 - The official product name is **NXMD** on current product surfaces, display metadata, future release titles, About and settings. Preserve technical identifiers, compatibility, storage paths, URLs and historical records. Slogan **Your notes. Your files. Your machine.**
 - Use only approved red C1.1 (right-hand fractured NX monogram), preserving proportions and negative space across themes. Prefer the original vector. Identify any faithful trace and supply comparisons. Verify application, window and executable icons at 16, 24, 32, 48, 64 and 256 px.
@@ -718,3 +726,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 138 | Owner accepted the exact archived executable with portable footprint UNVERIFIED and authorized integration and prerelease publication. Default future gates remain intact. |
 | 2026-12-12 | 139 | Published the annotated v0.4.0-alpha prerelease and verified public downloads against the accepted archive. Retained the executable-specific conditional disposition. |
 | 2026-12-12 | 140 | Owner authorized S5 planning and S5.1 only. Recorded NXMD, C1.1, the three palettes, design direction and visual approval gate before implementation. |
+| 2026-12-12 | 141 | S5.1 Stage 1 candidate 5dce760 and native comparison submitted. Default footprint qualification failed before the traced workload. Hold for evidence, owner visual approval and independent review. |
