@@ -1,6 +1,6 @@
 # NXMD S5.1 · Stage 1 validation
 
-**HOLD · Windows multiline selection validation failed.** The owner approved the overall design. The status alignment and default portable footprint checks passed on the revised candidate. Independent acceptance remains pending. No merge or release.
+**Historical Stage 1 hold · Windows multiline selection validation failed.** The owner approved the overall design. The status alignment and default portable footprint checks passed on the revised candidate. See the [subsequent independent PASS and bounded continuation](s5-visual-independent.md). No Stage 1 merge or release.
 
 [Design system and all three palettes](s5-visual-foundation.md) · [Native comparison PDF](evidence/s51/visual-review.pdf) · [Icon proof](evidence/s51/icon-proof.png)
 
@@ -26,7 +26,7 @@ The owner approved the overall branding, palettes, geometry and visual direction
 - **Default footprint passed for this executable.** [Windows build](https://github.com/nxway/nxmd/actions/runs/48978107862/job/150644207021) and [encrypted originals](https://github.com/nxway/nxmd/actions/runs/48978107862/artifacts/16618476831). Process Monitor 4.13 observed 134 write-related operations for PID 6828, including payload writes to portable data and the disposable vault, with zero unclassified destinations. The edit saved exactly `controlledx`. Relocation and split NTFS startup checks passed. No exception was applied. The earlier failed capture remains unverified for its original binary.
 - [Exact-package standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48979018062) passed, including six callbacks, conflicts and recovery. Responsive tables, Quick Open, local links, redirected fragments, native smoke, four Find jobs and three Vault Search jobs passed.
 
-### Open validation issue · multiline mouse selection
+### Original validation issue · multiline mouse selection
 
 **Windows release workflow failed.** The [original receipt](https://github.com/nxway/nxmd/actions/runs/48978107862/artifacts/16618632340) contains the typed-LF frames, JSON and errors. The test stopped before the subsequent IME checks. No replacement run, relaxed assertion or inference of a pass from another binary.
 
@@ -42,7 +42,7 @@ In both directions the first copied line contained seven Cyrillic М characters 
 
 The [test's ink scan](../scripts/windows-plain-selection.ps1#L23) includes the [hover grip](../vendor/zorite-editor/src/element.rs#L838). Its first-row bounds feed both the drag endpoint and the marker comparison. The grip moved the measured left edge from 309 to 287 and changed the computed endpoint by one character. This explains the different test inputs and invalid marker reference. The intended gesture on this executable remains unverified. These frames alone do not establish an editor regression or resolve any earlier paint anomaly.
 
-Keep the gate open for a matched hover-free first-row measurement with the original clipboard, paint and byte assertions intact. There was no change to the editor or the selection test. Independent engineering acceptance remains required.
+Revision 142 left the gate open for a matched hover-free first-row measurement with the original clipboard, paint and byte assertions intact. There was no change to the editor or the selection test at that point. Revision 143 records the independent replay.
 
 ## Original submission · revision 141
 
