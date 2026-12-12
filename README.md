@@ -6,7 +6,7 @@ Native Rust Markdown editor using GPUI and zorite-editor. Local Markdown files a
 
 See the [project roadmap](ROADMAP.md) for the active milestone, acceptance gates and backlog.
 
-Development builds on the S5.1 branch open in Graphite. For a neutral palette, launch `nxmd.exe --theme=dark` or `nxmd.exe --theme=bright`. The choice lasts for this process. See the [design system and icon sources](docs/s5-visual-foundation.md). The published alpha predates these changes.
+Development builds from main open in Graphite. For a neutral palette, launch `nxmd.exe --theme=dark` or `nxmd.exe --theme=bright`. The choice lasts for this process. See the [design system and icon sources](docs/s5-visual-foundation.md). The published alpha predates these changes.
 
 ## v0.4.0-alpha portable prerelease
 
