@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 143
+Updated: 2026-12-12 · Revision 144
 
 **Your notes. Your files. Your machine.**
 
@@ -10,11 +10,11 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**S5.1 · Visual Foundation & Branding · Independent PASS, integration validation pending.** [Independent review and Windows evidence](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). Owner authorized Sprint 5 planning and this implementation slice only on `feature/s5-visual-foundation` from published main `14e72dc075407198ae045e0679c7051802dce897`. The two-stage acceptance policy applies. See the [S5 plan](#s5--settings--customization).
+**S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. [S5.2](#s52--settings-and-custom--planned) is planned pending separate authorization. No new release.
 
 **[v0.4.0-alpha · Published Windows x64 prerelease](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha).** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** [Release notes](docs/search-navigation-alpha.md) · [Validation record](docs/release04-validation.md). Physical testing remains deferred.
 
-**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. S5.1 is the only authorized implementation slice. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
+**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. No further feature work is active. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
 
 Repository: https://github.com/nxway/nxmd
 
@@ -133,7 +133,7 @@ PERF-05 lossless Undo, PERF-04 cold layout and large-EOF reveal, and PERF-06B st
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
 | S4 | Sprint 4 — Search & Navigation | DONE · S4.1–S4.5 integrated and validated | F5 |
-| S5 | Sprint 5 — Settings & Customization | S5.1 integration validation | S4 |
+| S5 | Sprint 5 — Settings & Customization | S5.1 DONE · S5.2 PLANNED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
 Only one active implementation milestone by default. Later milestones describe intent, not authorization to begin. No calendar commitments until the work is scoped. A merge or release always needs explicit owner authorization. An urgent confirmed blocker can interrupt this order under the change-control rules below.
@@ -494,14 +494,19 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 ### S5 — Settings & Customization
 
-#### S5.1 — Visual Foundation & Branding · Independent PASS, integration validation pending
+#### S5.1 — Visual Foundation & Branding · DONE
+
+**Revision 144 · Owner visual approval, independent PASS and validated integration.** Main advanced from `14e72dc075407198ae045e0679c7051802dce897` through the independent record `4dd0e8a91fb3cb83ab7c38bdc42b1da7a43e6313` to `1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f`. Production matches `ae299bd`. The selection observer alone changed outside documentation and evidence. [Engineering review, exact package hashes, limits and retained observations](docs/s5-visual-independent.md).
+
+- [Windows release validation](https://github.com/nxway/nxmd/actions/runs/48983521923) and [standalone native dialogs](https://github.com/nxway/nxmd/actions/runs/48986118142) passed. [Integrated x64 test package 16620961616](https://github.com/nxway/nxmd/actions/runs/48983521923/artifacts/16620961616) has executable SHA-256 `4428d0445e823557635f4bdb2aaddc2f9093f6759733ce8c75be4efbe49cdc08`. Locked suites, selection, search, IME, portable recovery and the default footprint check passed. All 146 monitored operations were classified.
+- Preserve the original failed workflows and the prior executable-specific exceptions. F4 monitoring, unresolved observations, PERF-03 deferral, performance suspension and backlog dispositions continue. S5.2 has no implementation authorization. No release was published.
 
 **Revision 143 · Independent Stage 2 PASS.** The owner confirmed the design and status alignment. A separate reviewer accepted production `ae299bd990024b4ffa6042f4c51b15860c44093a`. [Review and exact package](docs/s5-visual-independent.md) · [Bounded Windows continuation](https://github.com/nxway/nxmd/actions/runs/48982880683). The first-row hover grip reproduced the failed measurement pixel for pixel. The observer now requires the intact first row to return after hover. All eight drags and 44 paint bands, exact clipboard and byte checks, IME, recovery and 12 process samples passed. No production selection change. Original failures stand. Owner-authorized fast-forward requires post-integration validation including default footprint and exact-package dialogs before closure.
 
 **Revision 142 · Owner visual approval and status refinement.** The owner approved the visual direction, palettes, branding and interface geometry. Candidate `ae299bd990024b4ffa6042f4c51b15860c44093a` centers the status label and its fixed 6 × 6 square in the inner flex row. [All 510 simulated comparisons and nine native captures passed](docs/s5-visual-validation.md) · [Before and after](docs/evidence/s51/status/status-review.pdf).
 
 - The default footprint check and [standalone dialogs](https://github.com/nxway/nxmd/actions/runs/48979018062) passed for [package 16619170777](https://github.com/nxway/nxmd/actions/runs/48978107862/artifacts/16619170777). Preserve the earlier failed capture for its original binary.
-- **HOLD.** The [Windows release run](https://github.com/nxway/nxmd/actions/runs/48978107862) failed the typed-LF drag control. A visible gutter grip shifted the test endpoint and marker reference. Both directions copied one extra character. The intended selection and subsequent IME checks remain unverified on this build. Preserve the assertions, F4 conditions and historical observations. Independent engineering acceptance remains mandatory. No merge, S5.2 or publication.
+- **Historical hold at revision 142.** The [Windows release run](https://github.com/nxway/nxmd/actions/runs/48978107862) failed the typed-LF drag control. A visible gutter grip shifted the test endpoint and marker reference. Both directions copied one extra character. Selection and IME were outstanding at this checkpoint. The original run remains failed. Revision 143 records their subsequent verification on the archived binary.
 
 **Revision 141 · Original Stage 1 submission.** Candidate `5dce760495017de477fb6b706c4f3bd9bba16e7c` preserves the technical identities and existing version. [C1.1 trace](assets/brand/README.md), [52 tokens and three launch presets](docs/s5-visual-foundation.md), [nine-page review](docs/evidence/s51/visual-review.pdf) and [validation ledger](docs/s5-visual-validation.md). [Windows archive 16617935556](https://github.com/nxway/nxmd/actions/runs/48975130951/artifacts/16617935556) contains EXE SHA-256 `7717bd96bb2c6a8abbf42942a58601dbb82a91723327e286d1ae617b910c64d6`.
 
@@ -736,3 +741,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 141 | S5.1 Stage 1 candidate 5dce760 and native comparison submitted. Default footprint qualification failed before the traced workload. Hold for evidence, owner visual approval and independent review. |
 | 2026-12-12 | 142 | Owner approved S5.1 design. Centered the fixed status square in ae299bd. Alignment, default footprint and dialogs passed. Hold for the failed Windows multiline selection check and independent acceptance. |
 | 2026-12-12 | 143 | S5.1 independent engineering and native PASS. Owner accepted status correction. Resolved the validation hold by observing both hover states without masking text. Integration validation pending. |
+| 2026-12-12 | 144 | S5.1 DONE following independent PASS, owner visual approval and post-integration validation at 1fde5d4. Default footprint and exact-package dialogs passed. S5.2 remains planned. |
