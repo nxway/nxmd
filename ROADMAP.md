@@ -1,6 +1,6 @@
 # nxmd — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 138
+Updated: 2026-12-12 · Revision 139
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,7 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**v0.4.0-alpha · Integration and prerelease authorized.** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** [Release notes](docs/search-navigation-alpha.md) · [Validation record](docs/release04-validation.md). Physical testing remains deferred.
+**[v0.4.0-alpha · Published Windows x64 prerelease](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha).** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** [Release notes](docs/search-navigation-alpha.md) · [Validation record](docs/release04-validation.md). Physical testing remains deferred.
 
 **Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. S5 remains planned. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
 
@@ -20,7 +20,7 @@ Foundation checkpoint, updated after publication on 2026-12-04:
 
 | Item | Status | Reference |
 | --- | --- | --- |
-| Latest published release | Foundation prerelease | [v0.3.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.3.0-alpha) · [Earlier v0.2.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.2.0-alpha) |
+| Foundation release at that checkpoint | Foundation prerelease | [v0.3.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.3.0-alpha) · [Earlier v0.2.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.2.0-alpha) |
 | Sprint 1 — Images & Explorer | Delivered foundation | `sprint-1-images` |
 | Sprint 2 — Live Preview & Selection | Delivered foundation | `sprint-2-live-preview` |
 | Sprint 3 — Reliability | Delivered foundation; residual risks tracked | `sprint-3-reliability`, `remediation/p0-p1-editor-storage` |
@@ -38,7 +38,13 @@ The independent review rejected Stage 3 candidate `f2c22ca6ecfbefb9b28790d1764c2
 
 The deferred responsive-table branch contains the historical release-preparation commits. F3 ports the intended table behavior onto the accepted base. F5 builds its release candidate from accepted main.
 
-### v0.4.0-alpha · Owner disposition
+### v0.4.0-alpha · Published 12 December 2026
+
+**Revision 139.** [Search, Navigation & Performance Update](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha) · [Windows x64 ZIP](https://github.com/nxway/nxmd/releases/download/v0.4.0-alpha/nxmd-v0.4.0-alpha-windows-x64.zip) · [SHA256SUMS.txt](https://github.com/nxway/nxmd/releases/download/v0.4.0-alpha/SHA256SUMS.txt)
+
+- Main fast-forwarded from `8d2c176cdfd0835c8361f6fad31bf1759844c664` to `446bbcf2268011a243391baf192a89ec789ba003`. Annotated tag `v0.4.0-alpha` points to the exact packaged source `e510d16131981ba1e4b456ddcb6e51dac07cf362`. Subsequent changes are documentation only.
+- Public downloads verified byte for byte. ZIP SHA-256 `221555e9acf7d23bbdc7318b830f6be3653fb891b1197b4fc0c76191bc28d542`. Unsigned x64 nxmd.exe SHA-256 `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b`.
+- [Completed native, storage, recovery, functional and memory checks](docs/release04-validation.md) stand. Portable footprint remains UNVERIFIED under the exact-executable owner decision below. Default future gates, F4 monitoring, B01/B02/B08, historic EOF and paint observations, PERF-03 deferral and all backlog dispositions remain unchanged. S5 is PLANNED pending separate authorization.
 
 **Revision 138.** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** The owner authorized publication of the unchanged artifact 16565860012 from `e510d16131981ba1e4b456ddcb6e51dac07cf362` following validation record `cbbe4ce2dfe42e93e763372384e9d78809a4e053`. This applies only to executable SHA-256 `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b`. Footprint remains UNVERIFIED. Observer qualification failed before the traced workload, establishing neither a storage regression nor complete destination compliance. No interactive VM is available. The default gate remains mandatory on future executables. The separate historical PERF-02 exception is unchanged. Completed validation stands.
 
@@ -698,3 +704,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-11 | 136 | Recorded validation on the original archive, the failed formatted reference and the private desktop footprint route. No new footprint capture, integration or publication. |
 | 2026-12-11 | 137 | Completed formatted memory scoring with one authorized pair. Recorded the official 4.21 desktop route and preserved the footprint hold. |
 | 2026-12-12 | 138 | Owner accepted the exact archived executable with portable footprint UNVERIFIED and authorized integration and prerelease publication. Default future gates remain intact. |
+| 2026-12-12 | 139 | Published the annotated v0.4.0-alpha prerelease and verified public downloads against the accepted archive. Retained the executable-specific conditional disposition. |

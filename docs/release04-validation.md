@@ -6,6 +6,14 @@ On 12 December 2026 the owner authorized integration and prerelease publication 
 
 **Portable footprint UNVERIFIED.** The observer failed before the traced workload. The failure neither demonstrates a storage regression nor establishes complete filesystem and registry destination compliance. An interactive VM is unavailable. Verification remains deferred pending separately authorized capture on a suitable Windows desktop. No additional observer campaign is authorized. The original workflow remains failed. The default gate still applies to every future executable. No PERF-02 waiver carries forward.
 
+## Publication verification
+
+[GitHub prerelease](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha) published 2026-12-12 at 11:54:09 UTC. Main fast-forwarded to `446bbcf2268011a243391baf192a89ec789ba003`, retaining the validation history. The annotated tag object `ce0288affac4b16c598269488fe4d571040d971b` resolves to the build commit `e510d16131981ba1e4b456ddcb6e51dac07cf362`. Only Markdown documentation differs between the source and integrated tree.
+
+Direct upload authentication failed before either asset was attached. The [isolated staging job](https://github.com/nxway/nxmd/actions/runs/48971060491) verified the draft, tag, artifact and hashes and attached the unchanged archived ZIP and checksum file. Its workflow is outside main. The automatic [tag push run](https://github.com/nxway/nxmd/actions/runs/48970938953) was cancelled before footprint testing. It provided no release evidence. No rebuilt executable was used.
+
+Both public assets were downloaded without credentials. The [ZIP](https://github.com/nxway/nxmd/releases/download/v0.4.0-alpha/nxmd-v0.4.0-alpha-windows-x64.zip) exactly matched the archived bytes and passed integrity checks on all 18 members. The x64 PE, package.json, source stamp, version, executable hash and notice files were checked. [SHA256SUMS.txt](https://github.com/nxway/nxmd/releases/download/v0.4.0-alpha/SHA256SUMS.txt) exactly matched both digests. Its own SHA-256 is `d63cf5adcc3b4664c2f7c17225349f194896d27bbb31ba739ba69f0eecf1e666`. The two prior prereleases retained their asset IDs, sizes and digests.
+
 ## Historical validation and holds
 
 **HOLD · 11 December 2026.** The owner authorized separate validation and a private desktop kit. No integration or publication. The [original release job](https://github.com/nxway/nxmd/actions/runs/48864761607/job/150264919773) remains failed. The desktop footprint is UNVERIFIED. The [single replacement pair](#single-formatted-replay) completed the memory gate. The original failed reference is retained below.
