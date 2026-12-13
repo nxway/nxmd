@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-13 · Revision 149
+Updated: 2026-12-13 · Revision 150
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,7 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Corrections submitted for independent retest](docs/s5-settings-correction.md) at `20db44f`. IA-01 and IA-02 remain open. The default portable control passed separately. The focused Settings destination assertion failed and footprint compliance remains UNVERIFIED. No integration.
+**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Engineering and native PASS](docs/evidence/s52/corrective-independent/functional/README.md) at `20db44f`. IA-01 and IA-02 CLOSED. Default footprint PASS. [Extended Settings assertion FAIL, compliance UNVERIFIED](docs/evidence/s52/corrective-independent/footprint/README.md). Integration awaits the owner's footprint decision.
 
 **S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. No new release.
 
@@ -526,6 +526,10 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 #### S5.2 — Settings and Custom · BLOCKED
 
+**Revision 150 · Independent corrective acceptance.** [Exact package, red/green tests and Windows functional evidence](docs/evidence/s52/corrective-independent/functional/README.md) close both findings on `20db44feb1e19282c353d400d381d921fbf3989d`. The original ACL recovery-restart clipboard sentinel failure and unchanged successful replay remain separate. The original cause is unresolved. The default control and both Settings publication chains pass separately.
+
+**Integration held.** [Independent review and exact owner proposal](docs/evidence/s52/corrective-independent/footprint/README.md) account for all 476 remaining events and 24 supplemental operations. The existing destination assertion still fails. Decide whether to accept the recording-specific attribution and residual risk for PID 8556 only, including ZoneMap, RunMRU, asynchronous MuiCache, IPC, shutdown, incomplete payloads and supplemental metadata, or require stronger evidence before integration. No allowlist or risk decision has been made. Main stays at `fb2ab66`. Isolated workspace research proceeds from accepted main.
+
 **Revision 149 · Targeted Stage 1 resubmission.** [Corrective report, native receipts and footprint attribution](docs/s5-settings-correction.md). [Original rejection](docs/s5-settings-independent.md) retained. Exact source `20db44feb1e19282c353d400d381d921fbf3989d` on `feature/s5-settings-and-custom`. Main stays at `fb2ab6663900d28e6987aeab59255ffeb7099e46`.
 
 - IA-01 P1 and IA-02 P2 remain OPEN. Named v1 objects, string choices and preview retirement after successful workspace close passed the targeted controls. All seven invalid representations and the previous 170 negatives were rejected. Both surviving native windows reproduced the old fault and restored the expected palette on the candidate. A veto kept the preview.
@@ -779,3 +783,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 147 | Owner authorized independent S5.2 review and one archived-package footprint attempt. Engineering and Windows native functional FAIL on IA-01. IA-02 recorded. Observer qualified, destination gate failed, compliance UNVERIFIED. Integration blocked. |
 | 2026-12-13 | 148 | Owner authorized combined S5.2 IA-01 and IA-02 corrections and separate evidence attribution before implementation. Integration remains blocked. |
 | 2026-12-13 | 149 | S5.2 correction 20db44f submitted. Both findings open for independent retest. Default footprint passed separately, Settings attribution still UNVERIFIED. Release sentinel failure retained. |
+| 2026-12-13 | 150 | Independent corrective engineering and native PASS. Closed both S5.2 findings. Default PASS, extended Settings footprint UNVERIFIED. Integration blocked for owner disposition. |

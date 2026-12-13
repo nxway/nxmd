@@ -1,0 +1,109 @@
+diff --git a/src/ui/settings/tests.rs b/src/ui/settings/tests.rs
+index 040a464..3eaea3f 100644
+--- a/src/ui/settings/tests.rs
++++ b/src/ui/settings/tests.rs
+@@ -609,3 +609,104 @@ mod window {
+             .unwrap();
+     }
+ }
++
++#[test]
++fn independent_decoded_keys_and_transaction_boundaries() {
++    use serde_json::{json, to_string, to_value};
++    use std::fs;
++    let d = tempfile::tempdir().unwrap();
++    let data = d.path().join("data");
++    let portable = Portable::acquire(data.clone()).unwrap();
++    let session = portable.prepare().unwrap();
++    fs::write(&session, b"session sentinel").unwrap();
++    let path = data.join("settings.json");
++    let import = d.path().join("in.json");
++    let mut stamp = Preferences {
++        version: 1,
++        theme: Choice::Custom,
++        custom: theme::DARK,
++        base: Preset::Graphite,
++    };
++    stamp.custom.canvas = 0x123456;
++    let alternate = Preferences {
++        theme: Choice::Bright,
++        base: Preset::Dark,
++        custom: theme::BRIGHT,
++        ..stamp
++    };
++    for base in [Preset::Graphite, Preset::Dark, Preset::Bright] {
++        for theme in [Choice::Graphite, Choice::Dark, Choice::Bright, Choice::Custom] {
++            let prefs = Preferences { base, theme, ..stamp };
++            let escaped = to_string(&prefs).unwrap()
++                .replace("\"version\"", r#""\u0076ersion""#)
++                .replace("\"canvas\"", r#""c\u0061nvas""#)
++                .replace("\"dark\"", r#""d\u0061rk""#);
++            assert_eq!(Preferences::parse(escaped.as_bytes()).unwrap(), prefs);
++            let mut clone = alternate;
++            clone.import(&prefs.export().unwrap()).unwrap();
++            assert_eq!(clone, Preferences{theme:Choice::Custom, ..prefs});
++        }
++    }
++    for settings in [false, true] {
++        let field = if settings {"custom"} else {"colors"};
++        let good = if settings {to_value(stamp).unwrap()} else {serde_json::from_slice(&stamp.export().unwrap()).unwrap()};
++        let wire = to_string(&good).unwrap();
++        let mut bad = Vec::new();
++        // Escaped duplicate decoded keys with an otherwise valid second value.
++        for (k,v) in good.as_object().unwrap().iter().chain(good[field].as_object().unwrap()) {
++            let key = format!(r#""{k}":"#);
++            let alt = format!(r#""\u{:04x}{}":{v},"#, k.as_bytes()[0], &k[1..]);
++            assert_eq!(wire.matches(&key).count(),1);
++            bad.push(wire.replacen(&key, &(alt+&key),1));
++        }
++        let count = bad.len();
++        for k in good.as_object().unwrap().keys() {
++            let mut missing = good.clone();
++            missing.as_object_mut().unwrap().remove(k);
++            bad.push(to_string(&missing).unwrap());
++        }
++        for &t in TOKENS {
++            let mut palette = good.clone();
++            palette[field][t.name] = if t.alpha() {json!("#123456")} else {json!("#12345678")};
++            bad.push(to_string(&palette).unwrap());
++        }
++        for bad_value in [json!(false), json!(null), json!([]), json!(0), json!({"graphite":null}), json!(["dark"])] {
++            for k in if settings {vec!["theme", "base"]} else {vec!["base"]} {
++                let mut changed = good.clone();
++                changed[k] = bad_value.clone();
++                bad.push(to_string(&changed).unwrap());
++            }
++        }
++        for s in &bad {
++            let bytes = s.as_bytes();
++            if settings {
++                fs::write(&path, bytes).unwrap();
++                for launch in [None, Some(Preset::Bright)] {
++                    let mut store = Store::load(&portable, launch);
++                    assert!(store.error().is_some(), "{s}");
++                    assert_eq!(store.saved, Preferences::default());
++                    assert!(store.save(&portable, alternate).is_err());
++                    assert_eq!(store.active(), *launch.unwrap_or_default().palette());
++                    assert_eq!(fs::read(&path).unwrap(), bytes);
++                }
++            } else {
++                fs::write(&import, bytes).unwrap();
++                let mut draft = alternate;
++                assert!(draft.import(&portable.import_theme(&import).unwrap()).is_err(), "{s}");
++                assert_eq!(draft, alternate);
++                assert_eq!(fs::read(&import).unwrap(), bytes);
++            }
++        }
++        eprintln!("{field} checked {} negative probes, including {count} decoded duplicates",bad.len());
++    }
++    fs::write(&path,to_string(&stamp).unwrap()).unwrap();
++    let mut store = Store::load(&portable,Some(Preset::Bright));
++    let writer = b"external bytes";
++    fs::write(&path,writer).unwrap();
++    assert!(store.save(&portable,alternate).is_err());
++    assert_eq!(store.saved,stamp);
++    assert_eq!(store.active(),theme::BRIGHT);
++    assert_eq!(fs::read(&path).unwrap(),writer);
++    assert_eq!(fs::read(&session).unwrap(),b"session sentinel");
++    eprintln!("12 combinations round-tripped, external change protected, temporary override retained");
++}

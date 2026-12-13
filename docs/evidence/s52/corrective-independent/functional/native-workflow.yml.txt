@@ -1,0 +1,83 @@
+name: S5.2 independent corrective native checks
+on:
+  push:
+    branches: [validation/s52-independent-corrective-20db44f]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49056082516
+          artifact-ids: 16652400263
+          merge-multiple: true
+          path: candidate
+      - name: Verify archived candidate
+        id: matched
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $meta=Get-Content candidate/package.json -Raw|ConvertFrom-Json
+          if ($meta.commit -cne '20db44feb1e19282c353d400d381d921fbf3989d' -or
+              $meta.display_name -cne 'NXMD' -or
+              $meta.executable_sha256 -ne (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Wrong RC'}
+          New-Item -ItemType Directory -Force snapshots | Out-Null
+          Copy-Item candidate/package.json snapshots/candidate.json
+          (Get-Item candidate/nxmd.exe).VersionInfo|Format-List * |Out-File snapshots/version.txt
+
+          if ($meta.executable_sha256 -cne 'bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5' -or
+              (Get-Content candidate/commit.txt) -cne $meta.commit) {throw 'Identity mismatch'}
+      - name: Isolated rgb
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/ia-settings.ps1 -Mode rgb
+      - name: Isolated denied
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/ia-settings.ps1 -Mode denied
+      - name: Isolated wire
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/ia-settings.ps1 -Mode wire
+      - name: Isolated import
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/ia-settings.ps1 -Mode import
+      - name: Rollback to Graphite
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/preview-close.ps1
+      - name: Rollback to temporary Dark override
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/preview-close.ps1 -Override dark
+      - name: Rollback to saved Dark with temporary preview
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/preview-close.ps1 -SavedDark
+      - name: Save and restart with a temporary override of saved Dark
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: pwsh -NoLogo -NoProfile -STA -File ./scripts/preview-close.ps1 -SavedDark -Override graphite
+      - name: Check failing inputs and retained draft against independent sources
+        shell: pwsh
+        if: ${{ !cancelled() && steps.matched.outcome == 'success' }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $orig='docs/evidence/s52-ia/native'
+          foreach($file in 'wire/before','wire/after','import/import','import/draft','denied/baseline','rgb/rgb') {
+            "$file sha=$((Get-FileHash snapshots/$file.json).Hash)"
+          }
+          if ((Get-FileHash "$orig/invalid-settings.json").Hash -ne (Get-FileHash snapshots/wire/after.json).Hash) {throw 'Original malformed settings hash'}
+          if ((Get-FileHash "$orig/invalid-theme.json").Hash -ne (Get-FileHash snapshots/import/import.json).Hash) {throw 'Original malformed import hash'}
+          $expected=Get-Content 'docs/evidence/s52/graphite.theme.json' -Raw | ConvertFrom-Json
+          $actual=Get-Content 'snapshots/import/draft.json' -Raw | ConvertFrom-Json
+          if ($expected.base -cne $actual.base -or $expected.version -ne $actual.version -or @($actual.colors.psobject.Properties).Count -ne 61) {throw 'Changed export'}
+          foreach ($p in $expected.colors.psobject.Properties) {if ($actual.colors.($p.Name) -cne $p.Value) {throw "Changed export $($p.Name)"}}
+          "Both invalid inputs match original rejection. Export v1, base and 61 colors unchanged."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s52-independent-native
+          path: snapshots/
+          if-no-files-found: error

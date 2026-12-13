@@ -1,0 +1,79 @@
+diff --git a/scripts/ia-settings.ps1 b/scripts/ia-settings.ps1
+index aa8b236..2dab011 100644
+--- a/scripts/ia-settings.ps1
++++ b/scripts/ia-settings.ps1
+@@ -1,2 +1,2 @@
+-# Stage 2 controls for archived c9eaac8 only, never issue a production build.
++# Stage 2 controls for archived 20db44f only, never issue a production build.
+ param([ValidateSet("portable","rgb","ime","wire","import","denied")][string]$Mode,
+@@ -392,2 +392,3 @@ try {
+         Finish-App
++        Unwritten
+         if($theme.colors.canvas -cne '#171717'){throw 'Invalid theme changed the draft'}
+@@ -477,2 +478,3 @@ try {
+     }
++    if (@(Get-ChildItem "$config/recovery-v1" -File -Recurse -Filter draft.json -ErrorAction SilentlyContinue).Count) {throw 'Unexpected recovery draft'}
+     Record "PASS $Mode"
+diff --git a/scripts/preview-close.ps1 b/scripts/preview-close.ps1
+index 07216d0..e8dff04 100644
+--- a/scripts/preview-close.ps1
++++ b/scripts/preview-close.ps1
+@@ -1,2 +1,2 @@
+-param([string]$Override='')
++param([string]$Override='', [switch]$SavedDark)
+ $ErrorActionPreference='Stop'
+@@ -143,3 +143,5 @@ function Selected {
+ $initial=if($Override -eq 'dark'){'202020'}else{'171717'}
++if ($SavedDark -and !$Override) { $initial='202020' }
+ $label="close-$initial"
++if ($SavedDark) { $label="saved-$initial" }
+ $out=(New-Item -ItemType Directory -Force "snapshots/$label").FullName
+@@ -210,3 +212,24 @@ function Draft {
+ }
++function Check-Preferences($stage) {
++    if($SavedDark) {
++        if((Read-SmokeSnapshot $prefs -Hash) -ne $savedHash){throw "Preferences changed at $stage"}
++        Record "$stage preserved $savedHash"
++    } elseif(Test-Path $prefs){throw "Unrequested preference publication at $stage"}
++}
+ try{
++    if($SavedDark) {
++        Launch-App ''
++        Paper '171717'
++        Gear-Shortcut
++        Pick 425 138
++        Keys '^s'
++        Frame 'saved'
++        Paper '202020'
++        $savedHash=Read-SmokeSnapshot $prefs -Hash
++        if((Read-SmokeSnapshot $prefs | ConvertFrom-Json).theme -cne 'dark'){throw 'Expected saved Dark'}
++        Record "Saved Dark $savedHash"
++        if(!$proc.CloseMainWindow() -or !$proc.WaitForExit(10000) -or $proc.ExitCode -ne 0){throw 'First process exit'}
++        if((Read-SmokeSnapshot $note) -cne 'original'){throw 'Initial note changed'}
++        Check-Preferences 'first exit'
++    }
+     Launch-App $Override
+@@ -232,2 +255,3 @@ try{
+     Frame 'veto'
++    Check-Preferences 'veto'
+     if((Check-Aux $disk 'disk-veto') -cne 'FAFAFA'){throw 'Veto lost preview'}
+@@ -236,2 +260,3 @@ try{
+     if((Check-Aux $disk 'disk-cancel') -cne $initial){throw 'Cancel failed'}
++    Check-Preferences 'cancel'
+     Focus-H $hwnd
+@@ -252,2 +277,3 @@ try{
+     Frame 'preview'
++    Check-Preferences 'preview'
+     $a=Check-Aux $review 'review-preview'
+@@ -260,2 +286,3 @@ try{
+     $afterReview=Check-Aux $review 'review-surviving'
++    Check-Preferences 'surviving'
+     Record "after workspace close expected=$initial disk=$afterDisk recovery=$afterReview"
+@@ -267,4 +294,5 @@ try{
+     if((Read-SmokeSnapshot $note -Hash) -ne $external -or (Read-SmokeSnapshot $note) -cne 'external' -or
+-       (Read-SmokeSnapshot $draftPath -Hash) -ne $checkpoint -or (Test-Path $prefs)){throw 'Source, checkpoint or settings changed'}
+-    Record 'Exact external source and draft preserved, settings absent'
++       (Read-SmokeSnapshot $draftPath -Hash) -ne $checkpoint){throw 'Source or checkpoint changed'}
++    Check-Preferences 'exit'
++    Record 'Exact external source and draft preserved, preference state unchanged'
+     if($afterDisk -cne $initial -or $afterReview -cne $initial){throw 'Unpublished preview survived owner'}

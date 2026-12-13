@@ -1,0 +1,139 @@
+{
+  "artifact": 16688779206,
+  "run": 49144902566,
+  "job": 151178171903,
+  "validation": "9809285e84c7b2f875bc63f0c49463951453ee68",
+  "sha256": "22fe5aef5acc275b6fee36a762449c537a762b4b4dfb61e22e72e1f328b7fdee",
+  "candidate": {
+    "product": "nxmd",
+    "executable_sha256": "bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5",
+    "target": "x86_64-pc-windows-msvc",
+    "version": "0.4.0-alpha",
+    "display_name": "NXMD",
+    "commit": "20db44feb1e19282c353d400d381d921fbf3989d",
+    "authenticode": "NotSigned"
+  },
+  "hashes": {
+    "candidate.json": "0773622dc3ec51d7da7c0250e6d67664dbc876596a079ba94f5de1e8daa7093f",
+    "denied/baseline.json": "70e8502d6b168c4c0896527939463fbebd53c20a68ad35d625ad8136c8d500ec",
+    "import/draft.json": "416ba14d5130d3b26251686898e6dfabd9377e03f7721655135bb36c4cb47c6d",
+    "import/import.json": "6b77cb9c210727552dbd291694762caf79b5051aba0052eb9604c91536c7527c",
+    "rgb/rgb.json": "339ee93524149d80e3931691d33d2e808e6cefd0e97b0f46206e725c5ba727d1",
+    "wire/after.json": "2c9acb08c21f33c9cfbbe03f4287802b0aa6fb832d20da3e9a982ac462b1e35a",
+    "wire/before.json": "2c9acb08c21f33c9cfbbe03f4287802b0aa6fb832d20da3e9a982ac462b1e35a"
+  },
+  "export_equal_fields": [
+    "version",
+    "base",
+    "61 colors"
+  ],
+  "source_preserved_sha256": "06010e815ab835936a6c2de4bcadb4bce927caf0b2ea7054d431e402f5fdf8b2",
+  "dpi": 96,
+  "checked_frames": 63,
+  "aux_frames": 32,
+  "field_controls": {
+    "wire": {
+      "initial": 6820,
+      "before-save": 6820,
+      "save": 6820,
+      "dismissed": 6820
+    },
+    "import": {
+      "prior": 4044,
+      "imported": 4044
+    },
+    "denied": {
+      "denied": 2064,
+      "cancelled": 2064
+    },
+    "rgb": {
+      "picker": 6684,
+      "invalid": 6684,
+      "rgb": 6684,
+      "committed": 6684,
+      "restart": 936
+    }
+  },
+  "survivors": {
+    "close-171717": {
+      "pid": 8136,
+      "override": "",
+      "main": 590302,
+      "disk": 590212,
+      "recovery": 459112,
+      "external_note_sha256": "3c4623849a49a53911c4a3e48d8cead8a1858960bccdea7a1b978d73ec2f06d7",
+      "draft_sha256": "2e53ea50372ffbb0f2a4c4d9e9a5f451ae1d79e44358942270f7e6b707af27ea",
+      "settings_sha256": null,
+      "region_x330_y355_80x40": {
+        "disk-base": "171717",
+        "disk-veto": "FAFAFA",
+        "disk-cancel": "171717",
+        "review-base": "171717",
+        "review-preview": "FAFAFA",
+        "disk-preview": "FAFAFA",
+        "disk-surviving": "171717",
+        "review-surviving": "171717"
+      }
+    },
+    "close-202020": {
+      "pid": 8428,
+      "override": "dark",
+      "main": 655828,
+      "disk": 524648,
+      "recovery": 655838,
+      "external_note_sha256": "3c4623849a49a53911c4a3e48d8cead8a1858960bccdea7a1b978d73ec2f06d7",
+      "draft_sha256": "c325f39f22a4a879ed3cd0ed15e90619ccd897368186b82fa31e9277f0afcc75",
+      "settings_sha256": null,
+      "region_x330_y355_80x40": {
+        "disk-base": "202020",
+        "disk-veto": "FAFAFA",
+        "disk-cancel": "202020",
+        "review-base": "202020",
+        "review-preview": "FAFAFA",
+        "disk-preview": "FAFAFA",
+        "disk-surviving": "202020",
+        "review-surviving": "202020"
+      }
+    },
+    "saved-202020": {
+      "pid": 3832,
+      "override": "",
+      "main": 786820,
+      "disk": 262644,
+      "recovery": 590184,
+      "external_note_sha256": "3c4623849a49a53911c4a3e48d8cead8a1858960bccdea7a1b978d73ec2f06d7",
+      "draft_sha256": "0c129cc7065e481c72a73002051b001553ddee83be1f59e8891ba0395cffc142",
+      "settings_sha256": "70e8502d6b168c4c0896527939463fbebd53c20a68ad35d625ad8136c8d500ec",
+      "region_x330_y355_80x40": {
+        "disk-base": "202020",
+        "disk-veto": "FAFAFA",
+        "disk-cancel": "202020",
+        "review-base": "202020",
+        "review-preview": "FAFAFA",
+        "disk-preview": "FAFAFA",
+        "disk-surviving": "202020",
+        "review-surviving": "202020"
+      }
+    },
+    "saved-171717": {
+      "pid": 7940,
+      "override": "graphite",
+      "main": 852446,
+      "disk": 655720,
+      "recovery": 328180,
+      "external_note_sha256": "3c4623849a49a53911c4a3e48d8cead8a1858960bccdea7a1b978d73ec2f06d7",
+      "draft_sha256": "683a89d15340becf13675ce130bdba5f3dbad3b0c18ca33c22e947f10565b12f",
+      "settings_sha256": "70e8502d6b168c4c0896527939463fbebd53c20a68ad35d625ad8136c8d500ec",
+      "region_x330_y355_80x40": {
+        "disk-base": "171717",
+        "disk-veto": "FAFAFA",
+        "disk-cancel": "171717",
+        "review-base": "171717",
+        "review-preview": "FAFAFA",
+        "disk-preview": "FAFAFA",
+        "disk-surviving": "171717",
+        "review-surviving": "171717"
+      }
+    }
+  }
+}

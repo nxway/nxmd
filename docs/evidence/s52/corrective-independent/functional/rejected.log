@@ -1,0 +1,160 @@
+rejected
+c9eaac8323d6b119ffbc38bed9f9a90eb582da69
+ src/ui/settings/tests.rs | 902 +++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 902 insertions(+)
+d4c69ddf23733066d88f660e74f55eec8b026f0cf6627176d7a3ecfc8a0e3d3a  src/ui/settings/tests.rs
+8e231a6a0f146e167ea53d6e35afa90e88aff7c25efef42d40810c0780d9158e  src/theme.rs
+bd0c779029416aa17fdeaecb5a89e6c612204e16cd815b21154f5d950813daad  src/ui.rs
+fcd95e660b3278c967a98b5e17f544e1406173439695ffef204bb95c76cc010c  src/ui/settings.rs
+28b183ee4a298e42497b9fab3eaccc541c419f3ef136fe87dc5e87b17549482e  /tmp/ia52/original.patch
+cargo 1.99.1 (5f94df478 2026-08-27)
+cargo test --locked --offline --features navigation-tests --bin nxmd settings::tests:: -- --nocapture --test-threads=1
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/ia52/rejected/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/ia52/rejected/Cargo.toml
+   Compiling gpui-pre v0.3.12 (/tmp/ia52/rejected/vendor/gpui-pre)
+   Compiling nxmd v0.4.0-alpha (/tmp/ia52/rejected)
+   Compiling gpui-pre-wgpu v0.3.12
+   Compiling gpui-pre-linux v0.3.12
+   Compiling gpui-bidi v0.1.1
+   Compiling zorite-editor v0.11.3 (/tmp/ia52/rejected/vendor/zorite-editor)
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6233:14
+     |
+6233 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+   Compiling gpui-pre-platform v0.3.12
+warning: `zorite-editor` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized] target(s) in 33.03s
+     Running unittests src/main.rs (/workspace/nxmd/target/debug/deps/nxmd-60eab442c114162b)
+
+running 18 tests
+test ui::settings::tests::every_color_round_trips_and_resets_independently ... ok
+test ui::settings::tests::ia_storage_redirects_and_no_clobber ... ok
+test ui::settings::tests::ia_strict_and_conflict_controls ... 85 invalid settings protected and 85 invalid imports rejected
+ok
+test ui::settings::tests::ia_wire_shapes ... settings-array malformed file loaded=true canvas=123456 explicit_save=true replaced=true
+settings-theme-object malformed file loaded=true canvas=123456 explicit_save=true replaced=true
+settings-base-object malformed file loaded=true canvas=123456 explicit_save=true replaced=true
+settings-colors-array malformed file loaded=true canvas=123456 explicit_save=true replaced=true
+theme-array malformed import accepted=true mutated=true
+theme-base-object malformed import accepted=true mutated=true
+theme-colors-array malformed import accepted=true mutated=true
+
+thread 'ui::settings::tests::ia_wire_shapes' (1477) panicked at src/ui/settings/tests.rs:1135:5:
+Invalid JSON shapes accepted: ["settings-array", "settings-theme-object", "settings-base-object", "settings-colors-array", "theme-array", "theme-base-object", "theme-colors-array"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test ui::settings::tests::invalid_json_settings_and_imports_never_replace_colors_or_files ... ok
+test ui::settings::tests::save_switch_restart_launch_override_and_external_conflict ... ok
+test ui::settings::tests::window::actual_cards_reset_list_and_failed_publication_remain_interactive ... ok
+test ui::settings::tests::window::dirty_note_selection_scroll_undo_and_search_focus ... ok
+test ui::settings::tests::window::ia_all_swatch_clicks ... display scale=2
+canvas clicked Point { x: 294px, y: 336.5px }, field applied #769800, retired
+explorer clicked Point { x: 618px, y: 336.5px }, field applied #769801, retired
+surface clicked Point { x: 294px, y: 370.5px }, field applied #769802, retired
+border clicked Point { x: 618px, y: 370.5px }, field applied #769803, retired
+text clicked Point { x: 294px, y: 404.5px }, field applied #769804, retired
+muted clicked Point { x: 618px, y: 404.5px }, field applied #769805, retired
+icon clicked Point { x: 294px, y: 438.5px }, field applied #769806, retired
+hover clicked Point { x: 618px, y: 438.5px }, field applied #769807, retired
+pressed clicked Point { x: 294px, y: 472.5px }, field applied #769808, retired
+focus clicked Point { x: 618px, y: 472.5px }, field applied #769809, retired
+tree_selected clicked Point { x: 294px, y: 506.5px }, field applied #76980A, retired
+tab_strip clicked Point { x: 618px, y: 506.5px }, field applied #76980B, retired
+tab_active clicked Point { x: 294px, y: 540.5px }, field applied #76980C, retired
+tab_indicator clicked Point { x: 618px, y: 540.5px }, field applied #76980D, retired
+accent clicked Point { x: 294px, y: 256.5px }, field applied #76980E, retired
+accent_fill clicked Point { x: 618px, y: 256.5px }, field applied #76980F, retired
+on_accent clicked Point { x: 294px, y: 290.5px }, field applied #769810, retired
+action_hover clicked Point { x: 618px, y: 290.5px }, field applied #769811, retired
+danger clicked Point { x: 294px, y: 324.5px }, field applied #769812, retired
+status clicked Point { x: 618px, y: 324.5px }, field applied #769813, retired
+status_bar clicked Point { x: 294px, y: 358.5px }, field applied #769814, retired
+status_ok clicked Point { x: 618px, y: 358.5px }, field applied #769815, retired
+status_issue clicked Point { x: 294px, y: 392.5px }, field applied #769816, retired
+editor_text clicked Point { x: 294px, y: 483.5px }, field applied #769817, retired
+caret clicked Point { x: 618px, y: 483.5px }, field applied #769818, retired
+selection_rgba clicked Point { x: 294px, y: 517.5px }, field applied #76981941, retired
+line_rgba clicked Point { x: 618px, y: 517.5px }, field applied #76981A41, retired
+placeholder clicked Point { x: 294px, y: 176.5px }, field applied #76981B, retired
+row_grip clicked Point { x: 618px, y: 176.5px }, field applied #76981C, retired
+find_rgba clicked Point { x: 294px, y: 267.5px }, field applied #76981D41, retired
+find_active clicked Point { x: 618px, y: 267.5px }, field applied #76981E, retired
+jump_rgba clicked Point { x: 294px, y: 301.5px }, field applied #76981F41, retired
+jump_active clicked Point { x: 618px, y: 301.5px }, field applied #769820, retired
+result clicked Point { x: 294px, y: 335.5px }, field applied #769821, retired
+marker clicked Point { x: 294px, y: 426.5px }, field applied #769822, retired
+heading clicked Point { x: 618px, y: 426.5px }, field applied #769823, retired
+link clicked Point { x: 294px, y: 460.5px }, field applied #769824, retired
+code clicked Point { x: 618px, y: 460.5px }, field applied #769825, retired
+code_bg_rgba clicked Point { x: 294px, y: 494.5px }, field applied #76982641, retired
+tag clicked Point { x: 618px, y: 494.5px }, field applied #769827, retired
+quote clicked Point { x: 294px, y: 528.5px }, field applied #769828, retired
+rule clicked Point { x: 618px, y: 528.5px }, field applied #769829, retired
+mark_rgba clicked Point { x: 294px, y: 187.5px }, field applied #76982A41, retired
+alert_note clicked Point { x: 294px, y: 278.5px }, field applied #76982B, retired
+alert_tip clicked Point { x: 618px, y: 278.5px }, field applied #76982C, retired
+alert_important clicked Point { x: 294px, y: 312.5px }, field applied #76982D, retired
+alert_warning clicked Point { x: 618px, y: 312.5px }, field applied #76982E, retired
+alert_caution clicked Point { x: 294px, y: 346.5px }, field applied #76982F, retired
+grid clicked Point { x: 294px, y: 437.5px }, field applied #769830, retired
+grid_shade_rgba clicked Point { x: 618px, y: 437.5px }, field applied #76983141, retired
+cell_outline clicked Point { x: 294px, y: 471.5px }, field applied #769832, retired
+scroll_thumb clicked Point { x: 618px, y: 471.5px }, field applied #769833, retired
+media_grip clicked Point { x: 294px, y: 505.5px }, field applied #769834, retired
+grid_control clicked Point { x: 618px, y: 505.5px }, field applied #769835, retired
+grid_ink clicked Point { x: 294px, y: 539.5px }, field applied #769836, retired
+popup clicked Point { x: 294px, y: 466px }, field applied #769837, retired
+popup_border clicked Point { x: 618px, y: 466px }, field applied #769838, retired
+popup_text clicked Point { x: 294px, y: 500px }, field applied #769839, retired
+popup_hover clicked Point { x: 618px, y: 500px }, field applied #76983A, retired
+tooltip clicked Point { x: 294px, y: 534px }, field applied #76983B, retired
+scrim_rgba clicked Point { x: 618px, y: 534px }, field applied #76983C41, retired
+ok
+test ui::settings::tests::window::ia_auxiliary_views_and_recovery ... ok
+test ui::settings::tests::window::ia_malformed_save_gesture ... array startup canvas=123456 protected=false, unchanged through preview, Ctrl+S closed=true preserved=false
+
+thread 'ui::settings::tests::window::ia_malformed_save_gesture' (1550) panicked at src/ui/settings/tests.rs:795:9:
+assertion failed: protected && initial == theme::GRAPHITE.canvas && !closed && preserved
+FAILED
+test ui::settings::tests::window::ia_modal_scroll_and_contrast ... ok
+test ui::settings::tests::window::ia_numeric_channels_and_ime ... numeric positions: [Point { x: 428px, y: 392px }, Point { x: 494px, y: 392px }, Point { x: 560px, y: 392px }, Point { x: 626px, y: 392px }]
+ok
+test ui::settings::tests::window::ia_observe_workspace_close ... workspace closed with Bright preview. Remaining disk window canvas=FAFAFA, settings absent
+
+thread 'ui::settings::tests::window::ia_observe_workspace_close' (1557) panicked at src/ui/settings/tests.rs:871:13:
+assertion `left == right` failed: workspace preview survived its owner
+  left: Palette { canvas: 16448250, explorer: 15658734, surface: 16777215, border: 13487565, text: 2368548, muted: 5855577, icon: 5329233, hover: 14803425, pressed: 13684944, focus: 3750201, tree_selected: 14474460, tab_strip: 15658734, tab_active: 16777215, tab_indicator: 3355443, accent: 2236962, accent_fill: 3223857, on_accent: 16777215, action_hover: 1250067, danger: 1118481, status: 5395026, status_bar: 15658734, status_ok: 3750201, status_issue: 1118481, editor_text: 2368548, caret: 1052688, selection_rgba: 48, line_rgba: 9, placeholder: 6710886, row_grip: 6908265, find_rgba: 33, find_active: 11711154, jump_rgba: 40, jump_active: 12369084, result: 14342874, marker: 6908265, heading: 1052688, link: 1250067, code: 2368548, code_bg_rgba: 14, tag: 3158064, quote: 5526612, rule: 11908533, mark_rgba: 48, alert_note: 3421236, alert_tip: 3421236, alert_important: 1118481, alert_warning: 2039583, alert_caution: 1118481, grid: 11447982, grid_shade_rgba: 12, cell_outline: 3750201, scroll_thumb: 7960953, media_grip: 3158064, grid_control: 3223857, grid_ink: 16777215, popup: 16777215, popup_border: 12040119, popup_text: 2368548, popup_hover: 14803425, tooltip: 16777215, scrim_rgba: 36 }
+ right: Palette { canvas: 1513239, explorer: 1118481, surface: 2236962, border: 3421236, text: 14606046, muted: 10658466, icon: 12171705, hover: 3158064, pressed: 4210752, focus: 14898267, tree_selected: 3481892, tab_strip: 1118481, tab_active: 2236962, tab_indicator: 12594998, accent: 16745867, accent_fill: 12594998, on_accent: 16777215, action_hover: 13973310, danger: 16745867, status: 11579568, status_bar: 1118481, status_ok: 14898267, status_issue: 16745867, editor_text: 14606046, caret: 16777215, selection_rgba: 3359524966, line_rgba: 4294967049, placeholder: 9868950, row_grip: 9539985, find_rgba: 3887222072, find_active: 7884313, jump_rgba: 4285756480, jump_active: 7811384, result: 3679271, marker: 9539985, heading: 16119285, link: 16746894, code: 15971745, code_bg_rgba: 4294967056, tag: 14923706, quote: 11645361, rule: 4802889, mark_rgba: 4291581245, alert_note: 9815790, alert_tip: 10144942, alert_important: 13218543, alert_warning: 15449973, alert_caution: 16746380, grid: 5723991, grid_shade_rgba: 4294967055, cell_outline: 13720931, scroll_thumb: 9013641, media_grip: 16744839, grid_control: 12594998, grid_ink: 16777215, popup: 2236962, popup_border: 4802889, popup_text: 14606046, popup_hover: 3158064, tooltip: 2500134, scrim_rgba: 104 }
+FAILED
+test ui::settings::tests::window::ia_role_layout_publications ... 17 syntax or body roles retired presentation, 44 paint or menu roles retained it, all 61 preserved rows, Find and source revision after drawing
+ok
+test ui::settings::tests::window::ia_scrolled_away_from_caret ... ok
+test ui::settings::tests::window::ia_search_focus_and_history ... ok
+test ui::settings::tests::window::scaled_narrow_window_picker_mouse_commit_and_retirement ... ok
+
+failures:
+
+failures:
+    ui::settings::tests::ia_wire_shapes
+    ui::settings::tests::window::ia_malformed_save_gesture
+    ui::settings::tests::window::ia_observe_workspace_close
+
+test result: FAILED. 15 passed; 3 failed; 0 ignored; 0 measured; 75 filtered out; finished in 23.08s
+
+error: test failed, to rerun pass `--bin nxmd`
+b8245515eb6a74ac45bafaf68aa8675a011582422936dcca3ac6b6d5f98a6e5e  /workspace/nxmd/target/debug/deps/nxmd-3e1211139f76dff2
+c9a1bcca8a7a8922b119c0557feebb7ffcd62b3a272e4bd43202c6bac1e43a9e  /workspace/nxmd/target/debug/deps/nxmd-60eab442c114162b
+d2c288ab53960f312ecb3349b04d86dbadcd8fc1d57ea51f04aebde932138c68  /workspace/nxmd/target/debug/deps/nxmd-8b4167df1411038f
+12ab87f4615fb448816e3670c00a4871c9000bd289f0e5c16c40c95383731a27  /workspace/nxmd/target/debug/deps/nxmd-d4049078a2a62928
+e513c58e5512b16b06758cfe99fe2c9f641d995b53e3f3a0c5195c5bbd68ac4c  /workspace/nxmd/target/debug/deps/nxmd-f33ec14ae466e564

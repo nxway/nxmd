@@ -1,0 +1,911 @@
+diff --git a/src/ui/settings/tests.rs b/src/ui/settings/tests.rs
+index d2a3138..fd5248f 100644
+--- a/src/ui/settings/tests.rs
++++ b/src/ui/settings/tests.rs
+@@ -418,4 +418,906 @@ mod window {
+             })
+             .unwrap();
+     }
++
++    fn ia_click(f: &AppFixture, cx: &mut TestAppContext, position: Point<Pixels>) {
++        let mut visual = gpui::VisualTestContext::from_window(f.view.into(), cx);
++        visual.simulate_click(position, Modifiers::default());
++        f.draw(cx);
++    }
++
++    #[gpui::test]
++    fn ia_all_swatch_clicks(cx: &mut TestAppContext) {
++        let f = AppFixture::open(cx);
++        f.keys(cx, "ctrl-end shift-left shift-left");
++        let before = f.state(cx);
++        f.keys(cx, "ctrl-,");
++        ia_click(&f, cx, point(px(838.), px(169.)));
++        // Seed distinguishable colors. Locate each visible swatch by its
++        // actual painted quad, click it, and edit through a field key event.
++        let mut expected = theme::GRAPHITE;
++        for (i, &t) in TOKENS.iter().enumerate() {
++            let rgb = 0x184030 + i as u32;
++            expected.set(t, if t.alpha() { (rgb << 8) | 0x81 } else { rgb });
++        }
++        let scroll = f
++            .view
++            .update(cx, |s, _, cx| {
++                let p = s.settings.as_mut().unwrap();
++                assert_eq!(p.draft.theme, Choice::Custom);
++                p.draft.custom = expected;
++                let scroll = p.scroll.clone();
++                s.preview(cx);
++                scroll
++            })
++            .unwrap();
++        f.draw(cx);
++        let mut retired = Vec::new();
++        for (i, &t) in TOKENS.iter().enumerate() {
++            let value = expected.get(t);
++            let fill = Background::from(if t.alpha() { rgba(value) } else { rgb(value) });
++            let mut center = None;
++            for _ in 0..15 {
++                center = f
++                    .view
++                    .update(cx, |_, w, _| {
++                        let logical = |v: ScaledPixels| f64::from(v) as f32 / w.scale_factor();
++                        if i == 0 {
++                            eprintln!("display scale={}", w.scale_factor());
++                        }
++                        w.painted_quads()
++                            .iter()
++                            .find(|q| {
++                                let y = logical(q.bounds.center().y);
++                                q.background == fill
++                                    && logical(q.bounds.size.width) == 18.
++                                    && y > 65.
++                                    && y < 545.
++                            })
++                            .map(|q| {
++                                point(
++                                    px(logical(q.bounds.center().x)),
++                                    px(logical(q.bounds.center().y)),
++                                )
++                            })
++                    })
++                    .unwrap();
++                if center.is_some() {
++                    break;
++                }
++                let y = (scroll.offset().y - px(375.)).max(-scroll.max_offset().y);
++                if scroll.offset().y == y {
++                    break;
++                }
++                scroll.set_offset(point(px(0.), y));
++                f.draw(cx);
++            }
++            let center = center.unwrap_or_else(|| {
++                panic!(
++                    "no swatch {} at {:?}, max {:?}",
++                    t.name,
++                    scroll.offset(),
++                    scroll.max_offset()
++                )
++            });
++            ia_click(&f, cx, center);
++            let field = f
++                .view
++                .update(cx, |s, w, cx| {
++                    let picker = s
++                        .settings
++                        .as_ref()
++                        .unwrap()
++                        .picker
++                        .as_ref()
++                        .expect("swatch click");
++                    assert_eq!(picker.token, t);
++                    let field = picker.hex_field();
++                    let ed = field.upgrade().unwrap();
++                    assert_eq!(ed.read(cx).text(), theme::hex(value, t.alpha()));
++                    ed.read(cx).focus_handle(cx).focus(w, cx);
++                    field
++                })
++                .unwrap();
++            let next = if t.alpha() {
++                0x76980041 + ((i as u32) << 8)
++            } else {
++                0x769800 + i as u32
++            };
++            cx.update(|cx| {
++                cx.write_to_clipboard(ClipboardItem::new_string(theme::hex(next, t.alpha())))
++            });
++            f.keys(cx, "ctrl-a ctrl-v");
++            expected.set(t, next);
++            f.view
++                .update(cx, |s, _, cx| {
++                    assert_eq!(theme::palette(cx), expected);
++                    assert_eq!(s.settings.as_ref().unwrap().draft.custom, expected);
++                })
++                .unwrap();
++            ia_click(&f, cx, point(px(308.), px(83.)));
++            f.draw(cx);
++            assert!(field.upgrade().is_none(), "retained {}", t.name);
++            retired.push(field);
++            assert_eq!(f.state(cx), before);
++            assert!(!f.path().exists());
++            eprintln!(
++                "{} clicked {:?}, field applied {}, retired",
++                t.name,
++                center,
++                theme::hex(next, t.alpha())
++            );
++        }
++        assert_eq!(retired.len(), 61);
++        assert!(retired.iter().all(|e| e.upgrade().is_none()));
++        f.keys(cx, "ctrl-s");
++        let data = std::fs::read(f.path()).unwrap();
++        assert_eq!(Preferences::parse(&data).unwrap().custom, expected);
++        assert_eq!(f.state(cx), before);
++        assert_eq!(
++            std::fs::read(f.dir.path().join("vault/note.md")).unwrap(),
++            NOTE.repeat(16).as_bytes()
++        );
++    }
++
++    #[gpui::test]
++    fn ia_search_focus_and_history(cx: &mut TestAppContext) {
++        let f = AppFixture::open(cx);
++        f.keys(cx, "ctrl-end x shift-left");
++        for (index, keys) in ["ctrl-p o t", "ctrl-f a l p", "ctrl-shift-f a l p"]
++            .into_iter()
++            .enumerate()
++        {
++            f.keys(cx, keys);
++            let get = |s: &Workspace| match index {
++                0 => s.quick_open.as_ref().unwrap().field.clone(),
++                1 => s.find.as_ref().unwrap().field.clone(),
++                _ => s.vault_search.as_ref().unwrap().field.clone(),
++            };
++            let (field, text) = f
++                .view
++                .update(cx, |s, w, cx| {
++                    let e = get(s);
++                    assert!(e.read(cx).focus_handle(cx).is_focused(w));
++                    let text = e.read(cx).committed_text().to_owned();
++                    (e, text)
++                })
++                .unwrap();
++            let before = f.state(cx);
++            for exit in ["escape", "ctrl-s"] {
++                f.keys(cx, "ctrl-,");
++                ia_click(&f, cx, point(px(680.), px(169.)));
++                f.keys(cx, "ctrl-p ctrl-z ctrl-shift-l ctrl-w ctrl-alt-left");
++                f.view
++                    .update(cx, |s, w, cx| {
++                        assert_eq!(theme::palette(cx), theme::BRIGHT);
++                        assert!(s.settings.as_ref().unwrap().focus.is_focused(w));
++                        assert_eq!(get(s), field);
++                        assert_eq!(field.read(cx).committed_text(), text);
++                    })
++                    .unwrap();
++                f.keys(cx, exit);
++                assert_eq!(f.state(cx), before);
++                f.view
++                    .update(cx, |s, w, cx| {
++                        assert!(s.settings.is_none());
++                        assert!(field.read(cx).focus_handle(cx).is_focused(w));
++                        assert_eq!(get(s), field);
++                        assert_eq!(field.read(cx).committed_text(), text);
++                    })
++                    .unwrap();
++            }
++            f.keys(cx, "escape");
++        }
++        f.keys(cx, "ctrl-alt-left");
++        f.view
++            .update(cx, |s, _, _| {
++                assert_eq!(s.tabs[s.active].path, PathBuf::from("other.md"))
++            })
++            .unwrap();
++        f.keys(cx, "ctrl-alt-right ctrl-z");
++        f.view
++            .update(cx, |s, _, cx| {
++                assert_eq!(
++                    s.tabs[s.active].editor().unwrap().read(cx).committed_text(),
++                    NOTE.repeat(16)
++                )
++            })
++            .unwrap();
++        f.keys(cx, "ctrl-y");
++        f.view
++            .update(cx, |s, _, cx| {
++                assert_eq!(
++                    s.tabs[s.active].editor().unwrap().read(cx).committed_text(),
++                    format!("{}x", NOTE.repeat(16))
++                )
++            })
++            .unwrap();
++    }
++
++    #[gpui::test]
++    fn ia_auxiliary_views_and_recovery(cx: &mut TestAppContext) {
++        use nxmd::recovery::{Candidate, Draft, Slot, fingerprint};
++        use std::{fs, time::SystemTime};
++        let f = AppFixture::open(cx);
++        f.draw(cx);
++        let vault = f.dir.path().join("vault");
++        let profile = f.dir.path().join("data/profile");
++        let session = fs::read(profile.join("session.json")).unwrap();
++        let recovery = profile.join("recovery-v1");
++        let original = fs::read(vault.join("note.md")).unwrap();
++        let candidate = Candidate {
++            slot: Slot::new(&recovery).unwrap(),
++            draft: Draft {
++                version: 1,
++                vault: vault.clone(),
++                note: "note.md".into(),
++                generation: 2,
++                baseline: fingerprint(&original),
++                text: "a pending draft 東京\r\n".into(),
++                updated: SystemTime::now(),
++            },
++        };
++        candidate.slot.checkpoint(&candidate.draft).unwrap();
++        let draft = fs::read_dir(&recovery)
++            .unwrap()
++            .filter_map(|e| e.ok())
++            .map(|e| e.path().join("draft.json"))
++            .find(|path| path.is_file())
++            .unwrap();
++        let bytes = fs::read(&draft).unwrap();
++        cx.update(|cx| {
++            crate::review::open(candidate, cx).unwrap();
++            crate::review::inspect("disk preview".into(), cx).unwrap();
++        });
++        let aux = cx
++            .windows()
++            .into_iter()
++            .filter(|w| *w != f.view.into())
++            .collect::<Vec<_>>();
++        assert_eq!(aux.len(), 2);
++        let check = |cx: &mut TestAppContext, palette: Palette| {
++            for w in &aux {
++                cx.update_window(*w, |_, w, cx| {
++                    w.draw(cx).clear(cx);
++                    let quads = w.painted_quads();
++                    assert!(
++                        quads
++                            .iter()
++                            .any(|q| q.background == Background::from(rgb(palette.canvas))),
++                        "missing {:x}",
++                        palette.canvas
++                    );
++                    let paint = cx.try_global::<zorite_editor::EditorPaint>().unwrap();
++                    assert_eq!(paint.caret, Hsla::from(rgb(palette.caret)));
++                    assert_eq!(paint.selection, Hsla::from(rgba(palette.selection_rgba)));
++                    let plain = &cx.try_global::<zorite_editor::PlainMenu>().unwrap().0;
++                    assert_eq!(plain.popover_fg, Hsla::from(rgb(palette.popup_text)));
++                    assert_eq!(plain.popover_hover, Hsla::from(rgb(palette.popup_hover)));
++                })
++                .unwrap();
++            }
++            assert_eq!(fs::read(&draft).unwrap(), bytes);
++            assert_eq!(fs::read(profile.join("session.json")).unwrap(), session);
++            assert_eq!(fs::read(vault.join("note.md")).unwrap(), original);
++        };
++        check(cx, theme::GRAPHITE);
++        for (i, exit) in ["escape", "ctrl-s"].iter().enumerate() {
++            f.keys(cx, "ctrl-,");
++            let mut custom = theme::DARK;
++            custom.canvas = 0x203749;
++            custom.editor_text = 0xABC123;
++            custom.caret = 0x112237;
++            custom.selection_rgba = 0x90706050;
++            custom.popup_text = 0x1234AB;
++            custom.popup_hover = 0x13ABCD;
++            f.view
++                .update(cx, |s, _, cx| {
++                    let p = s.settings.as_mut().unwrap();
++                    p.choose(Choice::Custom);
++                    p.draft.custom = custom;
++                    s.preview(cx);
++                })
++                .unwrap();
++            check(cx, custom);
++            assert!(!f.path().exists());
++            f.keys(cx, exit);
++            check(cx, if i == 0 { theme::GRAPHITE } else { custom });
++        }
++        assert!(f.path().exists());
++    }
++
++    #[gpui::test]
++    fn ia_scrolled_away_from_caret(cx: &mut TestAppContext) {
++        let f = AppFixture::open(cx);
++        f.keys(cx, "ctrl-home shift-right shift-right shift-right");
++        let scroll = f
++            .view
++            .update(cx, |s, _, _| s.document_scroll.clone())
++            .unwrap();
++        assert!(scroll.max_offset().y > px(600.));
++        scroll.set_offset(point(px(0.), -px(430.)));
++        f.draw(cx);
++        f.draw(cx);
++        let before = f.state(cx);
++        assert!(scroll.offset().y < -px(420.));
++        for exit in ["escape", "ctrl-s"] {
++            f.keys(cx, "ctrl-,");
++            ia_click(&f, cx, point(px(680.), px(169.)));
++            f.draw(cx);
++            assert_eq!(before, f.state(cx));
++            f.keys(cx, exit);
++            f.draw(cx);
++            assert_eq!(before, f.state(cx));
++        }
++    }
++
++    #[gpui::test]
++    fn ia_malformed_save_gesture(cx: &mut TestAppContext) {
++        let dir = tempfile::tempdir().unwrap();
++        let data = dir.path().join("data");
++        let profile = Rc::new(Portable::acquire(data.clone()).unwrap());
++        profile.prepare().unwrap();
++        let settings = data.join("settings.json");
++        let mut palette = theme::GRAPHITE;
++        palette.canvas = 0x123456;
++        let bytes =
++            serde_json::to_vec(&serde_json::json!([1, "custom", "graphite", palette])).unwrap();
++        std::fs::write(&settings, &bytes).unwrap();
++        cx.update(|cx| {
++            theme::GRAPHITE.install(cx);
++            zorite_editor::bind_keys(cx);
++            bind_workspace_keys(cx);
++        });
++        let view = cx.open_window(size(px(1040.), px(670.)), |w, cx| {
++            Workspace::from_session(w, cx, Session::default(), None, profile)
++        });
++        let f = AppFixture { dir, view };
++        f.draw(cx);
++        let (initial, protected) = view
++            .update(cx, |s, _, cx| {
++                (theme::palette(cx).canvas, s.preferences.error().is_some())
++            })
++            .unwrap();
++        assert_eq!(std::fs::read(&settings).unwrap(), bytes);
++        f.keys(cx, "ctrl-,");
++        ia_click(&f, cx, point(px(680.), px(169.)));
++        view.update(cx, |s, _, _| {
++            assert_eq!(s.settings.as_ref().unwrap().draft.theme, Choice::Bright)
++        })
++        .unwrap();
++        assert_eq!(std::fs::read(&settings).unwrap(), bytes);
++        f.keys(cx, "ctrl-s");
++        let closed = view.update(cx, |s, _, _| s.settings.is_none()).unwrap();
++        let preserved = std::fs::read(&settings).unwrap() == bytes;
++        eprintln!(
++            "array startup canvas={initial:06X} protected={protected}, unchanged through preview, Ctrl+S closed={closed} preserved={preserved}"
++        );
++        assert!(protected && initial == theme::GRAPHITE.canvas && !closed && preserved);
++    }
++
++    #[gpui::test]
++    fn ia_modal_scroll_and_contrast(cx: &mut TestAppContext) {
++        let f = AppFixture::open(cx);
++        f.draw(cx);
++        let before = f.state(cx);
++        f.keys(cx, "ctrl-,");
++        ia_click(&f, cx, point(px(838.), px(169.)));
++        let scroll = f
++            .view
++            .update(cx, |s, _, _| s.settings.as_ref().unwrap().scroll.clone())
++            .unwrap();
++        let scroll_at = |cx: &mut TestAppContext, x, y| {
++            let mut visual = gpui::VisualTestContext::from_window(f.view.into(), cx);
++            visual.simulate_event(ScrollEvent {
++                position: point(px(x), px(y)),
++                delta: ScrollDelta::Pixels(point(px(0.), px(-155.))),
++                ..Default::default()
++            });
++            f.draw(cx);
++        };
++        scroll_at(cx, 700., 360.);
++        assert!(scroll.offset().y < px(0.));
++        assert_eq!(f.state(cx), before);
++        for _ in 0..15 {
++            scroll_at(cx, 700., 360.);
++        }
++        assert_eq!(scroll.offset().y, -scroll.max_offset().y);
++        scroll_at(cx, 1000., 340.);
++        assert_eq!(f.state(cx), before);
++        let mut black = theme::GRAPHITE;
++        for &t in TOKENS {
++            black.set(t, 0);
++        }
++        f.view
++            .update(cx, |s, _, cx| {
++                s.settings.as_mut().unwrap().draft.custom = black;
++                s.preview(cx);
++            })
++            .unwrap();
++        f.draw(cx);
++        f.view.update(cx,|_,w,cx|{
++            assert_eq!(theme::palette(cx),black);
++            assert!(w.painted_quads().iter().any(|q|q.background==Background::from(rgb(theme::GRAPHITE.accent_fill))));
++        }).unwrap();
++        f.keys(cx, "escape");
++        assert_eq!(f.state(cx), before);
++        assert!(!f.path().exists());
++    }
++
++    #[gpui::test]
++    fn ia_observe_workspace_close(cx: &mut TestAppContext) {
++        let f = AppFixture::open(cx);
++        f.draw(cx);
++        cx.update(|cx| crate::review::inspect("disk preview".into(), cx).unwrap());
++        let disk = cx
++            .windows()
++            .into_iter()
++            .find(|w| *w != f.view.into())
++            .unwrap();
++        f.keys(cx, "ctrl-,");
++        ia_click(&f, cx, point(px(680.), px(169.)));
++        assert_eq!(cx.read(|cx| theme::palette(cx)), theme::BRIGHT);
++        let mut visual = gpui::VisualTestContext::from_window(f.view.into(), cx);
++        assert!(visual.simulate_close());
++        f.view.update(cx, |_, w, _| w.remove_window()).unwrap();
++        cx.run_until_parked();
++        assert_eq!(cx.windows(), vec![disk]);
++        assert!(!f.path().exists());
++        cx.update_window(disk,|_,w,cx|{
++            w.draw(cx).clear(cx);
++            let actual=theme::palette(cx);
++            assert!(w.painted_quads().iter().any(|q|q.background==Background::from(rgb(actual.canvas))));
++            eprintln!("workspace closed with Bright preview. Remaining disk window canvas={:06X}, settings absent",actual.canvas);
++            assert_eq!(actual, theme::GRAPHITE, "workspace preview survived its owner");
++        }).unwrap();
++    }
++
++    #[gpui::test]
++    fn ia_role_layout_publications(cx: &mut TestAppContext) {
++        let f = AppFixture::open(cx);
++        f.keys(cx, "ctrl-f a l p h a");
++        f.draw(cx);
++        f.keys(cx, "ctrl-,");
++        ia_click(&f, cx, point(px(838.), px(169.)));
++        let editor = f
++            .view
++            .update(cx, |s, _, _| s.tabs[s.active].editor().unwrap().clone())
++            .unwrap();
++        let geometry = |cx: &mut TestAppContext| {
++            f.view
++                .update(cx, |_, w, cx| {
++                    let e = editor.read(cx);
++                    (
++                        e.row_layout(),
++                        e.bounds_for_offset(0),
++                        e.source_revision(),
++                        e.find_ink(w),
++                    )
++                })
++                .unwrap()
++        };
++        let initial = geometry(cx);
++        assert!(
++            initial.0.len() > 50
++                && initial.1.is_some()
++                && initial.2.is_some()
++                && initial.3.is_some()
++        );
++        let mut changed = 0;
++        for &t in TOKENS {
++            let baked = matches!(
++                t.name,
++                "editor_text"
++                    | "marker"
++                    | "heading"
++                    | "link"
++                    | "code"
++                    | "code_bg_rgba"
++                    | "tag"
++                    | "quote"
++                    | "rule"
++                    | "mark_rgba"
++                    | "alert_note"
++                    | "alert_tip"
++                    | "alert_important"
++                    | "alert_warning"
++                    | "alert_caution"
++                    | "grid"
++                    | "grid_shade_rgba"
++            );
++            f.view
++                .update(cx, |s, w, cx| {
++                    let p = &mut s.settings.as_mut().unwrap().draft.custom;
++                    let old = p.get(t);
++                    p.set(t, old ^ 0x010101);
++                    s.preview(cx);
++                    let e = editor.read(cx);
++                    assert_eq!(e.source_revision(), initial.2);
++                    assert_eq!(e.row_layout().is_empty(), baked, "{}", t.name);
++                    assert_eq!(e.bounds_for_offset(0).is_none(), baked, "{}", t.name);
++                    assert_eq!(e.find_ink(w).is_none(), baked, "{}", t.name);
++                })
++                .unwrap();
++            f.draw(cx);
++            assert_eq!(geometry(cx), initial, "{}", t.name);
++            changed += usize::from(baked);
++        }
++        eprintln!(
++            "{} syntax or body roles retired presentation, {} paint or menu roles retained it, all 61 preserved rows, Find and source revision after drawing",
++            changed,
++            TOKENS.len() - changed
++        );
++        f.keys(cx, "escape");
++        assert_eq!(geometry(cx), initial);
++    }
++
++    #[gpui::test]
++    fn ia_numeric_channels_and_ime(cx: &mut TestAppContext) {
++        use gpui::EntityInputHandler;
++        let f = AppFixture::open(cx);
++        f.keys(cx, "ctrl-end shift-left shift-left");
++        let before = f.state(cx);
++        f.keys(cx, "ctrl-,");
++        ia_click(&f, cx, point(px(838.), px(169.)));
++        let field = f
++            .view
++            .update(cx, |s, w, cx| {
++                let t = *TOKENS.iter().find(|t| t.name == "selection_rgba").unwrap();
++                s.edit_color(t, w, cx);
++                s.settings
++                    .as_ref()
++                    .unwrap()
++                    .picker
++                    .as_ref()
++                    .unwrap()
++                    .hex_field()
++            })
++            .unwrap();
++        f.draw(cx);
++        let mut points = f
++            .view
++            .update(cx, |_, w, _| {
++                let logical = |v: ScaledPixels| f64::from(v) as f32 / w.scale_factor();
++                w.painted_quads()
++                    .iter()
++                    .filter(|q| {
++                        logical(q.bounds.size.width) == 58. && logical(q.bounds.size.height) == 32.
++                    })
++                    .map(|q| {
++                        point(
++                            px(logical(q.bounds.center().x)),
++                            px(logical(q.bounds.center().y)),
++                        )
++                    })
++                    .collect::<Vec<_>>()
++            })
++            .unwrap();
++        points.sort_by(|a, b| a.x.partial_cmp(&b.x).unwrap());
++        points.dedup();
++        eprintln!("numeric positions: {points:?}");
++        assert_eq!(points.len(), 4);
++        for (i, key) in ["0", "255", "31", "127"].into_iter().enumerate() {
++            ia_click(&f, cx, points[i]);
++            cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string(key.into())));
++            f.keys(cx, "ctrl-a ctrl-v");
++        }
++        f.view
++            .update(cx, |s, _, cx| {
++                assert_eq!(
++                    s.settings.as_ref().unwrap().draft.custom.selection_rgba,
++                    0x00ff1f7f
++                );
++                assert_eq!(theme::palette(cx).selection_rgba, 0x00ff1f7f);
++                assert_eq!(field.upgrade().unwrap().read(cx).text(), "#00FF1F7F");
++            })
++            .unwrap();
++        for bad in ["256", "-4", "12.5", "xxxx"] {
++            cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string(bad.into())));
++            f.keys(cx, "ctrl-a ctrl-v ctrl-s");
++            assert!(!f.path().exists());
++            f.view
++                .update(cx, |s, _, cx| {
++                    assert!(!s.settings.as_ref().unwrap().ready(cx));
++                    assert_eq!(theme::palette(cx).selection_rgba, 0x00ff1f7f);
++                })
++                .unwrap();
++        }
++        f.keys(cx, "ctrl-a 0");
++        f.view
++            .update(cx, |s, w, cx| {
++                assert!(s.settings.as_ref().unwrap().ready(cx));
++                assert_eq!(theme::palette(cx).selection_rgba, 0x00ff1f00);
++                let e = field.upgrade().unwrap();
++                e.read(cx).focus_handle(cx).focus(w, cx);
++                e.update(cx, |e, cx| {
++                    e.replace_and_mark_text_in_range(None, "検", None, w, cx)
++                });
++            })
++            .unwrap();
++        f.keys(cx, "ctrl-s");
++        assert!(!f.path().exists());
++        f.view
++            .update(cx, |s, w, cx| {
++                assert!(s.settings.is_some());
++                field
++                    .upgrade()
++                    .unwrap()
++                    .update(cx, |e, cx| e.replace_text_in_range(None, "", w, cx));
++                assert_eq!(theme::palette(cx).selection_rgba, 0x00ff1f00);
++            })
++            .unwrap();
++        f.keys(cx, "ctrl-s");
++        assert_eq!(
++            Preferences::parse(&std::fs::read(f.path()).unwrap())
++                .unwrap()
++                .custom
++                .selection_rgba,
++            0x00ff1f00
++        );
++        assert_eq!(before, f.state(cx));
++        assert!(field.upgrade().is_none());
++    }
++}
++
++#[test]
++fn ia_wire_shapes() {
++    use serde_json::{json, to_vec};
++    let d = tempfile::tempdir().unwrap();
++    let data = d.path().join("data");
++    let portable = Portable::acquire(data.clone()).unwrap();
++    portable.prepare().unwrap();
++    let path = data.join("settings.json");
++    let mut valid = Preferences::default();
++    valid.custom.canvas = 0x123456;
++    valid.theme = Choice::Custom;
++    let palette = valid.custom;
++    let values = TOKENS
++        .iter()
++        .map(|&token| theme::hex(palette.get(token), token.alpha()))
++        .collect::<Vec<_>>();
++    let mut errors = Vec::new();
++    for (label, malformed) in [
++        ("settings-array", json!([1, "custom", "graphite", palette])),
++        (
++            "settings-theme-object",
++            json!({"version":1,"theme":{"custom":null},"base":"graphite","custom":palette}),
++        ),
++        (
++            "settings-base-object",
++            json!({"version":1,"theme":"custom","base":{"graphite":null},"custom":palette}),
++        ),
++        (
++            "settings-colors-array",
++            json!({"version":1,"theme":"custom","base":"graphite","custom":values}),
++        ),
++    ] {
++        let bytes = to_vec(&malformed).unwrap();
++        std::fs::write(&path, &bytes).unwrap();
++        let mut store = Store::load(&portable, None);
++        let accepted = store.error().is_none();
++        let canvas = store.active().canvas;
++        let saved = store
++            .save(
++                &portable,
++                Preferences {
++                    theme: Choice::Bright,
++                    ..store.saved
++                },
++            )
++            .is_ok();
++        let replaced = std::fs::read(&path).unwrap() != bytes;
++        eprintln!(
++            "{label} malformed file loaded={accepted} canvas={canvas:06X} explicit_save={saved} replaced={replaced}"
++        );
++        if accepted || canvas != theme::GRAPHITE.canvas || saved || replaced {
++            errors.push(label);
++        }
++    }
++    for (label, malformed) in [
++        ("theme-array", json!([1, "graphite", palette])),
++        (
++            "theme-base-object",
++            json!({"version":1,"base":{"graphite":null},"colors":palette}),
++        ),
++        (
++            "theme-colors-array",
++            json!({"version":1,"base":"graphite","colors":values}),
++        ),
++    ] {
++        let mut draft = Preferences::default();
++        let accepted = draft.import(&to_vec(&malformed).unwrap()).is_ok();
++        let mutated = draft != Preferences::default();
++        eprintln!("{label} malformed import accepted={accepted} mutated={mutated}");
++        if accepted || mutated {
++            errors.push(label);
++        }
++    }
++    assert!(
++        errors.is_empty(),
++        "Invalid JSON shapes accepted: {errors:?}"
++    );
++}
++
++#[test]
++fn ia_strict_and_conflict_controls() {
++    use serde_json::{json, to_string, to_vec};
++    use std::fs;
++    let d = tempfile::tempdir().unwrap();
++    let data = d.path().join("data");
++    let p = Portable::acquire(data.clone()).unwrap();
++    let session = p.prepare().unwrap();
++    let sentinel = b"session bytes";
++    fs::write(&session, sentinel).unwrap();
++    let settings = data.join("settings.json");
++    let mut valid = Preferences::default();
++    valid.theme = Choice::Bright;
++    let good = to_vec(&valid).unwrap();
++    let theme = valid.export().unwrap();
++    let mut invalid = vec![
++        b"".to_vec(),
++        vec![0xff],
++        b"null".to_vec(),
++        b"{}".to_vec(),
++        b"{".to_vec(),
++        vec![0; 65537],
++    ];
++    let mut invalid_themes = invalid.clone();
++    for token in TOKENS {
++        let mut obj = serde_json::from_slice::<serde_json::Value>(&good).unwrap();
++        obj["custom"].as_object_mut().unwrap().remove(token.name);
++        invalid.push(to_vec(&obj).unwrap());
++        let mut obj = serde_json::from_slice::<serde_json::Value>(&theme).unwrap();
++        obj["colors"].as_object_mut().unwrap().remove(token.name);
++        invalid_themes.push(to_vec(&obj).unwrap());
++    }
++    for (bytes, field, list) in [
++        (&good, "custom", &mut invalid),
++        (&theme, "colors", &mut invalid_themes),
++    ] {
++        let obj: serde_json::Value = serde_json::from_slice(bytes).unwrap();
++        for bad in [
++            json!(2),
++            json!(0),
++            json!("1"),
++            json!(null),
++            json!(-1),
++            json!(1.5),
++        ] {
++            let mut mutated = obj.clone();
++            mutated["version"] = bad;
++            list.push(to_vec(&mutated).unwrap());
++        }
++        for (key, bad) in [
++            ("extra", json!(0)),
++            ("base", json!("custom")),
++            ("base", json!("Dark")),
++            ("base", json!(2)),
++        ] {
++            let mut mutated = obj.clone();
++            mutated[key] = bad;
++            list.push(to_vec(&mutated).unwrap());
++        }
++        for (key, bad) in [
++            ("extra", json!("#ffffff")),
++            ("canvas", json!("FFFFFF")),
++            ("canvas", json!("#FFFFFF00")),
++            ("selection_rgba", json!("#FFFFFF")),
++            ("text", json!(7)),
++        ] {
++            let mut mutated = obj.clone();
++            mutated[field][key] = bad;
++            list.push(to_vec(&mutated).unwrap());
++        }
++        let text = to_string(&obj).unwrap();
++        list.push(text.replacen('{', "{\"version\":1,", 1).into_bytes());
++        list.push(
++            text.replacen("\"canvas\":", "\"canvas\":\"#000000\",\"canvas\":", 1)
++                .into_bytes(),
++        );
++        list.push(format!("{text} {{}}").into_bytes());
++    }
++    let import = d.path().join("import.json");
++    for bytes in &invalid {
++        fs::write(&settings, bytes).unwrap();
++        let mut s = Store::load(&p, None);
++        assert!(s.error().is_some());
++        assert_eq!(s.active(), theme::GRAPHITE);
++        assert!(s.save(&p, valid).is_err());
++        assert_eq!(fs::read(&settings).unwrap(), *bytes);
++    }
++    for bytes in &invalid_themes {
++        fs::write(&import, bytes).unwrap();
++        let mut draft = valid;
++        assert!(
++            p.import_theme(&import)
++                .and_then(|b| draft.import(&b))
++                .is_err()
++        );
++        assert_eq!(draft, valid);
++    }
++    eprintln!(
++        "{} invalid settings protected and {} invalid imports rejected",
++        invalid.len(),
++        invalid_themes.len()
++    );
++    let mut at_max = good.clone();
++    at_max.resize(65536, b' ');
++    fs::write(&settings, &at_max).unwrap();
++    let mut store = Store::load(&p, None);
++    assert_eq!(store.active(), theme::BRIGHT);
++    let next = Preferences::default();
++    fs::write(&settings, &good).unwrap();
++    assert!(store.save(&p, next).is_err());
++    assert_eq!(fs::read(&settings).unwrap(), good);
++    fs::remove_file(&settings).unwrap();
++    assert!(store.save(&p, next).is_err());
++    assert!(!settings.exists());
++    fs::create_dir(&settings).unwrap();
++    assert!(store.save(&p, next).is_err());
++    assert!(settings.is_dir());
++    fs::remove_dir(&settings).unwrap();
++    fs::write(&settings, &at_max).unwrap();
++    store.save(&p, next).unwrap();
++    assert_eq!(
++        Preferences::parse(&fs::read(&settings).unwrap()).unwrap(),
++        next
++    );
++    assert_eq!(fs::read(&session).unwrap(), sentinel);
++    assert_eq!(fs::read_dir(data).unwrap().count(), 3);
++}
++
++#[cfg(unix)]
++#[test]
++fn ia_storage_redirects_and_no_clobber() {
++    use std::{fs, os::unix::fs::symlink};
++    let d = tempfile::tempdir().unwrap();
++    let root = d.path().join("data");
++    let p = Portable::acquire(root.clone()).unwrap();
++    p.prepare().unwrap();
++    let settings = root.join("settings.json");
++    let external = d.path().join("external.json");
++    let canonical = serde_json::to_vec(&Preferences::default()).unwrap();
++    let theme = Preferences::default().export().unwrap();
++    let protected = d.path().join(".ObSiDiAn");
++    fs::create_dir(&protected).unwrap();
++    let aliases = [
++        (root.as_path(), "aliased-data"),
++        (protected.as_path(), "aliased-configuration"),
++    ];
++    for (directory, label) in aliases {
++        let alias = d.path().join(label);
++        symlink(directory, &alias).unwrap();
++        let target = alias.join("test.json");
++        assert!(p.export_theme(&target, &theme).is_err());
++        assert!(!target.exists());
++        fs::write(&target, &theme).unwrap();
++        assert!(p.import_theme(&target).is_err());
++        fs::remove_file(&target).unwrap();
++    }
++    assert!(
++        p.export_theme(&d.path().join("document.md"), &theme)
++            .is_err()
++    );
++    assert!(p.export_theme(Path::new("relative.json"), &theme).is_err());
++    fs::write(&settings, &canonical).unwrap();
++    let mut store = Store::load(&p, None);
++    fs::rename(&settings, &external).unwrap();
++    symlink(&external, &settings).unwrap();
++    assert!(store.save(&p, store.saved).is_err());
++    assert_eq!(fs::read(&external).unwrap(), canonical);
++    let existing = d.path().join("existing.json");
++    symlink(&external, &existing).unwrap();
++    assert!(p.export_theme(&existing, &theme).is_err());
++    assert!(p.import_theme(&existing).is_err());
++    assert!(p.export_theme(&external, &theme).is_err());
++    assert_eq!(fs::read(&external).unwrap(), canonical);
++    fs::remove_file(&settings).unwrap();
++    fs::write(&settings, &canonical).unwrap();
++    let moved = d.path().join("moved");
++    fs::rename(&root, &moved).unwrap();
++    symlink(&moved, &root).unwrap();
++    assert!(store.save(&p, store.saved).is_err());
++    assert!(p.settings_bytes().is_err());
++    assert_eq!(fs::read(&settings).unwrap(), canonical);
++    assert_eq!(fs::read_dir(&moved).unwrap().count(), 3);
+ }

@@ -1,0 +1,30 @@
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/ia52/fixed/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/ia52/fixed/Cargo.toml
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6233:14
+     |
+6233 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+warning: `zorite-editor` (lib) generated 2 warnings
+   Compiling nxmd v0.4.0-alpha (/tmp/ia52/fixed)
+    Finished `test` profile [unoptimized] target(s) in 8.49s
+     Running unittests src/main.rs (/workspace/nxmd/target/debug/deps/nxmd-60eab442c114162b)
+
+running 1 test
+colors checked 134 negative probes, including 64 decoded duplicates
+custom checked 142 negative probes, including 65 decoded duplicates
+12 combinations round-tripped, external change protected, temporary override retained
+test ui::settings::tests::independent_decoded_keys_and_transaction_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 84 filtered out; finished in 0.09s
+

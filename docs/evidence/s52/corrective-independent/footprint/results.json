@@ -1,0 +1,497 @@
+{
+  "counts": {
+    "new": {
+      "by_boundary": {
+        "exit": {
+          "open": 2,
+          "set": 1
+        },
+        "parse": {
+          "open": 1,
+          "set": 8
+        },
+        "set_folder": {
+          "create": 2,
+          "open": 6,
+          "set": 1
+        },
+        "show_open": {
+          "create": 9,
+          "delete": 2,
+          "open": 32,
+          "set": 47
+        },
+        "show_save": {
+          "create": 21,
+          "delete": 2,
+          "open": 129,
+          "set": 67,
+          "write": 1
+        },
+        "worker_comdlg": {
+          "open": 8
+        },
+        "worker_explorer": {
+          "open": 88,
+          "set": 1
+        },
+        "worker_storage": {
+          "open": 44,
+          "set": 4
+        }
+      },
+      "by_family": {
+        "AggregateResults": {
+          "open": 2,
+          "set": 1
+        },
+        "BagMRU": {
+          "create": 7,
+          "open": 100,
+          "set": 58
+        },
+        "Bags": {
+          "create": 9,
+          "open": 5,
+          "set": 30
+        },
+        "CIDOpen": {
+          "create": 4,
+          "set": 1
+        },
+        "CIDSave": {
+          "create": 4,
+          "open": 1,
+          "set": 2
+        },
+        "CLSID": {
+          "open": 152
+        },
+        "ComDlg32": {
+          "create": 6,
+          "delete": 4,
+          "open": 6,
+          "set": 16
+        },
+        "DelegateFolders": {
+          "open": 6
+        },
+        "MuiCache": {
+          "set": 7
+        },
+        "Namespace": {
+          "open": 4
+        },
+        "NavPane": {
+          "create": 1,
+          "open": 5,
+          "set": 6
+        },
+        "RunMRU": {
+          "create": 1,
+          "open": 1
+        },
+        "ZoneMap": {
+          "open": 1,
+          "set": 8
+        },
+        "parents_or_other": {
+          "open": 27
+        },
+        "srvsvc": {
+          "write": 1
+        }
+      },
+      "by_hive": {
+        "HKCR": {
+          "open": 152
+        },
+        "HKCU": {
+          "create": 32,
+          "delete": 4,
+          "open": 145,
+          "set": 128
+        },
+        "HKLM": {
+          "open": 13,
+          "set": 1
+        },
+        "device": {
+          "write": 1
+        }
+      },
+      "effects": {
+        "create": 32,
+        "delete": 4,
+        "open": 310,
+        "set": 129,
+        "write": 1
+      },
+      "interpretation": {
+        "direct_shell_state": 150,
+        "existing_key": 310,
+        "exit_aggregate": 1,
+        "ipc": 1,
+        "run_key": 1,
+        "worker_cache": 5,
+        "zone_settings": 8
+      },
+      "outside_original_filter": {
+        "side_icon_metadata": 23,
+        "side_pipe_config": 1
+      },
+      "primary": 476,
+      "short_binary_previews": 28
+    },
+    "old": {
+      "by_boundary": {
+        "exit": {
+          "open": 2,
+          "set": 1
+        },
+        "parse": {
+          "open": 1,
+          "set": 8
+        },
+        "set_folder": {
+          "create": 2,
+          "open": 6,
+          "set": 1
+        },
+        "show_open": {
+          "create": 9,
+          "delete": 2,
+          "open": 32,
+          "set": 47
+        },
+        "show_save": {
+          "create": 21,
+          "delete": 2,
+          "open": 129,
+          "set": 68,
+          "write": 1
+        },
+        "worker_comdlg": {
+          "open": 8
+        },
+        "worker_explorer": {
+          "open": 96,
+          "set": 1
+        },
+        "worker_storage": {
+          "open": 42,
+          "set": 4
+        }
+      },
+      "by_family": {
+        "AggregateResults": {
+          "open": 2,
+          "set": 1
+        },
+        "BagMRU": {
+          "create": 7,
+          "open": 100,
+          "set": 58
+        },
+        "Bags": {
+          "create": 9,
+          "open": 5,
+          "set": 30
+        },
+        "CIDOpen": {
+          "create": 4,
+          "set": 1
+        },
+        "CIDSave": {
+          "create": 4,
+          "open": 1,
+          "set": 2
+        },
+        "CLSID": {
+          "open": 158
+        },
+        "ComDlg32": {
+          "create": 6,
+          "delete": 4,
+          "open": 6,
+          "set": 16
+        },
+        "DelegateFolders": {
+          "open": 6
+        },
+        "MuiCache": {
+          "set": 8
+        },
+        "Namespace": {
+          "open": 4
+        },
+        "NavPane": {
+          "create": 1,
+          "open": 5,
+          "set": 6
+        },
+        "RunMRU": {
+          "create": 1,
+          "open": 1
+        },
+        "ZoneMap": {
+          "open": 1,
+          "set": 8
+        },
+        "parents_or_other": {
+          "open": 27
+        },
+        "srvsvc": {
+          "write": 1
+        }
+      },
+      "by_hive": {
+        "HKCR": {
+          "open": 158
+        },
+        "HKCU": {
+          "create": 32,
+          "delete": 4,
+          "open": 145,
+          "set": 129
+        },
+        "HKLM": {
+          "open": 13,
+          "set": 1
+        },
+        "device": {
+          "write": 1
+        }
+      },
+      "effects": {
+        "create": 32,
+        "delete": 4,
+        "open": 316,
+        "set": 130,
+        "write": 1
+      },
+      "interpretation": {
+        "direct_shell_state": 151,
+        "existing_key": 316,
+        "exit_aggregate": 1,
+        "ipc": 1,
+        "run_key": 1,
+        "worker_cache": 5,
+        "zone_settings": 8
+      },
+      "outside_original_filter": {
+        "side_icon_metadata": 23,
+        "side_pipe_config": 1
+      },
+      "primary": 483,
+      "short_binary_previews": 28
+    }
+  },
+  "evidence": {
+    "base": {
+      "endpoints": {
+        "NTFS metadata": 26,
+        "Windows registry activity": 3,
+        "fixture vault": 39,
+        "portable data": 63,
+        "registry handle tag": 3,
+        "unsuccessful": 36
+      },
+      "exe_sha256": "bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5",
+      "expanded_rows": 162,
+      "file_witnesses": [
+        2,
+        2,
+        2
+      ],
+      "original_rows": 162,
+      "payloads": {
+        "NTFS metadata": 26,
+        "fixture vault": 22,
+        "portable data": 21
+      },
+      "pid": 9028,
+      "pid_rows": 4359,
+      "provider_rows": {
+        "File": 4029,
+        "Registry": 2006
+      },
+      "publications": [
+        "stage",
+        "backup",
+        "publish"
+      ],
+      "qualification_records": 55766,
+      "receipt_digests": {
+        "fixture.csv": "86a1d269191aceb1dee0e1e3fbaecb9fa8eb23733ce3e754ff0cd627b7d76815",
+        "fixture.pml": "822ae8af373fec08ff6abf00abc027564d1f5695d8eb13157295808527390c99"
+      },
+      "records": 295939,
+      "registry_matched": {
+        "set": 3
+      },
+      "registry_witnesses": 1,
+      "transfers": 8,
+      "writer_pid": 608
+    },
+    "new": {
+      "caller_checks": {
+        "48c747": "COM slot 0x18",
+        "4b449f": "shell32.dll!SHCreateItemFromParsingName",
+        "4b462f": "COM slot 0x60",
+        "4b490d and 4b3b9a": "both call 48c6c0",
+        "cf7b36": "api-ms-win-crt-runtime-l1-1-0.dll!exit"
+      },
+      "changed": {
+        "canvas": "#243728",
+        "selection_rgba": "#9370EC6A"
+      },
+      "endpoints": {
+        "NTFS metadata": 32,
+        "Windows registry activity": 15,
+        "fixture vault": 47,
+        "portable data": 76,
+        "registry handle tag": 372,
+        "unclassified": 476,
+        "unsuccessful": 84
+      },
+      "exact_paths": 121,
+      "exe_sha256": "bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5",
+      "expanded_rows": 1091,
+      "file_witnesses": [
+        2,
+        2,
+        2
+      ],
+      "folded_paths": 119,
+      "import_bytes": 1830,
+      "ledger_sha256": "87dca5fc8ffb42fb9b7270ec516377ca6f9ae320aada23ec694b4383c42a7aa1",
+      "matching_roles": [
+        61,
+        61
+      ],
+      "module_count": 27,
+      "module_metadata_sha256": "0b8b379c1a852137d3279fb245f57f77db61636534cb69e55fda178430e59df7",
+      "original_rows": 1091,
+      "payloads": {
+        "NTFS metadata": 32,
+        "fixture vault": 24,
+        "portable data": 24,
+        "unclassified": 1
+      },
+      "pid": 8556,
+      "pid_rows": 83497,
+      "provider_rows": {
+        "File": 20082,
+        "Registry": 71835
+      },
+      "publications": [
+        "stage",
+        "backup",
+        "publish",
+        "settings",
+        "export",
+        "settings"
+      ],
+      "qualification_records": 262713,
+      "read_count": 7,
+      "receipt_digests": {
+        "fixture.csv": "6a825c3df40e6f7404f09a7456b3e169d8f11a90eda7425acca660fc3808c6a0",
+        "fixture.pml": "7c93ba64f516a452342c7228397e8ad0b6688cc871ca7e8836da94ce24b9e1b6"
+      },
+      "records": 440597,
+      "registry_matched": {
+        "create": 32,
+        "delete": 4,
+        "no_relative_name": 164,
+        "nonempty_suffix_matched": 178,
+        "open": 310,
+        "set": 144
+      },
+      "registry_witnesses": 1,
+      "transfers": 11,
+      "writer_pid": 6268
+    },
+    "old": {
+      "caller_checks": {
+        "48c747": "COM slot 0x18",
+        "4b449f": "shell32.dll!SHCreateItemFromParsingName",
+        "4b462f": "COM slot 0x60",
+        "4b490d and 4b3b9a": "both call 48c6c0",
+        "cfd816": "api-ms-win-crt-runtime-l1-1-0.dll!exit"
+      },
+      "endpoints": {
+        "NTFS metadata": 32,
+        "Windows registry activity": 15,
+        "fixture vault": 47,
+        "portable data": 76,
+        "registry handle tag": 373,
+        "unclassified": 483,
+        "unsuccessful": 84
+      },
+      "exact_paths": 121,
+      "exe_sha256": "fdc595f947a92d5f0723a17ef0ce2b24504fca5a38b6612c16e43a9036481fb7",
+      "expanded_rows": 1099,
+      "folded_paths": 119,
+      "ledger_sha256": "67d423f5dbb713f07704d9a4eb694df27824fb33020469c6b535b5ab42955843",
+      "module_count": 27,
+      "module_metadata_sha256": "7e30f94af30870b7870ea85a34290cea402ec49dcdc2b79fbce379e43437b3fc",
+      "original_rows": 1087,
+      "payloads": {
+        "NTFS metadata": 32,
+        "fixture vault": 24,
+        "portable data": 24,
+        "unclassified": 1
+      },
+      "pid": 6740,
+      "pid_rows": 82991,
+      "publications": [
+        "stage",
+        "backup",
+        "publish",
+        "settings",
+        "export",
+        "settings"
+      ],
+      "receipt_digests": {
+        "fixture.csv": "274ded161bf9d8545375b6ab196333a32efb329e03a9ca51565fb181ead37a66",
+        "fixture.pml": "a1c8dd8006c904fdfb1dbfb639e99163549e20fda0c9b39a4ade3fc9d4daae7b"
+      },
+      "records": 449526,
+      "transfers": 11
+    }
+  },
+  "rejected_counterexamples": {
+    "RunMRU value set": "hold: effect",
+    "TIP value outside teardown": "hold: boundary",
+    "ambiguous endpoint": "hold: endpoint or positive payload",
+    "application data in resource cache": "hold: detail_sha256",
+    "changed zone setting": "hold: detail_sha256",
+    "different TIP binary length": "hold: size",
+    "different pipe configuration": "hold: detail_sha256",
+    "different recording": "hold: evidence",
+    "duplicate replaces missing": "hold: ordinal",
+    "extra row": "hold: count",
+    "hard link from staged file": "hold: endpoint or positive payload",
+    "larger IPC": "hold: size",
+    "missing endpoint": "hold: endpoint or positive payload",
+    "missing positive portable write": "hold: endpoint or positive payload",
+    "missing positive vault write": "hold: endpoint or positive payload",
+    "missing side observation": "hold: count",
+    "new key disguised as open": "hold: effect",
+    "no second settings publication": "hold: evidence",
+    "no vault writes": "hold: evidence",
+    "other pipe": "hold: path_sha256",
+    "other process": "hold: evidence",
+    "outbound extended rename": "hold: endpoint or positive payload",
+    "preflight missing registry witness": "hold: evidence",
+    "profile payload disguised as icon metadata": "hold: effect",
+    "rejected build": "hold: evidence",
+    "reorder": "hold: ordinal",
+    "same registry family new value": "hold: path_sha256",
+    "same shell caller writes application preferences": "hold: path_sha256",
+    "same value via unreviewed Windows stack": "hold: stack_sha256",
+    "unmapped worker frame": "hold: stack_sha256",
+    "worker claims direct caller": "hold: boundary"
+  }
+}
