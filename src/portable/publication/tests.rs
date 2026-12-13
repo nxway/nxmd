@@ -141,6 +141,8 @@ fn no_rebase_on_external_bytes_absence_hardlink_or_replacement() {
         p.offer(&wanted(1));
         p.run(&owner, Instant::now(), |step, _| {
             if step == Step::Synced {
+                eprintln!("OBS mode={mode} at synced");
+                let injected=(||->io::Result<()>{
                 match mode {
                     0 => fs::write(&path, bytes(2))?,
                     1 => fs::remove_file(&path)?,
@@ -151,15 +153,23 @@ fn no_rebase_on_external_bytes_absence_hardlink_or_replacement() {
                     3 => fs::hard_link(&path, dir.path().join("alias"))?,
                     _ => {
                         let parent = path.parent().unwrap();
-                        fs::rename(parent, dir.path().join("old"))?;
+                        let result=fs::rename(parent, dir.path().join("old"));
+                        eprintln!("OBS mode={mode} parent rename={result:?}");
+                        result?;
                         fs::create_dir(parent)?;
                         fs::write(&path, bytes(0))?;
                     }
                 }
+                Ok(())
+                })();
+                eprintln!("OBS mode={mode} injection={injected:?}");
+                injected?;
             }
             Ok(())
         });
+        print_state(&format!("mode={mode} before-retry"),dir.path(),&owner,&p);
         p.retry(&owner, &wanted(3));
+        print_state(&format!("mode={mode} after-retry"),dir.path(),&owner,&p);
         assert!(!p.saved());
         assert_eq!(p.desired, Some(bytes(3)));
         assert_eq!(
@@ -277,4 +287,47 @@ fn kill_at_file_barriers_and_reacquire() {
             bytes(usize::from(point == Step::Published))
         );
     }
+}
+
+fn print_state(label:&str, d:&Path, owner:&Portable, p:&Publisher) {
+    let path=owner.session_path();
+    let value=fs::read(&path).ok().map(|b| (0..=3).find(|n| bytes(*n)==b));
+    let old=d.join("old");
+    let parent=path.parent().unwrap();
+    let parent_id=open(parent,true,false).and_then(|f| identity(&f));
+    let dest_id=open(&path,false,false).and_then(|f| identity(&f));
+    let prior=p.baseline.as_ref().map(|s|s.id);
+    let entries=fs::read_dir(parent).map(|r| r.flatten().map(|e|e.file_name()).collect::<Vec<_>>());
+    eprintln!("OBS {label} state={:?} ack={} generation={} check={:?} value={value:?} old_file={} old_dir={} alias={} entries={entries:?}",p.state,p.acknowledged,p.generation,p.check(owner),old.is_file(),old.is_dir(),d.join("alias").is_file());
+    eprintln!("OBS {label} parent={parent_id:?} pinned={:?} path={dest_id:?} prior={prior:?}", identity(&p.profile));
+}
+
+#[test]
+fn no_rebase_on_external_bytes_absence_hardlink_or_replacement_before_staging() {
+    // Keep active directory handle. Prove the directory change itself is detected,
+    // with the original session entity moved into its new parent.
+    let (dir,owner,mut p)=baseline();
+    let path=owner.session_path();
+    let old=dir.path().join("old");
+    let profile=path.parent().unwrap();
+    print_state("idle-before",dir.path(),&owner,&p);
+    p.offer(&wanted(1));
+    let rename=fs::rename(profile,&old);
+    eprintln!("OBS idle profile rename={rename:?}");
+    rename.unwrap();
+    fs::create_dir(profile).unwrap();
+    // Move the original session into its replacement parent, no byte or ID change.
+    fs::rename(old.join("session.json"),&path).unwrap();
+    assert_eq!(identity(&open(&path,false,false).unwrap()).unwrap(),p.baseline.as_ref().unwrap().id);
+    assert_ne!(identity(&open(profile,true,false).unwrap()).unwrap(),identity(&p.profile).unwrap());
+    print_state("idle-swapped",dir.path(),&owner,&p);
+    let mut ran=false;
+    p.run(&owner,Instant::now(),|_,_|{ran=true;Ok(())});
+    assert!(!ran);
+    p.retry(&owner,&wanted(3));
+    print_state("idle-retry",dir.path(),&owner,&p);
+    assert!(!p.saved());
+    assert_eq!(p.desired,Some(bytes(3)));
+    assert_eq!(p.state,State::Conflict);
+    assert_eq!(fs::read(path).unwrap(),bytes(0));
 }
