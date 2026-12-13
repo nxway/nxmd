@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-13 · Revision 151
+Updated: 2026-12-13 · Revision 152
 
 **Your notes. Your files. Your machine.**
 
@@ -526,6 +526,8 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 #### S5.2 — Settings and Custom · BLOCKED
 
+**Revision 152 · Owner-authorized native picker investigation and conditional correction.** On the exact 20db44f binary, verify the four preimages on disposable Windows profiles for both first actions, navigation, confirmation, cancellation and exit. Compare bounded documented alternatives. Only implement a minimal change that preserves native dialog ownership, cancellation, STA, validation, no-clobber, initial directory and suggestion. Require shared caller coverage if changed, independent reproduction, authentication and exact-candidate footprint assessment. Otherwise stop with the failed alternatives and owner choices. No restoration of registry values, policy changes, allowance expansion or integration. The independent findings remain closed. Retain all 476 plus 24 observations. No session work, migration, performance resumption or release.
+
 **Revision 151 · Targeted ZoneMap clarification.** [Methods, preimages, independent Shell comparator and decision](docs/s5-settings-zonemap.md) · [Retained snapshots](docs/evidence/s52/zonemap/summary.json). The owner authorized a bounded four-value comparison on the original archive. The first six profiles showed pre-process initialization. In three direct-launch profiles Settings export initialized missing values, issued repeated sets with equal endpoints and replaced deliberately different DWORDs 0001 with 1110 through exit. A separate local Shell folder parse reproduced the changes. Two trace stops failed. Historical preimages, effective policy effects and other attribution gaps remain unknown. Preserve all earlier evidence and the default PASS. Keep the extended assertion FAIL and compliance UNVERIFIED. Recommend retaining the integration hold pending an explicit owner decision. No exception, production change or session implementation. Research stays separate.
 
 **Revision 150 · Independent corrective acceptance.** [Exact package, red/green tests and Windows functional evidence](docs/evidence/s52/corrective-independent/functional/README.md) close both findings on `20db44feb1e19282c353d400d381d921fbf3989d`. The original ACL recovery-restart clipboard sentinel failure and unchanged successful replay remain separate. The original cause is unresolved. The default control and both Settings publication chains pass separately.
@@ -787,3 +789,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-13 | 149 | S5.2 correction 20db44f submitted. Both findings open for independent retest. Default footprint passed separately, Settings attribution still UNVERIFIED. Release sentinel failure retained. |
 | 2026-12-13 | 150 | Independent corrective engineering and native PASS. Closed both S5.2 findings. Default PASS, extended Settings footprint UNVERIFIED. Integration blocked for owner disposition. |
 | 2026-12-13 | 151 | Four-value ZoneMap comparison established stored changes on the tested image. Both findings stay closed. Integration still held. |
+| 2026-12-13 | 152 | Authorized a bounded native-picker comparison and only a contract-preserving correction. Integration held. |
