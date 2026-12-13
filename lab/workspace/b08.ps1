@@ -68,7 +68,7 @@ $caseClock=[Diagnostics.Stopwatch]::StartNew()
 function Failures {
     $out=Get-ChildItem "$appDir/data/logs" -Filter "*-$($app.Id).log"
     if(!$out){return 0}
-    return @([IO.File]::ReadAllLines($out.FullName) | Where-Object {$_ -match 'Workspace generation [0-9]+ unpublished'}).Count
+    return @((Read-SmokeSnapshot $out.FullName) -split '\r?\n' | Where-Object {$_ -match 'Workspace generation [0-9]+ unpublished'}).Count
 }
 function Check-Lease([string]$record) {
     $stream=[IO.File]::Open("$record/lease",'Open','ReadWrite',([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
@@ -309,7 +309,7 @@ try{
             Key 'r'
             Copy-All 'old vault sourceqr'
             [void][F4Window]::PostMessage($app.MainWindowHandle,16,[IntPtr]::Zero,[IntPtr]::Zero)
-            Wait-Until { @([IO.File]::ReadAllLines((Get-ChildItem "$appDir/data/logs" -Filter "*-$($app.Id).log").FullName) | Where-Object {$_ -match 'Window close blocked by unsaved note'}).Count -ge 2 } 'checkpoint veto'
+            Wait-Until { @((Read-SmokeSnapshot (Get-ChildItem "$appDir/data/logs" -Filter "*-$($app.Id).log").FullName) -split '\r?\n' | Where-Object {$_ -match 'Window close blocked by unsaved note'}).Count -ge 2 } 'checkpoint veto'
             Copy-All 'old vault sourceqr'
             if([NativeSmoke]::Dialog($app.Id) -ne 0 -or (Get-FileHash $other.FullName).Hash -cne $beforeDraft){throw 'draft lost or close prompt bypassed dirty veto'}
             Event 'protected-veto' $beforeDraft
