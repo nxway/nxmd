@@ -1,0 +1,56 @@
+name: Workspace research · unmodified S5.1 package
+on:
+  push:
+    branches: [validation/ws-shipping-session]
+permissions: {contents: read, actions: read}
+jobs:
+  lab:
+    if: github.run_attempt == 1
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        case: [tabs, picker, startup, predicate]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48983521923
+          artifact-ids: 16620961616
+          merge-multiple: true
+          path: package
+      - name: Run isolated probes
+        shell: pwsh
+        env:
+          F4_LC_PACKAGE_SHA: 1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f
+          F4_LC_PACKAGE_HASH: 4428d0445e823557635f4bdb2aaddc2f9093f6759733ce8c75be4efbe49cdc08
+        run: |
+          $ErrorActionPreference='Stop'
+          if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Package mismatch'}
+          New-Item -ItemType Directory evidence | Out-Null
+          Copy-Item package/package.json evidence/
+          python scripts/audit/b08/publication-control.py
+          if($LASTEXITCODE){throw 'Driver setup failed'}
+          $failed=@()
+          $cases=switch ('${{ matrix.case }}') {
+            'tabs' { '0','1','2','3','4' }
+            'picker' { 'switch','denied-switch' }
+            default { '${{ matrix.case }}' }
+          }
+          foreach($case in $cases){
+            $env:F4_EVIDENCE_DIRECTORY="evidence/$case"
+            if ($case -eq 'predicate'){ pwsh -NoLogo -NoProfile -STA -File scripts/audit/b08-independent/predicate.ps1 }
+            elseif ($case -match '^[0-4]$'){ pwsh -NoLogo -NoProfile -STA -File scripts/audit/b08/session.ps1 -Mode $case }
+            else { pwsh -NoLogo -NoProfile -STA -File lab/workspace/shipping.ps1 -Case $case }
+            if($LASTEXITCODE){$failed+=$case}
+          }
+          if ($failed.Count){throw "Incomplete cases $failed"}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 'ws-shipping-${{ matrix.case }}'
+          path: evidence/
+          if-no-files-found: error
