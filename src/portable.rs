@@ -4,6 +4,8 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+pub mod publication;
+
 use crate::{config::Session, recovery, vault::Vault};
 
 pub fn data_root() -> Result<PathBuf> {

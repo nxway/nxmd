@@ -7,7 +7,7 @@ mod theme;
 pub mod ui;
 use anyhow::{Context as _, Result};
 use gpui::*;
-use nxmd::{config::Session, portable};
+use nxmd::portable;
 use std::path::PathBuf;
 
 fn main() {
@@ -66,7 +66,7 @@ fn run() -> Result<()> {
         .prepare()
         .with_context(|| format!("Portable profile must be writable: {}", root.display()))?;
     diagnostics::init(&root).context("Cannot open portable diagnostics")?;
-    let session = Session::load(&session_path)
+    let (session, publisher) = portable::publication::Publisher::load(&owner)
         .with_context(|| format!("Cannot load {}", session_path.display()))?;
     let vault = match arg.map(PathBuf::from) {
         Some(path) => Some(owner.open_vault(&path)?),
@@ -95,7 +95,9 @@ fn run() -> Result<()> {
                     ..Default::default()
                 },
                 move |w, cx| {
-                    cx.new(|cx| ui::Workspace::from_session(w, cx, session, vault, workspace_owner))
+                    cx.new(|cx| {
+                        ui::Workspace::start(w, cx, session, vault, workspace_owner, publisher)
+                    })
                 },
             )
             .expect("Cannot open native window");

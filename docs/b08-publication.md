@@ -1,0 +1,18 @@
+# B08 · Session publication
+
+Implementation policy on the S5.1 base. [Owner-approved specification](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/b08-session-reliability-spec.md). Integration requires a separate decision.
+
+## Timing decision before candidate testing
+
+The [unchanged Windows reference](https://github.com/nxway/nxmd/actions/runs/49162586944) reopened the previous vault after a denied switch. In the [independent tab case](https://github.com/nxway/nxmd/actions/runs/49162499624) a holder without delete sharing was released about 205 ms after acquisition. Even 16 seconds later the old tab remained in the session and reopened. Both used the S5.1 executable from 1fde5d4, unchanged in accepted main fb2ab66.
+
+On the disposable runner, 24 measured sidebar gestures after two warmups took 91.49 / 121.41 / 122.05 ms at median / p95 / max through observed publication, including automation. A separate local NTFS probe (50 samples after two warmups) measured p95 read 0.071 ms, stage and flush 0.333 ms, denied rename 0.187 ms, successful rename 0.094 ms. A nominal 100 ms delay took up to 115.86 ms. These are calibration results, not an upper bound on a busy filesystem or a measurement of every new identity check.
+
+Keep healthy structural writes immediate, with no debounce. Short local I/O and the existing synchronous contract favor a serialized foreground turn. There is no blocking sleep. Start retries at 250 ms, above the observed short holder and two observed jitter margins. Double the intervals to 500, 1000, 2000 and 4000 ms to spread attempts as contention persists. Five retries span 7.75 seconds nominally, allowing tick slippage inside a 10-second cutoff and leaving 5 seconds of the original 15-second observation interval. The cutoff limits starting work, not the operating system's time to finish a call. No promise for arbitrary lock durations or hung I/O.
+
+## Ownership and user decisions
+
+- Each workspace owns one publisher under the existing installation lease. An intent contains the complete serialized six-field workspace. A local call owns its stage and acknowledgment. Only one workspace tick polls current state. There are no independent timer callbacks, detached writers or editor references to retire. Repeated gestures cannot advance an exhausted allowance. An explicit Retry starts a fresh episode against the same checked baseline.
+- A separate warning persists beside note status. Retry from the status bar keeps the window open. On close, save and recovery vetoes take precedence. **Keep open** (including Escape) cancels the close. **Retry** closes only after success. **Close without saving workspace** may bring back the previous vault and tabs. A changed document or workspace invalidates a pending decision. A single prompt receiver belongs to the live window. Retire editor subscriptions only at final acceptance. The future Settings preview belongs at this same boundary. This base has no Settings.
+- Compare complete session bytes and file identity, root and profile handles, instance lease and regular-file conditions. Sync a unique sibling, recheck and publish with no-clobber for original absence. Reobserve published identity and bytes. Conflict or uncertain cleanup stops automatic work. Never use an orphan as a session. A foreign writer can still race a final path check. Crash tests concern process termination only. No power-loss, network share or adversarial filesystem guarantee.
+- The [S5.2 picker hold](https://github.com/nxway/nxmd/tree/d60cca44554cbc0d66584c9533cdbae77d391a2e) is separate. No migration, extended restoration, Settings, note format, recovery format or registry policy change.

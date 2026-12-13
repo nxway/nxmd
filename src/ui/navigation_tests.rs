@@ -1250,3 +1250,51 @@ fn returning_before_paint_revokes_only_the_superseded_placement(cx: &mut TestApp
         }).unwrap();
     }
 }
+
+#[gpui::test]
+fn workspace_close_decisions_are_single_use_and_never_waive_note_protection(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let path = f.dir.path().join("config/profile/session.json");
+    let editor = f.view.update(cx, |s, w, cx| {
+        s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+        fs::write(&path, b"external").unwrap();
+        assert!(!s.request_close(w, cx));
+        assert!(!s.request_close(w, cx));
+        s.tabs[0].editor().unwrap().clone()
+    }).unwrap();
+    for answer in ["Keep open", "Retry", "Close without saving workspace"] {
+        assert!(cx.has_pending_prompt());
+        if answer.starts_with("Close") {
+            f.view.update(cx, |s, w, cx| {
+                s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+            }).unwrap();
+        }
+        cx.simulate_prompt_answer(answer);
+        cx.run_until_parked();
+        assert!(!cx.has_pending_prompt());
+        assert_eq!(fs::read(&path).unwrap(), b"external");
+        f.view.update(cx, |s, w, cx| {
+            assert!(!s.close_prompt);
+            assert!(!s.publisher.saved());
+            s.status = "Unrelated note status".into();
+            assert!(s.publisher.warning().is_some());
+            if !answer.starts_with("Close") {
+                assert!(!s.request_close(w, cx));
+            }
+        }).unwrap();
+    }
+    let note = f.dir.path().join("vault/left/A.md");
+    fs::write(&note, "another writer").unwrap();
+    editor.update(cx, |e, cx| e.replace_range(0..0, "dirty ", cx));
+    cx.run_until_parked();
+    f.view.update(cx, |s, w, cx| {
+        assert!(s.tabs[0].dirty.is_some());
+        assert!(!s.request_close(w, cx));
+        assert!(s.tabs[0].dirty.is_some());
+        assert!(s.tabs[0].slot.is_some());
+        assert_eq!(s.active, 0);
+    }).unwrap();
+    assert!(!cx.has_pending_prompt());
+    assert_eq!(fs::read(&note).unwrap(), b"another writer");
+    assert_eq!(fs::read(&path).unwrap(), b"external");
+}

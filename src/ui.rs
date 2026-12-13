@@ -1,6 +1,7 @@
 mod find;
 mod navigation;
 mod quick_open;
+mod session;
 mod vault_search;
 use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
@@ -13,6 +14,7 @@ pub use navigation::{
 use navigation::{History, PendingJump, VaultId};
 use nxmd::{
     config::Session,
+    portable::publication::Publisher,
     vault::{Document, Entry, Vault},
 };
 pub(crate) fn bind_workspace_keys(cx: &mut App) {
@@ -135,11 +137,14 @@ pub struct Workspace {
     entries: Vec<(Entry, usize)>,
     status: String,
     session: Session,
+    publisher: Publisher,
+    close_prompt: bool,
     pending: Vec<nxmd::recovery::Candidate>,
     checkpoint_busy: bool,
     _timer: Task<()>,
 }
 impl Workspace {
+    #[cfg(test)]
     pub(crate) fn from_session(
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -147,29 +152,21 @@ impl Workspace {
         vault: Option<Vault>,
         portable: Rc<nxmd::portable::Portable>,
     ) -> Self {
+        let (_, publisher) = Publisher::load(&portable).unwrap();
+        Self::start(window, cx, session, vault, portable, publisher)
+    }
+    pub(crate) fn start(
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        session: Session,
+        vault: Option<Vault>,
+        portable: Rc<nxmd::portable::Portable>,
+        publisher: Publisher,
+    ) -> Self {
         let weak = cx.entity().downgrade();
-        window.on_window_should_close(cx, move |_, cx| {
-            weak.update(cx, |this: &mut Self, cx| {
-                for i in 0..this.tabs.len() {
-                    if this.tabs[i].dirty.is_some() && !this.save_tab(i, cx) {
-                        log::warn!("Window close blocked by unsaved note");
-                        this.navigation.take();
-                        this.active = i;
-                        cx.notify();
-                        return false;
-                    }
-                }
-                this.persist();
-                // Windows may deliver a final IME result while destroying the
-                // window. The saves above are final once this close is accepted.
-                for tab in &mut this.tabs {
-                    if let TabContent::Markdown { subscription, .. } = &mut tab.content {
-                        subscription.take();
-                    }
-                }
-                true
-            })
-            .unwrap_or(true)
+        window.on_window_should_close(cx, move |window, cx| {
+            weak.update(cx, |this: &mut Self, cx| this.request_close(window, cx))
+                .unwrap_or(true)
         });
         let timer = cx.spawn(async move |this, cx| {
             loop {
@@ -228,6 +225,8 @@ impl Workspace {
             entries: vec![],
             status: "Local Markdown · Live Preview".into(),
             session,
+            publisher,
+            close_prompt: false,
             pending: vec![],
             checkpoint_busy: false,
             _timer: timer,
@@ -254,9 +253,7 @@ impl Workspace {
         self.session.active = self.active;
         self.session.sidebar_width = self.sidebar_width;
         self.session.sidebar_visible = self.sidebar;
-        if let Err(e) = self.session.save_to(&self.portable.session_path()) {
-            self.status = format!("Session: {e}");
-        }
+        self.publisher.change(&self.portable, &self.session);
     }
     fn focus_active(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(t) = self.tabs.get(self.active) {
@@ -563,6 +560,9 @@ impl Workspace {
         }
     }
     fn tick(&mut self, cx: &mut Context<Self>) {
+        if !self.close_prompt && self.publisher.tick(&self.portable, Instant::now()) {
+            cx.notify();
+        }
         for image in self.images.borrow_mut().take_retired() {
             cx.drop_image(image, None);
         }
@@ -1418,7 +1418,11 @@ impl Render for Workspace {
                 } else if t.dirty.is_some() {
                     "Saving…"
                 } else {
-                    "All changes saved"
+                    if self.publisher.saved() {
+                        "All changes saved"
+                    } else {
+                        "Note saved"
+                    }
                 }
             })
             .unwrap_or("Local files · No account");
@@ -2043,6 +2047,21 @@ impl Render for Workspace {
                                 },
                             ),
                     )
+                    .when_some(self.publisher.warning(), |bar, warning| {
+                        bar.child(
+                            div()
+                                .id("session-retry")
+                                .text_color(rgb(colors.danger))
+                                .cursor_pointer()
+                                .child(format!("{warning}  ·  Retry"))
+                                .on_click(cx.listener(|s, _, _, cx| {
+                                    if !s.close_prompt {
+                                        s.publisher.retry(&s.portable, &s.session);
+                                        cx.notify();
+                                    }
+                                })),
+                        )
+                    })
                     .child(div().text_color(rgb(colors.muted)).child(if is_image {
                         "Image  ·  Read only"
                     } else {
