@@ -10,7 +10,11 @@ Windows saves compare the actual disk bytes to the loaded baseline and skip repl
 
 ## Session restoration in the alpha
 
-The workspace saves session metadata separately from committed note bytes and recovery generations. If session publication fails, NXMD reports the error and the visible workspace can differ from the last saved session. A restart can restore older tabs or an older vault. The current version has no automatic session retry. Note and recovery bytes survived the tested denials. Keep the portable profile when investigating a session error. B08 remains open at P2.
+NXMD remembers the vault, recent vaults, tabs, active tab, sidebar width and sidebar visibility in `data/profile/session.json`. This file is separate from note saves and recovery drafts. Only the last successfully published workspace is available after restart. The published v0.4.0-alpha can reopen older tabs or an older vault after a single denial.
+
+In the [B08 candidate](b08-publication.md), an unsaved workspace warning remains visible even when a note saves. NXMD retries temporary access failures up to five times while keeping the latest workspace. Click **Retry** after releasing a file lock or restoring permissions. A changed, removed or redirected destination needs investigation. Retry does not grant permission to overwrite a conflicting session.
+
+If the workspace is still unsaved at exit, **Keep open** or Escape returns to the editor. **Retry** closes only on success. **Close without saving workspace** can bring back the previous tabs or vault next time. It cannot discard an unsaved note or override a failed checkpoint. Preserve the portable profile when investigating a session error.
 
 Undo retains up to 256 whole-source snapshots without a total byte budget (B01). External verification periodically rereads eligible note bytes (B02). Both costs were measured in F4. The upstream demo build issue B09 is separate from application and editor-library validation. [Measured limits and follow-up](../ROADMAP.md)
 
