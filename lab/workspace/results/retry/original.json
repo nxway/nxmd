@@ -1,0 +1,215 @@
+{
+  "publisher_sha256": "fbaa8e2591dbd1e41b081fe8c675aea7923a7edf11d967b2921e9d9236a1bc4c",
+  "cases": [
+    {
+      "hook": "synced",
+      "automatic": false,
+      "close": "veto with choices",
+      "events": [
+        {
+          "t": 150,
+          "event": "denial",
+          "disk": 0,
+          "seq": 1,
+          "ack": 0,
+          "active": null,
+          "due": 250,
+          "message": "retry",
+          "latest": 1,
+          "retry": 1,
+          "attempts": 1,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 250,
+          "event": "superseded",
+          "disk": 0,
+          "seq": 2,
+          "ack": 0,
+          "active": [
+            1,
+            2
+          ],
+          "due": null,
+          "message": "retry",
+          "latest": 2,
+          "retry": 1,
+          "attempts": 2,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 250,
+          "event": "after retry",
+          "disk": 0,
+          "seq": 2,
+          "ack": 0,
+          "active": null,
+          "due": null,
+          "message": "retry",
+          "latest": 2,
+          "retry": 1,
+          "attempts": 2,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 10000,
+          "event": "end",
+          "disk": 0,
+          "seq": 2,
+          "ack": 0,
+          "active": null,
+          "due": null,
+          "message": "retry",
+          "latest": 2,
+          "retry": 1,
+          "attempts": 2,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 10002,
+          "event": "manual recovery",
+          "disk": 2,
+          "seq": 2,
+          "ack": 2,
+          "active": null,
+          "due": null,
+          "message": "saved",
+          "latest": null,
+          "retry": 0,
+          "attempts": 3,
+          "publications": 1,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        }
+      ]
+    },
+    {
+      "hook": "published",
+      "automatic": false,
+      "close": "veto with choices",
+      "events": [
+        {
+          "t": 150,
+          "event": "denial",
+          "disk": 0,
+          "seq": 1,
+          "ack": 0,
+          "active": null,
+          "due": 250,
+          "message": "retry",
+          "latest": 1,
+          "retry": 1,
+          "attempts": 1,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 250,
+          "event": "superseded",
+          "disk": 1,
+          "seq": 2,
+          "ack": 0,
+          "active": [
+            1,
+            2
+          ],
+          "due": null,
+          "message": "retry",
+          "latest": 2,
+          "retry": 1,
+          "attempts": 2,
+          "publications": 1,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 250,
+          "event": "after retry",
+          "disk": 1,
+          "seq": 2,
+          "ack": 1,
+          "active": null,
+          "due": null,
+          "message": "retry",
+          "latest": 2,
+          "retry": 0,
+          "attempts": 2,
+          "publications": 1,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 10000,
+          "event": "end",
+          "disk": 1,
+          "seq": 2,
+          "ack": 1,
+          "active": null,
+          "due": null,
+          "message": "retry",
+          "latest": 2,
+          "retry": 0,
+          "attempts": 2,
+          "publications": 1,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 10002,
+          "event": "manual recovery",
+          "disk": 2,
+          "seq": 2,
+          "ack": 2,
+          "active": null,
+          "due": null,
+          "message": "saved",
+          "latest": null,
+          "retry": 0,
+          "attempts": 3,
+          "publications": 2,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        }
+      ]
+    }
+  ]
+}
