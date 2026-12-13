@@ -1,4 +1,4 @@
-name: S5.2 · Reference picker preimages and return paths
+name: S5.2 · Isolated native picker alternatives
 on:
   push:
     branches: [validation/s52-picker-alternatives]
@@ -12,32 +12,20 @@ jobs:
       max-parallel: 3
       fail-fast: false
       matrix:
-        seed: [different, matching, missing]
-        route: [export, import]
-        decision: [confirm, cancel]
-        exclude:
-          - seed: different
-            decision: confirm
+        route: [pidl, absolute, open]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Fetch and authenticate existing S5.2 archive
+      - name: Compile isolated STA probe against the Windows SDK
+        shell: cmd
+        run: call zone\build.cmd
+      - name: Observe local display, navigation and confirmed return
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ErrorActionPreference='Stop'
-          if ($PSVersionTable.PSVersion -lt [version]'7.4'){throw 'Binary redirection needs PowerShell 7.4'}
-          gh api repos/nxway/nxmd/actions/artifacts/16652400263/zip > candidate.zip
-          if ($LASTEXITCODE -ne 0 -or (Get-FileHash candidate.zip).Hash -ne 'e778fcae41a8d3c6351422a52a76af54cbd55a408f4416e5f84d6a859104b22e'){throw 'Archive mismatch'}
-          Expand-Archive candidate.zip candidate
-      - name: Compare exactly four user values
-        shell: pwsh
-        run: pwsh -NoLogo -NoProfile -STA -File zone/observe.ps1 -Seed ${{ matrix.seed }} -Route ${{ matrix.route }} -Decision ${{ matrix.decision }}
+        run: pwsh -NoLogo -NoProfile -STA -File zone/screen.ps1 -Route ${{ matrix.route }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: 'reference-${{ matrix.seed }}-${{ matrix.route }}-${{ matrix.decision }}'
+          name: 'alternative-${{ matrix.route }}'
           path: snapshots/
           if-no-files-found: error
