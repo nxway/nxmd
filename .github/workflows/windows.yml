@@ -1,7 +1,7 @@
-name: S5.2 · Matched folder parsing and export on disposable profiles
+name: S5.2 · Reference picker preimages and return paths
 on:
   push:
-    branches: [validation/s52-zone-comparison]
+    branches: [validation/s52-picker-alternatives]
 permissions: {contents: read, actions: read}
 jobs:
   compare:
@@ -12,8 +12,9 @@ jobs:
       max-parallel: 3
       fail-fast: false
       matrix:
-        seed: [missing, matching, different]
-        route: [dialogs]
+        seed: [different]
+        route: [export, import]
+        decision: [confirm]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,10 +31,10 @@ jobs:
           Expand-Archive candidate.zip candidate
       - name: Compare exactly four user values
         shell: pwsh
-        run: pwsh -NoLogo -NoProfile -STA -File zone/observe.ps1 -Seed ${{ matrix.seed }} -Route ${{ matrix.route }}
+        run: pwsh -NoLogo -NoProfile -STA -File zone/observe.ps1 -Seed ${{ matrix.seed }} -Route ${{ matrix.route }} -Decision ${{ matrix.decision }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: 'direct-${{ matrix.seed }}-${{ matrix.route }}'
+          name: 'reference-${{ matrix.seed }}-${{ matrix.route }}-${{ matrix.decision }}'
           path: snapshots/
           if-no-files-found: error
