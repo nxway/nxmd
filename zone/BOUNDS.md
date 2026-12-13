@@ -21,3 +21,7 @@ Only if compatible paths survive both directions, proceed to production, all six
 ## Observations before remaining reference cells
 
 Run 49159246981 preserved the first export failure. Source requests NXMD-theme.json. The native edit field and screenshot both show NXMD-theme on this image. The test originally assumed the full extension would be displayed and failed after observing a clean exit and explicit.json publication. No inference about the returned path if the suggestion is accepted unchanged. Keep the full-name check in every receipt. Separately require exact baseline displayed text NXMD-theme and the requested start path for comparative behavior. A candidate would also need the exact original API suggestion and a default-name confirmation control. No replacement of the failed observation.
+
+## Single observation repair
+
+Run 49159601393 interrupted all three standalone probes at the owner predicate. PowerShell converts [IntPtr]::Zero to Boolean true. The optional expected-owner placeholder was compared to the real disabled owner. All three native owner records already matched the independently observed HWNDs (262254, 131466, 131418). Compare the sentinel explicitly. Retain the nonzero and disabled checks at Show and exact comparison to the native owner receipt after exit. No change to native source, matrices or production. Retain the three failed runs and any observed registry changes.

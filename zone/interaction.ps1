@@ -61,7 +61,7 @@ function Exercise-Modal([int]$target,[IntPtr]$parentWindow,[string]$folder,[stri
     $actualOwner=[Foreground]::GetWindow($modal,4)
     $enabled=[Foreground]::IsWindowEnabled($actualOwner)
     Receipt 'modal' @{pid=$ownerId;hwnd=$modal.ToInt64();actualOwner=$actualOwner.ToInt64();parent=$parentWindow.ToInt64();enabled=$enabled}
-    if($actualOwner -eq [IntPtr]::Zero -or ($parentWindow -and $parentWindow -ne $actualOwner) -or $enabled){throw 'Wrong dialog owner or input enabled'}
+    if($actualOwner -eq [IntPtr]::Zero -or ($parentWindow -ne [IntPtr]::Zero -and $parentWindow -ne $actualOwner) -or $enabled){throw 'Wrong dialog owner or input enabled'}
     Capture-Desktop 'initial'
     Mark-Zone 'beforeFields'
     $suggestion=if($saving){Read-Entry '%n'}else{''}
