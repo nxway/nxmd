@@ -32,16 +32,21 @@ def classify(row, path, data, vault):
     return "unclassified"
 
 
+def endpoints(row):
+    yield row["Path"]
+    if row["Result"] == "SUCCESS" and row["Operation"].startswith(("SetRename", "SetLink", "SetHardLink")):
+        # A missing or ambiguous target must become an unclassified endpoint.
+        parts = row["Detail"].split("FileName: ")
+        yield parts[1] if len(parts) == 2 else ""
+
+
 def assess(source, data, vault):
     classes = Counter()
     payloads = Counter()
     unexplained = []
     with source.open(encoding="utf-8-sig", newline="") as stream:
         for row in csv.DictReader(stream):
-            paths = [row["Path"]]
-            if row["Result"] == "SUCCESS" and row["Operation"].startswith(("SetRename", "SetLink")):
-                paths.append(row["Detail"].partition("FileName: ")[2])
-            for path in paths:
+            for path in endpoints(row):
                 category = classify(row, path, data, vault)
                 classes[category] += 1
                 if row["Operation"] == "WriteFile" and row["Result"] == "SUCCESS":

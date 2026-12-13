@@ -42,7 +42,7 @@ function Save-PortableMonitor($Tool,$Scratch,$Result,$TargetPid,[switch]$Qualifi
     $writeOps='^(WriteFile|Set.*File|Reg(Set|Create|Delete|Rename)|FlushBuffersFile)'
     if ($Qualified) {
         # Retain integrity/namespace and registry hive operations as well as payload writes.
-        $writeOps='^(WriteFile|Set.*File|Set.*Volume|Reg(Set|Create|Delete|Rename|Load|UnLoad|Restore|Replace|Save)|FlushBuffersFile)'
+        $writeOps='^(WriteFile|Set.*File|Set.*Volume|Set(Rename|Link|HardLink|Disposition)Information|Reg(Set|Create|Delete|Rename|Load|UnLoad|Restore|Replace|Save)|FlushBuffersFile)'
     }
     $writes=@(Import-Csv $csv | Where-Object {
         $_.PID -eq $TargetPid -and ($_.Operation -match $writeOps -or
