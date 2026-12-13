@@ -14,11 +14,11 @@ Independent S5.2 corrective acceptance and isolated session research · 13 Decem
 | Default footprint | PASS | 162 classified rows, positive writes and endpoints |
 | Extended Settings | UNVERIFIED | Existing assertion FAIL, 476 occurrences assessed |
 
-**Recommended decision.** Accept the limited attribution of dialog-owned state as engineering evidence. Keep the release gate held unless the owner explicitly accepts the remaining uncertainty in this particular recording. The eight ZoneMap sets warrant particular care. Their values are known, but their effect on prior user configuration is unknown.
+**Recommended decision.** Keep the hold. On the tested Windows image, exporting a theme can overwrite four deliberately different user ZoneMap settings. Windows Shell parsing alone reproduced the change. These controls do not establish the old recording's preimages or the effective security impact. A new owner decision is needed even if Windows owns the calls.
 
-**Session research.** The accepted executable reproduced B08. A confirmed switch displayed the new note while the previous vault remained on disk and reopened after restart. A second reader could interfere even with delete sharing. A serialized prototype retained a single latest state through 500 replacements and recovered after permission returned. Persistent denial still needs an explicit close decision.
+**Session research.** The accepted executable reproduced B08. A confirmed switch displayed the new note while the previous vault remained on disk and reopened after restart. A second reader could interfere even with delete sharing. The initial prototype handled 500 queued replacements under denial but stranded offers during two retry transitions. An independent replay confirms the isolated correction.
 
-**Recommended next work.** Decide the footprint question separately. Then authorize a narrowly scoped B08 reliability change before expanding session contents. Require protected migration, verified identity and user control over failed publication. No production change, new milestone, risk exception, integration or release is included.
+**Recommended next work.** Consider [session reliability only](b08-session-reliability-spec.md). Keep the existing six fields. Require bounded retries, destination checks, a visible warning and explicit close choices. Defer format, migration and restoration work. No production change, new milestone, risk exception, integration or release is included.
 
 [Acceptance record](https://github.com/nxway/nxmd/commit/63f484a1cc041a0f67f52eac4ec7fee8ac6682ef) · [Research materials](../lab/workspace/README.md) · [Portable contract](portable.md)
 
@@ -83,6 +83,26 @@ The 165 successful registry mutations count operations. Prior values may have be
 
 [Evidence and proposed disposition](https://github.com/nxway/nxmd/tree/63f484a1cc041a0f67f52eac4ec7fee8ac6682ef/docs/evidence/s52/corrective-independent/footprint) include 31 rejected counterexamples. An app registry key on a dialog stack, a changed ZoneMap set, another pipe, dropped row or escaping rename must still fail. Two different binary bodies can share a preview. Require stronger evidence if these residuals are unacceptable. No unapproved storage owner has been established.
 
+## ZoneMap · controlled before and after
+
+**Supplement R2.** [Detailed methods and receipts](https://github.com/nxway/nxmd/blob/43b8941fa54c48121e64502044c97517e60d413e/docs/s5-settings-zonemap.md). Nine disposable Windows x64 VMs, build 26100, image 20261207.335.1. Same verified archive 16652400263, no rebuild. Values below are HKCU ZoneMap in order ProxyBypass, IntranetName, UNCAsIntranet, AutoDetect. Each digit is one complete REG_DWORD with value zero or one. Dashes mean absent. The key existed. The pristine state was 1110 in every cell.
+
+**Launcher control.** In [six initial profiles](https://github.com/nxway/nxmd/actions/runs/49149658219), both nonmatching vectors changed to 1110 before the process start time, including the no-dialog controls. Key time cannot identify the writer. These cells do not isolate the effect of Settings. The initial join missed a trailing key separator. One stop failed with ControlTrace 4201.
+
+**Direct launch.** [Three supplemental profiles](https://github.com/nxway/nxmd/actions/runs/49150009197) retained the assigned vector from before launch through a verified pre-click observation. Each received the same real export then import. No further seeds between operations.
+
+| Starting state | Pre-export | After export | After import | After exit |
+|---|---|---|---|---|
+| Missing | ---- | 1110 | 1110 | 1110 |
+| Matching | 1110 | 1110 | 1110 | 1110 |
+| Deliberately different | 0001 | 1110 | 1110 | 1110 |
+
+**Observed risk.** The path initialized absent values and replaced all four different values through exit. Eight successful DWORD sets per direct PID were positively linked to export, twice per name even with matching endpoints. That trace supplies no prior or new payload bytes. The missing-value trace stop failed with 4201 despite the positive events. The other two reported zero loss. Import alone and intermediate values remain unproven.
+
+**Windows comparator.** A separate STA process per profile retained the seeds across FileSaveDialog creation, then read 1110 after parsing the same local folder with SHCreateItemFromParsingName. No NXMD code or Show. No matching policy overrides were found in the targeted checks. Effective zone behavior is unknown.
+
+**Disposition.** Retain the original failed gate and all 476 plus 24 observations. Recommend a separately authorized test of avoiding that parse, subject to native behavior checks. A risk decision would have to cover actual stored-value changes as well as incomplete attribution. No allowlist change or automatic exception.
+
 ## Persistence map on accepted main
 
 **Research baseline** `fb2ab6663900d28e6987aeab59255ffeb7099e46`. The branch starts here. S5.2 is absent. All source references on these pages refer to this baseline unless marked candidate. [Architecture](architecture.md) · [Portable storage](portable.md)
@@ -134,7 +154,7 @@ All seven controls preserved synthetic originals, draft content, generation 17, 
 
 ## A bounded publication protocol
 
-**Prototype, not a production patch.** [publisher.py](../lab/workspace/publisher.py) serializes ownership using one monotonic virtual clock and real local files. One complete latest desired state, one active temporary and one replaceable timer suffice. The initial prototype uses process-local sequence numbers. A versioned store would resume from the last generation and pair it with the current installation lease epoch.
+**Original experiment R1.** [The original publisher](https://github.com/nxway/nxmd/blob/b1120392c04d173fc7412caf271b4aec1a032af3/lab/workspace/publisher.py) serializes ownership using one monotonic virtual clock and real local files. One complete latest desired state, one active temporary and one replaceable timer suffice. The initial prototype uses process-local sequence numbers. A versioned store would resume from the last generation and pair it with the current installation lease epoch.
 
 ![Publication states](../lab/workspace/figures/publish.png)
 
@@ -146,6 +166,23 @@ All seven controls preserved synthetic originals, draft content, generation 17, 
 **Trade-off.** Per-gesture publication narrows the unsaved window but repeats I/O. In two counterbalanced local trials of 1,000 changes at simulated 10 ms intervals, immediate publication wrote 1,000 snapshots and 144,226 bytes per trial. Coalescing wrote ten and 1,444 bytes. Both ended at the exact same state. Wall times were 754–928 ms versus 19–21 ms excluding virtual waits. This synthetic sequence has no bearing on the required note-save cadence.
 
 Production should preserve prompt publication for structural changes and coalesce presentation churn. Avoid encoding a large workspace on each offer. Keep the latest typed state and serialize at dispatch. No separate store or journal is justified by these trials.
+
+## Retry ownership · independent replay
+
+**Failure preserved before correction.** [Original receipts](../lab/workspace/results/retry/original.json) on b112039, captured at 3f7ecc9. Start at value 0, offer 1 at time 0 and inject PermissionError(13) at replace at 150 ms. At 250 ms the timer consumed its deadline but left status at retry. An offer of 2 during the active attempt therefore assumed a wake was still armed. Both schedules remained at retry with no wake through 10,000 ms. Close vetoed and explicit Retry saved 2, leaving an obsolete error on the original.
+
+| Offer inside retry | Original disk / ACK | Corrected disk / ACK at 250 ms | Automatic save of 2 |
+|---|---|---|---|
+| After sync, before replace | 0 / 0 | 0 / 0 | 600 ms |
+| After replace, before ACK | 1 / 1 | 1 / 1 | 400 ms |
+
+![Retry transitions](../lab/workspace/figures/retry.png)
+
+**Correction d10724d.** [The isolated publisher](../lab/workspace/publisher.py) distinguishes an armed retry from an active publication. Each wake has a unique ticket. Supersession while waiting transfers the deadline. After sync the obsolete stage retires and spends the slot. After replacement the old acknowledgement ends the denial episode but preserves the newer pending offer. Only a current success reports saved. The two corrected runs end with no error or wake.
+
+**Independent PASS for these two schedules.** [Independent replay](../lab/workspace/results/retry/independent/README.md) reproduced both failures and matched the [corrected receipts](../lab/workspace/results/retry/corrected.json) byte for byte. All four retry depths, ten focused controls and the 20-case Linux fault suite were exercised. Persistent denial and repeated pre-replacement supersession stopped after five attempts. A further 200 offers and repeated closes added no writes. Manual Retry saved generation 265. Explicit discard left disk at 0 in a separate run.
+
+**Limits.** Real temporary files on Linux, virtual clock and injected denial. These timings are test inputs. The following fault and NTFS results are the original R1 experiments. No corrected Windows publisher or production B08 fix was tested.
 
 ## Fault matrix and crash boundaries
 
@@ -316,7 +353,7 @@ The follow-up read can itself interfere with the next overlapping publication. K
 
 **Implementation order for owner consideration.** Each package requires separate scope and independent evidence. These are engineering dependencies, not assigned sprint numbers.
 
-1. **Session reliability only.** Keep the six-field store. Add one owner, one pending latest intent, guarded publication, visible errors, bounded retries and explicit exit. Test actual Windows sharing, interrupted replacement, save veto, repeated close, new-vault supersession and process exit. Never detach an unowned writer.
+1. **[Session reliability only](b08-session-reliability-spec.md).** Keep the six-field store. Retire a Settings preview only on final close acceptance. Add one owner, one pending latest intent, guarded publication, visible errors, bounded retries and explicit exit. Test actual Windows sharing, interrupted replacement, save veto, repeated close, new-vault supersession and process exit. Never detach an unowned writer.
 2. **Protected format.** Freeze identity types, bounds, privacy and downgrade policy. Build a strict reader first. Require byte-preserving failure, backups by explicit authorization, relocation controls, unknown-version protection and no writes from a read-only launch.
 3. **Explorer and window.** Gate on the correct ready catalog and current user intent. Prove disconnected-monitor rescue and native DPI behavior on Windows. Do not open hidden documents just to restore directories.
 4. **Committed caret.** Require verified file and revision identity, cancel interrupted work, bypass history staging and assert exact source and recovery invariants. Test inactive tabs lazily at first activation.
@@ -328,7 +365,7 @@ The follow-up read can itself interfere with the next overlapping publication. K
 
 - Aim for metadata capture below 1 ms p95 at 100 locations and below 5 ms at 1,000 on the reference fixtures. The model measured 0.385 and 3.58 ms. Record incremental changes without eager whole-session serialization per caret gesture.
 - Use 10 ms p95 for the ordinary load experiment and 75 ms for the largest metadata decode and validation control, against observed 5.58 and 58.61 ms. Target under 6 MiB temporary traced metadata at the largest size against 4.70 MiB here. Measure Rust allocations and native private commit separately. If exceeded, characterize before changing representation.
-- Bound work to one latest desired state, one active writer, one retry timer, five attempts per failure episode and zero old-vault callbacks able to publish. One-second maximum coalescing age is a proposed loss window for presentation changes only. Preserve existing storage fail-closed behavior.
+- Keep one latest state, one writer, at most one wake and zero obsolete publications. Five attempts and a one-second burst cap are lab parameters only. Justify and freeze any production bounds from actual Windows measurements. Preserve existing storage safeguards.
 - Before accepting startup cost, compare matched release binaries on the same host over independent launches. Separate first-copy, first frame, catalog and exact reveal. No end-to-end v2 latency claim is justified by this model. SHA-256 of synthetic 10, 100, 1,024 and 4,096 KiB buffers took 0.006, 0.057, 0.593 and 2.541 ms median. Reuse verified digest ownership. Avoid body reads per scroll.
 
 **Preserved constraints.** [Frozen F4](f4-runtime-audit.md) and [conditional closure](f4-hosted-completion.md) stand. At matched live state keep +8 handles, +2 threads, +4 GDI and +4 USER investigation thresholds. Retain the 50-cycle private bound of max(16 MiB, 10%), W6 robust slope limit of 4 MiB/hour and end limit of max(24 MiB, 10%) over block two. Reassess progressive growth, nonretiring owners or backend changes. The accepted deviations, original +8 observation, paint, image, EOF and clipboard anomalies remain on record.

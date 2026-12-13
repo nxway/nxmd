@@ -46,3 +46,31 @@ pwsh -NoLogo -NoProfile -STA -File lab/workspace/shipping.ps1 -Case denied-switc
 Mode 2 holds the original session, closes the selected tab, verifies the newly visible text, releases the handle, waits 16 seconds and kills the app. Expect the old selection after restart. Mode 0 has no denial and mode 3 releases before the gesture. Mode 1 adds delete sharing and mode 4 holds through orderly exit. The denied-switch case verifies the requested picker destination and exact new source before a clean close, then expects the previous source on an unseeded restart. Compare with switch. The original executable predicate probe runs separately for all nine controls. No Process Monitor run is required.
 
 These experiments cannot validate atomic behavior against arbitrary concurrent writers, physical media flush, effective registry policy, a new product schema, multi-monitor hardware or a new release. Preserve independent acceptance and native validation for later authorized implementation.
+
+## R2 retry replay
+
+[Corrected transition and results](../../docs/workspace-state-and-session-reliability.md#retry-ownership--independent-replay) · [Independent replay](results/retry/independent/README.md) · [Proposed first B08 scope](../../docs/b08-session-reliability-spec.md).
+
+The same executable driver runs against the original and the corrected publisher. The expected failing exit is part of the original evidence. Use the repository root in a clone with full history on this branch, with Python assertions enabled. No installed product or Windows capture is required.
+
+```sh
+set -eu
+scratch=$(mktemp -d)
+lab=lab/workspace
+results="$lab/results/retry"
+git show b1120392c04d173fc7412caf271b4aec1a032af3:$lab/publisher.py > "$scratch/publisher.py"
+git show 3f7ecc903707cf33af76f55d2b78e2ac6ba2fbcf:$lab/retry_replay.py > "$scratch/retry_replay.py"
+code=0
+python3 -B "$scratch/retry_replay.py" > "$scratch/original.json" || code=$?
+test "$code" -eq 1
+cmp "$scratch/original.json" "$results/original.json"
+git show d10724dd8bc630fdc5558bdafa831a248c1f89f6:$lab/publisher.py > "$scratch/publisher.py"
+python3 -B "$scratch/retry_replay.py" > "$scratch/corrected.json"
+cmp "$scratch/corrected.json" "$results/corrected.json"
+python3 -B "$lab/retry_controls.py" > "$scratch/controls.json"
+cmp "$scratch/controls.json" "$results/controls.json"
+python3 -B "$results/independent/review.py" . > "$scratch/independent.json"
+cmp "$scratch/independent.json" "$results/independent/receipt.json"
+```
+
+[Fresh Linux matrix](results/retry/linux.jsonl) is separate from the R1 Linux and Windows results. This is a deterministic model with virtual clocks and real temporary files. The [four-value Windows comparison](https://github.com/nxway/nxmd/blob/43b8941fa54c48121e64502044c97517e60d413e/docs/s5-settings-zonemap.md) has its own receipts on the feature branch.

@@ -1,0 +1,890 @@
+{
+  "replay_commit": "3f7ecc903707cf33af76f55d2b78e2ac6ba2fbcf",
+  "driver_sha256": "79e6d519b23bba0b5a5a5114436cdd324ee8899482f5422fae58d9bee1f4ae9b",
+  "baseline": {
+    "commit": "b1120392c04d173fc7412caf271b4aec1a032af3",
+    "publisher_sha256": "fbaa8e2591dbd1e41b081fe8c675aea7923a7edf11d967b2921e9d9236a1bc4c",
+    "unchanged": {
+      "receipt": "original",
+      "exit": 1,
+      "matches_bytes": true,
+      "sha256": "d9b63c4b6181b50a8ceb800c77889dd1612d2c2b75fa273716bdf0dd80222677",
+      "driver_sha256": "d6d55155ce4c881888fed9877c8bbe3fada1b642b6d1a4d7be8ecce86bedbabd"
+    },
+    "independent": [
+      {
+        "hook": "synced",
+        "retry_time": 250,
+        "after": {
+          "seq": 2,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 2,
+          "status": "retry",
+          "due": null,
+          "retry": 1,
+          "publications": 0,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "automatic_publications": [],
+        "at_10000": {
+          "seq": 2,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 2,
+          "status": "retry",
+          "due": null,
+          "retry": 1,
+          "publications": 0,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "close": "veto with choices",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 3,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        }
+      },
+      {
+        "hook": "published",
+        "retry_time": 250,
+        "after": {
+          "seq": 2,
+          "ack": 1,
+          "disk": 1,
+          "attempts": 2,
+          "status": "retry",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "automatic_publications": [],
+        "at_10000": {
+          "seq": 2,
+          "ack": 1,
+          "disk": 1,
+          "attempts": 2,
+          "status": "retry",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "close": "veto with choices",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 3,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        }
+      }
+    ]
+  },
+  "correction": {
+    "commit": "d10724dd8bc630fdc5558bdafa831a248c1f89f6",
+    "publisher_sha256": "fb9eb63d0e74c756fc06dd8f15f7b9e68b3be3578c73d192e7cf3c0097c3c85b",
+    "unchanged": {
+      "receipt": "corrected",
+      "exit": 0,
+      "matches_bytes": true,
+      "sha256": "108d3f36a0ba373e8eaf87c4726892990abfc1e0ad6e56e64a808d006b340b72",
+      "driver_sha256": "d6d55155ce4c881888fed9877c8bbe3fada1b642b6d1a4d7be8ecce86bedbabd"
+    },
+    "independent": [
+      {
+        "hook": "synced",
+        "retry_time": 250,
+        "after": {
+          "seq": 2,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 2,
+          "status": "retry",
+          "due": 600,
+          "retry": 2,
+          "publications": 0,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "automatic_publications": [
+          600
+        ],
+        "at_10000": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 3,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        },
+        "close": "clean",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 3,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "hook": "published",
+        "retry_time": 250,
+        "after": {
+          "seq": 2,
+          "ack": 1,
+          "disk": 1,
+          "attempts": 2,
+          "status": "pending",
+          "due": 400,
+          "retry": 0,
+          "publications": 1,
+          "latest": 2,
+          "error": null
+        },
+        "automatic_publications": [
+          400
+        ],
+        "at_10000": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 3,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": null
+        },
+        "close": "clean",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 3,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "hook": "synced",
+        "retry_time": 600,
+        "after": {
+          "seq": 2,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 3,
+          "status": "retry",
+          "due": 1600,
+          "retry": 3,
+          "publications": 0,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "automatic_publications": [
+          1600
+        ],
+        "at_10000": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 4,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        },
+        "close": "clean",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 4,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "hook": "published",
+        "retry_time": 600,
+        "after": {
+          "seq": 2,
+          "ack": 1,
+          "disk": 1,
+          "attempts": 3,
+          "status": "pending",
+          "due": 750,
+          "retry": 0,
+          "publications": 1,
+          "latest": 2,
+          "error": null
+        },
+        "automatic_publications": [
+          750
+        ],
+        "at_10000": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 4,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": null
+        },
+        "close": "clean",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 4,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "hook": "synced",
+        "retry_time": 1600,
+        "after": {
+          "seq": 2,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 4,
+          "status": "retry",
+          "due": 4600,
+          "retry": 4,
+          "publications": 0,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "automatic_publications": [
+          4600
+        ],
+        "at_10000": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 5,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        },
+        "close": "clean",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 5,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "hook": "published",
+        "retry_time": 1600,
+        "after": {
+          "seq": 2,
+          "ack": 1,
+          "disk": 1,
+          "attempts": 4,
+          "status": "pending",
+          "due": 1000,
+          "retry": 0,
+          "publications": 1,
+          "latest": 2,
+          "error": null
+        },
+        "automatic_publications": [
+          1601
+        ],
+        "at_10000": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 5,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": null
+        },
+        "close": "clean",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 5,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "hook": "synced",
+        "retry_time": 4600,
+        "after": {
+          "seq": 2,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 5,
+          "status": "blocked",
+          "due": null,
+          "retry": 4,
+          "publications": 0,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "automatic_publications": [],
+        "at_10000": {
+          "seq": 2,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 5,
+          "status": "blocked",
+          "due": null,
+          "retry": 4,
+          "publications": 0,
+          "latest": 2,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "close": "veto with choices",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 6,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "hook": "published",
+        "retry_time": 4600,
+        "after": {
+          "seq": 2,
+          "ack": 1,
+          "disk": 1,
+          "attempts": 5,
+          "status": "pending",
+          "due": 1000,
+          "retry": 0,
+          "publications": 1,
+          "latest": 2,
+          "error": null
+        },
+        "automatic_publications": [
+          4601
+        ],
+        "at_10000": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 6,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": null
+        },
+        "close": "clean",
+        "final": {
+          "seq": 2,
+          "ack": 2,
+          "disk": 2,
+          "attempts": 6,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 2,
+          "latest": null,
+          "error": null
+        }
+      }
+    ],
+    "controls": {
+      "receipt": "controls",
+      "exit": 0,
+      "matches_bytes": true,
+      "sha256": "971f3e18b7b94b2a1c1dc0190557128de749dfea9664a6fd46c318c564b958d0",
+      "driver_sha256": "f804119a5775ca3aea9987a5ba16bd79a1a5e71a8e3e2cc139ef1956ef2563c0"
+    },
+    "persistent": [
+      {
+        "mode": "denial",
+        "history": [
+          {
+            "seq": 1,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 1,
+            "status": "retry",
+            "due": 250,
+            "retry": 1,
+            "publications": 0,
+            "latest": 1,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 17,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 2,
+            "status": "retry",
+            "due": 600,
+            "retry": 2,
+            "publications": 0,
+            "latest": 17,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 33,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 3,
+            "status": "retry",
+            "due": 1600,
+            "retry": 3,
+            "publications": 0,
+            "latest": 33,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 49,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 4,
+            "status": "retry",
+            "due": 4600,
+            "retry": 4,
+            "publications": 0,
+            "latest": 49,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 65,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 5,
+            "status": "blocked",
+            "due": null,
+            "retry": 4,
+            "publications": 0,
+            "latest": 65,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          }
+        ],
+        "after_offers": {
+          "seq": 265,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 5,
+          "status": "blocked",
+          "due": null,
+          "retry": 4,
+          "publications": 0,
+          "latest": 265,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "final": {
+          "seq": 265,
+          "ack": 265,
+          "disk": 265,
+          "attempts": 6,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "mode": "interrupted",
+        "history": [
+          {
+            "seq": 1,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 1,
+            "status": "retry",
+            "due": 250,
+            "retry": 1,
+            "publications": 0,
+            "latest": 1,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 17,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 2,
+            "status": "retry",
+            "due": 600,
+            "retry": 2,
+            "publications": 0,
+            "latest": 17,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 33,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 3,
+            "status": "retry",
+            "due": 1600,
+            "retry": 3,
+            "publications": 0,
+            "latest": 33,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 49,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 4,
+            "status": "retry",
+            "due": 4600,
+            "retry": 4,
+            "publications": 0,
+            "latest": 49,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 65,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 5,
+            "status": "blocked",
+            "due": null,
+            "retry": 4,
+            "publications": 0,
+            "latest": 65,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          }
+        ],
+        "after_offers": {
+          "seq": 265,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 5,
+          "status": "blocked",
+          "due": null,
+          "retry": 4,
+          "publications": 0,
+          "latest": 265,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "final": {
+          "seq": 265,
+          "ack": 265,
+          "disk": 265,
+          "attempts": 6,
+          "status": "saved",
+          "due": null,
+          "retry": 0,
+          "publications": 1,
+          "latest": null,
+          "error": null
+        }
+      },
+      {
+        "mode": "discard",
+        "history": [
+          {
+            "seq": 1,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 1,
+            "status": "retry",
+            "due": 250,
+            "retry": 1,
+            "publications": 0,
+            "latest": 1,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 17,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 2,
+            "status": "retry",
+            "due": 600,
+            "retry": 2,
+            "publications": 0,
+            "latest": 17,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 33,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 3,
+            "status": "retry",
+            "due": 1600,
+            "retry": 3,
+            "publications": 0,
+            "latest": 33,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 49,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 4,
+            "status": "retry",
+            "due": 4600,
+            "retry": 4,
+            "publications": 0,
+            "latest": 49,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          },
+          {
+            "seq": 65,
+            "ack": 0,
+            "disk": 0,
+            "attempts": 5,
+            "status": "blocked",
+            "due": null,
+            "retry": 4,
+            "publications": 0,
+            "latest": 65,
+            "error": [
+              13,
+              null,
+              "injected"
+            ]
+          }
+        ],
+        "after_offers": {
+          "seq": 265,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 5,
+          "status": "blocked",
+          "due": null,
+          "retry": 4,
+          "publications": 0,
+          "latest": 265,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        },
+        "final": {
+          "seq": 265,
+          "ack": 0,
+          "disk": 0,
+          "attempts": 5,
+          "status": "discarded",
+          "due": null,
+          "retry": 4,
+          "publications": 0,
+          "latest": null,
+          "error": [
+            13,
+            null,
+            "injected"
+          ]
+        }
+      }
+    ],
+    "new_episode": {
+      "blocked": {
+        "seq": 2,
+        "ack": 1,
+        "disk": 1,
+        "attempts": 7,
+        "status": "blocked",
+        "due": null,
+        "retry": 4,
+        "publications": 1,
+        "latest": 2,
+        "error": [
+          13,
+          null,
+          "injected"
+        ]
+      },
+      "final": {
+        "seq": 2,
+        "ack": 2,
+        "disk": 2,
+        "attempts": 8,
+        "status": "saved",
+        "due": null,
+        "retry": 0,
+        "publications": 2,
+        "latest": null,
+        "error": null
+      }
+    }
+  }
+}

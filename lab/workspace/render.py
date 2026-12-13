@@ -38,7 +38,7 @@ def label(x,y,t,col=ink,font='Norm',sz=10):
     p.drawString(x,y,t)
 source=Path('../../docs/workspace-state-and-session-reliability.md').read_text()
 chapters=source.split('\n## ')[1:]
-groups=[('ACCEPTANCE',1),('PERSISTENCE',5),('RELIABILITY',7),('RESTORATION',10),('MEASUREMENTS',15),('DECISIONS',17)]
+groups=[('ACCEPTANCE',1),('PERSISTENCE',6),('RELIABILITY',8),('RESTORATION',12),('MEASUREMENTS',17),('DECISIONS',19)]
 def contents(ls,pt):
     result=[]
     while ls:

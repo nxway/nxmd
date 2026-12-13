@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-13 · Main revision 144 · Research addendum R1
+Updated: 2026-12-13 · Main revision 144 · Research addendum R2
 
 **Your notes. Your files. Your machine.**
 
@@ -9,6 +9,8 @@ Updated: 2026-12-13 · Main revision 144 · Research addendum R1
 Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a source-preserving Live Preview workflow. Windows 10/11 x64 is the primary target. No Electron, embedded browser UI, mandatory account, cloud service or background service. Prefer reliable core workflows over feature breadth. Preserve ordinary Markdown files and user ownership of data. Adopt portable-by-design distribution with no application-owned writes to system profile directories or registry in normal use (OS-managed traces are outside this guarantee).
 
 ## Current checkpoint
+
+**Research addendum R2 · Isolated authorization.** The owner authorized the lab retry correction, a four-value Windows comparison and a six-field B08 specification only. [Original failures](lab/workspace/results/retry/original.json) were recorded before changing the publisher. [Independent reviewer PASS](lab/workspace/results/retry/independent/README.md) for both corrected schedules on d10724d. [B08 implementation specification](docs/b08-session-reliability-spec.md) remains a proposal. No production or migration authorization. [Windows decision update](https://github.com/nxway/nxmd/blob/43b8941fa54c48121e64502044c97517e60d413e/docs/s5-settings-zonemap.md) establishes stored changes to different HKCU values. Effective impact and historical preimages remain unknown. Keep both findings closed and integration held. No exception.
 
 **Research addendum R1 · Separate from milestone history.** [Workspace reliability report](docs/workspace-state-and-session-reliability.md) and [replay materials](lab/workspace/README.md) are isolated on accepted main `fb2ab66`. The unmodified S5.1 Windows executable reproduced B08. B08 remains P2. Prototype results are research only. No change to production behavior, F4 conditions, backlog, performance deferral or milestone order.
 
@@ -747,3 +749,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 143 | S5.1 independent engineering and native PASS. Owner accepted status correction. Resolved the validation hold by observing both hover states without masking text. Integration validation pending. |
 | 2026-12-12 | 144 | S5.1 DONE following independent PASS, owner visual approval and post-integration validation at 1fde5d4. Default footprint and exact-package dialogs passed. S5.2 remains planned. |
 | 2026-12-13 | R1 | Isolated research only. Windows B08, publication fault injection and workspace restoration lab. S5.2 disposition recorded separately on the feature branch. |
+| 2026-12-13 | R2 | Preserved two retry failures, corrected the isolated model and recorded independent replay. Added the six-field B08 proposal and separate ZoneMap decision evidence. |

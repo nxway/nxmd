@@ -69,3 +69,5 @@ flow('publish',['Capture latest\ngeneration','Stage one file\nand sync','Compare
      ['Replace pending\nintent in place','Retry on a timer\nor block visibly','Conflict or stale\nDiscard temp','Still newer state?\nKeep pending'])
 flow('restore',['Load and\ncheck version','Confirm vault\nand file identity','Validate saved\nsource digest','Use Stage 3\nafter layout'],
      ['Unknown or invalid\nProtect original','Missing or redirected\nSkip restoration','Changed or provisional\nSkip old offsets','Incompatible geometry\nReveal caret only'])
+flow('retry',['Consume one\ntimer ticket','Stage latest\nsnapshot','Recheck and\nreplace','Acknowledge\npublished intent'],
+     ['Only one\nactive writer','Superseded?\nSpend retry slot','No slots left and\nstill denied? Block','Newer pending?\nKeep its wake'])
