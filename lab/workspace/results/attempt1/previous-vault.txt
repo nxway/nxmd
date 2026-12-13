@@ -1,0 +1,38 @@
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/ws-lab/gpui/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/ws-lab/gpui/Cargo.toml
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6217:14
+     |
+6217 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+warning: `zorite-editor` (lib) generated 2 warnings
+   Compiling nxmd v0.4.0-alpha (/tmp/ws-lab/gpui)
+    Finished `test` profile [unoptimized] target(s) in 6.04s
+     Running unittests src/main.rs (/workspace/nxmd/target/debug/deps/nxmd-3e1211139f76dff2)
+
+running 1 test
+test ui::navigation::navigation_tests::ws_lab_restart ... RECREATE iteration=0 at=1795 viewport=Some(Point { x: 0px, y: -6834.5px }) version_retained=false
+
+thread 'ui::navigation::navigation_tests::ws_lab_restart' (5813) panicked at src/ui/restart.rs:42:20:
+called `Result::unwrap()` on an `Err` value: PreviousVault
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    ui::navigation::navigation_tests::ws_lab_restart
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 76 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `--bin nxmd`

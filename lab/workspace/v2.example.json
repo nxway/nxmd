@@ -1,0 +1,52 @@
+{
+  "vault": "C:\\Vault 0 Ω",
+  "recent": [
+    "C:\\Vault 0 Ω"
+  ],
+  "tabs": [
+    "Notes/東京/Section 00000/Daily.md"
+  ],
+  "active": 0,
+  "sidebar_width": 256.0,
+  "sidebar_visible": true,
+  "version": 2,
+  "generation": 42,
+  "workspaces": [
+    {
+      "root": "C:\\Vault 0 Ω",
+      "identity": "vol2:vault:0",
+      "locations": [
+        {
+          "path": "Notes/東京/Section 00000/Daily.md",
+          "identity": "vol2:doc:0:0",
+          "sha256": "fdb7a386c81b578ed637ea68c0e04b4c3eb60a78da0bc7fa7197bbb1707ded80",
+          "caret": 12,
+          "top": 0,
+          "dx": 0.0,
+          "dy": 0.0,
+          "layout": "199a62e22ecb0cb838790e53268779b1576958c4bee948f3b347490755b073cf"
+        }
+      ],
+      "expanded": [
+        "Notes/東京/Section 00000",
+        "Notes/東京/Section 00001",
+        "Notes/東京/Section 00002",
+        "Notes/東京/Section 00003",
+        "Notes/東京/Section 00004",
+        "Notes/東京/Section 00005",
+        "Notes/東京/Section 00006",
+        "Notes/東京/Section 00007",
+        "Notes/東京/Section 00008",
+        "Notes/東京/Section 00009"
+      ]
+    }
+  ],
+  "window": {
+    "screen": "left-monitor",
+    "left": 120,
+    "top": 100,
+    "width": 920,
+    "height": 680,
+    "maximized": true
+  }
+}

@@ -1,0 +1,1714 @@
+{
+ "denied-switch": {
+  "environment": [
+   [
+    144046,
+    {
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f",
+     "cpu": {
+      "Name": "AMD EPYC 7763 64-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "runner": "20261207.335.1",
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08",
+     "locale": "en-US",
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     },
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     },
+     "run": "49144975792"
+    }
+   ]
+  ],
+  "initial": [
+   [
+    146062,
+    "EC9BE5A236ABD7B1A39FEE40BD180D8B235DE9038464EA2B41AD2C0AF214F82B/AFE8DFAEE9A67E041A6EF5A682996400CDD6DD4B322D99E90C8DCCCA1F161AFF/3114709D1BA86CD598B9BE442A551C7A872422AE28C596514BC1EB4E7B84DA5F/E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+   ]
+  ],
+  "start": [
+   [
+    146671,
+    {
+     "ms": 178.3323,
+     "tabs": [
+      "Probe.md"
+     ],
+     "active": 0,
+     "id": 6912,
+     "start": "2026-12-13T18:09:58.3021759Z",
+     "vault": "D:\\a\\_temp\\f4-27f1da14a74b4f2fa61d7227915afdef\\old \u03a9"
+    }
+   ]
+  ],
+  "old": [
+   [
+    146921,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}",
+     "pid": 6912
+    }
+   ]
+  ],
+  "requested-and-selected": [
+   [
+    148296,
+    {
+     "selected": "D:\\a\\_temp\\f4-27f1da14a74b4f2fa61d7227915afdef\\requested \u6771\u4eac",
+     "requested": "D:\\a\\_temp\\f4-27f1da14a74b4f2fa61d7227915afdef\\requested \u6771\u4eac",
+     "hwnd": 197008
+    }
+   ]
+  ],
+  "timeout": [
+   [
+    163390,
+    "switch persisted"
+   ]
+  ],
+  "publication": [
+   [
+    163484,
+    {
+     "denied": true,
+     "ack": false
+    }
+   ]
+  ],
+  "after-picker": [
+   [
+    163484,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}",
+     "pid": 6912
+    }
+   ]
+  ],
+  "live-source": [
+   [
+    164593,
+    {
+     "pid": 6912,
+     "text": "new vault source"
+    }
+   ]
+  ],
+  "after-open": [
+   [
+    164593,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}",
+     "pid": 6912
+    }
+   ]
+  ],
+  "exit": [
+   [
+    164656,
+    6912
+   ],
+   [
+    165015,
+    7408
+   ]
+  ],
+  "restart": [
+   [
+    164968,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}",
+     "pid": 7408
+    }
+   ]
+  ],
+  "complete": [
+   [
+    165015,
+    "EC9BE5A236ABD7B1A39FEE40BD180D8B235DE9038464EA2B41AD2C0AF214F82B/AFE8DFAEE9A67E041A6EF5A682996400CDD6DD4B322D99E90C8DCCCA1F161AFF/3114709D1BA86CD598B9BE442A551C7A872422AE28C596514BC1EB4E7B84DA5F/E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+   ]
+  ],
+  "snapshots": {},
+  "draft": "{\r\n  \"draft\": {\r\n    \"vault\": \"D:\\\\a\\\\_temp\\\\f4-27f1da14a74b4f2fa61d7227915afdef\\\\old \u03a9\",\r\n    \"text\": \"protected \u03a9\",\r\n    \"updated\": {\r\n      \"secs_since_epoch\": 1796000000,\r\n      \"nanos_since_epoch\": 0\r\n    },\r\n    \"version\": 1,\r\n    \"note\": \"Probe.md\",\r\n    \"generation\": 17,\r\n    \"baseline\": \"ec9be5a236abd7b1a39fee40bd180d8b235de9038464ea2b41ad2c0af214f82b\"\r\n  },\r\n  \"text_sha256\": \"39a1b80900ebcbe7d3165505141ec98d2b3bc38b2ed6b8d9f1c977683cd16f55\"\r\n}\r\n"
+ },
+ "switch": {
+  "environment": [
+   [
+    130296,
+    {
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "run": "49144975792",
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08",
+     "cpu": {
+      "Name": "AMD EPYC 7763 64-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "runner": "20261207.335.1",
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     },
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f",
+     "locale": "en-US",
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     }
+    }
+   ]
+  ],
+  "initial": [
+   [
+    133921,
+    "EC9BE5A236ABD7B1A39FEE40BD180D8B235DE9038464EA2B41AD2C0AF214F82B/AFE8DFAEE9A67E041A6EF5A682996400CDD6DD4B322D99E90C8DCCCA1F161AFF/BE0390273D1671A89C85E92D3F60E0EFAE34E88C41141D69EA75F6F8F708FB7A/E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+   ]
+  ],
+  "start": [
+   [
+    136750,
+    {
+     "vault": "D:\\a\\_temp\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\old \u03a9",
+     "ms": 199.8343,
+     "active": 0,
+     "start": "2026-12-13T18:09:48.3592105Z",
+     "tabs": [
+      "Probe.md"
+     ],
+     "id": 5980
+    }
+   ]
+  ],
+  "old": [
+   [
+    137328,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 5980,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ]
+  ],
+  "requested-and-selected": [
+   [
+    140312,
+    {
+     "requested": "D:\\a\\_temp\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\requested \u6771\u4eac",
+     "hwnd": 197060,
+     "selected": "D:\\a\\_temp\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\requested \u6771\u4eac"
+    }
+   ]
+  ],
+  "publication": [
+   [
+    140515,
+    {
+     "ack": true,
+     "denied": false
+    }
+   ]
+  ],
+  "after-picker": [
+   [
+    140515,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\",\n  \"recent\": [\n    \"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\"\n  ],\n  \"tabs\": [],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 5980,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\",\"recent\":[\"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\"],\"tabs\":[],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ]
+  ],
+  "live-source": [
+   [
+    141593,
+    {
+     "pid": 5980,
+     "text": "new vault source"
+    }
+   ]
+  ],
+  "after-open": [
+   [
+    141593,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\",\n  \"recent\": [\n    \"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\"\n  ],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 5980,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\",\"recent\":[\"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\"],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ]
+  ],
+  "exit": [
+   [
+    141671,
+    5980
+   ],
+   [
+    141984,
+    3660
+   ]
+  ],
+  "restart": [
+   [
+    141921,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\",\n  \"recent\": [\n    \"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\"\n  ],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 3660,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\",\"recent\":[\"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\requested \u6771\u4eac\"],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ]
+  ],
+  "complete": [
+   [
+    141984,
+    "EC9BE5A236ABD7B1A39FEE40BD180D8B235DE9038464EA2B41AD2C0AF214F82B/AFE8DFAEE9A67E041A6EF5A682996400CDD6DD4B322D99E90C8DCCCA1F161AFF/BE0390273D1671A89C85E92D3F60E0EFAE34E88C41141D69EA75F6F8F708FB7A/E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+   ]
+  ],
+  "snapshots": {},
+  "draft": "{\r\n  \"draft\": {\r\n    \"baseline\": \"ec9be5a236abd7b1a39fee40bd180d8b235de9038464ea2b41ad2c0af214f82b\",\r\n    \"version\": 1,\r\n    \"vault\": \"D:\\\\a\\\\_temp\\\\f4-8715531c5e3b4d9ebf38ad7c110a635b\\\\old \u03a9\",\r\n    \"note\": \"Probe.md\",\r\n    \"generation\": 17,\r\n    \"text\": \"protected \u03a9\",\r\n    \"updated\": {\r\n      \"secs_since_epoch\": 1796000000,\r\n      \"nanos_since_epoch\": 0\r\n    }\r\n  },\r\n  \"text_sha256\": \"39a1b80900ebcbe7d3165505141ec98d2b3bc38b2ed6b8d9f1c977683cd16f55\"\r\n}\r\n"
+ },
+ "predicate": {
+  "environment": [
+   [
+    107437,
+    {
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     },
+     "runner": "20261207.335.1",
+     "cpu": {
+      "Name": "AMD EPYC 9V74 80-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     },
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "locale": "en-US",
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f",
+     "run": "49144975792",
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08"
+    }
+   ]
+  ],
+  "independent-predicate": [
+   [
+    110687,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "correct",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": true,
+     "ms": 83
+    }
+   ],
+   [
+    125718,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "different-vault",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": false,
+     "ms": 15031
+    }
+   ],
+   [
+    140734,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [
+       "00.md",
+       "01.md"
+      ],
+      "active": 1,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "stale-tabs",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": false,
+     "ms": 15000
+    }
+   ],
+   [
+    155734,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 1,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "stale-active",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": false,
+     "ms": 15006
+    }
+   ],
+   [
+    170750,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "stale-recent",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": false,
+     "ms": 15003
+    }
+   ],
+   [
+    185781,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 280,
+      "sidebar_visible": true
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "wrong-width",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": false,
+     "ms": 15032
+    }
+   ],
+   [
+    200796,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": false
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "wrong-visibility",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": false,
+     "ms": 15006
+    }
+   ],
+   [
+    215828,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "incomplete",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": false,
+     "ms": 15033
+    }
+   ],
+   [
+    230843,
+    {
+     "actual": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "expected": {
+      "vault": "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+      "recent": [
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\expected",
+       "D:\\a\\_temp\\f4-ef9d7098db64437988941d2470f94411\\prior"
+      ],
+      "tabs": [],
+      "active": 0,
+      "sidebar_width": 256.0,
+      "sidebar_visible": true
+     },
+     "case": "unrelated",
+     "predicate": "$publication.Consume() -and (Test-PublishedSwitch $session $expectedJson)",
+     "accepted": false,
+     "ms": 15004
+    }
+   ]
+  ],
+  "snapshots": {}
+ },
+ "startup": {
+  "environment": [
+   [
+    134609,
+    {
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     },
+     "cpu": {
+      "Name": "AMD EPYC 7763 64-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "locale": "en-US",
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f",
+     "run": "49144975792",
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     },
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08",
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "runner": "20261207.335.1"
+    }
+   ]
+  ],
+  "startup-copy": [
+   [
+    141875,
+    {
+     "hash": "B4A3A870961A3B7B69F33CA90BFD21E33A470E82A98A48ABDAC2B8EB1BC15A03",
+     "private": 41746432,
+     "trial": 0,
+     "hwnd_ms": 182.4324,
+     "bytes": 10194,
+     "size": 10,
+     "pid": 5908,
+     "ready_ms": 583.5085,
+     "peak_working": 53141504,
+     "handles": 349,
+     "threads": 14,
+     "working": 53141504
+    }
+   ],
+   [
+    142562,
+    {
+     "hash": "B4A3A870961A3B7B69F33CA90BFD21E33A470E82A98A48ABDAC2B8EB1BC15A03",
+     "private": 40603648,
+     "trial": 1,
+     "hwnd_ms": 151.1641,
+     "bytes": 10194,
+     "size": 10,
+     "pid": 9092,
+     "ready_ms": 274.6208,
+     "peak_working": 49344512,
+     "handles": 346,
+     "threads": 14,
+     "working": 49344512
+    }
+   ],
+   [
+    143218,
+    {
+     "hash": "B4A3A870961A3B7B69F33CA90BFD21E33A470E82A98A48ABDAC2B8EB1BC15A03",
+     "private": 41644032,
+     "trial": 2,
+     "hwnd_ms": 148.0716,
+     "bytes": 10194,
+     "size": 10,
+     "pid": 4128,
+     "ready_ms": 323.1394,
+     "peak_working": 51556352,
+     "handles": 346,
+     "threads": 14,
+     "working": 51556352
+    }
+   ],
+   [
+    143843,
+    {
+     "hash": "3E815962F7A0AFB86ABD278134E0F9A6A1D18272CE04074B71A65FC9DD19B128",
+     "private": 44515328,
+     "trial": 0,
+     "hwnd_ms": 114.0039,
+     "bytes": 102385,
+     "size": 100,
+     "pid": 3328,
+     "ready_ms": 267.7759,
+     "peak_working": 51208192,
+     "handles": 348,
+     "threads": 14,
+     "working": 51208192
+    }
+   ],
+   [
+    144515,
+    {
+     "hash": "3E815962F7A0AFB86ABD278134E0F9A6A1D18272CE04074B71A65FC9DD19B128",
+     "private": 46968832,
+     "trial": 1,
+     "hwnd_ms": 138.8707,
+     "bytes": 102385,
+     "size": 100,
+     "pid": 7908,
+     "ready_ms": 335.8526,
+     "peak_working": 55685120,
+     "handles": 348,
+     "threads": 14,
+     "working": 55685120
+    }
+   ],
+   [
+    145156,
+    {
+     "hash": "3E815962F7A0AFB86ABD278134E0F9A6A1D18272CE04074B71A65FC9DD19B128",
+     "private": 47013888,
+     "trial": 2,
+     "hwnd_ms": 112.0704,
+     "bytes": 102385,
+     "size": 100,
+     "pid": 1768,
+     "ready_ms": 283.9643,
+     "peak_working": 55525376,
+     "handles": 348,
+     "threads": 14,
+     "working": 55525376
+    }
+   ],
+   [
+    145890,
+    {
+     "hash": "5CF2D32E7CF85CBB1F28022824BA81095EC25FD12EFC633B0960F1212F021F07",
+     "private": 108781568,
+     "trial": 0,
+     "hwnd_ms": 146.6849,
+     "bytes": 1048541,
+     "size": 1024,
+     "pid": 9212,
+     "ready_ms": 387.3363,
+     "peak_working": 117698560,
+     "handles": 352,
+     "threads": 14,
+     "working": 117698560
+    }
+   ],
+   [
+    146578,
+    {
+     "hash": "5CF2D32E7CF85CBB1F28022824BA81095EC25FD12EFC633B0960F1212F021F07",
+     "private": 98078720,
+     "trial": 1,
+     "hwnd_ms": 151.9731,
+     "bytes": 1048541,
+     "size": 1024,
+     "pid": 6344,
+     "ready_ms": 333.7557,
+     "peak_working": 111013888,
+     "handles": 345,
+     "threads": 12,
+     "working": 101642240
+    }
+   ],
+   [
+    147296,
+    {
+     "hash": "5CF2D32E7CF85CBB1F28022824BA81095EC25FD12EFC633B0960F1212F021F07",
+     "private": 102645760,
+     "trial": 2,
+     "hwnd_ms": 151.6553,
+     "bytes": 1048541,
+     "size": 1024,
+     "pid": 1244,
+     "ready_ms": 357.5795,
+     "peak_working": 110997504,
+     "handles": 348,
+     "threads": 14,
+     "working": 106483712
+    }
+   ],
+   [
+    148671,
+    {
+     "hash": "B62A7972618F7109BC27878CEA0F0440554358A7036DD433DFC533D2BA39AF02",
+     "private": 194260992,
+     "trial": 0,
+     "hwnd_ms": 104.4241,
+     "bytes": 4194236,
+     "size": 4096,
+     "pid": 4100,
+     "ready_ms": 1000.0251,
+     "peak_working": 271708160,
+     "handles": 347,
+     "threads": 12,
+     "working": 195903488
+    }
+   ],
+   [
+    150062,
+    {
+     "hash": "B62A7972618F7109BC27878CEA0F0440554358A7036DD433DFC533D2BA39AF02",
+     "private": 197459968,
+     "trial": 1,
+     "hwnd_ms": 140.062,
+     "bytes": 4194236,
+     "size": 4096,
+     "pid": 4300,
+     "ready_ms": 1005.3116,
+     "peak_working": 271360000,
+     "handles": 350,
+     "threads": 14,
+     "working": 202080256
+    }
+   ],
+   [
+    151359,
+    {
+     "hash": "B62A7972618F7109BC27878CEA0F0440554358A7036DD433DFC533D2BA39AF02",
+     "private": 197492736,
+     "trial": 2,
+     "hwnd_ms": 137.8797,
+     "bytes": 4194236,
+     "size": 4096,
+     "pid": 7148,
+     "ready_ms": 923.8634,
+     "peak_working": 271605760,
+     "handles": 352,
+     "threads": 14,
+     "working": 202752000
+    }
+   ]
+  ],
+  "startup-10": [
+   [
+    141875,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 5908,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ],
+   [
+    142562,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 9092,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ],
+   [
+    143218,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 4128,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ]
+  ],
+  "exit": [
+   [
+    141984,
+    5908
+   ],
+   [
+    142625,
+    9092
+   ],
+   [
+    143296,
+    4128
+   ],
+   [
+    143890,
+    3328
+   ],
+   [
+    144593,
+    7908
+   ],
+   [
+    145203,
+    1768
+   ],
+   [
+    145953,
+    9212
+   ],
+   [
+    146656,
+    6344
+   ],
+   [
+    147359,
+    1244
+   ],
+   [
+    148765,
+    4100
+   ],
+   [
+    150140,
+    4300
+   ],
+   [
+    151421,
+    7148
+   ]
+  ],
+  "startup-100": [
+   [
+    143843,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 3328,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ],
+   [
+    144515,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 7908,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ],
+   [
+    145156,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 1768,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ]
+  ],
+  "startup-1024": [
+   [
+    145890,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 9212,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ],
+   [
+    146578,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 6344,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ],
+   [
+    147296,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 1244,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ]
+  ],
+  "startup-4096": [
+   [
+    148671,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 4100,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ],
+   [
+    150062,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 4300,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ],
+   [
+    151359,
+    {
+     "actual": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\n  \"recent\": [],\n  \"tabs\": [\n    \"Probe.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+     "pid": 7148,
+     "expected": "{\"vault\":\"D:\\\\a\\\\_temp\\\\f4-aea620d06fc64660b0acb3eccde5519e\\\\old \u03a9\",\"recent\":[],\"tabs\":[\"Probe.md\"],\"active\":0,\"sidebar_width\":256.0,\"sidebar_visible\":true}"
+    }
+   ]
+  ],
+  "snapshots": {}
+ },
+ "0": {
+  "environment": [
+   [
+    118906,
+    {
+     "locale": "en-US",
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08",
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     },
+     "cpu": {
+      "Name": "AMD EPYC 9V74 80-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     },
+     "run": "49144975792",
+     "runner": "20261207.335.1",
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f"
+    }
+   ]
+  ],
+  "start": [
+   [
+    122906,
+    {
+     "vault": "D:\\a\\_temp\\f4-ec2a6c5463a1411683196393d9d8bc97\\old-vault",
+     "id": 5700,
+     "ms": 147.5818,
+     "tabs": [
+      "00.md",
+      "01.md"
+     ],
+     "active": 1,
+     "start": "2026-12-13T18:09:41.1406870Z"
+    }
+   ]
+  ],
+  "before": [
+   [
+    123484,
+    {
+     "hash": "CEF6AA2FEA89FC5A17A2629C1EF14AC5151098C2E237DB126F776A25F9C49667",
+     "bytes": 203,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/43EEBEA00A1938E44712DA2D14B5C321F0166DFBD4926BDA7155EDD8C1F201E7"
+    }
+   ]
+  ],
+  "after": [
+   [
+    123703,
+    {
+     "hash": "236AB45D9BCC5D42EDEBCC4DD94D5E5DECD28A7EF03BEDC8E16731BAC031C1D2",
+     "bytes": 190,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/43EEBEA00A1938E44712DA2D14B5C321F0166DFBD4926BDA7155EDD8C1F201E7"
+    }
+   ]
+  ],
+  "quiet": [
+   [
+    139718,
+    {
+     "hash": "236AB45D9BCC5D42EDEBCC4DD94D5E5DECD28A7EF03BEDC8E16731BAC031C1D2",
+     "bytes": 190,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/43EEBEA00A1938E44712DA2D14B5C321F0166DFBD4926BDA7155EDD8C1F201E7"
+    }
+   ]
+  ],
+  "before_restart": [
+   [
+    139750,
+    {
+     "hash": "236AB45D9BCC5D42EDEBCC4DD94D5E5DECD28A7EF03BEDC8E16731BAC031C1D2",
+     "bytes": 190,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/43EEBEA00A1938E44712DA2D14B5C321F0166DFBD4926BDA7155EDD8C1F201E7"
+    }
+   ]
+  ],
+  "restart": [
+   [
+    139859,
+    {
+     "hash": "236AB45D9BCC5D42EDEBCC4DD94D5E5DECD28A7EF03BEDC8E16731BAC031C1D2",
+     "bytes": 190,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/43EEBEA00A1938E44712DA2D14B5C321F0166DFBD4926BDA7155EDD8C1F201E7"
+    }
+   ]
+  ],
+  "restart-bytes-verified": [
+   [
+    140000,
+    {
+     "restoredOld": false,
+     "pid": 464
+    }
+   ]
+  ],
+  "exit": [
+   [
+    140046,
+    464
+   ]
+  ],
+  "complete": [
+   [
+    140046,
+    {
+     "old": false,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/43EEBEA00A1938E44712DA2D14B5C321F0166DFBD4926BDA7155EDD8C1F201E7"
+    }
+   ]
+  ],
+  "snapshots": {
+   "after": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec2a6c5463a1411683196393d9d8bc97\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec2a6c5463a1411683196393d9d8bc97\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before_restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec2a6c5463a1411683196393d9d8bc97\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "quiet": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec2a6c5463a1411683196393d9d8bc97\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec2a6c5463a1411683196393d9d8bc97\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}"
+  },
+  "draft": "{\r\n  \"draft\": {\r\n    \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec2a6c5463a1411683196393d9d8bc97\\\\old-vault\",\r\n    \"generation\": 17,\r\n    \"baseline\": \"7e2372f4115c43bac7248772d891df3dbc830a85aa27eeed933688f61c44226c\",\r\n    \"note\": \"00.md\",\r\n    \"version\": 1,\r\n    \"updated\": {\r\n      \"nanos_since_epoch\": 0,\r\n      \"secs_since_epoch\": 1796000000\r\n    },\r\n    \"text\": \"untouched recovery \u03a9\"\r\n  },\r\n  \"text_sha256\": \"417b19fee4dcc106bab64d1fe85fce4a104b584f23dee16e1eb27bcf0267ff72\"\r\n}\r\n"
+ },
+ "1": {
+  "environment": [
+   [
+    141890,
+    {
+     "run": "49144975792",
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08",
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f",
+     "locale": "en-US",
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "cpu": {
+      "Name": "AMD EPYC 9V74 80-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "runner": "20261207.335.1",
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     },
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     }
+    }
+   ]
+  ],
+  "start": [
+   [
+    144015,
+    {
+     "id": 3360,
+     "start": "2026-12-13T18:10:02.2405108Z",
+     "active": 1,
+     "vault": "D:\\a\\_temp\\f4-2d214a6a33f448e2b8b5e69fdf4ee44a\\old-vault",
+     "tabs": [
+      "00.md",
+      "01.md"
+     ],
+     "ms": 151.4481
+    }
+   ]
+  ],
+  "before": [
+   [
+    144265,
+    {
+     "hash": "9810AE1E82EB5FFCD432EFA0BDF48510B2B85A1A70296908F1DF951251FA65BC",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/421FEA231E7AAACCA9927A219F5E67CC8F600995530C31CF1A1854B3EC4C9599",
+     "bytes": 203
+    }
+   ]
+  ],
+  "hold": [
+   [
+    144281,
+    {
+     "handle": 3404,
+     "share": "ReadWrite, Delete"
+    }
+   ]
+  ],
+  "after": [
+   [
+    144468,
+    {
+     "hash": "9810AE1E82EB5FFCD432EFA0BDF48510B2B85A1A70296908F1DF951251FA65BC",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/421FEA231E7AAACCA9927A219F5E67CC8F600995530C31CF1A1854B3EC4C9599",
+     "bytes": 203
+    }
+   ]
+  ],
+  "release-after": [
+   [
+    144484,
+    true
+   ]
+  ],
+  "quiet": [
+   [
+    160484,
+    {
+     "hash": "9810AE1E82EB5FFCD432EFA0BDF48510B2B85A1A70296908F1DF951251FA65BC",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/421FEA231E7AAACCA9927A219F5E67CC8F600995530C31CF1A1854B3EC4C9599",
+     "bytes": 203
+    }
+   ]
+  ],
+  "before_restart": [
+   [
+    160531,
+    {
+     "hash": "9810AE1E82EB5FFCD432EFA0BDF48510B2B85A1A70296908F1DF951251FA65BC",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/421FEA231E7AAACCA9927A219F5E67CC8F600995530C31CF1A1854B3EC4C9599",
+     "bytes": 203
+    }
+   ]
+  ],
+  "restart": [
+   [
+    160640,
+    {
+     "hash": "9810AE1E82EB5FFCD432EFA0BDF48510B2B85A1A70296908F1DF951251FA65BC",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/421FEA231E7AAACCA9927A219F5E67CC8F600995530C31CF1A1854B3EC4C9599",
+     "bytes": 203
+    }
+   ]
+  ],
+  "restart-bytes-verified": [
+   [
+    160781,
+    {
+     "restoredOld": true,
+     "pid": 6180
+    }
+   ]
+  ],
+  "writable_again": [
+   [
+    161031,
+    {
+     "hash": "A09DA12B9D26B76368B887C0551DEB62ECF455E77CA6770B758EA6CBF09802A6",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/421FEA231E7AAACCA9927A219F5E67CC8F600995530C31CF1A1854B3EC4C9599",
+     "bytes": 190
+    }
+   ]
+  ],
+  "exit": [
+   [
+    161062,
+    6180
+   ]
+  ],
+  "complete": [
+   [
+    161062,
+    {
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/421FEA231E7AAACCA9927A219F5E67CC8F600995530C31CF1A1854B3EC4C9599",
+     "old": true
+    }
+   ]
+  ],
+  "snapshots": {
+   "after": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-2d214a6a33f448e2b8b5e69fdf4ee44a\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-2d214a6a33f448e2b8b5e69fdf4ee44a\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before_restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-2d214a6a33f448e2b8b5e69fdf4ee44a\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "quiet": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-2d214a6a33f448e2b8b5e69fdf4ee44a\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-2d214a6a33f448e2b8b5e69fdf4ee44a\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "writable_again": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-2d214a6a33f448e2b8b5e69fdf4ee44a\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}"
+  },
+  "draft": "{\r\n  \"text_sha256\": \"417b19fee4dcc106bab64d1fe85fce4a104b584f23dee16e1eb27bcf0267ff72\",\r\n  \"draft\": {\r\n    \"updated\": {\r\n      \"nanos_since_epoch\": 0,\r\n      \"secs_since_epoch\": 1796000000\r\n    },\r\n    \"baseline\": \"7e2372f4115c43bac7248772d891df3dbc830a85aa27eeed933688f61c44226c\",\r\n    \"generation\": 17,\r\n    \"version\": 1,\r\n    \"text\": \"untouched recovery \u03a9\",\r\n    \"note\": \"00.md\",\r\n    \"vault\": \"D:\\\\a\\\\_temp\\\\f4-2d214a6a33f448e2b8b5e69fdf4ee44a\\\\old-vault\"\r\n  }\r\n}\r\n"
+ },
+ "2": {
+  "environment": [
+   [
+    162890,
+    {
+     "runner": "20261207.335.1",
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f",
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     },
+     "run": "49144975792",
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08",
+     "cpu": {
+      "Name": "AMD EPYC 9V74 80-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "locale": "en-US",
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     }
+    }
+   ]
+  ],
+  "start": [
+   [
+    165031,
+    {
+     "ms": 143.8489,
+     "tabs": [
+      "00.md",
+      "01.md"
+     ],
+     "start": "2026-12-13T18:10:23.2631772Z",
+     "id": 8084,
+     "active": 1,
+     "vault": "D:\\a\\_temp\\f4-d5fd20750c3d4ead9909e32cdd9781ba\\old-vault"
+    }
+   ]
+  ],
+  "before": [
+   [
+    165234,
+    {
+     "bytes": 203,
+     "hash": "1980886A164835DE796DCCE26576EDA7A684D2C48204D56083D3F3E3C321721B",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/FF7849A36BEA4EB3D644C75D639D1A72FF0C1B35406C52ABE233BDB20A338FEC"
+    }
+   ]
+  ],
+  "hold": [
+   [
+    165265,
+    {
+     "share": "ReadWrite",
+     "handle": 3444
+    }
+   ]
+  ],
+  "after": [
+   [
+    165437,
+    {
+     "bytes": 203,
+     "hash": "1980886A164835DE796DCCE26576EDA7A684D2C48204D56083D3F3E3C321721B",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/FF7849A36BEA4EB3D644C75D639D1A72FF0C1B35406C52ABE233BDB20A338FEC"
+    }
+   ]
+  ],
+  "release-after": [
+   [
+    165453,
+    true
+   ]
+  ],
+  "quiet": [
+   [
+    181468,
+    {
+     "bytes": 203,
+     "hash": "1980886A164835DE796DCCE26576EDA7A684D2C48204D56083D3F3E3C321721B",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/FF7849A36BEA4EB3D644C75D639D1A72FF0C1B35406C52ABE233BDB20A338FEC"
+    }
+   ]
+  ],
+  "before_restart": [
+   [
+    181500,
+    {
+     "bytes": 203,
+     "hash": "1980886A164835DE796DCCE26576EDA7A684D2C48204D56083D3F3E3C321721B",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/FF7849A36BEA4EB3D644C75D639D1A72FF0C1B35406C52ABE233BDB20A338FEC"
+    }
+   ]
+  ],
+  "restart": [
+   [
+    181609,
+    {
+     "bytes": 203,
+     "hash": "1980886A164835DE796DCCE26576EDA7A684D2C48204D56083D3F3E3C321721B",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/FF7849A36BEA4EB3D644C75D639D1A72FF0C1B35406C52ABE233BDB20A338FEC"
+    }
+   ]
+  ],
+  "restart-bytes-verified": [
+   [
+    181734,
+    {
+     "restoredOld": true,
+     "pid": 5764
+    }
+   ]
+  ],
+  "writable_again": [
+   [
+    181968,
+    {
+     "bytes": 190,
+     "hash": "C25E91A045DEA05F2AAE53EEFA03344F63A6D5BEC6852621D48BF3C17D085FAD",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/FF7849A36BEA4EB3D644C75D639D1A72FF0C1B35406C52ABE233BDB20A338FEC"
+    }
+   ]
+  ],
+  "exit": [
+   [
+    182000,
+    5764
+   ]
+  ],
+  "complete": [
+   [
+    182000,
+    {
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/FF7849A36BEA4EB3D644C75D639D1A72FF0C1B35406C52ABE233BDB20A338FEC",
+     "old": true
+    }
+   ]
+  ],
+  "snapshots": {
+   "after": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-d5fd20750c3d4ead9909e32cdd9781ba\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-d5fd20750c3d4ead9909e32cdd9781ba\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before_restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-d5fd20750c3d4ead9909e32cdd9781ba\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "quiet": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-d5fd20750c3d4ead9909e32cdd9781ba\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-d5fd20750c3d4ead9909e32cdd9781ba\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "writable_again": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-d5fd20750c3d4ead9909e32cdd9781ba\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}"
+  },
+  "draft": "{\r\n  \"text_sha256\": \"417b19fee4dcc106bab64d1fe85fce4a104b584f23dee16e1eb27bcf0267ff72\",\r\n  \"draft\": {\r\n    \"generation\": 17,\r\n    \"baseline\": \"7e2372f4115c43bac7248772d891df3dbc830a85aa27eeed933688f61c44226c\",\r\n    \"note\": \"00.md\",\r\n    \"text\": \"untouched recovery \u03a9\",\r\n    \"version\": 1,\r\n    \"updated\": {\r\n      \"secs_since_epoch\": 1796000000,\r\n      \"nanos_since_epoch\": 0\r\n    },\r\n    \"vault\": \"D:\\\\a\\\\_temp\\\\f4-d5fd20750c3d4ead9909e32cdd9781ba\\\\old-vault\"\r\n  }\r\n}\r\n"
+ },
+ "3": {
+  "environment": [
+   [
+    183796,
+    {
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     },
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "locale": "en-US",
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08",
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     },
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f",
+     "runner": "20261207.335.1",
+     "cpu": {
+      "Name": "AMD EPYC 9V74 80-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "run": "49144975792"
+    }
+   ]
+  ],
+  "start": [
+   [
+    185906,
+    {
+     "active": 1,
+     "id": 5264,
+     "ms": 168.3031,
+     "start": "2026-12-13T18:10:44.1200340Z",
+     "tabs": [
+      "00.md",
+      "01.md"
+     ],
+     "vault": "D:\\a\\_temp\\f4-85488c2b271e49bda88c250accb75027\\old-vault"
+    }
+   ]
+  ],
+  "before": [
+   [
+    186109,
+    {
+     "hash": "A843B37CBBDF7F7741235BA4ED6039C20D85A5ADA81A6967FEE01BC5B3D8290E",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/03B63454CFD4CD20E1559CCE856D6DE3AD57257B1E24B0E96E228AA0EBD51105",
+     "bytes": 203
+    }
+   ]
+  ],
+  "hold": [
+   [
+    186125,
+    {
+     "handle": 2168,
+     "share": "ReadWrite"
+    }
+   ]
+  ],
+  "release-before": [
+   [
+    186125,
+    true
+   ]
+  ],
+  "after": [
+   [
+    186390,
+    {
+     "hash": "0E632D4012BB63CFD1FAE928A3D4D7637D83D1F4C209A7AB61FD354D6161700D",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/03B63454CFD4CD20E1559CCE856D6DE3AD57257B1E24B0E96E228AA0EBD51105",
+     "bytes": 190
+    }
+   ]
+  ],
+  "quiet": [
+   [
+    202390,
+    {
+     "hash": "0E632D4012BB63CFD1FAE928A3D4D7637D83D1F4C209A7AB61FD354D6161700D",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/03B63454CFD4CD20E1559CCE856D6DE3AD57257B1E24B0E96E228AA0EBD51105",
+     "bytes": 190
+    }
+   ]
+  ],
+  "before_restart": [
+   [
+    202437,
+    {
+     "hash": "0E632D4012BB63CFD1FAE928A3D4D7637D83D1F4C209A7AB61FD354D6161700D",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/03B63454CFD4CD20E1559CCE856D6DE3AD57257B1E24B0E96E228AA0EBD51105",
+     "bytes": 190
+    }
+   ]
+  ],
+  "restart": [
+   [
+    202546,
+    {
+     "hash": "0E632D4012BB63CFD1FAE928A3D4D7637D83D1F4C209A7AB61FD354D6161700D",
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/03B63454CFD4CD20E1559CCE856D6DE3AD57257B1E24B0E96E228AA0EBD51105",
+     "bytes": 190
+    }
+   ]
+  ],
+  "restart-bytes-verified": [
+   [
+    202703,
+    {
+     "pid": 4088,
+     "restoredOld": false
+    }
+   ]
+  ],
+  "exit": [
+   [
+    202734,
+    4088
+   ]
+  ],
+  "complete": [
+   [
+    202750,
+    {
+     "old": false,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/03B63454CFD4CD20E1559CCE856D6DE3AD57257B1E24B0E96E228AA0EBD51105"
+    }
+   ]
+  ],
+  "snapshots": {
+   "after": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-85488c2b271e49bda88c250accb75027\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-85488c2b271e49bda88c250accb75027\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before_restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-85488c2b271e49bda88c250accb75027\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "quiet": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-85488c2b271e49bda88c250accb75027\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-85488c2b271e49bda88c250accb75027\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}"
+  },
+  "draft": "{\r\n  \"draft\": {\r\n    \"version\": 1,\r\n    \"baseline\": \"7e2372f4115c43bac7248772d891df3dbc830a85aa27eeed933688f61c44226c\",\r\n    \"text\": \"untouched recovery \u03a9\",\r\n    \"updated\": {\r\n      \"nanos_since_epoch\": 0,\r\n      \"secs_since_epoch\": 1796000000\r\n    },\r\n    \"note\": \"00.md\",\r\n    \"generation\": 17,\r\n    \"vault\": \"D:\\\\a\\\\_temp\\\\f4-85488c2b271e49bda88c250accb75027\\\\old-vault\"\r\n  },\r\n  \"text_sha256\": \"417b19fee4dcc106bab64d1fe85fce4a104b584f23dee16e1eb27bcf0267ff72\"\r\n}\r\n"
+ },
+ "4": {
+  "environment": [
+   [
+    204546,
+    {
+     "hash": "4428D0445E823557635F4BDB2AADDC2F9093F6759733CE8C75BE4EFBE49CDC08",
+     "screen": "{X=0,Y=0,Width=1024,Height=768}",
+     "gpu": {
+      "Name": "Microsoft Hyper-V Video",
+      "DriverVersion": "10.0.26100.1150",
+      "CurrentRefreshRate": 1
+     },
+     "commit": "1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f",
+     "cpu": {
+      "Name": "AMD EPYC 9V74 80-Core Processor                ",
+      "NumberOfLogicalProcessors": 4
+     },
+     "runner": "20261207.335.1",
+     "os": {
+      "Caption": "Microsoft Windows Server 2025 Datacenter",
+      "Version": "10.0.26100",
+      "TotalVisibleMemorySize": 16771836
+     },
+     "locale": "en-US",
+     "run": "49144975792"
+    }
+   ]
+  ],
+  "start": [
+   [
+    206562,
+    {
+     "active": 1,
+     "id": 824,
+     "tabs": [
+      "00.md",
+      "01.md"
+     ],
+     "start": "2026-12-13T18:11:04.8122298Z",
+     "ms": 137.513,
+     "vault": "D:\\a\\_temp\\f4-ec1b8c5554564ce3be52b2391eee1acd\\old-vault"
+    }
+   ]
+  ],
+  "before": [
+   [
+    206796,
+    {
+     "hash": "B8966EABBAAE57FCED760C25229CA515973B796B8301D300F8781382DF3A4F4F",
+     "bytes": 203,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/493B503E0448B059F6F1A3545591D4C6FD68D2307B02E9E9196B4DB0B82DC455"
+    }
+   ]
+  ],
+  "hold": [
+   [
+    206812,
+    {
+     "share": "ReadWrite",
+     "handle": 3448
+    }
+   ]
+  ],
+  "after": [
+   [
+    207046,
+    {
+     "hash": "B8966EABBAAE57FCED760C25229CA515973B796B8301D300F8781382DF3A4F4F",
+     "bytes": 203,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/493B503E0448B059F6F1A3545591D4C6FD68D2307B02E9E9196B4DB0B82DC455"
+    }
+   ]
+  ],
+  "quiet": [
+   [
+    223062,
+    {
+     "hash": "B8966EABBAAE57FCED760C25229CA515973B796B8301D300F8781382DF3A4F4F",
+     "bytes": 203,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/493B503E0448B059F6F1A3545591D4C6FD68D2307B02E9E9196B4DB0B82DC455"
+    }
+   ]
+  ],
+  "exit": [
+   [
+    223109,
+    824
+   ],
+   [
+    223578,
+    9020
+   ]
+  ],
+  "release-after-orderly-close": [
+   [
+    223109,
+    true
+   ]
+  ],
+  "before_restart": [
+   [
+    223125,
+    {
+     "hash": "B8966EABBAAE57FCED760C25229CA515973B796B8301D300F8781382DF3A4F4F",
+     "bytes": 203,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/493B503E0448B059F6F1A3545591D4C6FD68D2307B02E9E9196B4DB0B82DC455"
+    }
+   ]
+  ],
+  "restart": [
+   [
+    223234,
+    {
+     "hash": "B8966EABBAAE57FCED760C25229CA515973B796B8301D300F8781382DF3A4F4F",
+     "bytes": 203,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/493B503E0448B059F6F1A3545591D4C6FD68D2307B02E9E9196B4DB0B82DC455"
+    }
+   ]
+  ],
+  "restart-bytes-verified": [
+   [
+    223328,
+    {
+     "pid": 9020,
+     "restoredOld": true
+    }
+   ]
+  ],
+  "writable_again": [
+   [
+    223546,
+    {
+     "hash": "E0A080E7A10C02EA19D319E7946AA3D1C480EA386C83AB7EDC195D383CB3979D",
+     "bytes": 190,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/493B503E0448B059F6F1A3545591D4C6FD68D2307B02E9E9196B4DB0B82DC455"
+    }
+   ]
+  ],
+  "complete": [
+   [
+    223578,
+    {
+     "old": true,
+     "manifest": "7E2372F4115C43BAC7248772D891DF3DBC830A85AA27EEED933688F61C44226C/3126AC9CF6E23C74C278B4B2DA507F76B834E3948AF931498AB837BEC9DB81EE/613661F3B112C6637F2B269B795B45498E8490A30E85BFB108AF77D1DD61C641/493B503E0448B059F6F1A3545591D4C6FD68D2307B02E9E9196B4DB0B82DC455"
+    }
+   ]
+  ],
+  "snapshots": {
+   "after": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec1b8c5554564ce3be52b2391eee1acd\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec1b8c5554564ce3be52b2391eee1acd\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before_restart": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec1b8c5554564ce3be52b2391eee1acd\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "quiet": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec1b8c5554564ce3be52b2391eee1acd\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "before": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec1b8c5554564ce3be52b2391eee1acd\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\",\n    \"01.md\"\n  ],\n  \"active\": 1,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}",
+   "writable_again": "{\n  \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec1b8c5554564ce3be52b2391eee1acd\\\\old-vault\",\n  \"recent\": [],\n  \"tabs\": [\n    \"00.md\"\n  ],\n  \"active\": 0,\n  \"sidebar_width\": 256.0,\n  \"sidebar_visible\": true\n}"
+  },
+  "draft": "{\r\n  \"draft\": {\r\n    \"note\": \"00.md\",\r\n    \"vault\": \"D:\\\\a\\\\_temp\\\\f4-ec1b8c5554564ce3be52b2391eee1acd\\\\old-vault\",\r\n    \"generation\": 17,\r\n    \"text\": \"untouched recovery \u03a9\",\r\n    \"updated\": {\r\n      \"secs_since_epoch\": 1796000000,\r\n      \"nanos_since_epoch\": 0\r\n    },\r\n    \"version\": 1,\r\n    \"baseline\": \"7e2372f4115c43bac7248772d891df3dbc830a85aa27eeed933688f61c44226c\"\r\n  },\r\n  \"text_sha256\": \"417b19fee4dcc106bab64d1fe85fce4a104b584f23dee16e1eb27bcf0267ff72\"\r\n}\r\n"
+ }
+}

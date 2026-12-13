@@ -1,0 +1,61 @@
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/ws-lab/gpui/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/ws-lab/gpui/Cargo.toml
+   Compiling gpui-pre v0.3.12 (/tmp/ws-lab/gpui/vendor/gpui-pre)
+   Compiling nxmd v0.4.0-alpha (/tmp/ws-lab/gpui)
+   Compiling gpui-pre-wgpu v0.3.12
+   Compiling gpui-pre-linux v0.3.12
+   Compiling gpui-bidi v0.1.1
+   Compiling zorite-editor v0.11.3 (/tmp/ws-lab/gpui/vendor/zorite-editor)
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6217:14
+     |
+6217 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+   Compiling gpui-pre-platform v0.3.12
+warning: `zorite-editor` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized] target(s) in 42.69s
+     Running unittests src/main.rs (/workspace/nxmd/target/debug/deps/nxmd-3e1211139f76dff2)
+
+running 2 tests
+test ui::navigation::navigation_tests::ws_lab_load ... LAB body 10192 10141 false false 884 21498 Point { x: 0px, y: -9264.5px } Point { x: 353px, y: 318.75214px }
+LAB body 10192 10141 true false 989 31817 Point { x: 0px, y: -9264.5px } Point { x: 353px, y: 318.75214px }
+LAB body 10192 10141 true false 1010 27023 Point { x: 0px, y: -9264.5px } Point { x: 353px, y: 318.75214px }
+LAB body 10192 10141 false false 758 23853 Point { x: 0px, y: -9264.5px } Point { x: 353px, y: 318.75214px }
+LAB body 10192 10141 false false 844 23854 Point { x: 0px, y: -9264.5px } Point { x: 353px, y: 318.75214px }
+LAB body 10192 10141 true false 809 31325 Point { x: 0px, y: -9264.5px } Point { x: 353px, y: 318.75214px }
+LAB body 102368 102317 false false 6179 105689 Point { x: 0px, y: -95189px } Point { x: 353px, y: 318.84686px }
+LAB body 102368 102317 true false 5619 120179 Point { x: 0px, y: -95189px } Point { x: 353px, y: 318.84686px }
+LAB body 102368 102317 true false 5562 128267 Point { x: 0px, y: -95189px } Point { x: 353px, y: 318.84686px }
+LAB body 102368 102317 false false 5280 103791 Point { x: 0px, y: -95189px } Point { x: 353px, y: 318.84686px }
+LAB body 102368 102317 false false 5182 109016 Point { x: 0px, y: -95189px } Point { x: 353px, y: 318.84686px }
+LAB body 102368 102317 true false 4994 123004 Point { x: 0px, y: -95189px } Point { x: 353px, y: 318.84686px }
+LAB body 1048544 1048493 false false 53868 1063157 Point { x: 0px, y: -977502px } Point { x: 353px, y: 318.8625px }
+LAB body 1048544 1048493 true false 52653 1152576 Point { x: 0px, y: -977502px } Point { x: 353px, y: 318.8625px }
+LAB body 1048544 1048493 true false 64878 1031322 Point { x: 0px, y: -977502px } Point { x: 353px, y: 318.8625px }
+LAB body 1048544 1048493 false false 62595 1002340 Point { x: 0px, y: -977502px } Point { x: 353px, y: 318.8625px }
+LAB body 1048544 1048493 false false 53450 1110473 Point { x: 0px, y: -977502px } Point { x: 353px, y: 318.8625px }
+LAB body 1048544 1048493 true false 52639 1342148 Point { x: 0px, y: -977502px } Point { x: 353px, y: 318.8625px }
+ok
+test ui::navigation::navigation_tests::ws_lab_shapes ... LAB bom 1584 1560 true false 465 21425 Point { x: 0px, y: -2296px } Point { x: 299px, y: 318.55023px }
+LAB bom 1584 1560 true true 364 23173 Point { x: 0px, y: -2336px } Point { x: 299px, y: 278.55023px }
+LAB rtl 1488 1468 true false 379 30588 Point { x: 0px, y: -2270px } Point { x: 599.6px, y: 318.45013px }
+LAB rtl 1488 1468 true true 436 29896 Point { x: 0px, y: -2310px } Point { x: 455.2px, y: 278.45013px }
+LAB grid 1872 1863 true false 1377 25439 Point { x: 0px, y: -6758.5px } Point { x: 362px, y: 318.75897px }
+LAB grid 1872 1863 true true 1232 19484 Point { x: 0px, y: -6798.5px } Point { x: 362px, y: 278.75897px }
+LAB image 1152 1147 true false 517 23335 Point { x: 0px, y: -4775.5px } Point { x: 299px, y: 318.55927px }
+LAB image 1152 1147 true true 338 28874 Point { x: 0px, y: -4815.5px } Point { x: 299px, y: 278.55927px }
+LAB tail 480 480 true false 266 16473 Point { x: 0px, y: -1069px } Point { x: 299px, y: 318.84943px }
+LAB tail 480 480 true true 246 18206 Point { x: 0px, y: -1109px } Point { x: 299px, y: 278.84943px }
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 11.60s

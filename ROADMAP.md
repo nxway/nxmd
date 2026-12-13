@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 144
+Updated: 2026-12-13 · Main revision 144 · Research addendum R1
 
 **Your notes. Your files. Your machine.**
 
@@ -9,6 +9,10 @@ Updated: 2026-12-12 · Revision 144
 Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a source-preserving Live Preview workflow. Windows 10/11 x64 is the primary target. No Electron, embedded browser UI, mandatory account, cloud service or background service. Prefer reliable core workflows over feature breadth. Preserve ordinary Markdown files and user ownership of data. Adopt portable-by-design distribution with no application-owned writes to system profile directories or registry in normal use (OS-managed traces are outside this guarantee).
 
 ## Current checkpoint
+
+**Research addendum R1 · Separate from milestone history.** [Workspace reliability report](docs/workspace-state-and-session-reliability.md) and [replay materials](lab/workspace/README.md) are isolated on accepted main `fb2ab66`. The unmodified S5.1 Windows executable reproduced B08. B08 remains P2. Prototype results are research only. No change to production behavior, F4 conditions, backlog, performance deferral or milestone order.
+
+**[S5.2 independent record · Revision 150](https://github.com/nxway/nxmd/commit/63f484a1cc041a0f67f52eac4ec7fee8ac6682ef) · BLOCKED.** Both corrective findings closed. Default footprint PASS. The extended Settings destination assertion failed and compliance remains UNVERIFIED pending owner disposition. This branch contains no S5.2 implementation. The following milestone history is the accepted main baseline.
 
 **S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. [S5.2](#s52--settings-and-custom--planned) is planned pending separate authorization. No new release.
 
@@ -742,3 +746,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 142 | Owner approved S5.1 design. Centered the fixed status square in ae299bd. Alignment, default footprint and dialogs passed. Hold for the failed Windows multiline selection check and independent acceptance. |
 | 2026-12-12 | 143 | S5.1 independent engineering and native PASS. Owner accepted status correction. Resolved the validation hold by observing both hover states without masking text. Integration validation pending. |
 | 2026-12-12 | 144 | S5.1 DONE following independent PASS, owner visual approval and post-integration validation at 1fde5d4. Default footprint and exact-package dialogs passed. S5.2 remains planned. |
+| 2026-12-13 | R1 | Isolated research only. Windows B08, publication fault injection and workspace restoration lab. S5.2 disposition recorded separately on the feature branch. |

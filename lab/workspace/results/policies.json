@@ -1,0 +1,139 @@
+{
+  "comparisons": [
+    {
+      "policy": "each",
+      "count": 1000,
+      "volume": 144226,
+      "seconds": 0.9280991699999959,
+      "retired": true,
+      "events": "10 ms intervals"
+    },
+    {
+      "policy": "coalesce",
+      "count": 10,
+      "volume": 1444,
+      "seconds": 0.018616112000017893,
+      "retired": true,
+      "events": [
+        [
+          1000,
+          101
+        ],
+        [
+          2010,
+          202
+        ],
+        [
+          3020,
+          303
+        ],
+        [
+          4030,
+          404
+        ],
+        [
+          5040,
+          505
+        ],
+        [
+          6050,
+          606
+        ],
+        [
+          7060,
+          707
+        ],
+        [
+          8070,
+          808
+        ],
+        [
+          9080,
+          909
+        ],
+        [
+          10000,
+          1000
+        ]
+      ]
+    },
+    {
+      "policy": "coalesce",
+      "count": 10,
+      "volume": 1444,
+      "seconds": 0.02064123600007406,
+      "retired": true,
+      "events": [
+        [
+          1000,
+          101
+        ],
+        [
+          2010,
+          202
+        ],
+        [
+          3020,
+          303
+        ],
+        [
+          4030,
+          404
+        ],
+        [
+          5040,
+          505
+        ],
+        [
+          6050,
+          606
+        ],
+        [
+          7060,
+          707
+        ],
+        [
+          8070,
+          808
+        ],
+        [
+          9080,
+          909
+        ],
+        [
+          10000,
+          1000
+        ]
+      ]
+    },
+    {
+      "policy": "each",
+      "count": 1000,
+      "volume": 144226,
+      "seconds": 0.7539862319999884,
+      "retired": true,
+      "events": "10 ms intervals"
+    }
+  ],
+  "negative": [
+    "time",
+    "overflow",
+    "kind",
+    "path",
+    "interval",
+    "identity",
+    "snapshot",
+    "snapshot",
+    "active",
+    "vault",
+    "generation",
+    "tabs",
+    "recent",
+    "workspaces",
+    "sidebar_width",
+    "window",
+    "sidebar_visible",
+    "stale caret"
+  ],
+  "threads": 1
+}

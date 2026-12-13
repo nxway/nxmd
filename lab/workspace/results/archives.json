@@ -1,0 +1,53 @@
+[
+  {
+    "run": 49144975792,
+    "artifacts": [
+      {
+        "id": 16689885033,
+        "name": "ws-shipping-tabs",
+        "digest": "sha256:3d77f28906976d4875efbf20aaadabed00a6526161d5841c002a24387f8deb7e",
+        "size_in_bytes": 29592
+      },
+      {
+        "id": 16689460799,
+        "name": "ws-shipping-predicate",
+        "digest": "sha256:70d25c8468d4e6113575cc32ee6874fd5116777c7db0dee054c09cdc588afa17",
+        "size_in_bytes": 2615
+      },
+      {
+        "id": 16689017272,
+        "name": "ws-shipping-picker",
+        "digest": "sha256:39dafe726b83eb4054c4f4b0f900fdb16f99be7bd16be93d15dd2c328d1ed597",
+        "size_in_bytes": 36654
+      },
+      {
+        "id": 16688533370,
+        "name": "ws-shipping-startup",
+        "digest": "sha256:6e20ad902755a2d5df29b7f4bd88ef45622b350a6f8326dd9131baefb466c25e",
+        "size_in_bytes": 7850
+      }
+    ]
+  },
+  {
+    "run": 49145483778,
+    "artifacts": [
+      {
+        "id": 16689950974,
+        "name": "ws-faults-ntfs",
+        "digest": "sha256:6aa172a745623cb34ca8fd8a91f2b5849501539156e4b0bd903a27262cd1ed51",
+        "size_in_bytes": 1761
+      }
+    ]
+  },
+  {
+    "run": 49146116434,
+    "artifacts": [
+      {
+        "id": 16689079913,
+        "name": "ws-faults-ntfs",
+        "digest": "sha256:c55dddaefb9a4dc07c9d9e7273ae4a7ab72b4184610dfdda979158b052682171",
+        "size_in_bytes": 1802
+      }
+    ]
+  }
+]
