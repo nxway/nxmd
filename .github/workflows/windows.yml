@@ -1,7 +1,7 @@
-name: S5.2 missing Settings trace with staged pinned observer
+name: S5.2 Settings trace with post-exit recorder drain
 on:
   push:
-    branches: [validation/s52-pinned-settings-trace]
+    branches: [validation/s52-observed-trace-tail]
 permissions:
   contents: read
   actions: read

@@ -72,6 +72,7 @@ try {
         $monitor=$null
         $identity.monitorVersion=(Get-Item $tool).VersionInfo.FileVersion
         try {
+            Watch-RecorderDrain (Join-Path $result 'recorder-drain.json')
             Save-PortableMonitor $tool $raw $result $p.Id -Qualified
             python "$PSScriptRoot/footprint/destinations.py" $result $data $vault
             $originalExit=$LASTEXITCODE

@@ -53,3 +53,19 @@ function Save-PortableMonitor($Tool,$Scratch,$Result,$TargetPid,[switch]$Qualifi
     "Microsoft-signed Process Monitor captured $($writes.Count) write-related operations for PID $TargetPid. Source monitor version: $((Get-Item $Tool).VersionInfo.FileVersion)." |
         Set-Content (Join-Path $Result 'monitor-status.txt')
 }
+
+# Diagnostic only. Two captures ended before the child exited when /Terminate
+# immediately followed WaitForExit. Observe the recorder's own write counters
+# before asking it to stop. These counters never substitute for trace evidence.
+function Watch-RecorderDrain([string]$Path) {
+    $clock=[Diagnostics.Stopwatch]::StartNew()
+    $samples=@()
+    do {
+        $tools=@(Get-CimInstance -ClassName Win32_Process -Filter "Name='Procmon64.exe' OR Name='Procmon.exe'" -Property ProcessId,WriteTransferCount)
+        $total=($tools|Measure-Object -Property WriteTransferCount -Sum).Sum
+        $samples += [pscustomobject]@{utc=[DateTime]::UtcNow.ToString('o');written=$total;owners=@($tools.ProcessId)}
+        if ($samples.Count -gt 1 -and $total -gt $samples[0].written) {break}
+        Start-Sleep -Milliseconds 100
+    } while ($clock.Elapsed.TotalSeconds -lt 8)
+    $samples|ConvertTo-Json -Depth 4 | Set-Content $Path
+}

@@ -20,6 +20,7 @@ try {
     $record.writerStart=$p.StartTime.ToUniversalTime().ToString('o')
     if (!$p.WaitForExit(30000) -or $p.ExitCode -ne 0) {throw 'Controlled writer failed'}
     $record.writerExit=$p.ExitTime.ToUniversalTime().ToString('o')
+    Watch-RecorderDrain (Join-Path $raw 'recorder-drain.json')
     $csv=Join-Path $raw 'fixture.csv'
     Invoke-MonitorCommand $Tool '/Terminate' 30
     $owned=$false
