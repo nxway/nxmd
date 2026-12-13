@@ -259,10 +259,11 @@ if ($Mode -eq 'portable') {
     Gear-Shortcut
     Pick 735 137
     $file=Join-Path $vault 'explicit.json'
-    Mark-Zone 'beforeExport'
+    Start-ExportObservation
     Pick 698 201
     App-Dialog $file
     Mark-Zone 'afterExport'
+    Stop-ExportObservation
     Copy-Item $file "$out/export.json"
     $theme=Get-Content $file -Raw|ConvertFrom-Json
     if ($theme.version -ne 1 -or $theme.base -cne $s.base -or @($theme.colors.psobject.Properties).Count -ne 61) {throw 'theme export'}

@@ -8,12 +8,6 @@ if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'n
 }
 $base=(New-Item -ItemType Directory -Force snapshots).FullName
 $audit=Join-Path $base 'zone.jsonl'
-$sub='SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings'
-$pol='SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings'
-$zone="$sub\ZoneMap"
-$names=@('ProxyBypass','IntranetName','UNCAsIntranet','AutoDetect')
-$cu=[Microsoft.Win32.Registry]::CurrentUser
-$lm=[Microsoft.Win32.Registry]::LocalMachine
 $stamp='20db44feb1e19282c353d400d381d921fbf3989d'
 $pin='bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5'
 $zip='e778fcae41a8d3c6351422a52a76af54cbd55a408f4416e5f84d6a859104b22e'
@@ -24,66 +18,19 @@ if($meta.commit -cne $stamp -or $meta.executable_sha256 -cne $pin){throw 'Packag
 Add-Type -Path "$PSScriptRoot/Witness.cs"
 Add-Type -AssemblyName System.Windows.Forms
 . "$PSScriptRoot/../scripts/windows-snapshot.ps1"
-function Receipt($tag,$fields){
-    [ordered]@{at=[datetime]::UtcNow.ToString('o');stage=$tag;seed=$Seed;route=$Route;data=$fields}|
-        ConvertTo-Json -Depth 10 -Compress|Add-Content -LiteralPath $audit -Encoding utf8NoBOM
-}
-function Read-Zone($hive,$subkey,$items) {
-    $k=$hive.OpenSubKey($subkey,$false)
-    $state=[ordered]@{keyExists=($null -ne $k);lastWrite=$null;values=[ordered]@{}}
-    try {
-        if($k){ $state.lastWrite=[ZoneWitness]::Last($k.Handle).ToString() }
-        foreach($n in $items){
-            $entry=[ordered]@{exists=$false;type=$null;unsigned=$null;hex=$null}
-            if($k -and $null -ne $k.GetValue($n,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)){
-                $entry.exists=$true
-                $entry.type=$k.GetValueKind($n).ToString()
-                if($entry.type -eq 'DWord'){
-                    $v=[BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$k.GetValue($n)),0)
-                    $entry.unsigned=$v
-                    $entry.hex='0x{0:X8}' -f $v
-                }
-            }
-            $state.values[$n]=$entry
-        }
-        if($k -and $state.lastWrite -ne [ZoneWitness]::Last($k.Handle).ToString()){throw 'Key changed during sample'}
-    } finally { if($k){$k.Dispose()} }
-    return $state
-}
-function Mark-Zone($tag){ Receipt $tag (Read-Zone $cu $zone $names) }
-function Policy($tag){
-    $res=[ordered]@{}
-    foreach($h in $cu,$lm){
-        $res[$h.Name]=[ordered]@{
-            policyZoneMap=Read-Zone $h "$pol\ZoneMap" $names
-            machineOnly=Read-Zone $h $pol @('Security_HKLM_only')
-            localMachineOnly=Read-Zone $h $sub @('Security_HKLM_only')
-        }
-    }
-    $res.machineZoneMap=Read-Zone $lm $zone $names
-    Receipt $tag $res
-}
-function Prepare-User($vector){
-    # Only the four named DWORDs in this one disposable HKCU.
-    $k=$cu.CreateSubKey($zone)
-    try{
-        foreach($n in $names){
-            if($null -eq $vector[$n]){$k.DeleteValue($n,$false)}
-            else{$k.SetValue($n,[int]$vector[$n],[Microsoft.Win32.RegistryValueKind]::DWord)}
-        }
-    }finally{$k.Dispose()}
-}
+. "$PSScriptRoot/values.ps1"
 function Filter-Events($file,$owner){
     # The ETL stays on this VM, in the private job temporary. Retain four names only.
     $rows=Get-WinEvent -Path $file -Oldest -ErrorAction Stop
     $handles=@{}
     $seen=0
-    $skipped=0
+    $skipped=0; $otherIds=0
     $joined=0
     $events=@()
     foreach($row in $rows){
         if($row.ProviderName -ne 'Microsoft-Windows-Kernel-Registry'){continue}
-        if($row.ProcessId -ne $owner -or $row.Id -notin 1,2,5,13){$skipped++;continue}
+        if($row.ProcessId -ne $owner){$skipped++;continue}
+        if($row.Id -notin 1,2,5,13){$otherIds++;continue}
         $seen++
         [xml]$xml=$row.ToXml()
         $f=@{}
@@ -94,31 +41,21 @@ function Filter-Events($file,$owner){
         if($row.Id -in 1,2){
             if($f.Status -eq '0'){
                 $handles.Remove($id)
-                $path=([string]$f.RelativeName).TrimStart('\')
+                $path=([string]$f.RelativeName).Trim('\')
                 if($path -eq $zone -or $path -eq ('Registry\User\'+[Security.Principal.WindowsIdentity]::GetCurrent().User.Value+'\'+$zone)){
                     $handles[$id]=@{when=$row.TimeCreated.ToUniversalTime().ToString('o');thread=$row.ThreadId;destination='ZoneMap'}
                 }
             }
             continue
         }
-        $nm=([string]$f.ValueName).TrimStart('\')
+        $nm=([string]$f.ValueName).Trim('\')
         if($nm -notin $names){continue}
         if($handles.ContainsKey($id)){$joined++}
         $events+=@([ordered]@{utc=$row.TimeCreated.ToUniversalTime().ToString('o');thread=$row.ThreadId;pid=$owner;
             name=$nm;type=$f.Type;status=$f.Status;bytes=$f.DataSize;dataSizeCaptured=$f.CapturedDataSize;
             priorSizeCaptured=$f.PreviousDataCapturedSize;matchedOpen=$handles[$id]})
     }
-    Receipt 'witness' @{filteredEvents=$seen;unexpected=$skipped;joined=$joined;sets=$events}
-}
-$original=Read-Zone $cu $zone $names
-$before=@{}
-$vector=@{}
-foreach($n in $names){
-    $entry=$original.values[$n]
-    if($entry.exists -and ($entry.type -ne 'DWord' -or $entry.unsigned -notin 0,1)){throw "Unexpected original $n"}
-    $before[$n]=$entry.unsigned
-    $value=[int]($n -ne 'AutoDetect')
-    $vector[$n]=switch($Seed){'matching'{$value} 'different'{1-$value} default{$null}}
+    Receipt 'witness' @{filteredEvents=$seen;otherPids=$skipped;otherIds=$otherIds;joined=$joined;sets=$events}
 }
 $scratch=(New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))).FullName
 $install=(New-Item -ItemType Directory "$scratch/trace-install").FullName
@@ -134,7 +71,7 @@ $originalLocal=$env:LOCALAPPDATA
 $env:LOCALAPPDATA=(New-Item -ItemType Directory "$scratch/isolated-localappdata").FullName
 $etl=Join-Path $scratch 'zone.etl'
 $p=$null
-$witness=$null
+$observer=@{active=$null}
 Receipt 'environment' @{build=$env:ImageVersion;os=[Environment]::OSVersion.Version.ToString();pwsh=$PSVersionTable.PSVersion.ToString();
     host=$env:RUNNER_ENVIRONMENT;run=$env:GITHUB_RUN_ID;head=$env:GITHUB_SHA;archive=$zip;source=$stamp;executable=$pin;
     urlmon=(Get-Item "$env:SystemRoot/System32/urlmon.dll").VersionInfo.FileVersion;abi=[ZoneWitness]::Sizes()}
@@ -148,13 +85,36 @@ try{
         if($sample.values[$n].unsigned -ne $vector[$n] -or $sample.values[$n].exists -ne ($null -ne $vector[$n])){throw "Did not establish $n"}
     }
     if((Get-FileHash $exe).Hash -ne $pin){throw 'Copy hash'}
-    $p=Start-Process $exe -WorkingDirectory $scratch -PassThru
+    $psi=[Diagnostics.ProcessStartInfo]::new($exe)
+    $psi.WorkingDirectory=$scratch
+    $psi.UseShellExecute=$false
+    $p=[Diagnostics.Process]::Start($psi)
     Receipt 'process' @{pid=$p.Id;start=$p.StartTime.ToUniversalTime().ToString('o')}
+    function Start-ExportObservation {
+        Mark-Zone 'unassisted'
+        Prepare-User $vector
+        Mark-Zone 'prepared'
+        Start-Sleep -Milliseconds 650
     try{
-        $witness=[ZoneWitness]::new()
-        $witness.Start($etl,$p.Id)
+        $observer.active=[ZoneWitness]::new()
+        $observer.active.Start($etl,$p.Id)
         Receipt 'enabled' @{pid=$p.Id;registryIds=@(1,2,5,13)}
     }catch{Receipt 'enableError' $_.Exception.Message}
+        $atClick=Read-Zone $cu $zone $names
+        Receipt 'beforeExport' $atClick
+        foreach($n in $names){
+            if($atClick.values[$n].unsigned -ne $vector[$n] -or $atClick.values[$n].exists -ne ($null -ne $vector[$n])){throw "Not ready $n"}
+        }
+    }
+    function Stop-ExportObservation {
+        if($observer.active){
+            try{
+                $counts=$observer.active.Stop()
+                Receipt 'loss' $counts
+            } catch { Receipt 'stopError' $_.Exception.Message }
+            $observer.active=$null
+        }
+    }
     $until=[DateTime]::UtcNow.AddSeconds(35)
     do {$p.Refresh();Start-Sleep -Milliseconds 100} until ($p.MainWindowHandle -ne 0 -or $p.HasExited -or [datetime]::UtcNow -gt $until)
     if($p.MainWindowHandle -eq 0 -or (Get-FileHash $p.MainModule.FileName).Hash -ne $pin){throw 'Wrong process'}
@@ -182,16 +142,18 @@ try{
 }finally{
     if($p -and !$p.HasExited){$p.Kill();$p.WaitForExit()}
     try {
-        if($witness){
-            $counts=$witness.Stop()
-            Receipt 'loss' $counts
-            if($counts){Filter-Events $etl $p.Id}
-        }
+        Stop-ExportObservation
+        if(Test-Path -LiteralPath $etl){ Filter-Events $etl $p.Id }
     }catch{Receipt 'witnessError' $_.Exception.Message}
     finally{
         $env:LOCALAPPDATA=$originalLocal
+        try {
+            & pwsh -NoLogo -NoProfile -STA -File "$PSScriptRoot/standalone.ps1" -Seed $Seed -Directory $install
+            if($LASTEXITCODE){throw 'Standalone incomplete'}
+        } finally {
         Prepare-User $before
         Mark-Zone 'restored'
         if(Test-Path -LiteralPath $etl){Remove-Item -LiteralPath $etl}
+        }
     }
 }
