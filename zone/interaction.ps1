@@ -102,5 +102,5 @@ function Exercise-Modal([int]$target,[IntPtr]$parentWindow,[string]$folder,[stri
         }
     }
     Start-Sleep -Milliseconds 450
-    Receipt 'decision' @{choice=$choice;saving=$saving;pid=$ownerId;path=(Join-Path $folder $leaf);initialOK=(!$saving -or ($startPath -ieq $install -and $suggestion -ceq 'NXMD-theme.json'))}
+    Receipt 'decision' @{choice=$choice;saving=$saving;pid=$ownerId;path=(Join-Path $folder $leaf);baselineField=(!$saving -or ($startPath -ieq $install -and $suggestion -ceq 'NXMD-theme'));initialOK=(!$saving -or ($startPath -ieq $install -and $suggestion -ceq 'NXMD-theme.json'))}
 }

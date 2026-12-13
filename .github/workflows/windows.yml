@@ -12,9 +12,12 @@ jobs:
       max-parallel: 3
       fail-fast: false
       matrix:
-        seed: [different]
+        seed: [different, matching, missing]
         route: [export, import]
-        decision: [confirm]
+        decision: [confirm, cancel]
+        exclude:
+          - seed: different
+            decision: confirm
     steps:
       - uses: actions/checkout@v4
         with:

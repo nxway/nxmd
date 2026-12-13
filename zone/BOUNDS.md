@@ -17,3 +17,7 @@ Test three standalone STA native configurations first with the distinguishing 00
 Any observed overwrite disqualifies that configuration. Only a surviving route warrants remaining vectors and cancellation testing. A single specific instrumentation repair is permitted for an incomplete observation. No serial guessing at options. Do not substitute SetDefaultFolder, which can lose to Shell history. Do not disable validation or change Recent Documents policy. Legacy common-dialog calls do not provide the pinned IFileDialog::Close cancellation contract.
 
 Only if compatible paths survive both directions, proceed to production, all six affected save routes if shared, lifecycle and both corrective regressions, independent exact-package review and both footprint checks. Otherwise preserve the trials and stop. No exceptions or integration.
+
+## Observations before remaining reference cells
+
+Run 49159246981 preserved the first export failure. Source requests NXMD-theme.json. The native edit field and screenshot both show NXMD-theme on this image. The test originally assumed the full extension would be displayed and failed after observing a clean exit and explicit.json publication. No inference about the returned path if the suggestion is accepted unchanged. Keep the full-name check in every receipt. Separately require exact baseline displayed text NXMD-theme and the requested start path for comparative behavior. A candidate would also need the exact original API suggestion and a default-name confirmation control. No replacement of the failed observation.

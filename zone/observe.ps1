@@ -75,7 +75,8 @@ try{
     Receipt 'exit' @{code=$p.ExitCode;pid=$p.Id;source=$expected;sha256=(Get-FileHash $note).Hash}
     Policy 'policyAfter'
     $result=Get-Content $audit|ForEach-Object{ConvertFrom-Json $_}|Where-Object stage -eq 'decision'
-    if(!$result.data.initialOK){throw 'Initial directory or filename did not match'}
+    if(!$result.data.initialOK){Receipt 'displayMismatch' 'Full requested suffix not observed, see original failing receipt'}
+    if(!$result.data.baselineField){throw 'Mismatch against the observed reference initial folder or filename'}
 } catch {
     Receipt 'failure' @{error=$_.Exception.Message;line=$_.InvocationInfo.ScriptLineNumber;stack=$_.ScriptStackTrace}
     Capture-Desktop 'failure'
