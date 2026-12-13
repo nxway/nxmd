@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 147
+Updated: 2026-12-13 · Revision 148
 
 **Your notes. Your files. Your machine.**
 
@@ -526,6 +526,13 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 #### S5.2 — Settings and Custom · BLOCKED
 
+**Revision 148 · Owner authorization for targeted corrections.** Start on `feature/s5-settings-and-custom` at independent rejection `72aa1fc1fdd404aa62fc7fbd94f9b289f9286254` of `c9eaac8323d6b119ffbc38bed9f9a90eb582da69`. Main stays at `fb2ab6663900d28e6987aeab59255ffeb7099e46`.
+
+- IA-01 requires strict named v1 objects, string choices, duplicate detection on original bytes, protected settings and transactional import. Keep file publication unchanged. Replay the seven failures, 170 negative cases and packaged gestures.
+- IA-02 restores the effective pre-preview palette after an accepted workspace close only. Check auxiliary survival, veto, Cancel, Save and launch overrides in GPUI and attempt native confirmation.
+- Review all 483 retained footprint occurrences offline. Correct the validation-only journal observer and extended rename/link coverage with negative controls. Run locked tests, default Windows release, exact-package dialogs and focused Settings validation with qualified capture. No blind retries, destination exceptions or prior waivers.
+- Both findings remain open for independent retest. No self-acceptance, integration, S5.3, expanded persistence, B08 fix, performance work or release. Preserve the F4 conditions, original failed receipts and backlog.
+
 **Revision 147 · Independent acceptance FAIL.** The owner authorized independent engineering and native review plus one bounded qualification attempt on archived candidate `c9eaac8323d6b119ffbc38bed9f9a90eb582da69`. [Stage 2 decisions, regression probes and receipts](docs/s5-settings-independent.md) · [Windows run](https://github.com/nxway/nxmd/actions/runs/49028809274). Main remains `fb2ab6663900d28e6987aeab59255ffeb7099e46`. Conditional integration did not activate.
 
 - **S5.2-IA-01 · P1 · OPEN.** Seven invalid JSON forms bypass the documented schema. On Windows, Save replaced invalid settings after explicit theme selection, and a malformed import changed Custom. No automatic overwrite observed. Require strict object and string forms, preservation of original bytes and rejected drafts, and fresh native retest.
@@ -764,3 +771,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 145 | Owner authorized S5.2 Settings and Custom, separate portable preferences and live palette editing. Stage 1 only on the feature branch. |
 | 2026-12-12 | 146 | S5.2 Stage 1 implementation and packaged native evidence recorded. Hold for unverified portable footprint following failed observer qualification. |
 | 2026-12-12 | 147 | Owner authorized independent S5.2 review and one archived-package footprint attempt. Engineering and Windows native functional FAIL on IA-01. IA-02 recorded. Observer qualified, destination gate failed, compliance UNVERIFIED. Integration blocked. |
+| 2026-12-13 | 148 | Owner authorized combined S5.2 IA-01 and IA-02 corrections and separate evidence attribution before implementation. Integration remains blocked. |
