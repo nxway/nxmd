@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-13 · Revision 153
+Updated: 2026-12-13 · Revision 154
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,7 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Engineering and native PASS](docs/evidence/s52/corrective-independent/functional/README.md) at `20db44f`. IA-01 and IA-02 CLOSED. Default footprint PASS. [Extended Settings assertion FAIL, compliance UNVERIFIED](docs/evidence/s52/corrective-independent/footprint/README.md). [Both first-action pickers changed user ZoneMap values even on cancellation](docs/s5-settings-picker.md). [Independent FAIL for all three alternatives](docs/evidence/s52/picker/independent/REVIEW.md). No corrective candidate. Owner decision required before further work.
+**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Engineering and native PASS](docs/evidence/s52/corrective-independent/functional/README.md) at `20db44f`. IA-01 and IA-02 CLOSED. Default footprint PASS. [Extended Settings assertion FAIL, compliance UNVERIFIED](docs/evidence/s52/corrective-independent/footprint/README.md). [Both first-action pickers changed user ZoneMap values even on cancellation](docs/s5-settings-picker.md). [Independent FAIL for all three alternatives](docs/evidence/s52/picker/independent/REVIEW.md). No corrective candidate. Investigation closed by owner. Integration blocked.
 
 **S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. No new release.
 
@@ -526,6 +526,8 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 #### S5.2 — Settings and Custom · BLOCKED
 
+**Revision 154 · Owner closes the bounded investigation only.** Three tested configurations failed preservation on the tested image. S5.2 integration remains BLOCKED. IA-01 and IA-02 remain closed. Keep all failed, interrupted and independent records and all 476 plus 24 footprint observations. No waiver, registry restoration, contract or policy change. No further picker experiment without a specific new hypothesis or supported guidance. The support draft remains private. The owner separately authorized six-field B08 reliability and independent review from fb2ab66 on `fix/b08-session-publication`. Do not combine branches, expand restoration or integrate.
+
 **Revision 153 · Bounded native alternatives exhausted.** [Decision, package and Windows receipts](docs/s5-settings-picker.md) · [Independent review](docs/evidence/s52/picker/independent/REVIEW.md). On archived 20db44f all four deliberately different and four absent first-action profiles reached 1110 before field inspection through exit, including Cancel. All four matching profiles retained 1110. Import also changed values without the Save helper. The independent export reproduction confirms the overwrite. All three native configurations failed the 0001 screen. One also lost the requested starting directory. Preserve the visible-suffix mismatch, three incomplete owner checks and their observer-only repair.
 
 **Stop before production changes.** No new binary or acceptance, shared helper modification, registry restoration, footprint exception or integration. The default PASS and IA-01 / IA-02 closure stand. The extended assertion remains FAIL and compliance UNVERIFIED. Retain all 476 plus 24 observations and incomplete attribution. Recommend a hold pending supported Windows guidance. Any change in product scope or risk disposition returns to the owner.
@@ -795,3 +797,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-13 | 151 | Four-value ZoneMap comparison established stored changes on the tested image. Both findings stay closed. Integration still held. |
 | 2026-12-13 | 152 | Authorized a bounded native-picker comparison and only a contract-preserving correction. Integration held. |
 | 2026-12-13 | 153 | Independent FAIL on three native picker alternatives. Both first actions reproduced persistent overwrite. No production change. Hold retained. |
+| 2026-12-13 | 154 | Owner closed the bounded picker investigation only. Integration held. B08 proceeds separately on accepted main. |
