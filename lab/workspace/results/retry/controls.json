@@ -1,0 +1,92 @@
+[
+  {
+    "case": "synced",
+    "status": "saved",
+    "attempts": 3,
+    "publications": 1,
+    "seq": 51,
+    "ack": 51,
+    "disk": "{\"value\":51}"
+  },
+  {
+    "case": "published",
+    "status": "saved",
+    "attempts": 3,
+    "publications": 2,
+    "seq": 51,
+    "ack": 51,
+    "disk": "{\"value\":51}"
+  },
+  {
+    "case": "denied",
+    "status": "saved",
+    "attempts": 3,
+    "publications": 1,
+    "seq": 51,
+    "ack": 51,
+    "disk": "{\"value\":51}"
+  },
+  {
+    "case": "persistent",
+    "status": "saved",
+    "attempts": 6,
+    "publications": 1,
+    "seq": 301,
+    "ack": 301,
+    "disk": "{\"value\":301}"
+  },
+  {
+    "case": "interrupted",
+    "status": "saved",
+    "attempts": 6,
+    "publications": 1,
+    "seq": 301,
+    "ack": 301,
+    "disk": "{\"value\":301}"
+  },
+  {
+    "case": "stale",
+    "status": "saved",
+    "attempts": 2,
+    "publications": 1,
+    "seq": 2,
+    "ack": 2,
+    "disk": "{\"value\":2}"
+  },
+  {
+    "case": "same-deadline",
+    "status": "saved",
+    "attempts": 2,
+    "publications": 1,
+    "seq": 1,
+    "ack": 1,
+    "disk": "{\"value\":1}"
+  },
+  {
+    "case": "discard",
+    "status": "discarded",
+    "attempts": 5,
+    "publications": 0,
+    "seq": 301,
+    "ack": 0,
+    "disk": "{\"value\":0}"
+  },
+  {
+    "case": "conflict",
+    "status": "conflict",
+    "attempts": 2,
+    "publications": 0,
+    "seq": 2,
+    "ack": 0,
+    "disk": "external"
+  },
+  {
+    "case": "manual-supersession",
+    "status": "saved",
+    "attempts": 9,
+    "publications": 2,
+    "seq": 303,
+    "ack": 303,
+    "disk": "{\"value\":303}"
+  }
+]

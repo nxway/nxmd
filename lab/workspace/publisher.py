@@ -58,6 +58,24 @@ class Publisher:
         self.message = 'saved'
         self.error = None
 
+    @property
+    def timer(self):
+        # Even two arms for the same intent and deadline are distinct.
+        return None if self.due is None else (self.seq, self.due, self.ticket)
+
+    def arm(self, deadline):
+        self.ticket += 1
+        self.due = deadline
+
+    def retry_or_block(self, now):
+        if self.retry == len(self.backoff):
+            self.message = 'blocked'
+            self.due = None
+        else:
+            self.message = 'retry'
+            self.arm(now + self.backoff[self.retry])
+            self.retry += 1
+
     def offer(self, now, value):
         raw = json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()
         self.validate(raw)
@@ -65,9 +83,12 @@ class Publisher:
         self.latest = self.seq, raw
         if self.first is None:
             self.first = now
-        if self.message not in ('conflict','blocked','retry'):
+        if self.message == 'retry':
+            # Transfer an existing deadline without extending the failure episode.
+            self.arm(self.due)
+        elif self.message not in ('conflict','blocked'):
             self.message = 'pending'
-            self.due = min(now+150,self.first+1000)
+            self.arm(min(now+150,self.first+1000))
         return self.seq
 
     def check_parent(self):
@@ -80,14 +101,15 @@ class Publisher:
             raise Conflict('file externally changed')
 
     def fire(self, now, expected, hook=lambda *_:None):
-        # expected = (intent generation, due time). A stale timer has no authority.
+        # Only the current arm can spend the deadline.
         if (self.active or not self.latest or self.due is None or now<self.due
-                or expected != (self.seq,self.due)):
+                or expected != self.timer):
             return False
         gen, raw = self.latest
         self.attempts += 1
         self.active = gen,self.attempts
         ticket = self.active
+        self.message = 'publishing'
         self.due = None
         tmp = identity = None
         try:
@@ -112,6 +134,10 @@ class Publisher:
             if snapshot(tmp) != (identity,raw):
                 raise Conflict('changed temporary')
             if gen != self.seq:
+                # A consumed retry cannot be reused. No replacement succeeded,
+                # so the retry budget and previous error still apply.
+                if self.retry:
+                    self.retry_or_block(now)
                 return False
             os.replace(tmp,self.path)
             tmp = None
@@ -126,10 +152,8 @@ class Publisher:
         except OSError as e:
             self.error = [e.errno,getattr(e,'winerror',None),str(e.strerror)]
             transient = getattr(e,'winerror',0) in (5,32,33) or e.errno in (13,16)
-            if transient and self.retry < len(self.backoff):
-                self.message = 'retry'
-                self.due = now+self.backoff[self.retry]
-                self.retry += 1
+            if transient:
+                self.retry_or_block(now)
             else:
                 self.message = 'blocked'
                 self.due = None
@@ -149,20 +173,23 @@ class Publisher:
         if self.active != ticket or ticket[0] <= self.ack:
             return False
         self.ack = ticket[0]
+        # A real replacement ends the failure episode. An offer after replace
+        # already armed its own deadline. Never consume that newer state.
         self.retry = 0
+        self.error = None
         if self.seq == self.ack:
             self.latest = self.first = self.due = None
             self.message = 'saved'
         return True
 
     def tick(self,now,hook=lambda *_:None):
-        return self.fire(now,(self.seq,self.due),hook)
+        return self.fire(now,self.timer,hook)
 
     def manual(self,now):
         if not self.latest or self.active or self.message=='conflict':
             return False
         self.retry = 0
-        self.due = now
+        self.arm(now)
         return self.tick(now)
 
     def close(self,now,discard=False):
@@ -171,9 +198,10 @@ class Publisher:
         if not self.latest:
             return 'clean'
         if discard:
-            self.latest = self.due = None
+            self.latest = self.first = self.due = None
+            self.message = 'discarded'
             return 'explicit workspace discard'
         if self.message == 'pending':
-            self.due = now
+            self.arm(now)
             self.tick(now)
         return 'veto with choices' if self.latest else 'clean'

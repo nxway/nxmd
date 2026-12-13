@@ -1,0 +1,195 @@
+{
+  "publisher_sha256": "fb9eb63d0e74c756fc06dd8f15f7b9e68b3be3578c73d192e7cf3c0097c3c85b",
+  "cases": [
+    {
+      "hook": "synced",
+      "automatic": true,
+      "close": "clean",
+      "events": [
+        {
+          "t": 150,
+          "event": "denial",
+          "disk": 0,
+          "seq": 1,
+          "ack": 0,
+          "active": null,
+          "due": 250,
+          "message": "retry",
+          "latest": 1,
+          "retry": 1,
+          "attempts": 1,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 250,
+          "event": "superseded",
+          "disk": 0,
+          "seq": 2,
+          "ack": 0,
+          "active": [
+            1,
+            2
+          ],
+          "due": 400,
+          "message": "pending",
+          "latest": 2,
+          "retry": 1,
+          "attempts": 2,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 250,
+          "event": "after retry",
+          "disk": 0,
+          "seq": 2,
+          "ack": 0,
+          "active": null,
+          "due": 600,
+          "message": "retry",
+          "latest": 2,
+          "retry": 2,
+          "attempts": 2,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 600,
+          "event": "tick",
+          "disk": 2,
+          "seq": 2,
+          "ack": 2,
+          "active": null,
+          "due": null,
+          "message": "saved",
+          "latest": null,
+          "retry": 0,
+          "attempts": 3,
+          "publications": 1,
+          "error": null
+        },
+        {
+          "t": 10000,
+          "event": "end",
+          "disk": 2,
+          "seq": 2,
+          "ack": 2,
+          "active": null,
+          "due": null,
+          "message": "saved",
+          "latest": null,
+          "retry": 0,
+          "attempts": 3,
+          "publications": 1,
+          "error": null
+        }
+      ]
+    },
+    {
+      "hook": "published",
+      "automatic": true,
+      "close": "clean",
+      "events": [
+        {
+          "t": 150,
+          "event": "denial",
+          "disk": 0,
+          "seq": 1,
+          "ack": 0,
+          "active": null,
+          "due": 250,
+          "message": "retry",
+          "latest": 1,
+          "retry": 1,
+          "attempts": 1,
+          "publications": 0,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 250,
+          "event": "superseded",
+          "disk": 1,
+          "seq": 2,
+          "ack": 0,
+          "active": [
+            1,
+            2
+          ],
+          "due": 400,
+          "message": "pending",
+          "latest": 2,
+          "retry": 1,
+          "attempts": 2,
+          "publications": 1,
+          "error": [
+            13,
+            null,
+            "denied"
+          ]
+        },
+        {
+          "t": 250,
+          "event": "after retry",
+          "disk": 1,
+          "seq": 2,
+          "ack": 1,
+          "active": null,
+          "due": 400,
+          "message": "pending",
+          "latest": 2,
+          "retry": 0,
+          "attempts": 2,
+          "publications": 1,
+          "error": null
+        },
+        {
+          "t": 400,
+          "event": "tick",
+          "disk": 2,
+          "seq": 2,
+          "ack": 2,
+          "active": null,
+          "due": null,
+          "message": "saved",
+          "latest": null,
+          "retry": 0,
+          "attempts": 3,
+          "publications": 2,
+          "error": null
+        },
+        {
+          "t": 10000,
+          "event": "end",
+          "disk": 2,
+          "seq": 2,
+          "ack": 2,
+          "active": null,
+          "due": null,
+          "message": "saved",
+          "latest": null,
+          "retry": 0,
+          "attempts": 3,
+          "publications": 2,
+          "error": null
+        }
+      ]
+    }
+  ]
+}
