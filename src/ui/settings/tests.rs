@@ -83,6 +83,69 @@ fn invalid_json_settings_and_imports_never_replace_colors_or_files() {
 }
 
 #[test]
+fn v1_requires_named_maps_and_string_choices_on_the_original_stream() {
+    use serde_json::{json, to_string};
+    let d = tempfile::tempdir().unwrap();
+    let data = d.path().join("data");
+    let portable = Portable::acquire(data.clone()).unwrap();
+    let path = data.join("settings.json");
+    let original = Preferences {
+        theme: Choice::Custom,
+        custom: theme::BRIGHT,
+        base: Preset::Dark,
+        ..Preferences::default()
+    };
+    let palette = original.custom;
+    let values = TOKENS
+        .iter()
+        .map(|&t| theme::hex(palette.get(t), t.alpha()))
+        .collect::<Vec<_>>();
+    let settings = to_string(&original).unwrap();
+    let exported = String::from_utf8(original.export().unwrap()).unwrap();
+    let duplicate = |s: &str| s.replacen("\"canvas\"", "\"canvas\":\"#010203\",\"canvas\"", 1);
+    assert_eq!(Preferences::parse(settings.as_bytes()).unwrap(), original);
+    assert!(serde_json::from_value::<Palette>(json!(values)).is_err());
+
+    for bytes in [
+        json!([1, "custom", "dark", palette]).to_string(),
+        json!({"version":1,"theme":"custom","base":"dark","custom":values}).to_string(),
+        json!({"version":1,"theme":{"custom":null},"base":"dark","custom":palette}).to_string(),
+        json!({"version":1,"theme":"custom","base":{"dark":null},"custom":palette}).to_string(),
+        duplicate(&settings),
+        settings.replacen('{', "{\"theme\":\"bright\",", 1),
+    ] {
+        std::fs::write(&path, &bytes).unwrap();
+        for launch in [None, Some(Preset::Dark)] {
+            let mut store = Store::load(&portable, launch);
+            assert!(store.error().is_some());
+            assert_eq!(store.active(), *launch.unwrap_or_default().palette());
+            assert!(store.save(&portable, original).is_err());
+            assert_eq!(std::fs::read(&path).unwrap(), bytes.as_bytes());
+        }
+    }
+
+    let mut draft = Preferences {
+        theme: Choice::Dark,
+        custom: theme::DARK,
+        base: Preset::Bright,
+        ..Preferences::default()
+    };
+    let before = draft;
+    for bytes in [
+        json!([1, "dark", palette]).to_string(),
+        json!({"version":1,"base":"dark","colors":values}).to_string(),
+        json!({"version":1,"base":{"dark":null},"colors":palette}).to_string(),
+        duplicate(&exported),
+        exported.replacen('{', "{\"version\":1,", 1),
+    ] {
+        assert!(draft.import(bytes.as_bytes()).is_err());
+        assert_eq!(draft, before);
+    }
+    draft.import(exported.as_bytes()).unwrap();
+    assert_eq!(draft, original);
+}
+
+#[test]
 fn save_switch_restart_launch_override_and_external_conflict() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().join("data");
@@ -189,6 +252,133 @@ mod window {
         }
         fn path(&self) -> PathBuf {
             self.dir.path().join("data/settings.json")
+        }
+    }
+
+    #[gpui::test]
+    fn veto_keeps_preview_until_cancel(cx: &mut TestAppContext) {
+        let f = AppFixture::open(cx);
+        f.keys(cx, "ctrl-end x");
+        let note = f.dir.path().join("vault/note.md");
+        std::fs::write(&note, "external change").unwrap();
+        f.keys(cx, "ctrl-,");
+        let preview = f
+            .view
+            .update(cx, |s, _, cx| {
+                let p = s.settings.as_mut().unwrap();
+                p.seed(Preset::Bright);
+                p.draft.custom.canvas = 0x123456;
+                let draft = p.draft;
+                s.preview(cx);
+                draft
+            })
+            .unwrap();
+        let mut visual = gpui::VisualTestContext::from_window(f.view.into(), cx);
+        assert!(!visual.simulate_close());
+        f.view
+            .update(cx, |s, _, cx| {
+                assert_eq!(s.settings.as_ref().unwrap().draft, preview);
+                assert_eq!(theme::palette(cx), preview.custom);
+            })
+            .unwrap();
+        assert_eq!(std::fs::read(note).unwrap(), b"external change");
+        assert!(!f.path().exists());
+        f.keys(cx, "escape");
+        assert_eq!(cx.read(|cx| theme::palette(cx)), theme::GRAPHITE);
+    }
+
+    #[gpui::test]
+    fn accepted_close_restores_override_in_disk_and_recovery_windows(cx: &mut TestAppContext) {
+        use nxmd::recovery::{Candidate, Draft, Slot, fingerprint};
+        let f = AppFixture::open(cx);
+        f.keys(cx, "ctrl-,");
+        f.view
+            .update(cx, |s, _, cx| {
+                s.settings.as_mut().unwrap().choose(Choice::Dark);
+                s.preview(cx);
+            })
+            .unwrap();
+        f.keys(cx, "ctrl-s");
+        let original = std::fs::read(f.path()).unwrap();
+        assert_eq!(Preferences::parse(&original).unwrap().theme, Choice::Dark);
+        let vault = f.dir.path().join("vault");
+        let recovery = f.dir.path().join("data/profile/recovery-v1");
+        let candidate = Candidate {
+            slot: Slot::new(&recovery).unwrap(),
+            draft: Draft {
+                version: 1,
+                vault,
+                note: "note.md".into(),
+                generation: 2,
+                baseline: fingerprint(NOTE.repeat(16).as_bytes()),
+                text: "pending draft 東京".into(),
+                updated: std::time::SystemTime::now(),
+            },
+        };
+        candidate.slot.checkpoint(&candidate.draft).unwrap();
+        let path = std::fs::read_dir(recovery)
+            .unwrap()
+            .flatten()
+            .map(|e| e.path().join("draft.json"))
+            .find(|p| p.is_file())
+            .unwrap();
+        let checkpoint = std::fs::read(&path).unwrap();
+        f.view
+            .update(cx, |s, _, cx| {
+                s.preferences = Store::load(&s.portable, Some(Preset::Bright));
+                s.apply_palette(s.preferences.active(), cx);
+            })
+            .unwrap();
+        cx.update(|cx| {
+            crate::review::inspect("disk".into(), cx).unwrap();
+            crate::review::open(candidate, cx).unwrap();
+        });
+        let aux = cx
+            .windows()
+            .into_iter()
+            .filter(|w| *w != f.view.into())
+            .collect::<Vec<_>>();
+        assert_eq!(aux.len(), 2);
+        let check = |cx: &mut TestAppContext, expected: Palette| {
+            assert_eq!(cx.read(|cx| theme::palette(cx)), expected);
+            for &window in &aux {
+                cx.update_window(window, |_, w, cx| {
+                    w.draw(cx).clear(cx);
+                    assert!(
+                        w.painted_quads()
+                            .iter()
+                            .any(|q| q.background == Background::from(rgb(expected.canvas)))
+                    );
+                })
+                .unwrap();
+            }
+            assert_eq!(std::fs::read(f.path()).unwrap(), original);
+            assert_eq!(std::fs::read(&path).unwrap(), checkpoint);
+        };
+        check(cx, theme::BRIGHT);
+        for cancel in [true, false] {
+            f.keys(cx, "ctrl-,");
+            f.view
+                .update(cx, |s, _, cx| {
+                    s.settings.as_mut().unwrap().choose(Choice::Graphite);
+                    s.preview(cx);
+                })
+                .unwrap();
+            check(cx, theme::GRAPHITE);
+            if cancel {
+                f.keys(cx, "escape");
+            } else {
+                let mut visual = gpui::VisualTestContext::from_window(f.view.into(), cx);
+                assert!(visual.simulate_close());
+                f.view
+                    .update(cx, |s, w, _| {
+                        assert!(s.settings.is_none());
+                        w.remove_window()
+                    })
+                    .unwrap();
+                cx.run_until_parked();
+            }
+            check(cx, theme::BRIGHT);
         }
     }
 

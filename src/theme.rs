@@ -40,11 +40,38 @@ pub fn parse_hex(text: &str, alpha: bool) -> Option<u32> {
     u32::from_str_radix(digits, 16).ok()
 }
 
+/// Serde also accepts positional arrays for structs. Restrict v1 inputs to
+/// maps and pass the live map through so duplicate keys reach the derive.
+pub(crate) struct Object<T>(pub T);
+
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for Object<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(input: D) -> Result<Self, D::Error> {
+        struct Named<T>(std::marker::PhantomData<T>);
+
+        impl<'de, T: Deserialize<'de>> serde::de::Visitor<'de> for Named<T> {
+            type Value = Object<T>;
+
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a JSON object with named fields")
+            }
+
+            fn visit_map<M: serde::de::MapAccess<'de>>(
+                self,
+                map: M,
+            ) -> Result<Self::Value, M::Error> {
+                T::deserialize(serde::de::value::MapAccessDeserializer::new(map)).map(Object)
+            }
+        }
+
+        input.deserialize_map(Named(std::marker::PhantomData))
+    }
+}
+
 // Keep controls, resets, validation and serialization exhaustive by construction.
 macro_rules! palettes {
     ($($key:ident: $graphite:literal, $dark:literal, $bright:literal, $group:literal, $label:literal;)+) => {
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-        #[serde(try_from="ColorFile", into="ColorFile")]
+        #[serde(try_from="Object<ColorFile>", into="ColorFile")]
         pub struct Palette { $(pub $key: u32,)+ }
         impl Global for Palette {}
         pub const GRAPHITE: Palette = Palette { $($key: $graphite,)+ };
@@ -68,9 +95,9 @@ macro_rules! palettes {
                 Self { $($key:hex(p.$key,stringify!($key).ends_with("_rgba")),)+ }
             }
         }
-        impl TryFrom<ColorFile> for Palette {
+        impl TryFrom<Object<ColorFile>> for Palette {
             type Error=String;
-            fn try_from(file: ColorFile)->Result<Self,Self::Error> {
+            fn try_from(Object(file): Object<ColorFile>)->Result<Self,Self::Error> {
                 Ok(Self { $($key:parse_hex(&file.$key,stringify!($key).ends_with("_rgba"))
                     .ok_or_else(|| format!("Invalid color for {}",stringify!($key)))?,)+ })
             }

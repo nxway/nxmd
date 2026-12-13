@@ -1,13 +1,25 @@
 //! Settings owns a preview transaction. The workspace holds only the last
 //! successfully published preferences and the optional launch override.
 use super::*;
-use crate::theme::{self, Palette, Preset, TOKENS, Token};
+use crate::theme::{self, Object, Palette, Preset, TOKENS, Token};
 use serde::{Deserialize, Serialize};
 mod picker;
 mod view;
 use picker::Picker;
 
 const VERSION: u32 = 1;
+
+// Unit enums normally accept externally tagged objects too. Feed only JSON
+// strings to the existing, case-sensitive enum readers.
+fn string_choice<'de, D, T>(input: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(serde::de::value::StringDeserializer::new(
+        String::deserialize(input)?,
+    ))
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -43,7 +55,9 @@ impl Choice {
 #[serde(deny_unknown_fields)]
 struct Preferences {
     version: u32,
+    #[serde(deserialize_with = "string_choice")]
     theme: Choice,
+    #[serde(deserialize_with = "string_choice")]
     base: Preset,
     custom: Palette,
 }
@@ -63,13 +77,14 @@ impl Default for Preferences {
 #[serde(deny_unknown_fields)]
 struct ThemeFile {
     version: u32,
+    #[serde(deserialize_with = "string_choice")]
     base: Preset,
     colors: Palette,
 }
 
 impl Preferences {
     fn parse(bytes: &[u8]) -> anyhow::Result<Self> {
-        let value: Self = serde_json::from_slice(bytes)?;
+        let Object(value): Object<Self> = serde_json::from_slice(bytes)?;
         anyhow::ensure!(
             value.version == VERSION,
             "Unsupported settings version {}",
@@ -91,7 +106,7 @@ impl Preferences {
     }
 
     fn import(&mut self, bytes: &[u8]) -> anyhow::Result<()> {
-        let file: ThemeFile = serde_json::from_slice(bytes)?;
+        let Object(file): Object<ThemeFile> = serde_json::from_slice(bytes)?;
         anyhow::ensure!(
             file.version == VERSION,
             "Unsupported theme version {}",
@@ -263,14 +278,21 @@ impl Workspace {
             }
         }
         let previous = p.previous.take();
-        self.settings = None;
-        self.apply_palette(self.preferences.active(), cx);
+        self.end_settings_preview(cx);
         if let Some(focus) = previous {
             w.focus(&focus, cx);
         } else {
             self.focus_active(w, cx);
         }
         cx.notify();
+    }
+
+    // A discarded preview never outlives its workspace. Use the store's
+    // effective choice, including an override or a just-completed Save.
+    pub(super) fn end_settings_preview(&mut self, cx: &mut Context<Self>) {
+        if self.settings.take().is_some() {
+            self.apply_palette(self.preferences.active(), cx);
+        }
     }
 
     fn preview(&mut self, cx: &mut Context<Self>) {

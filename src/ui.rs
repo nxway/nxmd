@@ -168,6 +168,7 @@ impl Workspace {
                         return false;
                     }
                 }
+                this.end_settings_preview(cx);
                 this.persist();
                 // Windows may deliver a final IME result while destroying the
                 // window. The saves above are final once this close is accepted.
