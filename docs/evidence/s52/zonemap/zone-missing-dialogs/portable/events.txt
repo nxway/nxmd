@@ -1,0 +1,6 @@
+launch 2740 override= client=998 x 671 dpi=1 org=11,34 panel=90,80
+disk initial custom canvas=#171717
+dialog returned D:\a\_temp\b3048950-9a5c-4618-bccd-d967112a7558\test-vault\explicit.json
+dialog returned D:\a\_temp\b3048950-9a5c-4618-bccd-d967112a7558\test-vault\incoming.json
+disk imported custom canvas=#243728
+expected 243728 observed 243728

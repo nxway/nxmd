@@ -1,8 +1,10 @@
 # S5.2 Settings and Custom · corrective submission
 
-**13 December 2026 · Revision 149 · BLOCKED for independent retest**
+**Current status.** [IA-01 and IA-02 closed in revision 150](evidence/s52/corrective-independent/functional/README.md). The [separate integration hold](s5-settings-zonemap.md) remains. The results below describe the earlier build or stage.
 
-Both findings remain open. This submission preserves the [independent rejection](s5-settings-independent.md) and [original Stage 1 evidence](s5-settings-validation.md). Work was confined to the two corrections and footprint verification. No change to preference publication, session, recovery or document storage.
+**13 December 2026 · Revision 149 · Stage 1 submission record**
+
+Both findings were open at submission. This submission preserves the [independent rejection](s5-settings-independent.md) and [original Stage 1 evidence](s5-settings-validation.md). Work was confined to the two corrections and footprint verification. No change to preference publication, session, recovery or document storage.
 
 | Subject | Identity |
 |---|---|

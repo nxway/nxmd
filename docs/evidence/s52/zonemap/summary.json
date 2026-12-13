@@ -1,0 +1,164 @@
+[
+  {
+    "name": "zone-missing-launch",
+    "pid": 2724,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "witness": "no positive key join"
+  },
+  {
+    "name": "zone-matching-dialogs",
+    "pid": 1596,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeExport": "1110",
+      "afterExport": "1110",
+      "beforeImport": "1110",
+      "afterImport": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "witness": "no positive key join"
+  },
+  {
+    "name": "zone-different-launch",
+    "pid": 1088,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "witness": "no positive key join"
+  },
+  {
+    "name": "zone-missing-dialogs",
+    "pid": 2740,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeExport": "1110",
+      "afterExport": "1110",
+      "beforeImport": "1110",
+      "afterImport": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "witness": "no positive key join"
+  },
+  {
+    "name": "zone-different-dialogs",
+    "pid": 7080,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeExport": "1110",
+      "afterExport": "1110",
+      "beforeImport": "1110",
+      "afterImport": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "witness": "unavailable, ControlTrace 4201"
+  },
+  {
+    "name": "zone-matching-launch",
+    "pid": 3380,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "witness": "no positive key join"
+  },
+  {
+    "name": "direct-missing-dialogs",
+    "pid": 5612,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "unassisted": "----",
+      "prepared": "----",
+      "beforeExport": "----",
+      "afterExport": "1110",
+      "beforeImport": "1110",
+      "afterImport": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "coverage": "partial, loss unknown",
+    "shell_pid": 6532,
+    "observed_sets": 8,
+    "off_pid_discarded": 63524
+  },
+  {
+    "name": "direct-different-dialogs",
+    "pid": 9796,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "unassisted": "0001",
+      "prepared": "0001",
+      "beforeExport": "0001",
+      "afterExport": "1110",
+      "beforeImport": "1110",
+      "afterImport": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "coverage": "zero loss reported during export interval",
+    "shell_pid": 4256,
+    "observed_sets": 8,
+    "off_pid_discarded": 5538
+  },
+  {
+    "name": "direct-matching-dialogs",
+    "pid": 8320,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "unassisted": "1110",
+      "prepared": "1110",
+      "beforeExport": "1110",
+      "afterExport": "1110",
+      "beforeImport": "1110",
+      "afterImport": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "restored": "1110"
+    },
+    "coverage": "zero loss reported during export interval",
+    "shell_pid": 3588,
+    "observed_sets": 8,
+    "off_pid_discarded": 3822
+  }
+]

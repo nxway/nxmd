@@ -1,6 +1,8 @@
 # Settings and Custom · Stage 1
 
-**Validation hold.** The default portable footprint gate failed during canary qualification. Filesystem and registry destination compliance is **UNVERIFIED**. The production implementation is on the feature branch only. No independent verdict, integration, exception or release.
+**Current status.** [IA-01 and IA-02 closed in revision 150](evidence/s52/corrective-independent/functional/README.md). The [separate integration hold](s5-settings-zonemap.md) remains. The results below describe the earlier build or stage.
+
+**Original Stage 1 validation hold.** The default portable footprint gate failed during canary qualification. Filesystem and registry destination compliance is **UNVERIFIED**. The production implementation is on the feature branch only. No independent verdict, integration, exception or release.
 
 ## Exact subject
 

@@ -1,0 +1,65 @@
+[
+  {
+    "run": 49149658219,
+    "artifact": 16691420798,
+    "name": "zone-missing-launch",
+    "zip": "sha256:6eeb4381ff8b1f4873a8de3712c1bef90be273565791d98409ec9c9264cf5790",
+    "bytes": 1274
+  },
+  {
+    "run": 49149658219,
+    "artifact": 16691137637,
+    "name": "zone-matching-dialogs",
+    "zip": "sha256:b4f8f86f8c7d8ba4f87375f41510116ed20a854399567e138980d8ce578b7715",
+    "bytes": 41967
+  },
+  {
+    "run": 49149658219,
+    "artifact": 16691118316,
+    "name": "zone-different-launch",
+    "zip": "sha256:fdb6784849d62c41e25c8612b91f5815e5b4fbf535b876a91135f11131bd9add",
+    "bytes": 1280
+  },
+  {
+    "run": 49149658219,
+    "artifact": 16690624414,
+    "name": "zone-missing-dialogs",
+    "zip": "sha256:6ec6d3baf1b5926b47ca305b18efce61189c7f3e1954ee48bc97564eece3cfc0",
+    "bytes": 41809
+  },
+  {
+    "run": 49149658219,
+    "artifact": 16690274119,
+    "name": "zone-different-dialogs",
+    "zip": "sha256:380c552221c810f28ed8296b7a8cf78f8084fe179395345b1fdec1aa570b0b43",
+    "bytes": 41768
+  },
+  {
+    "run": 49149658219,
+    "artifact": 16690219241,
+    "name": "zone-matching-launch",
+    "zip": "sha256:2624189dc03ec036249e1cb783dbbc24f051177df7d72eacede6c5de06a3302b",
+    "bytes": 1252
+  },
+  {
+    "run": 49150009197,
+    "artifact": 16691366385,
+    "name": "direct-missing-dialogs",
+    "zip": "sha256:13c653e807120c06900546d6d21f42d56f532233a280056e9dd10c84f203993a",
+    "bytes": 42853
+  },
+  {
+    "run": 49150009197,
+    "artifact": 16690904109,
+    "name": "direct-different-dialogs",
+    "zip": "sha256:ee65091b600ecf9385beeb0baca5119f97c8fd95d2db865831f93220129fd108",
+    "bytes": 42506
+  },
+  {
+    "run": 49150009197,
+    "artifact": 16690733153,
+    "name": "direct-matching-dialogs",
+    "zip": "sha256:424ab68d28d168b55fa140d023f40b27b1d13fd0c7fc9c868ab20bf483de1f8c",
+    "bytes": 42927
+  }
+]

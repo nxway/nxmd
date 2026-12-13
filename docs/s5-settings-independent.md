@@ -1,5 +1,7 @@
 # Settings and Custom · independent acceptance
 
+**Current status.** [IA-01 and IA-02 closed in revision 150](evidence/s52/corrective-independent/functional/README.md). The [separate integration hold](s5-settings-zonemap.md) remains. The results below describe the earlier build or stage.
+
 **Revision 147 · 12 December 2026 · S5.2 BLOCKED**
 
 | Gate | Decision | Evidence |
@@ -8,7 +10,7 @@
 | Windows native functional | **FAIL** | The archived app accepted both invalid arrays. Save replaced the settings file and Import changed the draft. Numeric editing, Japanese IME and denied publication passed. |
 | Portable footprint | **UNVERIFIED** | Observer qualification passed. The original destination gate failed with 483 unclassified occurrences. The extra note publication check also failed. |
 
-**Owner decision requested.** Authorize a narrow schema correction and independent retest of IA-01. Decide whether to include the surviving-window rollback in that correction or defer it as P2. For footprint, first attribute the outstanding events from the retained capture and check the complete note transaction. Require a fully qualified default capture on any corrected executable. No exception, retry, integration, post-integration validation or release occurred.
+**Original request at rejection.** Authorize a narrow schema correction and independent retest of IA-01. Decide whether to include the surviving-window rollback in that correction or defer it as P2. For footprint, first attribute the outstanding events from the retained capture and check the complete note transaction. Require a fully qualified default capture on any corrected executable. No exception, retry, integration, post-integration validation or release occurred.
 
 ## Subject and method
 

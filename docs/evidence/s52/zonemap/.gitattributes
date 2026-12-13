@@ -1,0 +1,3 @@
+# ZIP member equality includes original Windows line endings.
+zone-*/** -text whitespace=cr-at-eol
+direct-*/** -text whitespace=cr-at-eol

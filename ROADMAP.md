@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-13 · Revision 150
+Updated: 2026-12-13 · Revision 151
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,7 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Engineering and native PASS](docs/evidence/s52/corrective-independent/functional/README.md) at `20db44f`. IA-01 and IA-02 CLOSED. Default footprint PASS. [Extended Settings assertion FAIL, compliance UNVERIFIED](docs/evidence/s52/corrective-independent/footprint/README.md). Integration awaits the owner's footprint decision.
+**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Engineering and native PASS](docs/evidence/s52/corrective-independent/functional/README.md) at `20db44f`. IA-01 and IA-02 CLOSED. Default footprint PASS. [Extended Settings assertion FAIL, compliance UNVERIFIED](docs/evidence/s52/corrective-independent/footprint/README.md). [The native folder path can overwrite four different user ZoneMap values](docs/s5-settings-zonemap.md). Integration awaits the owner's footprint decision.
 
 **S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. No new release.
 
@@ -526,13 +526,15 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 #### S5.2 — Settings and Custom · BLOCKED
 
+**Revision 151 · Targeted ZoneMap clarification.** [Methods, preimages, independent Shell comparator and decision](docs/s5-settings-zonemap.md) · [Retained snapshots](docs/evidence/s52/zonemap/summary.json). The owner authorized a bounded four-value comparison on the original archive. The first six profiles showed pre-process initialization. In three direct-launch profiles Settings export initialized missing values, issued repeated sets with equal endpoints and replaced deliberately different DWORDs 0001 with 1110 through exit. A separate local Shell folder parse reproduced the changes. Two trace stops failed. Historical preimages, effective policy effects and other attribution gaps remain unknown. Preserve all earlier evidence and the default PASS. Keep the extended assertion FAIL and compliance UNVERIFIED. Recommend retaining the integration hold pending an explicit owner decision. No exception, production change or session implementation. Research stays separate.
+
 **Revision 150 · Independent corrective acceptance.** [Exact package, red/green tests and Windows functional evidence](docs/evidence/s52/corrective-independent/functional/README.md) close both findings on `20db44feb1e19282c353d400d381d921fbf3989d`. The original ACL recovery-restart clipboard sentinel failure and unchanged successful replay remain separate. The original cause is unresolved. The default control and both Settings publication chains pass separately.
 
 **Integration held.** [Independent review and exact owner proposal](docs/evidence/s52/corrective-independent/footprint/README.md) account for all 476 remaining events and 24 supplemental operations. The existing destination assertion still fails. Decide whether to accept the recording-specific attribution and residual risk for PID 8556 only, including ZoneMap, RunMRU, asynchronous MuiCache, IPC, shutdown, incomplete payloads and supplemental metadata, or require stronger evidence before integration. No allowlist or risk decision has been made. Main stays at `fb2ab66`. Isolated workspace research proceeds from accepted main.
 
 **Revision 149 · Targeted Stage 1 resubmission.** [Corrective report, native receipts and footprint attribution](docs/s5-settings-correction.md). [Original rejection](docs/s5-settings-independent.md) retained. Exact source `20db44feb1e19282c353d400d381d921fbf3989d` on `feature/s5-settings-and-custom`. Main stays at `fb2ab6663900d28e6987aeab59255ffeb7099e46`.
 
-- IA-01 P1 and IA-02 P2 remain OPEN. Named v1 objects, string choices and preview retirement after successful workspace close passed the targeted controls. All seven invalid representations and the previous 170 negatives were rejected. Both surviving native windows reproduced the old fault and restored the expected palette on the candidate. A veto kept the preview.
+- IA-01 P1 and IA-02 P2 were open at resubmission. Both closed in revision 150. Named v1 objects, string choices and preview retirement after successful workspace close passed the targeted controls. All seven invalid representations and the previous 170 negatives were rejected. Both surviving native windows reproduced the old fault and restored the expected palette on the candidate. A veto kept the preview.
 - [Windows package](https://github.com/nxway/nxmd/actions/runs/49056082516/artifacts/16652400263) · [Settings controls](https://github.com/nxway/nxmd/actions/runs/49056981898/job/150899339017) · [Standalone dialogs](https://github.com/nxway/nxmd/actions/runs/49056986072). Locked suites passed. Release workflow failed on the recovery restart clipboard sentinel. The unchanged script and remaining native interactions passed on the same package in [separate validation](https://github.com/nxway/nxmd/actions/runs/49057234707/job/150900163678). Original cause unresolved.
 - The separate default trace passed. The [qualified Settings trace](https://github.com/nxway/nxmd/actions/runs/49057714284) verified the journal, preference saves, export and import. The original destination gate flagged 476 occurrences on the same 119 case-folded paths as the 483 retained observations. Module evidence does not grant a policy exception. Overall footprint UNVERIFIED. Preserve all failed receipts, first-use observations, F4 thresholds and backlog. No self-acceptance, merge or S5.3.
 
@@ -541,12 +543,12 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 - IA-01 requires strict named v1 objects, string choices, duplicate detection on original bytes, protected settings and transactional import. Keep file publication unchanged. Replay the seven failures, 170 negative cases and packaged gestures.
 - IA-02 restores the effective pre-preview palette after an accepted workspace close only. Check auxiliary survival, veto, Cancel, Save and launch overrides in GPUI and attempt native confirmation.
 - Review all 483 retained footprint occurrences offline. Correct the validation-only journal observer and extended rename/link coverage with negative controls. Run locked tests, default Windows release, exact-package dialogs and focused Settings validation with qualified capture. No blind retries, destination exceptions or prior waivers.
-- Both findings remain open for independent retest. No self-acceptance, integration, S5.3, expanded persistence, B08 fix, performance work or release. Preserve the F4 conditions, original failed receipts and backlog.
+- Both findings required independent retest at authorization. Both closed in revision 150. No self-acceptance, integration, S5.3, expanded persistence, B08 fix, performance work or release. Preserve the F4 conditions, original failed receipts and backlog.
 
 **Revision 147 · Independent acceptance FAIL.** The owner authorized independent engineering and native review plus one bounded qualification attempt on archived candidate `c9eaac8323d6b119ffbc38bed9f9a90eb582da69`. [Stage 2 decisions, regression probes and receipts](docs/s5-settings-independent.md) · [Windows run](https://github.com/nxway/nxmd/actions/runs/49028809274). Main remains `fb2ab6663900d28e6987aeab59255ffeb7099e46`. Conditional integration did not activate.
 
-- **S5.2-IA-01 · P1 · OPEN.** Seven invalid JSON forms bypass the documented schema. On Windows, Save replaced invalid settings after explicit theme selection, and a malformed import changed Custom. No automatic overwrite observed. Require strict object and string forms, preservation of original bytes and rejected drafts, and fresh native retest.
-- **S5.2-IA-02 · P2 · OPEN observation.** A surviving Disk version window kept an unsaved Bright preview after workspace closure in GPUI simulation. No settings publication. Verify native survival, rollback after accepted close and behavior on veto. Return disposition to the owner.
+- **S5.2-IA-01 · P1 · Open at rejection, closed in revision 150.** Seven invalid JSON forms bypass the documented schema. On Windows, Save replaced invalid settings after explicit theme selection, and a malformed import changed Custom. No automatic overwrite observed. Require strict object and string forms, preservation of original bytes and rejected drafts, and fresh native retest.
+- **S5.2-IA-02 · P2 · Open at rejection, closed in revision 150.** A surviving Disk version window kept an unsaved Bright preview after workspace closure in GPUI simulation. No settings publication. Verify native survival, rollback after accepted close and behavior on veto. Return disposition to the owner.
 - **Footprint UNVERIFIED.** The pre-launch canary passed. The original gate retained 483 unclassified occurrences in the extended trace. The supplementary direct-note assumption also failed on the nested journal rename. Preserve all captures, positive destination requirements and default rules. No repeat or exception. Owner direction required on attribution and corrective scope.
 - Retain the six original Find failures and unchanged passing checks, F4 monitoring, unresolved ownership, backlog, PERF-03 deferral and suspended performance work. No S5.3 or release.
 
@@ -784,3 +786,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-13 | 148 | Owner authorized combined S5.2 IA-01 and IA-02 corrections and separate evidence attribution before implementation. Integration remains blocked. |
 | 2026-12-13 | 149 | S5.2 correction 20db44f submitted. Both findings open for independent retest. Default footprint passed separately, Settings attribution still UNVERIFIED. Release sentinel failure retained. |
 | 2026-12-13 | 150 | Independent corrective engineering and native PASS. Closed both S5.2 findings. Default PASS, extended Settings footprint UNVERIFIED. Integration blocked for owner disposition. |
+| 2026-12-13 | 151 | Four-value ZoneMap comparison established stored changes on the tested image. Both findings stay closed. Integration still held. |
