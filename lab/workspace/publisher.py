@@ -1,0 +1,176 @@
+"""Research only. Serialized reactor, virtual monotonic ms, real disposable files.
+One writer, final compare + replace is a non-yielding section. No CAS claim.
+"""
+import json, os, stat, tempfile
+from pathlib import Path
+
+class Conflict(Exception):
+    pass
+
+def stamp(path, directory=False):
+    s = path.lstat()
+    if (getattr(s,'st_file_attributes',0) & 1024 or
+        not (stat.S_ISDIR(s.st_mode) if directory else stat.S_ISREG(s.st_mode) and s.st_nlink == 1)):
+        raise Conflict('redirect or alias')
+    return (s.st_dev, s.st_ino)
+
+def snapshot(path):
+    try:
+        ident = stamp(path)
+    except FileNotFoundError:
+        return None
+    with path.open('rb') as f:
+        blob = f.read(4*1024*1024+1)
+    if len(blob)>4*1024*1024 or ident != stamp(path):
+        raise Conflict('limit or changed while sampling')
+    return ident, blob
+
+class Lease:
+    """Process lifetime control, external to the replaceable folder."""
+    def __init__(self, path):
+        self.f = path.open('a+b')
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                self.f.seek(0)
+                msvcrt.locking(self.f.fileno(),msvcrt.LK_NBLCK,1)
+            else:
+                import fcntl
+                fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except Exception:
+            self.f.close()
+            raise
+
+    def close(self):
+        self.f.close()
+
+class Publisher:
+    backoff=(100,350,1000,3000)
+    def __init__(self, root, validate):
+        self.path = root/'session.json'
+        self.parent = stamp(root,True)
+        self.old = snapshot(self.path)
+        self.validate = validate
+        if self.old:
+            validate(self.old[1])
+        self.latest = self.active = self.due = self.first = None
+        self.seq = self.ack = self.retry = self.attempts = self.pubs = self.ticket = 0
+        self.message = 'saved'
+        self.error = None
+
+    def offer(self, now, value):
+        raw = json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()
+        self.validate(raw)
+        self.seq += 1
+        self.latest = self.seq, raw
+        if self.first is None:
+            self.first = now
+        if self.message not in ('conflict','blocked','retry'):
+            self.message = 'pending'
+            self.due = min(now+150,self.first+1000)
+        return self.seq
+
+    def check_parent(self):
+        if self.parent != stamp(self.path.parent,True):
+            raise Conflict('directory replaced')
+
+    def check(self):
+        self.check_parent()
+        if self.old != snapshot(self.path):
+            raise Conflict('file externally changed')
+
+    def fire(self, now, expected, hook=lambda *_:None):
+        # expected = (intent generation, due time). A stale timer has no authority.
+        if (self.active or not self.latest or self.due is None or now<self.due
+                or expected != (self.seq,self.due)):
+            return False
+        gen, raw = self.latest
+        self.attempts += 1
+        self.active = gen,self.attempts
+        ticket = self.active
+        self.due = None
+        tmp = identity = None
+        try:
+            self.check()
+            hook('create')
+            fd,name = tempfile.mkstemp(dir=self.path.parent,prefix='.research-')
+            tmp = Path(name)
+            with os.fdopen(fd,'wb') as f:
+                identity = stamp(tmp)
+                hook('created')
+                f.write(raw)
+                hook('written')
+                f.flush()
+                hook('flush')
+                os.fsync(f.fileno())
+                hook('synced')
+            hook('replace')
+            self.check()
+            if snapshot(tmp) != (identity,raw):
+                raise Conflict('changed temporary')
+            if gen != self.seq:
+                return False
+            os.replace(tmp,self.path)
+            tmp = None
+            self.old = (identity,raw)
+            self.pubs += 1
+            hook('published')
+            return self.finish(ticket)
+        except Conflict as e:
+            self.message = 'conflict'
+            self.error = str(e)
+            self.due = None
+        except OSError as e:
+            self.error = [e.errno,getattr(e,'winerror',None),str(e.strerror)]
+            transient = getattr(e,'winerror',0) in (5,32,33) or e.errno in (13,16)
+            if transient and self.retry < len(self.backoff):
+                self.message = 'retry'
+                self.due = now+self.backoff[self.retry]
+                self.retry += 1
+            else:
+                self.message = 'blocked'
+                self.due = None
+        finally:
+            self.active = None
+            if tmp is not None:
+                try:
+                    self.check_parent()
+                    if stamp(tmp) == identity:
+                        tmp.unlink()
+                except (OSError,Conflict):
+                    self.message = 'conflict'
+                    self.due = None
+        return False
+
+    def finish(self, ticket):
+        if self.active != ticket or ticket[0] <= self.ack:
+            return False
+        self.ack = ticket[0]
+        self.retry = 0
+        if self.seq == self.ack:
+            self.latest = self.first = self.due = None
+            self.message = 'saved'
+        return True
+
+    def tick(self,now,hook=lambda *_:None):
+        return self.fire(now,(self.seq,self.due),hook)
+
+    def manual(self,now):
+        if not self.latest or self.active or self.message=='conflict':
+            return False
+        self.retry = 0
+        self.due = now
+        return self.tick(now)
+
+    def close(self,now,discard=False):
+        if self.active:
+            return 'wait'
+        if not self.latest:
+            return 'clean'
+        if discard:
+            self.latest = self.due = None
+            return 'explicit workspace discard'
+        if self.message == 'pending':
+            self.due = now
+            self.tick(now)
+        return 'veto with choices' if self.latest else 'clean'

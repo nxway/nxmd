@@ -1,0 +1,21 @@
+name: Session publication research · isolated OS faults
+on:
+  push:
+    branches: [validation/ws-publication-lab]
+permissions: {contents: read}
+jobs:
+  faults:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          New-Item evidence -Type Directory
+          Get-Volume -DriveLetter ($env:TEMP[0]) | Select-Object DriveLetter,FileSystem | ConvertTo-Json > evidence/volume.json
+          python lab/workspace/faults.py evidence/windows.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ws-faults-ntfs
+          path: evidence/
