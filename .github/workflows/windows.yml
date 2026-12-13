@@ -1,4 +1,4 @@
-name: B08 guarded session publication and package dialogs
+name: B08 status focus observation and explicit refocus controls
 on:
   push:
     branches: [validation/b08-native]
@@ -12,21 +12,21 @@ jobs:
       max-parallel: 4
       fail-fast: false
       matrix:
-        case: [status]
+        case: [focus-base, focus-current, focus-retry]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49164197491
-          artifact-ids: 16697017668
+          run-id: ${{ matrix.case == 'focus-base' && '48983521923' || '49164197491' }}
+          artifact-ids: ${{ matrix.case == 'focus-base' && '16620961616' || '16697017668' }}
           merge-multiple: true
           path: package
       - name: Run isolated probes
         shell: pwsh
         env:
-          F4_LC_PACKAGE_SHA: 38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92
-          F4_LC_PACKAGE_HASH: 2928c5edc7e707c36aa2dff36b6cd7e8a0a5dbbbce6508de2ceb242a1f613711
+          F4_LC_PACKAGE_SHA: ${{ matrix.case == 'focus-base' && '1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f' || '38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92' }}
+          F4_LC_PACKAGE_HASH: ${{ matrix.case == 'focus-base' && '4428d0445e823557635f4bdb2aaddc2f9093f6759733ce8c75be4efbe49cdc08' || '2928c5edc7e707c36aa2dff36b6cd7e8a0a5dbbbce6508de2ceb242a1f613711' }}
         run: |
           $ErrorActionPreference='Stop'
           if((Get-FileHash package/nxmd.exe).Hash -ne $env:F4_LC_PACKAGE_HASH -or (Get-Content package/commit.txt) -cne $env:F4_LC_PACKAGE_SHA){throw 'Package mismatch'}

@@ -227,7 +227,59 @@ $opened=Expect $n @('Probe.md') 0 @($n)
 $foreign=Expect $v @('Other.md','Probe.md') 1 @($v)
 $discard='Close without saving workspace'
 try{
-    if($Case -like 'switch-*'){
+    if($Case -like 'focus-*'){
+        Open-App $v @('Probe.md','Other.md') 1
+        Copy-All 'second note.'
+        Verify 'pre' $old
+        Check-Lease $slot
+        if(![F4Window]::MoveWindow($app.MainWindowHandle,10,10,985,640,$true)){throw 'resize failure'}
+        Start-Sleep -Milliseconds 400
+        $wh=[B08Text]::Size($app.MainWindowHandle)
+        $watch=[B08Publication]::new($session)
+        if($Case -eq 'focus-retry'){
+            Hold 'ReadWrite'
+            $preHash=(Get-FileHash $session).Hash
+        }
+        Key '^w'
+        Copy-All 'old vault source'
+        if($Case -eq 'focus-retry'){
+            Wait-Until {(Failures) -eq 6} 'exhaustion'
+            Exit-Prompt 'default' $false
+            Copy-All 'old vault source'
+            Release-Holder
+            Start-Sleep -Milliseconds 500
+            if($watch.Consume() -or (Status-Ink).Count -lt 45){throw 'missing warning'}
+        }else{
+            Wait-Until {$watch.Consume() -and (Test-PublishedSwitch $session $one)} 'healthy close'
+        }
+        Frame 'focused-before'
+        $x=849
+        $y=$wh[1]-14
+        Event 'click' @{x=$x;y=$y;fg=[NativeSmoke]::GetForegroundWindow().ToInt64();pid=$app.Id}
+        $operate=[Diagnostics.Stopwatch]::StartNew()
+        [NativeSmoke]::Click($app.MainWindowHandle,$x,$y)
+        if($Case -eq 'focus-retry'){Wait-Payload $one}
+        # Record the full original copy oracle first. Explicit refocus is a separate control.
+        $sentinel=[Guid]::NewGuid().ToString()
+        [Windows.Forms.Clipboard]::SetText($sentinel)
+        Key '^a';Key '^c'
+        $verdict='PASS'
+        try {Wait-Until {Test-ClipboardText 'old vault source'} 'exact clipboard source'}
+        catch {if($_.Exception.Message -cne '15 s watchdog: exact clipboard source'){throw};$verdict='FAIL'}
+        $payload=[Windows.Forms.Clipboard]::GetText()
+        Event 'implicit-copy' @{verdict=$verdict;expected='old vault source';sentinel=$sentinel;actual=$payload;fg=[NativeSmoke]::GetForegroundWindow().ToInt64()}
+        if($payload -cne $sentinel -and $payload -cne 'old vault source'){throw 'unexpected clipboard payload'}
+        Frame 'after-implicit'
+        if((Status-Ink).Count){throw 'stale warning'}
+        [NativeSmoke]::Click($app.MainWindowHandle,350,137)
+        Copy-All 'old vault source'
+        Event 'explicit-copy' @{actual=[Windows.Forms.Clipboard]::GetText();pid=$app.Id;fg=[NativeSmoke]::GetForegroundWindow().ToInt64()}
+        Frame 'after-explicit'
+        Verify 'confirmed' $one
+        Stop-Exact
+        Launch-Again $one 'old vault source'
+    }elseif($Case -like 'switch-*'){
+
         $old=$one
         Open-App $v @('Probe.md')
         Copy-All 'old vault source'
