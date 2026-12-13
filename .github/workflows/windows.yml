@@ -1,113 +1,78 @@
-name: Windows release
+name: B08 exact archived package remaining checks
 on:
   push:
-  pull_request:
-  workflow_dispatch:
-    inputs:
-      footprint_observer:
-        description: Observer for the portable shipping fixture
-        type: choice
-        options: [procmon, qualified-etw]
-        default: procmon
-permissions:
-  contents: read
-  actions: read
-concurrency:
-  group: windows-release-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [validation/b08-release-remaining]
+permissions: {actions: read, contents: read}
 jobs:
-  editor-tests:
+  tables:
+    if: github.run_attempt == 1
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Exercise the vendored editor input and projection paths
-        run: cargo test --locked -p zorite-editor --lib
-      - name: Exercise workspace navigation in GPUI windows
-        run: cargo test --locked --features navigation-tests --bin nxmd
-  build:
-    outputs:
-      package: ${{ steps.release_archive.outputs.artifact-id }}
-    runs-on: windows-latest
-    timeout-minutes: 90
-    env:
-      CARGO_TERM_COLOR: always
-      CARGO_BUILD_JOBS: 2
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rust-docs
-      - name: Record runner and compiler
+          ref: 38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49164197491
+          artifact-ids: 16697017668
+          merge-multiple: true
+          path: artifacts
+      - name: Authenticate artifacts
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force artifacts | Out-Null
-          rustc -Vv | Tee-Object artifacts/toolchain.txt
-          cargo -V | Tee-Object -Append artifacts/toolchain.txt
-          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture | Out-String | Tee-Object -Append artifacts/toolchain.txt
-          git rev-parse HEAD | Set-Content artifacts/commit.txt
-      - name: Test filesystem and preservation on Windows
-        run: cargo test --locked --no-default-features
-      - name: Build native release executable
-        run: cargo build --locked --release
-      - name: Test bounded native image cache
-        run: cargo test --locked --release --bin nxmd
-      - name: Test Markdown projection and source mapping
-        run: cargo test --locked --release --test editor_projection
-      - name: Inspect native dependencies and package executable
-        id: package
-        shell: pwsh
-        run: ./scripts/windows-package.ps1
-      - name: Upload Windows executable
-        id: release_archive
-        uses: actions/upload-artifact@v4
+          if ((Get-Content artifacts/commit.txt -Raw).Trim() -cne '38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92' -or (Get-FileHash artifacts/nxmd.exe).Hash -ne '2928c5edc7e707c36aa2dff36b6cd7e8a0a5dbbbce6508de2ceb242a1f613711'){throw 'Package mismatch'}
+      - uses: actions/download-artifact@v4
         with:
-          name: nxmd-windows-x64-v${{ steps.package.outputs.version }}-${{ github.sha }}
-          path: artifacts/
-          if-no-files-found: error
-          retention-days: 30
-      - name: Exercise the portable production executable
-        shell: pwsh
-        run: ./scripts/windows-portability.ps1 -Executable ./artifacts/nxmd.exe
-      - name: Exercise recovery startup under split NTFS permissions
-        shell: pwsh
-        run: ./scripts/acceptance/f2-recovery-acl.ps1 -Package ./artifacts -ExpectedCommit ${{ github.sha }}
-      - name: Trace portable filesystem and registry activity
-        shell: pwsh
-        env:
-          FOOTPRINT_OBSERVER: ${{ inputs.footprint_observer }}
-        run: |
-          if ($env:FOOTPRINT_OBSERVER -ceq 'qualified-etw') {
-            ./scripts/etw-qualification/release.ps1 -Executable ./artifacts/nxmd.exe
-          } else {
-            ./scripts/windows-portable-trace.ps1 -Executable ./artifacts/nxmd.exe
-          }
-      - name: Encrypt original footprint captures
-        if: always() && hashFiles('footprint-raw/**') != ''
+          github-token: ${{ github.token }}
+          run-id: 48983521923
+          artifact-ids: 16620961616
+          merge-multiple: true
+          path: reference
+      - name: Authenticate reference
+        id: old
         shell: pwsh
         run: |
-          7z a -tzip -mx=3 footprint-raw.zip ./footprint-raw/*
-          if ($LASTEXITCODE) {throw 'Footprint archive failed'}
-          openssl cms -encrypt -binary -aes-256-cbc -in footprint-raw.zip -out footprint.cms -outform DER scripts/footprint/observer.pem
-          if ($LASTEXITCODE) {throw 'Footprint encryption failed'}
-      - uses: actions/upload-artifact@v4
-        if: always() && hashFiles('footprint.cms') != ''
-        with:
-          name: footprint-originals-${{ github.sha }}
-          path: footprint.cms
-          if-no-files-found: error
-          retention-days: 30
+          if ((Get-Content reference/commit.txt -Raw).Trim() -cne '1fde5d41b045b2d3ab277cf43a7e2f88d8262f7f' -or (Get-FileHash reference/nxmd.exe).Hash -ne '4428d0445e823557635f4bdb2aaddc2f9093f6759733ce8c75be4efbe49cdc08'){throw 'Package mismatch'}
       - name: Exercise responsive table layouts in native Windows windows
         shell: pwsh
         run: |
           foreach ($fixture in 'exercise','oversized','span-control','span','rtl','desktop','desktop-overflow') {
             ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/table-layout/$fixture"
           }
-      - name: Measure catalog filtering in the release build
-        run: cargo test --locked --release --bin nxmd catalog_query_timings -- --ignored --nocapture
-      - name: Measure source Find matcher
-        run: cargo test --locked --release -p zorite-editor --lib find_latency_matrix -- --ignored --nocapture
+      - name: Same startup sequence on unchanged S5.1
+        if: always() && steps.old.outcome == 'success'
+        shell: pwsh
+        run: |
+          foreach ($fixture in 'exercise','oversized') {
+            ./scripts/windows-smoke.ps1 -Executable ./reference/nxmd.exe -TableFixture $fixture -ResultDirectory "smoke-results/reference/$fixture"
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b08-table-replay
+          path: smoke-results/
+          if-no-files-found: error
+  navigation:
+    if: github.run_attempt == 1
+    runs-on: windows-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49164197491
+          artifact-ids: 16697017668
+          merge-multiple: true
+          path: artifacts
+      - name: Authenticate artifacts
+        shell: pwsh
+        run: |
+          if ((Get-Content artifacts/commit.txt -Raw).Trim() -cne '38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92' -or (Get-FileHash artifacts/nxmd.exe).Hash -ne '2928c5edc7e707c36aa2dff36b6cd7e8a0a5dbbbce6508de2ceb242a1f613711'){throw 'Package mismatch'}
       - name: Exercise packaged Quick Open and measure presented results
         shell: pwsh
         run: |
@@ -123,20 +88,40 @@ jobs:
           foreach ($kind in 'wiki','markdown') {
             ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -LocalFragment $kind -ResultDirectory "smoke-results/fragment-$kind"
           }
-      - name: Native window smoke test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b08-navigation
+          path: smoke-results/
+          if-no-files-found: error
+  selection:
+    if: github.run_attempt == 1
+    runs-on: windows-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49164197491
+          artifact-ids: 16697017668
+          merge-multiple: true
+          path: artifacts
+      - name: Authenticate artifacts
         shell: pwsh
-        timeout-minutes: 10
-        run: ./scripts/windows-smoke.ps1 -Executable ./target/release/nxmd.exe
+        run: |
+          if ((Get-Content artifacts/commit.txt -Raw).Trim() -cne '38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92' -or (Get-FileHash artifacts/nxmd.exe).Hash -ne '2928c5edc7e707c36aa2dff36b6cd7e8a0a5dbbbce6508de2ceb242a1f613711'){throw 'Package mismatch'}
       - name: Verify multiline mouse selection and clipboard on Windows
         shell: pwsh
         run: |
-          $exe = './target/release/nxmd.exe'
+          $exe = './artifacts/nxmd.exe'
           foreach ($ending in 'LF','CRLF') {
             ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding $ending -TypedBreak -ResultDirectory "smoke-results/typed-$ending"
           }
           ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding LF -SpaceControl -ResultDirectory smoke-results/explicit-spaces
           ./scripts/windows-smoke.ps1 -Executable $exe -SelectionEnding LF -WrappedMarkdown -ResultDirectory smoke-results/wrapped-markdown
-      # Historical artifacts expire; their absence must not block a release.
       - name: Download comparison baseline
         id: baseline
         continue-on-error: true
@@ -150,7 +135,32 @@ jobs:
       - name: Compare native process metrics
         if: steps.baseline.outcome == 'success'
         shell: pwsh
-        run: ./scripts/windows-performance.ps1 -Baseline ./baseline-release/nxmd.exe -Candidate ./target/release/nxmd.exe
+        run: ./scripts/windows-performance.ps1 -Baseline ./baseline-release/nxmd.exe -Candidate ./artifacts/nxmd.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b08-selection
+          path: smoke-results/
+          if-no-files-found: error
+  ime:
+    if: github.run_attempt == 1
+    runs-on: windows-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49164197491
+          artifact-ids: 16697017668
+          merge-multiple: true
+          path: artifacts
+      - name: Authenticate artifacts
+        shell: pwsh
+        run: |
+          if ((Get-Content artifacts/commit.txt -Raw).Trim() -cne '38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92' -or (Get-FileHash artifacts/nxmd.exe).Hash -ne '2928c5edc7e707c36aa2dff36b6cd7e8a0a5dbbbce6508de2ceb242a1f613711'){throw 'Package mismatch'}
       - name: Install Japanese basic typing on the disposable Windows runner
         shell: pwsh
         timeout-minutes: 4
@@ -177,87 +187,23 @@ jobs:
           Start-Process ctfmon.exe
       - name: Observe native IME composition when the runner has Japanese input
         shell: pwsh
-        run: ./scripts/windows-smoke.ps1 -Executable ./target/release/nxmd.exe -ImeProbe -ResultDirectory smoke-results/ime
-      - name: Upload smoke-test results
+        run: ./scripts/windows-smoke.ps1 -Executable ./artifacts/nxmd.exe -ImeProbe -ResultDirectory smoke-results/ime
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: nxmd-windows-validation-${{ github.sha }}
+          name: b08-ime
           path: smoke-results/
-          if-no-files-found: warn
-          retention-days: 30
-
-  find-native:
-    needs: build
-    if: ${{ !cancelled() && needs.build.outputs.package != '' }}
+          if-no-files-found: error
+  locked-measurements:
+    if: github.run_attempt == 1
     runs-on: windows-latest
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix:
-        kib: [10, 100, 1024, 4096]
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
         with:
-          pattern: nxmd-windows-x64-*
-          merge-multiple: true
-          path: candidate
-      - shell: pwsh
-        run: |
-          $package = Get-Content candidate/package.json -Raw | ConvertFrom-Json
-          if ($package.commit -cne (git rev-parse HEAD).Trim() -or $package.executable_sha256 -ine (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Find package provenance mismatch'}
-          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -FindKiB ${{ matrix.kib }} -ResultDirectory find-results
-      - name: Compare Find range and projection frames
-        if: matrix.kib == 10
-        shell: pwsh
-        run: |
-          foreach ($case in 'table','marker') {
-            ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -FindReveal $case -ResultDirectory "find-results/$case"
-          }
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: find-native-${{ matrix.kib }}-${{ github.sha }}
-          path: find-results
-
-  vault-search-native:
-    needs: build
-    if: ${{ !cancelled() && needs.build.outputs.package != '' }}
-    runs-on: windows-latest
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix:
-        files: [250, 1000, 10000]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: nxmd-windows-x64-*
-          merge-multiple: true
-          path: candidate
-      - shell: pwsh
-        run: |
-          $package = Get-Content candidate/package.json -Raw | ConvertFrom-Json
-          if ($package.commit -cne (git rev-parse HEAD).Trim() -or $package.executable_sha256 -ine (Get-FileHash candidate/nxmd.exe).Hash) {throw 'Vault search package provenance mismatch'}
-          ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -VaultSearchFiles ${{ matrix.files }} -ResultDirectory search-results
-      - name: Replay overlapping and sequential result activations
-        if: matrix.files == 250
-        shell: pwsh
-        run: |
-          foreach ($mode in 'paired','serial','keyboard') {
-            ./scripts/windows-smoke.ps1 -Executable candidate/nxmd.exe -VaultActivation $mode -ResultDirectory "search-results/activation-$mode"
-          }
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: vault-search-${{ matrix.files }}-${{ github.sha }}
-          path: search-results
-
-  decoration-controls:
-    if: github.ref == 'refs/heads/performance/gpui-decoration-capacity'
-    needs: build
-    uses: ./.github/workflows/decoration-controls.yml
-    with:
-      artifact: ${{ needs.build.outputs.package }}
+          ref: 38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Measure catalog filtering in the release build
+        run: cargo test --locked --release --bin nxmd catalog_query_timings -- --ignored --nocapture
+      - name: Measure source Find matcher
+        run: cargo test --locked --release -p zorite-editor --lib find_latency_matrix -- --ignored --nocapture
