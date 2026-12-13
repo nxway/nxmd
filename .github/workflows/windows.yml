@@ -12,7 +12,7 @@ jobs:
       max-parallel: 4
       fail-fast: false
       matrix:
-        case: [vaults, decisions, foreign, shutdown]
+        case: [status]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

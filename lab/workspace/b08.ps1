@@ -123,6 +123,7 @@ function Exit-Prompt([string]$answer,[bool]$exits) {
         Event 'paused' @{pid=$app.Id;elapsed=$operate.Elapsed.TotalMilliseconds}
     }
     if($answer -eq 'escape'){Key '{ESC}'}
+    elseif($answer -eq 'default'){Key '{ENTER}'}
     else{
         $index=[Array]::IndexOf($labels,$answer)
         if($index -lt 0){throw "unknown decision $answer"}
@@ -156,9 +157,30 @@ public static class B08Text {
     },IntPtr.Zero);
     return match;
  }
+ [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out Rect r);
+ struct Rect {public int x,y,w,h;}
+ public static int[] Size(IntPtr h){ Rect r; if (!GetClientRect(h,out r)) throw new InvalidOperationException();return new[]{r.w,r.h}; }
  public static string Caption(IntPtr h){var b=new StringBuilder(512);if(h!=IntPtr.Zero) SendMessage(h,13,(IntPtr)512,b);return b.ToString();}
 }
 '@
+function Status-Ink {
+    $wh=[B08Text]::Size($app.MainWindowHandle)
+    $pos=[NativeSmoke]::ScreenPoint($app.MainWindowHandle,0,($wh[1]-24))
+    $bmp=[Drawing.Bitmap]::new($wh[0],24)
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    $xlist=@()
+    try {
+        $g.CopyFromScreen($pos[0],$pos[1],0,0,$bmp.Size)
+        for($x=170;$x -lt $bmp.Width;$x++){
+            for($y=0;$y -lt 24;$y++){
+                $c=$bmp.GetPixel($x,$y)
+                if($c.R -gt 150 -and $c.R-$c.G -gt 52){ $xlist+=$x; break }
+            }
+        }
+        Event 'status-paint' @{width=$wh[0];height=$wh[1];ink=$xlist.Count;last=$xlist[-1]}
+        return ,$xlist
+    }finally{$g.Dispose();$bmp.Dispose()}
+}
 function Stop-Exact {
     Event 'terminate' @{pid=$app.Id;failed=(Failures);ms=$caseClock.Elapsed.TotalMilliseconds}
     $app.Kill()
@@ -231,6 +253,12 @@ try{
         Copy-All 'second note.'
         Verify 'before' $old
         if($Case -ne 'replaced-profile'){Check-Lease $slot}
+        if($Case -eq 'status'){
+            if(![F4Window]::MoveWindow($app.MainWindowHandle,10,10,985,640,$true)){throw 'resize failure'}
+            Start-Sleep -Milliseconds 400
+            Frame 'clean'
+            if((Status-Ink).Count){throw 'unexpected initial warning'}
+        }
         $prior=[IO.File]::ReadAllBytes($session)
         $preHash=(Get-FileHash $session).Hash
         Event 'baseline' @{actual=$preHash;pid=$app.Id;hwnd=$app.MainWindowHandle.ToInt64();fg=[NativeSmoke]::GetForegroundWindow().ToInt64()}
@@ -257,7 +285,28 @@ try{
         Key '^w'
         Copy-All 'old vault source'
         Event 'after-tab' @{ms=$operate.Elapsed.TotalMilliseconds;fg=[NativeSmoke]::GetForegroundWindow().ToInt64();text='old vault source';errors=(Failures)}
-        if($Case -eq 'delete-sharing'){
+        if($Case -eq 'status'){
+            Wait-Until {(Failures) -gt 0} 'denial'
+            Frame 'retrying'
+            Wait-Until {(Failures) -eq 6} 'exhaustion'
+            Exit-Prompt 'default' $false
+            Copy-All 'old vault source'
+            Release-Holder
+            Start-Sleep -Milliseconds 500
+            Frame 'stopped'
+            $ink=Status-Ink
+            if($ink.Count -lt 45 -or $watch.Consume()){throw 'missing warning or unexpected automatic renewal'}
+            $wh=[B08Text]::Size($app.MainWindowHandle)
+            $operate.Restart()
+            [NativeSmoke]::Click($app.MainWindowHandle,($ink[-1]-7),($wh[1]-14))
+            Wait-Payload $one
+            Copy-All 'old vault source'
+            Start-Sleep -Milliseconds 300
+            Frame 'saved'
+            if((Status-Ink).Count){throw 'stale warning'}
+            Stop-Exact
+            Launch-Again $one 'old vault source'
+        }elseif($Case -eq 'delete-sharing'){
             Release-Holder
             Wait-Payload $one
             Stop-Exact
