@@ -139,6 +139,7 @@ fn no_rebase_on_external_bytes_absence_hardlink_or_replacement() {
         let (dir, owner, mut p) = baseline();
         let path = owner.session_path();
         p.offer(&wanted(1));
+        let mut denied_parent_rename = false;
         p.run(&owner, Instant::now(), |step, _| {
             if step == Step::Synced {
                 match mode {
@@ -151,7 +152,13 @@ fn no_rebase_on_external_bytes_absence_hardlink_or_replacement() {
                     3 => fs::hard_link(&path, dir.path().join("alias"))?,
                     _ => {
                         let parent = path.parent().unwrap();
-                        fs::rename(parent, dir.path().join("old"))?;
+                        if let Err(err) = fs::rename(parent, dir.path().join("old")) {
+                            // NTFS can refuse a directory rename while its
+                            // child stage is open. Do not count that as a swap.
+                            assert!(cfg!(windows) && err.raw_os_error() == Some(5));
+                            denied_parent_rename = true;
+                            return Err(err);
+                        }
                         fs::create_dir(parent)?;
                         fs::write(&path, bytes(0))?;
                     }
@@ -159,6 +166,25 @@ fn no_rebase_on_external_bytes_absence_hardlink_or_replacement() {
             }
             Ok(())
         });
+        if denied_parent_rename {
+            assert!(matches!(p.state, State::Waiting(_)));
+            assert!(p.check(&owner).is_ok());
+            let parent = path.parent().unwrap();
+            let old = dir.path().join("old");
+            fs::rename(parent, &old).unwrap();
+            fs::create_dir(parent).unwrap();
+            // Even the original file with unchanged ID in the new
+            // parent must not grant ownership.
+            fs::rename(old.join("session.json"), &path).unwrap();
+            assert_eq!(
+                identity(&open(&path, false, false).unwrap()).unwrap(),
+                p.baseline.as_ref().unwrap().id
+            );
+        }
+        assert!(
+            p.check(&owner).is_err(),
+            "missing external change, mode {mode}"
+        );
         p.retry(&owner, &wanted(3));
         assert!(!p.saved());
         assert_eq!(p.desired, Some(bytes(3)));
@@ -276,5 +302,41 @@ fn kill_at_file_barriers_and_reacquire() {
             fs::read(owner.session_path()).unwrap(),
             bytes(usize::from(point == Step::Published))
         );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn redirected_root_profile_and_stage_are_never_followed_for_cleanup() {
+    use std::os::unix::fs::symlink;
+    for mode in 0..3 {
+        let (dir, owner, mut p) = baseline();
+        let other = dir.path().join("other");
+        let path = owner.session_path();
+        p.offer(&wanted(1));
+        let mut original = None;
+        p.run(&owner, Instant::now(), |point, _| {
+            if point == Step::Synced {
+                let staged = fs::read_dir(path.parent().unwrap())
+                    .unwrap()
+                    .flatten()
+                    .map(|e| e.path())
+                    .find(|f| f.is_file() && *f != path)
+                    .unwrap();
+                let target = match mode {
+                    0 => &owner.root,
+                    1 => path.parent().unwrap(),
+                    _ => &staged,
+                };
+                fs::rename(target, &other).unwrap();
+                symlink(&other, target).unwrap();
+                original = Some(staged);
+            }
+            Ok(())
+        });
+        assert_eq!(p.state, State::Conflict);
+        assert!(p.check(&owner).is_err() || mode == 2);
+        assert_eq!(fs::read(original.unwrap()).unwrap(), bytes(1));
+        assert_eq!(fs::read(path).unwrap(), bytes(0));
     }
 }
