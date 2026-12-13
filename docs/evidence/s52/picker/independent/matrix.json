@@ -1,0 +1,432 @@
+[
+  {
+    "archive": "49159246981-reference-different-export-confirm.zip",
+    "sha256": "929e5d00ddb4f197a274ee76c5f042b1890623408327866f8d88f01f30a45736",
+    "pid": 10208,
+    "owner": 196990,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "beforeAction": "0001",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "errorState": "1110"
+    },
+    "failure": "Initial directory or filename did not match"
+  },
+  {
+    "archive": "49159246981-reference-different-import-confirm.zip",
+    "sha256": "614ed55c3e704e2470f9c37021bdf7b440677d5829924c4b97cf0a7e81c2156d",
+    "pid": 3352,
+    "owner": 131564,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "beforeAction": "0001",
+      "visible": "0001",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeCommit": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-different-export-cancel.zip",
+    "sha256": "f4e096c3f6f92a823564ff368487f4b137313fb4ad584f9e19e8f9ba62ba8ede",
+    "pid": 4788,
+    "owner": 459258,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "beforeAction": "0001",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-different-import-cancel.zip",
+    "sha256": "f186915d5c143170a2651138cf037c76537e63919d2f89d5a78bb57737c5e975",
+    "pid": 7140,
+    "owner": 196994,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "beforeAction": "0001",
+      "visible": "0001",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-matching-export-cancel.zip",
+    "sha256": "fc280dcbcaef843595fed87b9d1993f2bfaf17d80b94a9df78c3de21bac42526",
+    "pid": 4744,
+    "owner": 196998,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeAction": "1110",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-matching-export-confirm.zip",
+    "sha256": "0db043bb45b388a871740502b87d3e6220a36b8b644b672e6eaefa3ec0232c39",
+    "pid": 9460,
+    "owner": 197144,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeAction": "1110",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-matching-import-cancel.zip",
+    "sha256": "a9a9460e5c54a5fcefc7f2170487c400ac25e1c16607bd5259dc87538141de76",
+    "pid": 7368,
+    "owner": 131404,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeAction": "1110",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-matching-import-confirm.zip",
+    "sha256": "75ef6ff514cc9a8286061e8a241b5ecdbfb380baa12457254634b85c7f30a279",
+    "pid": 1176,
+    "owner": 327722,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeAction": "1110",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeCommit": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-missing-export-cancel.zip",
+    "sha256": "a76cf9b4932f551af62ea07904e1b0c10a4e565bfa2c1127effa665e48ca2cc9",
+    "pid": 7976,
+    "owner": 196936,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "beforeAction": "----",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-missing-export-confirm.zip",
+    "sha256": "5a8aa6fdb8830c743bd7c30342986581cf8d2f4b3d6c29092e26839ead75af84",
+    "pid": 6916,
+    "owner": 131468,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "beforeAction": "----",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-missing-import-cancel.zip",
+    "sha256": "e487bbe9a12f18bb72b3e2535ed269e37dbb430bea4c9a60ec9bcfba87b9a6ad",
+    "pid": 7468,
+    "owner": 131418,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "beforeAction": "----",
+      "visible": "----",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159503328-reference-missing-import-confirm.zip",
+    "sha256": "8f573681ea7582bf0d96f8931fe4de1e1f1178fca9680277fcf7db120e88a8e1",
+    "pid": 8468,
+    "owner": 327784,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "beforeAction": "----",
+      "visible": "----",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeCommit": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    }
+  },
+  {
+    "archive": "49159601393-alternative-absolute.zip",
+    "sha256": "ab8862ab17df986bb72c1000f86a9d34de42cb9193c402142b1ebf17e03788c2",
+    "pid": 7420,
+    "owner": 262254,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "1110",
+      "errorState": "1110"
+    },
+    "failure": "Wrong dialog owner or input enabled",
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeName": "0001",
+      "afterName": "0001",
+      "beforeShow": "0001"
+    }
+  },
+  {
+    "archive": "49159601393-alternative-open.zip",
+    "sha256": "a63209bcfe9d45488799542b85b9c1bbdfd8721cf89f2fa5b69fa4c48b8f908e",
+    "pid": 1784,
+    "owner": 131466,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "0001",
+      "errorState": "1110"
+    },
+    "failure": "Wrong dialog owner or input enabled",
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeOptions": "0001",
+      "afterOptions": "0001",
+      "beforeShow": "0001"
+    }
+  },
+  {
+    "archive": "49159601393-alternative-pidl.zip",
+    "sha256": "fac8d59c75f6e4f4a9e5b755a776120d43315adca6ade9a19efdf7b0bbd6db36",
+    "pid": 8632,
+    "owner": 131418,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "1110",
+      "errorState": "1110"
+    },
+    "failure": "Wrong dialog owner or input enabled",
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeParse": "0001",
+      "afterParse": "1110",
+      "beforeFolder": "1110",
+      "afterFolder": "1110",
+      "beforeName": "1110",
+      "afterName": "1110",
+      "beforeShow": "1110"
+    }
+  },
+  {
+    "archive": "49159723352-alternative-absolute.zip",
+    "sha256": "4720b82b80d4856c771280447aea21ee98f0052212b4224063c4c07976dd3f2d",
+    "pid": 8668,
+    "owner": 196726,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "afterExit": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeName": "0001",
+      "afterName": "0001",
+      "beforeShow": "0001",
+      "afterShow": "1110",
+      "afterResult": "1110",
+      "released": "1110"
+    }
+  },
+  {
+    "archive": "49159723352-alternative-open.zip",
+    "sha256": "e825369c71643a9f46f0107e3d69627b0fa539a017481ca7dc5a7b254dae2478",
+    "pid": 4312,
+    "owner": 196810,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "0001",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "afterExit": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeOptions": "0001",
+      "afterOptions": "0001",
+      "beforeShow": "0001",
+      "afterShow": "1110",
+      "afterResult": "1110",
+      "released": "1110"
+    }
+  },
+  {
+    "archive": "49159723352-alternative-pidl.zip",
+    "sha256": "a0837b5185b82ab25aafaf1163c24fc1eb67875152c6ba95df7e77c4b13b81a3",
+    "pid": 8108,
+    "owner": 131462,
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "afterExit": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeParse": "0001",
+      "afterParse": "1110",
+      "beforeFolder": "1110",
+      "afterFolder": "1110",
+      "beforeName": "1110",
+      "afterName": "1110",
+      "beforeShow": "1110",
+      "afterShow": "1110",
+      "afterResult": "1110",
+      "released": "1110"
+    }
+  }
+]

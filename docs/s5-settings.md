@@ -1,6 +1,6 @@
 # Settings and Custom colors
 
-> **Development builds only.** Use a disposable profile. [Rejected build c9eaac8](s5-settings-independent.md) could overwrite malformed settings on explicit Save. [Correction 20db44f passed independent engineering and native retests](evidence/s52/corrective-independent/functional/README.md). Both findings are closed. Integration remains on hold. On the tested Windows image, opening the export dialog can [change four Internet Settings values](s5-settings-zonemap.md) in the user profile. The effective impact is unknown.
+> **Development builds only.** Use a disposable profile. [Rejected build c9eaac8](s5-settings-independent.md) could overwrite malformed settings on explicit Save. [Correction 20db44f passed independent engineering and native retests](evidence/s52/corrective-independent/functional/README.md). Both findings are closed. Integration remains on hold. On the tested Windows image, opening either the Import or Export dialog can [change four Internet Settings values](s5-settings-picker.md) in the user profile, even if you cancel. The effective impact is unknown.
 
 In S5.2 development builds, use **Ctrl+,** or the gear to the left of Back. The gear stays on the tab strip when Explorer is hidden. Appearance opens first. The Shortcuts and About pages are read-only.
 

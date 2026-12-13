@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-13 · Revision 152
+Updated: 2026-12-13 · Revision 153
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,7 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Engineering and native PASS](docs/evidence/s52/corrective-independent/functional/README.md) at `20db44f`. IA-01 and IA-02 CLOSED. Default footprint PASS. [Extended Settings assertion FAIL, compliance UNVERIFIED](docs/evidence/s52/corrective-independent/footprint/README.md). [The native folder path can overwrite four different user ZoneMap values](docs/s5-settings-zonemap.md). Integration awaits the owner's footprint decision.
+**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Engineering and native PASS](docs/evidence/s52/corrective-independent/functional/README.md) at `20db44f`. IA-01 and IA-02 CLOSED. Default footprint PASS. [Extended Settings assertion FAIL, compliance UNVERIFIED](docs/evidence/s52/corrective-independent/footprint/README.md). [Both first-action pickers changed user ZoneMap values even on cancellation](docs/s5-settings-picker.md). [Independent FAIL for all three alternatives](docs/evidence/s52/picker/independent/REVIEW.md). No corrective candidate. Owner decision required before further work.
 
 **S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. No new release.
 
@@ -526,6 +526,10 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 #### S5.2 — Settings and Custom · BLOCKED
 
+**Revision 153 · Bounded native alternatives exhausted.** [Decision, package and Windows receipts](docs/s5-settings-picker.md) · [Independent review](docs/evidence/s52/picker/independent/REVIEW.md). On archived 20db44f all four deliberately different and four absent first-action profiles reached 1110 before field inspection through exit, including Cancel. All four matching profiles retained 1110. Import also changed values without the Save helper. The independent export reproduction confirms the overwrite. All three native configurations failed the 0001 screen. One also lost the requested starting directory. Preserve the visible-suffix mismatch, three incomplete owner checks and their observer-only repair.
+
+**Stop before production changes.** No new binary or acceptance, shared helper modification, registry restoration, footprint exception or integration. The default PASS and IA-01 / IA-02 closure stand. The extended assertion remains FAIL and compliance UNVERIFIED. Retain all 476 plus 24 observations and incomplete attribution. Recommend a hold pending supported Windows guidance. Any change in product scope or risk disposition returns to the owner.
+
 **Revision 152 · Owner-authorized native picker investigation and conditional correction.** On the exact 20db44f binary, verify the four preimages on disposable Windows profiles for both first actions, navigation, confirmation, cancellation and exit. Compare bounded documented alternatives. Only implement a minimal change that preserves native dialog ownership, cancellation, STA, validation, no-clobber, initial directory and suggestion. Require shared caller coverage if changed, independent reproduction, authentication and exact-candidate footprint assessment. Otherwise stop with the failed alternatives and owner choices. No restoration of registry values, policy changes, allowance expansion or integration. The independent findings remain closed. Retain all 476 plus 24 observations. No session work, migration, performance resumption or release.
 
 **Revision 151 · Targeted ZoneMap clarification.** [Methods, preimages, independent Shell comparator and decision](docs/s5-settings-zonemap.md) · [Retained snapshots](docs/evidence/s52/zonemap/summary.json). The owner authorized a bounded four-value comparison on the original archive. The first six profiles showed pre-process initialization. In three direct-launch profiles Settings export initialized missing values, issued repeated sets with equal endpoints and replaced deliberately different DWORDs 0001 with 1110 through exit. A separate local Shell folder parse reproduced the changes. Two trace stops failed. Historical preimages, effective policy effects and other attribution gaps remain unknown. Preserve all earlier evidence and the default PASS. Keep the extended assertion FAIL and compliance UNVERIFIED. Recommend retaining the integration hold pending an explicit owner decision. No exception, production change or session implementation. Research stays separate.
@@ -790,3 +794,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-13 | 150 | Independent corrective engineering and native PASS. Closed both S5.2 findings. Default PASS, extended Settings footprint UNVERIFIED. Integration blocked for owner disposition. |
 | 2026-12-13 | 151 | Four-value ZoneMap comparison established stored changes on the tested image. Both findings stay closed. Integration still held. |
 | 2026-12-13 | 152 | Authorized a bounded native-picker comparison and only a contract-preserving correction. Integration held. |
+| 2026-12-13 | 153 | Independent FAIL on three native picker alternatives. Both first actions reproduced persistent overwrite. No production change. Hold retained. |

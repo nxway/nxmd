@@ -4,6 +4,8 @@
 
 **Recommendation to the owner.** Keep S5.2 out of main. Do not approve the earlier proposal on an assumption that the ZoneMap calls only refresh equal defaults. An OS component can change a user's stored choices even when NXMD does not use the registry for its own settings. The preferred next decision is whether to authorize a separate, narrow test of avoiding the initial Shell folder parse while retaining native picker, path and cancellation guarantees. This is an investigation proposal only. Other Shell operations might have the same effect. Do not restore registry values from the application or relax the portable policy. If accepting residual risk instead, explicitly acknowledge the possible persistent overwrite on other profiles, unknown effective policy impact and all remaining observations for this exact executable and historical recording. No exception has been issued.
 
+**Subsequent decision.** [Revision 153](s5-settings-picker.md) tested Import and Export independently. Both changed the deliberately different values even on cancellation. None of the three bounded native alternatives qualified. The results below remain the original comparison.
+
 ## Subject and controls
 
 The [archived Windows x64 package](https://github.com/nxway/nxmd/actions/runs/49056082516/artifacts/16652400263) is from `20db44feb1e19282c353d400d381d921fbf3989d`. Each product cell verified provenance and used that archive unchanged. SHA-256 digests are `e778fcae41a8d3c6351422a52a76af54cbd55a408f4416e5f84d6a859104b22e` for the ZIP and `bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5` for nxmd.exe. No production rebuild. The validation branch is separate from the product and session research.

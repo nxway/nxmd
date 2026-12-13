@@ -1,0 +1,545 @@
+[
+  {
+    "run": 49159246981,
+    "job": 151223979784,
+    "pid": 10208,
+    "case": "reference-different-export-confirm",
+    "workflow": "failure",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "beforeAction": "0001",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110",
+      "errorState": "1110"
+    },
+    "initial": {
+      "suggestion": "NXMD-theme",
+      "desiredFolder": "D:\\a\\_temp\\4d022bd5-f327-4494-870f-ae0c0769c74a\\trace-install",
+      "address": "D:\\a\\_temp\\4d022bd5-f327-4494-870f-ae0c0769c74a\\trace-install"
+    },
+    "result": "overwrite"
+  },
+  {
+    "run": 49159246981,
+    "job": 151223980091,
+    "pid": 3352,
+    "case": "reference-different-import-confirm",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "beforeAction": "0001",
+      "visible": "0001",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeCommit": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "suggestion": "",
+      "address": "Documents",
+      "desiredFolder": "Shell default"
+    },
+    "result": "overwrite"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803508,
+    "pid": 4788,
+    "case": "reference-different-export-cancel",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "beforeAction": "0001",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "desiredFolder": "D:\\a\\_temp\\52b323bb-f464-4ac1-a276-82ffa6cb9cc7\\trace-install",
+      "address": "D:\\a\\_temp\\52b323bb-f464-4ac1-a276-82ffa6cb9cc7\\trace-install",
+      "suggestion": "NXMD-theme"
+    },
+    "result": "overwrite"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803172,
+    "pid": 7140,
+    "case": "reference-different-import-cancel",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "launched": "0001",
+      "beforeSettings": "0001",
+      "beforeAction": "0001",
+      "visible": "0001",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "address": "Documents",
+      "suggestion": "",
+      "desiredFolder": "Shell default"
+    },
+    "result": "overwrite"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803590,
+    "pid": 4744,
+    "case": "reference-matching-export-cancel",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeAction": "1110",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "address": "D:\\a\\_temp\\8331f7dc-3506-4f0a-a778-88084290f75b\\trace-install",
+      "desiredFolder": "D:\\a\\_temp\\8331f7dc-3506-4f0a-a778-88084290f75b\\trace-install",
+      "suggestion": "NXMD-theme"
+    },
+    "result": "equal endpoints"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803607,
+    "pid": 9460,
+    "case": "reference-matching-export-confirm",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeAction": "1110",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "desiredFolder": "D:\\a\\_temp\\cc6feb5d-7c6a-45e7-a50c-8cb27f1832b7\\trace-install",
+      "suggestion": "NXMD-theme",
+      "address": "D:\\a\\_temp\\cc6feb5d-7c6a-45e7-a50c-8cb27f1832b7\\trace-install"
+    },
+    "result": "equal endpoints"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803515,
+    "pid": 7368,
+    "case": "reference-matching-import-cancel",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeAction": "1110",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "suggestion": "",
+      "desiredFolder": "Shell default",
+      "address": "Documents"
+    },
+    "result": "equal endpoints"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803678,
+    "pid": 1176,
+    "case": "reference-matching-import-confirm",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "1110",
+      "launched": "1110",
+      "beforeSettings": "1110",
+      "beforeAction": "1110",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeCommit": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "suggestion": "",
+      "address": "Documents",
+      "desiredFolder": "Shell default"
+    },
+    "result": "equal endpoints"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803456,
+    "pid": 7976,
+    "case": "reference-missing-export-cancel",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "beforeAction": "----",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "address": "D:\\a\\_temp\\51b63b9d-cf34-4650-9646-5cd3d8dc1bbf\\trace-install",
+      "suggestion": "NXMD-theme",
+      "desiredFolder": "D:\\a\\_temp\\51b63b9d-cf34-4650-9646-5cd3d8dc1bbf\\trace-install"
+    },
+    "result": "initialization"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803544,
+    "pid": 6916,
+    "case": "reference-missing-export-confirm",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "beforeAction": "----",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "address": "D:\\a\\_temp\\400522d7-dacd-4c6c-86a3-f3238b4d8d17\\trace-install",
+      "suggestion": "NXMD-theme",
+      "desiredFolder": "D:\\a\\_temp\\400522d7-dacd-4c6c-86a3-f3238b4d8d17\\trace-install"
+    },
+    "result": "initialization"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803525,
+    "pid": 7468,
+    "case": "reference-missing-import-cancel",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "beforeAction": "----",
+      "visible": "----",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeDismiss": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "suggestion": "",
+      "address": "Documents",
+      "desiredFolder": "Shell default"
+    },
+    "result": "initialization"
+  },
+  {
+    "run": 49159503328,
+    "job": 151224803466,
+    "pid": 8468,
+    "case": "reference-missing-import-confirm",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "----",
+      "launched": "----",
+      "beforeSettings": "----",
+      "beforeAction": "----",
+      "visible": "----",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "beforeCommit": "1110",
+      "beforeExit": "1110",
+      "afterExit": "1110"
+    },
+    "initial": {
+      "desiredFolder": "Shell default",
+      "address": "Documents",
+      "suggestion": ""
+    },
+    "result": "initialization"
+  },
+  {
+    "run": 49159601393,
+    "job": 151225118028,
+    "pid": 7420,
+    "case": "alternative-absolute",
+    "workflow": "failure",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "1110",
+      "errorState": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeName": "0001",
+      "afterName": "0001",
+      "beforeShow": "0001"
+    },
+    "standalone_exe": "be935390af2691e97660fa94a96f52512ff60e643e2111f2c01abaa369d3264a",
+    "result": "interrupted at placeholder comparison"
+  },
+  {
+    "run": 49159601393,
+    "job": 151225117831,
+    "pid": 1784,
+    "case": "alternative-open",
+    "workflow": "failure",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "0001",
+      "errorState": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeOptions": "0001",
+      "afterOptions": "0001",
+      "beforeShow": "0001"
+    },
+    "standalone_exe": "b32c5ea1e2f7ea56ffff69bc1de07ca6807e13d9d627ccea1f02eeede4954c97",
+    "result": "interrupted at placeholder comparison"
+  },
+  {
+    "run": 49159601393,
+    "job": 151225117998,
+    "pid": 8632,
+    "case": "alternative-pidl",
+    "workflow": "failure",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "1110",
+      "errorState": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeParse": "0001",
+      "afterParse": "1110",
+      "beforeFolder": "1110",
+      "afterFolder": "1110",
+      "beforeName": "1110",
+      "afterName": "1110",
+      "beforeShow": "1110"
+    },
+    "standalone_exe": "db9b81cf50db531b8a12493203c576021fa704965d812a50ecde50adddd2ba97",
+    "result": "interrupted at placeholder comparison"
+  },
+  {
+    "run": 49159723352,
+    "job": 151225523345,
+    "pid": 8668,
+    "case": "alternative-absolute",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "afterExit": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeName": "0001",
+      "afterName": "0001",
+      "beforeShow": "0001",
+      "afterShow": "1110",
+      "afterResult": "1110",
+      "released": "1110"
+    },
+    "standalone_exe": "480ffe6102621b2e7f38776f4439be3f4d4706949bc43a18d7b0a15550420b05",
+    "initial": {
+      "suggestion": "D:\\a\\_temp\\693c13b4-5e2f-438d-a6bc-bf9850aa7a2e\\trace-install\\NXMD-theme",
+      "desiredFolder": "D:\\a\\_temp\\693c13b4-5e2f-438d-a6bc-bf9850aa7a2e\\trace-install",
+      "address": "Documents"
+    },
+    "result": "rejected, changed user values"
+  },
+  {
+    "run": 49159723352,
+    "job": 151225523191,
+    "pid": 4312,
+    "case": "alternative-open",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "0001",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "afterExit": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeOptions": "0001",
+      "afterOptions": "0001",
+      "beforeShow": "0001",
+      "afterShow": "1110",
+      "afterResult": "1110",
+      "released": "1110"
+    },
+    "standalone_exe": "1ba04ff5e2217e49af620ece60c8792372a52f8a1546445840c626e912b103d4",
+    "initial": {
+      "suggestion": "",
+      "address": "Documents",
+      "desiredFolder": "Shell default"
+    },
+    "result": "rejected, changed user values"
+  },
+  {
+    "run": 49159723352,
+    "job": 151225523154,
+    "pid": 8108,
+    "case": "alternative-pidl",
+    "workflow": "success",
+    "states": {
+      "original": "1110",
+      "beforeLaunch": "0001",
+      "visible": "1110",
+      "beforeFields": "1110",
+      "beforeNavigate": "1110",
+      "afterNavigate": "1110",
+      "beforeFilename": "1110",
+      "beforeDecision": "1110",
+      "returned": "1110",
+      "afterExit": "1110"
+    },
+    "native": {
+      "beforeCOM": "0001",
+      "afterCOM": "0001",
+      "beforeParse": "0001",
+      "afterParse": "1110",
+      "beforeFolder": "1110",
+      "afterFolder": "1110",
+      "beforeName": "1110",
+      "afterName": "1110",
+      "beforeShow": "1110",
+      "afterShow": "1110",
+      "afterResult": "1110",
+      "released": "1110"
+    },
+    "standalone_exe": "31f7fd897e100a7aa2e8fec4490abd240aa6579817eca7fdfafa6c2d85b79c8b",
+    "initial": {
+      "desiredFolder": "D:\\a\\_temp\\05cee7aa-edcf-4098-99b8-ad05e36b5f0f\\trace-install",
+      "suggestion": "NXMD-theme",
+      "address": "D:\\a\\_temp\\05cee7aa-edcf-4098-99b8-ad05e36b5f0f\\trace-install"
+    },
+    "result": "rejected, changed user values"
+  }
+]
