@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-12 · Revision 144
+Updated: 2026-12-13 · Main revision 144 · B08 addendum 1
 
 **Your notes. Your files. Your machine.**
 
@@ -10,11 +10,15 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. [S5.2](#s52--settings-and-custom--planned) is planned pending separate authorization. No new release.
+**B08 · P2 · Authorized separately, implementation active.** The owner authorized session publication reliability and independent review on `fix/b08-session-publication` from accepted main `fb2ab6663900d28e6987aeab59255ffeb7099e46`. Follow the [six-field specification](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/b08-session-reliability-spec.md). Reproduce the original failure and measure retry inputs first. Then implement serialized latest-state publication, bounded retries, identity checks and guarded close decisions. Require locked suites, fresh exact-package Windows, footprint and independent review. No integration, release, migration, restoration expansion or performance work.
+
+**S5.2 stays BLOCKED on its separate branch.** The owner closed the [bounded native picker investigation](https://github.com/nxway/nxmd/blob/102526d20496054b051d84fbebc7d3a08abf0fa0/docs/s5-settings-picker.md) with three unsuccessful configurations. IA-01 and IA-02 remain closed. Retain all 476 plus 24 observations and failed controls. No waiver. No new picker trials without a specific hypothesis or supported guidance. Settings is absent here. Keep preview retirement after final close acceptance in any future combination. Preserve F4 conditions and all backlog dispositions.
+
+**S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. S5.2 is held separately. No new release.
 
 **[v0.4.0-alpha · Published Windows x64 prerelease](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha).** **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** [Release notes](docs/search-navigation-alpha.md) · [Validation record](docs/release04-validation.md). Physical testing remains deferred.
 
-**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. No further feature work is active. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
+**Performance production work is suspended pending owner direction.** Main contains PERF-01 and PERF-02. PERF-03 is deferred before independent acceptance. B08 is a separate reliability task. [Cumulative results](docs/performance-program-report.md) · [Reactivation conditions](#reactivation-conditions)
 
 Repository: https://github.com/nxway/nxmd
 
@@ -133,7 +137,7 @@ PERF-05 lossless Undo, PERF-04 cold layout and large-EOF reveal, and PERF-06B st
 | F4 | Runtime Safety & Resource Lifecycle Audit | DONE · owner accepted CONDITIONAL PASS / both four-hour soaks accepted / main integration verified | F3 |
 | F5 | Foundation release v0.3.0-alpha | DONE · owner accepted, Windows x64 prerelease published | F4 |
 | S4 | Sprint 4 — Search & Navigation | DONE · S4.1–S4.5 integrated and validated | F5 |
-| S5 | Sprint 5 — Settings & Customization | S5.1 DONE · S5.2 PLANNED | S4 |
+| S5 | Sprint 5 — Settings & Customization | S5.1 DONE · S5.2 BLOCKED | S4 |
 | S6 | UX & Visual Polish (working milestone name) | PLANNED | S5 |
 
 Only one active implementation milestone by default. Later milestones describe intent, not authorization to begin. No calendar commitments until the work is scoped. A merge or release always needs explicit owner authorization. An urgent confirmed blocker can interrupt this order under the change-control rules below.
@@ -522,9 +526,9 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 - Central typed color tokens cover the full shell, editor and interactions. Exactly three built-ins. Graphite is the production default (canvas #171717, Explorer #111111, raised #222222, edge #343434, ink #DEDEDE, identity red #C02F36). Dark and Bright are neutral alternatives. Document the palettes, platform and brand exceptions, and geometry versus paint invalidation.
 - Preserve Live Preview, source, selection, Undo, IME, navigation, storage, recovery, geometry and accepted performance work. Stage 1 requires design documentation, native Windows before/after screenshots, package provenance, locked suites, default footprint, exact-package dialogs and proportionate regressions. The v0.4.0-alpha exception cannot transfer. A separate reviewer performs Stage 2 engineering and native acceptance. Only that stage may integrate after independent PASS and owner visual approval, with successful post-integration validation required. No release authorization.
 
-#### S5.2 — Settings and Custom · PLANNED
+#### S5.2 — Settings and Custom · BLOCKED on separate branch
 
-Reserve Custom for full color customization. Settings UI, portable settings schema and defaults, persisted theme selection and custom editing require separate authorization. Future planning includes editor typography, spacing, attachment location, malformed configuration handling and settings changes without losing state.
+Settings and Custom remain isolated on the feature branch. Future planning includes editor typography, spacing, attachment location, malformed configuration handling and settings changes without losing state.
 
 #### Persistent Workspace State & Session Restoration — PLANNED
 
@@ -742,3 +746,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 142 | Owner approved S5.1 design. Centered the fixed status square in ae299bd. Alignment, default footprint and dialogs passed. Hold for the failed Windows multiline selection check and independent acceptance. |
 | 2026-12-12 | 143 | S5.1 independent engineering and native PASS. Owner accepted status correction. Resolved the validation hold by observing both hover states without masking text. Integration validation pending. |
 | 2026-12-12 | 144 | S5.1 DONE following independent PASS, owner visual approval and post-integration validation at 1fde5d4. Default footprint and exact-package dialogs passed. S5.2 remains planned. |
+| 2026-12-13 | B08.1 | Owner authorized the six-field B08 correction and independent acceptance only. Separate picker investigation completed. S5.2 remains blocked. |
