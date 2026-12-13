@@ -7,13 +7,21 @@ $archive="https://web.archive.org/web/20261201050407id_/$official"
 $zip=Join-Path $Root 'distribution.zip'
 $attempts=@()
 $matched=$false
-foreach ($source in $archive,$official) {
+$pinned=Join-Path $env:RUNNER_TEMP 's52-observer/distribution.zip'
+if ($Root -ne (Split-Path $pinned)) {
+    Copy-Item -LiteralPath $pinned -Destination $zip
+    $digest=(Get-FileHash $zip).Hash
+    $attempts+=@{url=$archive;sha256=$digest;staged=$true}
+    $matched=$digest -eq $distribution
+} else {
+foreach ($source in @($archive)) {
     try {
-        Invoke-WebRequest $source -OutFile $zip -TimeoutSec 30 -MaximumRetryCount 0
+        Invoke-WebRequest $source -OutFile $zip -TimeoutSec 75 -MaximumRetryCount 0
         $digest=(Get-FileHash $zip).Hash
         $attempts+=@{url=$source;sha256=$digest}
         if ($digest -eq $distribution) { $matched=$true; break }
     } catch { $attempts+=@{url=$source;error=$_.Exception.Message} }
+}
 }
 $attempts | ConvertTo-Json | Set-Content (Join-Path $Evidence 'acquisition.json')
 if (!$matched) {throw 'Qualified 4.13 distribution unavailable'}

@@ -37,6 +37,7 @@ try {
         Set-Content -Encoding ascii $providers
     & logman start $name -ets -o $etl -f bincirc -max 256 -bs 256 -nb 32 128 -pf $providers *> (Join-Path $result 'trace-start.txt')
     $started=($LASTEXITCODE -eq 0)
+    if ($identity.sha256 -ne 'bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5') {throw 'Wrong executable'}
     $p=Start-Process $exe -WorkingDirectory $scratch -PassThru
     $identity.targetPid=$p.Id
     $identity.processStart=$p.StartTime.ToUniversalTime().ToString("o")
@@ -53,6 +54,7 @@ try {
     $until=[DateTime]::UtcNow.AddSeconds(12)
     do {Start-Sleep -Milliseconds 100; $saved=Read-SmokeSnapshot $note} until ($saved -ceq 'controlledx' -or [DateTime]::UtcNow -gt $until)
     if ($saved -cne 'controlledx') {throw 'Traced editing did not autosave the expected bytes'}
+    & "$PSScriptRoot/ia-settings.ps1" -Mode portable -ProcessId $p.Id -DataDir $data -TestVault $vault
     if (!$p.CloseMainWindow() -or !$p.WaitForExit(15000) -or $p.ExitCode) {throw 'Traced native close failed'}
     if ([Convert]::ToHexString([IO.File]::ReadAllBytes($note)) -cne [Convert]::ToHexString([Text.Encoding]::UTF8.GetBytes('controlledx'))) {throw 'Final source bytes differ after close'}
     if (Test-Path (Join-Path $env:LOCALAPPDATA 'nxmd')) {throw 'Found unexpected application profile'}
@@ -72,7 +74,10 @@ try {
         try {
             Save-PortableMonitor $tool $raw $result $p.Id -Qualified
             python "$PSScriptRoot/footprint/destinations.py" $result $data $vault
-            if ($LASTEXITCODE) {throw 'Footprint destination verification failed'}
+            $originalExit=$LASTEXITCODE
+            python "$PSScriptRoot/footprint/settings_trace.py" $raw $result $data $vault $p.Id
+            if ($originalExit) {throw 'Footprint destination verification failed'}
+            if ($LASTEXITCODE) {throw 'Supplementary settings destination verification failed'}
         } catch { $traceError=$_.Exception.Message }
     }
     # Retain this PID only. Registry operations and file mapping/open/write events carry

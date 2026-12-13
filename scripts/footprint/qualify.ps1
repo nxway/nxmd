@@ -41,6 +41,9 @@ try {
        ($_.Operation -eq 'CreateFile' -and $_.Detail -match 'Disposition: (Create|OpenIf|Overwrite|Supersede)')
     })
     $writes|Export-Csv (Join-Path $raw 'writes.csv') -NoTypeInformation
+    $record.writerStarts=@($target|Where-Object Operation -eq 'Process Start').Count
+    $record.writerExits=@($target|Where-Object Operation -eq 'Process Exit').Count
+    $record.lastObserved=$target[-1].'Time of Day'
     $record.positiveWrites=$writes.Count
     $record.destinations=@()
     foreach ($name in 'portable/data/allowed.txt','vault/Note.md','outside/denied.txt') {
@@ -51,6 +54,7 @@ try {
     }
     $record.registryWrites=@($writes|Where-Object {$_.Operation -eq 'RegSetValue' -and $_.Result -eq 'SUCCESS' -and $_.Path.EndsWith("\$reg\denied",[StringComparison]::OrdinalIgnoreCase)}).Count
     if (!$record.pmlCount -or $record.pmlCount -ne $record.csvRows -or !$record.positiveWrites -or @($record.destinations|Where-Object {$_.count -lt 1}).Count -or !$record.registryWrites) {throw 'Raw capture did not establish every required canary write'}
+    if ($record.writerStarts -ne 1 -or $record.writerExits -ne 1) {throw 'Canary lifetime incomplete'}
     $record.qualified=$true
 } catch {
     $record.error=$_.Exception.Message
