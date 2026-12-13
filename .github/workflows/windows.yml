@@ -1,7 +1,7 @@
-name: S5.2 · Matched folder parsing and export on disposable profiles
+name: S5.2 · Independent original export reproduction on one disposable VM
 on:
   push:
-    branches: [validation/s52-zone-comparison]
+    branches: [validation/s52-picker-independent]
 permissions: {contents: read, actions: read}
 jobs:
   compare:
@@ -9,10 +9,10 @@ jobs:
     timeout-minutes: 5
     runs-on: windows-latest
     strategy:
-      max-parallel: 3
+      max-parallel: 1
       fail-fast: false
       matrix:
-        seed: [missing, matching, different]
+        seed: [different]
         route: [dialogs]
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +34,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: 'direct-${{ matrix.seed }}-${{ matrix.route }}'
+          name: 'independent-original-20db44f'
           path: snapshots/
           if-no-files-found: error

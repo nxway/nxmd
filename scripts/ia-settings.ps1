@@ -1,7 +1,8 @@
-# Stage 2 controls for archived c9eaac8 only, never issue a production build.
+# Stage 2 controls for archived 20db44f only, never issue a production build.
 param([ValidateSet("portable","rgb","ime","wire","import","denied")][string]$Mode,
       [int]$ProcessId,[string]$DataDir,[string]$TestVault)
 $ErrorActionPreference='Stop'
+$script:dialogAction=$null
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 Add-Type @'
 using System;
@@ -107,6 +108,8 @@ function Click-At([int]$x,[int]$y) {
     if ([WV]::GetForegroundWindow() -ne $hwnd) {throw 'Pointer lost focus'}
     [Windows.Forms.Cursor]::Position=[Drawing.Point]::new($x,$y)
     Start-Sleep -Milliseconds 68
+    if($script:dialogAction -eq 'export'){Start-ExportObservation}
+    elseif($script:dialogAction -eq 'import'){Mark-Zone 'beforeImportMouseDown'}
     [WV]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
     Start-Sleep -Milliseconds 38
     [WV]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
@@ -157,8 +160,10 @@ function App-Dialog([string]$path){
     }until($modal -ne $hwnd -and $owner -eq $proc.Id)
     Start-Sleep -Milliseconds 440
     if([WV]::GetForegroundWindow() -ne $modal){throw 'Modal lost foreground'}
+    Mark-Zone ($script:dialogAction+'Modal')
     [Windows.Forms.Clipboard]::SetText($path)
     foreach($keys in '%n','^a','^v','{ENTER}'){
+        if($keys -eq '{ENTER}'){Mark-Zone ($script:dialogAction+'Confirm')}
         [Windows.Forms.SendKeys]::SendWait($keys)
         Start-Sleep -Milliseconds 160
     }
@@ -259,11 +264,11 @@ if ($Mode -eq 'portable') {
     Gear-Shortcut
     Pick 735 137
     $file=Join-Path $vault 'explicit.json'
-    Start-ExportObservation
+    $script:dialogAction='export'
     Pick 698 201
     App-Dialog $file
     Mark-Zone 'afterExport'
-    Stop-ExportObservation
+    $script:dialogAction=$null
     Copy-Item $file "$out/export.json"
     $theme=Get-Content $file -Raw|ConvertFrom-Json
     if ($theme.version -ne 1 -or $theme.base -cne $s.base -or @($theme.colors.psobject.Properties).Count -ne 61) {throw 'theme export'}
@@ -274,10 +279,12 @@ if ($Mode -eq 'portable') {
     $theme|ConvertTo-Json -Depth 6|Set-Content $new -Encoding utf8NoBOM
     Copy-Item $new "$out/import.json"
     $inputHash=(Get-FileHash $new).Hash
+    $script:dialogAction='import'
     Mark-Zone 'beforeImport'
     Pick 596 201
     App-Dialog $new
     Mark-Zone 'afterImport'
+    $script:dialogAction=$null
     if((Get-FileHash $prefs).Hash -ne $initial){throw 'Premature write'}
     Keys '^s'
     $status=Snapshot-Settings 'imported'
