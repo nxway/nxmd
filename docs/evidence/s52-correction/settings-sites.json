@@ -1,0 +1,63 @@
+{
+  "return_sites": {
+    "nxmd.exe+48c747": [
+      "14048c744:\tff 50 18             \tcall   QWORD PTR [rax+0x18]"
+    ],
+    "nxmd.exe+4b449f": [
+      "1404b4499:\tff 15 21 54 88 00    \tcall   QWORD PTR [rip+0x885421]        # 0x140d398c0",
+      "SHCreateItemFromParsingName"
+    ],
+    "nxmd.exe+4b462f": [
+      "1404b462c:\tff 50 60             \tcall   QWORD PTR [rax+0x60]"
+    ],
+    "nxmd.exe+cf7b36": [
+      "140cf7b31:\te8 98 0a 00 00       \tcall   0x140cf85ce",
+      "140cf85ce:\tff 25 94 0c 04 00    \tjmp    QWORD PTR [rip+0x40c94]        # 0x140d39268",
+      "exit"
+    ]
+  },
+  "etw_successes": {
+    "create/open 2": 310,
+    "set": 144,
+    "create/open 1": 32,
+    "delete": 4
+  },
+  "unexpected_modules": [],
+  "casefold_paths": 119,
+  "tids": {
+    "urlmon.dll / nxmd.exe+4b449f": [
+      8404
+    ],
+    "comdlg32.dll / nxmd.exe+4b462f": [
+      8404
+    ],
+    "comdlg32.dll / nxmd.exe+48c747": [
+      8404
+    ],
+    "explorerframe.dll / worker": [
+      8308,
+      8812,
+      8872,
+      8928,
+      9124,
+      9132
+    ],
+    "comdlg32.dll / worker": [
+      8304,
+      8376,
+      8408,
+      9132
+    ],
+    "windows.storage.dll / worker": [
+      6052,
+      8308,
+      8412,
+      8872,
+      8928,
+      9124
+    ],
+    "other / nxmd.exe+cf7b36": [
+      8560
+    ]
+  }
+}

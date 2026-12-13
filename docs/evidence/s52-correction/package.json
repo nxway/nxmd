@@ -1,0 +1,15 @@
+{
+  "product": "nxmd",
+  "executable_sha256": "bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5",
+  "target": "x86_64-pc-windows-msvc",
+  "version": "0.4.0-alpha",
+  "display_name": "NXMD",
+  "commit": "20db44feb1e19282c353d400d381d921fbf3989d",
+  "authenticode": "NotSigned",
+  "zip_sha256": "e778fcae41a8d3c6351422a52a76af54cbd55a408f4416e5f84d6a859104b22e",
+  "artifact": 16652400263,
+  "run": 49056082516,
+  "archive_size": 7257868,
+  "exe_size": 18665984,
+  "entries": 18
+}

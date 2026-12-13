@@ -1,0 +1,9 @@
+test_both_endpoints_and_original_rules (__main__.Witness.test_both_endpoints_and_original_rules) ... ok
+test_incomplete_or_wrong_chain (__main__.Witness.test_incomplete_or_wrong_chain) ... ok
+test_nested_journal (__main__.Witness.test_nested_journal) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.015s
+
+OK
+Verified ^(WriteFile|Set.*File|Set.*Volume|Set(Rename|Link|HardLink|Disposition)Information|Reg(Set|Create|Delete|Rename|Load|UnLoad|Restore|Replace|Save)|FlushBuffersFile)

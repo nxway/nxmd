@@ -1,0 +1,477 @@
+occurrence,zero_based_csv_index,local_time,tid,operation,destination_sha256_utf8,stack_group,first_component_after_ntdll_and_base
+1,295780,2:43:16.5543301 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,79af0bd7b00d882c323ccd58ade5921ccaed81f4f96b7f11fc74aaa5803f8759,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+5f16c
+2,295980,2:43:16.5573546 AM,8404,RegSetValue,14e796b9615584c36a9a05c3402cf90af34b68c9545e3dd44cfa6b6b89dc5c2d,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+4c4a3
+3,295981,2:43:16.5574004 AM,8404,RegSetValue,eccc977c223b788ef158815a62ef1bad5bec8b35573e3062955b947141970e3c,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+4c4ee
+4,295983,2:43:16.5574227 AM,8404,RegSetValue,f287fc29fe9f3b92d367225e67044a581fdfe4e2dde3be88cb8eeec617898e12,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+4c53d
+5,295984,2:43:16.5574424 AM,8404,RegSetValue,f87ba0aa9ae2d10e351135e4254379862e2278b42517f526257c83d4a9c1a736,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+4c577
+6,296101,2:43:16.5586030 AM,8404,RegSetValue,14e796b9615584c36a9a05c3402cf90af34b68c9545e3dd44cfa6b6b89dc5c2d,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+4c4a3
+7,296102,2:43:16.5586249 AM,8404,RegSetValue,eccc977c223b788ef158815a62ef1bad5bec8b35573e3062955b947141970e3c,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+4c4ee
+8,296103,2:43:16.5586434 AM,8404,RegSetValue,f287fc29fe9f3b92d367225e67044a581fdfe4e2dde3be88cb8eeec617898e12,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+4c53d
+9,296104,2:43:16.5586641 AM,8404,RegSetValue,f87ba0aa9ae2d10e351135e4254379862e2278b42517f526257c83d4a9c1a736,urlmon.dll / nxmd.exe+4b449f,urlmon.dll+4c577
+10,303743,2:43:16.6550243 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,a9ee53a02953a44d1685cbef58af98c39aff8b9ced6fce08d1f14a96db7f0986,comdlg32.dll / nxmd.exe+4b462f,windows.storage.dll+97cc3
+11,303745,2:43:16.6550472 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,6c50f472ab7e4976b968095b051f8ed369915f51ec0f62edd1cdfa4258f6d52d,comdlg32.dll / nxmd.exe+4b462f,windows.storage.dll+97cc3
+12,303748,2:43:16.6550745 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,decaf2e08b2d0b455fcea0914187203ab58b448d3f69a25ab14154f0dd5616b9,comdlg32.dll / nxmd.exe+4b462f,windows.storage.dll+97cc3
+13,303751,2:43:16.6551006 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,99e4d3fae6979d85c5f0691bb13206ec88b8eabeda39b4ef9d7dc4e1282f2bce,comdlg32.dll / nxmd.exe+4b462f,windows.storage.dll+97cc3
+14,303754,2:43:16.6551268 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,70209a63ee801ec3a9af1c72e052991e60215feb5742941e95516756b97f8abb,comdlg32.dll / nxmd.exe+4b462f,windows.storage.dll+97cc3
+15,303757,2:43:16.6551524 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,0aedb3e94de38303b069e4a89c0bb31d288260022c26fa89570f0f79733a8882,comdlg32.dll / nxmd.exe+4b462f,windows.storage.dll+97cc3
+16,303760,2:43:16.6552654 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,24312141f184ef77d3f804104e70b27ccf21a0122d1758acf4ff949068581d1e,comdlg32.dll / nxmd.exe+4b462f,windows.storage.dll+97cc3
+17,303763,2:43:16.6553096 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,24312141f184ef77d3f804104e70b27ccf21a0122d1758acf4ff949068581d1e,comdlg32.dll / nxmd.exe+4b462f,windows.storage.dll+97cc3
+18,303777,2:43:16.6559378 AM,8404,RegSetValue,49d75027a8ca1c22d7efa5368d92e0526c4082da7b06d5cebdb7c1c0db0978b0,comdlg32.dll / nxmd.exe+4b462f,shcore.dll+49a3f
+19,306973,2:43:16.8631359 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,0e76e446c57b85603bde971424e456d142e33242401bf1374efc6f545da7da39,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+20,312509,2:43:17.0755764 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,2bbdc1002c538cd9be6ba138eb17e29397acc77b0068497cf80f4625dae1c375,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+59f8
+21,312511,2:43:17.0756099 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,2bbdc1002c538cd9be6ba138eb17e29397acc77b0068497cf80f4625dae1c375,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+5a5d
+22,312513,2:43:17.0756344 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,3e1de337453b9c40d4cedad8f67b792687c4452cd653d9b33ec4b9ca8ea882a4,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+5a5d
+23,312675,2:43:17.0772673 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+24,312678,2:43:17.0774219 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+25,312680,2:43:17.0774811 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+26,312687,2:43:17.0775720 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+27,312690,2:43:17.0776111 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+28,312692,2:43:17.0776380 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+29,312713,2:43:17.0779271 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+30,312716,2:43:17.0779638 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+31,312718,2:43:17.0779918 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+32,312725,2:43:17.0780568 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+33,312728,2:43:17.0780894 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+34,312730,2:43:17.0781135 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+35,312956,2:43:17.0869737 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+36,312959,2:43:17.0870215 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+37,312961,2:43:17.0870670 AM,8404,RegSetValue,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+38,312963,2:43:17.0871410 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+39,312973,2:43:17.0873771 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+40,312974,2:43:17.0874074 AM,8404,RegSetValue,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+41,312976,2:43:17.0874356 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+42,312986,2:43:17.0876006 AM,8404,RegSetValue,d02f0156fa9c704ad2046109b2aa35ef2496e57966e1c970603605adbd735b4d,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+43,312987,2:43:17.0876309 AM,8404,RegSetValue,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+44,312989,2:43:17.0876580 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+45,312999,2:43:17.0878122 AM,8404,RegSetValue,f7c168f75947929d634ba1200c3ed131299c725c062e5e03f3acc9b282d06a7f,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+46,313000,2:43:17.0878365 AM,8404,RegSetValue,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+47,313002,2:43:17.0878624 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+48,313012,2:43:17.0880265 AM,8404,RegSetValue,f1ab73d12fc774390862bc30791ef9e08a61c66acc6dd39d6c6a1244d1e2d3c0,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+49,313013,2:43:17.0880527 AM,8404,RegSetValue,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+50,313015,2:43:17.0880930 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+51,313026,2:43:17.0883477 AM,8404,RegSetValue,b1b59a1865b707bb74b0df76a3d40c659d38737c8e4da272fdc32aefb3e3ad9a,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+52,313027,2:43:17.0883811 AM,8404,RegSetValue,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+53,313029,2:43:17.0884092 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+54,313039,2:43:17.0885850 AM,8404,RegSetValue,0960d12c8df71815c2e5703624d4294542353d3e8e3bf696a5afec44e3f63b6e,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+55,313042,2:43:17.0886349 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+56,313043,2:43:17.0886514 AM,8404,RegSetValue,4755061b96572a8e296f29f176dd11a065cc6820c205922cff5191865be37314,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+57,313049,2:43:17.0887389 AM,8404,RegSetValue,e6f1c0d464f88e29aeb018d915834c6976d4bba7c3b3ee62ac24a3b4c8c60942,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+58,313055,2:43:17.0888172 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,3fbae4666de5b04cb624a76dbda9256de6b091884ee1261a4020b2bf047cecdf,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+59,313057,2:43:17.0888568 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,3b30fc0b273b968edcfa5abd7670ac81dc2276c3fd4d15933a02226c8f5bff2b,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+60,313060,2:43:17.0889017 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,e1da81aba226f630cfd97f8c7735df220c7098191cf76d4327b1dfb4138fcc8e,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+61,313063,2:43:17.0889539 AM,8404,RegSetValue,90c0c10dfff4504e1a106ca5a674a8892494f50195938dffabf15f0a6c51de8c,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+62,313130,2:43:17.0897833 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+63,313133,2:43:17.0898260 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+64,313137,2:43:17.0898837 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+65,313139,2:43:17.0899121 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+66,313143,2:43:17.0899555 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+67,313148,2:43:17.0900307 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+68,313153,2:43:17.0900962 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+69,313159,2:43:17.0901689 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+70,313164,2:43:17.0902322 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+71,313174,2:43:17.0903930 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+72,313179,2:43:17.0904520 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+73,313184,2:43:17.0905174 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+74,313189,2:43:17.0906440 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+75,313195,2:43:17.0907250 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+76,313200,2:43:17.0907902 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+77,314084,2:43:17.1008845 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+78,314087,2:43:17.1009298 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+79,314091,2:43:17.1009886 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+80,314093,2:43:17.1010163 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+81,314097,2:43:17.1010680 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+82,314102,2:43:17.1011375 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+83,314107,2:43:17.1012011 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+84,314113,2:43:17.1012722 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+85,314118,2:43:17.1013343 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+86,314128,2:43:17.1014547 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+87,314133,2:43:17.1015140 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+88,314138,2:43:17.1015757 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+89,314143,2:43:17.1016353 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+90,314149,2:43:17.1017044 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+91,314154,2:43:17.1017655 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+92,314172,2:43:17.1019647 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+93,314175,2:43:17.1020020 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+94,314179,2:43:17.1020518 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+95,314181,2:43:17.1020788 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+96,314185,2:43:17.1021201 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+97,314190,2:43:17.1022125 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+98,314195,2:43:17.1022751 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+99,314201,2:43:17.1023450 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+100,314206,2:43:17.1024064 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+101,314222,2:43:17.1025782 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+102,314227,2:43:17.1026334 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+103,314232,2:43:17.1027014 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+104,314237,2:43:17.1027608 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+105,314243,2:43:17.1028304 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+106,314248,2:43:17.1028915 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+107,316115,2:43:17.1393431 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ed50580d404f9c9c39c5d373236d1ce6add0462b9d744162f28deb8b31f8b05c,comdlg32.dll / nxmd.exe+48c747,windows.fileexplorer.common.dll+13185
+108,318829,2:43:17.1800248 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,6baa7da4b16ba021601ff3579328cbae14bc90c5598fe8def28b0d8d3430acff,comdlg32.dll / nxmd.exe+48c747,windows.ui.immersive.dll+6061
+109,318832,2:43:17.1801149 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,c3f4bb8e03571e008842a9087be06aeac7eb75746d6ae61fd449ec43b5c8fc10,comdlg32.dll / nxmd.exe+48c747,windows.ui.immersive.dll+6b02
+110,318834,2:43:17.1801470 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,667519ca4f7f729746cfb8f714d609bf04225f5b654421d4c62d2f05f9a93ea5,comdlg32.dll / nxmd.exe+48c747,windows.ui.immersive.dll+6b02
+111,323165,2:43:17.2685779 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,a37db07b7d5a58dc96ab6eb75c83b60b930233c9477c6344fd278f110cc4ae9e,explorerframe.dll / worker,windows.storage.dll+d0ce4
+112,323854,2:43:17.2739785 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+113,323859,2:43:17.2740133 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+114,324061,2:43:17.2753945 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+25936b
+115,324066,2:43:17.2754282 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+116,324483,2:43:17.2792644 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+25936b
+117,324488,2:43:17.2792967 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+d0ce4
+118,324877,2:43:17.2843089 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+25936b
+119,324882,2:43:17.2843455 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+d0ce4
+120,325213,2:43:17.2892205 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,5fed1d1a0cbbd528381281f9d2d442ecf9fa80b2245aad12a64aca07bb26c23b,explorerframe.dll / worker,windows.storage.dll+25936b
+121,325215,2:43:17.2892559 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,5fed1d1a0cbbd528381281f9d2d442ecf9fa80b2245aad12a64aca07bb26c23b,explorerframe.dll / worker,windows.storage.dll+d0ce4
+122,325983,2:43:17.2990946 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+25936b
+123,325985,2:43:17.2991307 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+d0ce4
+124,326221,2:43:17.3036876 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,explorerframe.dll / worker,windows.storage.dll+25936b
+125,326223,2:43:17.3037255 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,explorerframe.dll / worker,windows.storage.dll+d0ce4
+126,326942,2:43:17.3137619 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+25936b
+127,326946,2:43:17.3137961 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+128,328137,2:43:17.3260222 AM,8404,RegSetValue,90c0c10dfff4504e1a106ca5a674a8892494f50195938dffabf15f0a6c51de8c,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+129,328357,2:43:17.3285540 AM,8404,RegSetValue,90c0c10dfff4504e1a106ca5a674a8892494f50195938dffabf15f0a6c51de8c,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+130,328680,2:43:17.3320246 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+131,328696,2:43:17.3321343 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+132,328706,2:43:17.3322206 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+133,328716,2:43:17.3322995 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+134,328726,2:43:17.3323574 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+135,328747,2:43:17.3325193 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+136,328762,2:43:17.3326473 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+137,328785,2:43:17.3328053 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+138,328800,2:43:17.3329447 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+139,328825,2:43:17.3331783 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+140,328836,2:43:17.3332540 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+141,328848,2:43:17.3333408 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+142,328850,2:43:17.3333586 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+25936b
+143,328854,2:43:17.3333911 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+144,328857,2:43:17.3334205 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+145,328866,2:43:17.3335106 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+146,328871,2:43:17.3335904 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+147,328898,2:43:17.3338557 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+148,328902,2:43:17.3339081 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+149,328911,2:43:17.3340036 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+150,328919,2:43:17.3340940 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+151,328928,2:43:17.3341528 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+152,328940,2:43:17.3342432 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+153,328952,2:43:17.3343272 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+154,328967,2:43:17.3344717 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+155,328979,2:43:17.3345564 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+156,329009,2:43:17.3348098 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+157,329017,2:43:17.3348842 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+158,329028,2:43:17.3349803 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+159,329038,2:43:17.3350683 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+160,329052,2:43:17.3351821 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+161,329063,2:43:17.3352865 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+162,329250,2:43:17.3369722 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+25936b
+163,329254,2:43:17.3370081 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+d0ce4
+164,329421,2:43:17.3386205 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,explorerframe.dll / worker,windows.storage.dll+25936b
+165,329426,2:43:17.3386571 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,explorerframe.dll / worker,windows.storage.dll+d0ce4
+166,329560,2:43:17.3402457 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+25936b
+167,329562,2:43:17.3402810 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+d0ce4
+168,329698,2:43:17.3418834 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+25936b
+169,329700,2:43:17.3419235 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+170,329828,2:43:17.3434712 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+25936b
+171,329830,2:43:17.3435058 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+d0ce4
+172,329874,2:43:17.3444482 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,a9ee53a02953a44d1685cbef58af98c39aff8b9ced6fce08d1f14a96db7f0986,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+173,329876,2:43:17.3445020 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,6c50f472ab7e4976b968095b051f8ed369915f51ec0f62edd1cdfa4258f6d52d,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+174,329879,2:43:17.3445492 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,decaf2e08b2d0b455fcea0914187203ab58b448d3f69a25ab14154f0dd5616b9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+175,329882,2:43:17.3445929 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,99e4d3fae6979d85c5f0691bb13206ec88b8eabeda39b4ef9d7dc4e1282f2bce,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+176,329885,2:43:17.3446372 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,70209a63ee801ec3a9af1c72e052991e60215feb5742941e95516756b97f8abb,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+177,329888,2:43:17.3446813 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,d98b77a0060acac044bccf589d040cc6b81dbda1bf24abd32eebec420794d755,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+178,329891,2:43:17.3448055 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,a195d29d1d84ebada5be520cba893c2196b144829f623db3ed9a59fa20b6ac49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+179,329897,2:43:17.3448827 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,1947e300e0981272d794e96c4d220e7bf5dd60be67b2c695085a1f3913bdda0d,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+180,329906,2:43:17.3449371 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,7a3e005db1f9de415ce9081636783f574a1575d66e53448631666c5873064495,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+181,329916,2:43:17.3450252 AM,8404,RegSetValue,ea39b27c3997d2deb85a06238f35d6685e2f91137955334eabfaa83008242c47,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+182,329934,2:43:17.3451842 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,294f42bfc8928b7391a8b927d457d31685056555e446edc8bd984b947cfd2267,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+183,329942,2:43:17.3452523 AM,8404,RegSetValue,a7279c0979238b0e73c56bbc625c566fd09cceeaeb5ba8288effaec1a475987f,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+184,330460,2:43:17.3532998 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,294f42bfc8928b7391a8b927d457d31685056555e446edc8bd984b947cfd2267,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+185,330464,2:43:17.3533333 AM,8404,RegSetValue,a7279c0979238b0e73c56bbc625c566fd09cceeaeb5ba8288effaec1a475987f,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+186,330510,2:43:17.3537411 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,bcd480d9bf8b724dca33ae727ee3ef0c5ecd3e3f90e604b4be5033e08598c4b1,explorerframe.dll / worker,windows.storage.dll+25936b
+187,330512,2:43:17.3537695 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,bcd480d9bf8b724dca33ae727ee3ef0c5ecd3e3f90e604b4be5033e08598c4b1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+188,330984,2:43:17.3595745 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,bd28106f63b01c828eea2697bc5eb15bb84dc5ec68bc79d8a417b775d33b2ef8,explorerframe.dll / worker,windows.storage.dll+25936b
+189,330988,2:43:17.3596121 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,bd28106f63b01c828eea2697bc5eb15bb84dc5ec68bc79d8a417b775d33b2ef8,explorerframe.dll / worker,windows.storage.dll+d0ce4
+190,331118,2:43:17.3623817 AM,8404,WriteFile,acda115d99c7cac4519ef1dd97302d09a1908d16091c1181db408c1bcd1dc512,comdlg32.dll / nxmd.exe+48c747,rpcrt4.dll+13b5c
+191,331679,2:43:17.3674919 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,7ba33946308912c1cf5701b710624f3511fc9295e54f196a1a5807acb87a3bd5,explorerframe.dll / worker,windows.storage.dll+25936b
+192,331682,2:43:17.3675317 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,7ba33946308912c1cf5701b710624f3511fc9295e54f196a1a5807acb87a3bd5,explorerframe.dll / worker,windows.storage.dll+d0ce4
+193,332331,2:43:17.3737014 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,c57a12af93dace95c843d3f8ab86ff4ebc8e1ee1d2f9b6d69449334c11438dc3,explorerframe.dll / worker,windows.storage.dll+25936b
+194,332333,2:43:17.3737511 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,c57a12af93dace95c843d3f8ab86ff4ebc8e1ee1d2f9b6d69449334c11438dc3,explorerframe.dll / worker,windows.storage.dll+d0ce4
+195,334594,2:43:17.3984999 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,cfe42ef8fd02e80fd4dca07768008b8c0fa4e9082048a82755d2bd019cd949b2,comdlg32.dll / nxmd.exe+48c747,comctl32.dll+be284
+196,335022,2:43:17.4049802 AM,8304,RegCreateKey REG_OPENED_EXISTING_KEY,98dac143bb368c6a4017735a0a3f94a12a6d7f803e101fd54f600f5f1cbc17b9,comdlg32.dll / worker,windows.storage.dll+d0ce4
+197,335040,2:43:17.4051995 AM,8304,RegCreateKey REG_OPENED_EXISTING_KEY,a37db07b7d5a58dc96ab6eb75c83b60b930233c9477c6344fd278f110cc4ae9e,comdlg32.dll / worker,windows.storage.dll+d0ce4
+198,335648,2:43:17.4121989 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+199,335650,2:43:17.4122256 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+200,335746,2:43:17.4133087 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,c57a12af93dace95c843d3f8ab86ff4ebc8e1ee1d2f9b6d69449334c11438dc3,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+201,335748,2:43:17.4133336 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,c57a12af93dace95c843d3f8ab86ff4ebc8e1ee1d2f9b6d69449334c11438dc3,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+202,335892,2:43:17.4156571 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+203,335894,2:43:17.4156833 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+204,335989,2:43:17.4166575 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,7ba33946308912c1cf5701b710624f3511fc9295e54f196a1a5807acb87a3bd5,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+205,335991,2:43:17.4166818 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,7ba33946308912c1cf5701b710624f3511fc9295e54f196a1a5807acb87a3bd5,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+206,336114,2:43:17.4183527 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+207,336116,2:43:17.4183785 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+208,336211,2:43:17.4193469 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd28106f63b01c828eea2697bc5eb15bb84dc5ec68bc79d8a417b775d33b2ef8,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+209,336213,2:43:17.4193700 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd28106f63b01c828eea2697bc5eb15bb84dc5ec68bc79d8a417b775d33b2ef8,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+210,336421,2:43:17.4219692 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,487ed9a3754fb3130e68dad50c66edf6f4752369073723e95265bf15ba001a83,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+211,336423,2:43:17.4219958 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,487ed9a3754fb3130e68dad50c66edf6f4752369073723e95265bf15ba001a83,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+212,336649,2:43:17.4254102 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+213,336651,2:43:17.4254373 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+214,336746,2:43:17.4264349 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bcd480d9bf8b724dca33ae727ee3ef0c5ecd3e3f90e604b4be5033e08598c4b1,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+215,336748,2:43:17.4264587 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bcd480d9bf8b724dca33ae727ee3ef0c5ecd3e3f90e604b4be5033e08598c4b1,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+216,336871,2:43:17.4281596 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+25936b
+217,336873,2:43:17.4281850 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+d0ce4
+218,337257,2:43:17.4356832 AM,8404,RegSetValue,a5c7e8145f75beddf412865fbb90bb54d787e107454edcb190020608bac34ff9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+2cb1e
+219,340240,2:43:17.4611396 AM,8872,RegSetValue,d350269ee40314c936ca21b0d1948a4b1199bad203d7edef928f9576ecbba111,explorerframe.dll / worker,shell32.dll+31fa76
+220,341803,2:43:17.4794953 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+25936b
+221,341812,2:43:17.4796648 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+222,343009,2:43:17.4916928 AM,9132,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+25936b
+223,343015,2:43:17.4917352 AM,9132,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+d0ce4
+224,343346,2:43:17.4948273 AM,8872,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+25936b
+225,343357,2:43:17.4948918 AM,8872,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+d0ce4
+226,344051,2:43:17.5003225 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,explorerframe.dll / worker,windows.storage.dll+25936b
+227,344062,2:43:17.5004269 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,explorerframe.dll / worker,windows.storage.dll+d0ce4
+228,345352,2:43:17.5098767 AM,8408,RegCreateKey REG_OPENED_EXISTING_KEY,98dac143bb368c6a4017735a0a3f94a12a6d7f803e101fd54f600f5f1cbc17b9,comdlg32.dll / worker,windows.storage.dll+d0ce4
+229,345418,2:43:17.5102619 AM,8408,RegCreateKey REG_OPENED_EXISTING_KEY,a37db07b7d5a58dc96ab6eb75c83b60b930233c9477c6344fd278f110cc4ae9e,comdlg32.dll / worker,windows.storage.dll+d0ce4
+230,349913,2:43:17.5552792 AM,8404,RegSetValue,9ae69953c0428b91706dabf63be551d54f6557098bfd0223be3fbfe99aa35752,comdlg32.dll / nxmd.exe+48c747,shell32.dll+31fa76
+231,354487,2:43:18.2853737 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,98dac143bb368c6a4017735a0a3f94a12a6d7f803e101fd54f600f5f1cbc17b9,windows.storage.dll / worker,windows.storage.dll+d0ce4
+232,354505,2:43:18.2856147 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,a37db07b7d5a58dc96ab6eb75c83b60b930233c9477c6344fd278f110cc4ae9e,windows.storage.dll / worker,windows.storage.dll+d0ce4
+233,356508,2:43:18.3344329 AM,8412,RegSetValue,d424c9d34fd90cdafb6208349f64cc406f1e0b47a9793990b2abe6e944b6e07a,windows.storage.dll / worker,windows.storage.dll+51b59
+234,356934,2:43:18.3412006 AM,8412,RegSetValue,c5a32b364970a58431f45eeb5f986d84cc670746b568ae0293ab049489f83f89,windows.storage.dll / worker,shcore.dll+2cb1e
+235,357099,2:43:18.3428992 AM,8412,RegSetValue,32de8cdb65ab34cad2ec9f3d1f97a46e3e7cd506fb9a52adff54f1a52fe0242b,windows.storage.dll / worker,shcore.dll+2cb1e
+236,357314,2:43:18.3447076 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,windows.storage.dll / worker,windows.storage.dll+25936b
+237,357316,2:43:18.3447337 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,windows.storage.dll / worker,windows.storage.dll+d0ce4
+238,357491,2:43:18.3464009 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,windows.storage.dll / worker,windows.storage.dll+25936b
+239,357493,2:43:18.3464244 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,windows.storage.dll / worker,windows.storage.dll+d0ce4
+240,357702,2:43:18.3482734 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,windows.storage.dll / worker,windows.storage.dll+25936b
+241,357704,2:43:18.3482992 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,windows.storage.dll / worker,windows.storage.dll+d0ce4
+242,357815,2:43:18.3494439 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,5fed1d1a0cbbd528381281f9d2d442ecf9fa80b2245aad12a64aca07bb26c23b,windows.storage.dll / worker,windows.storage.dll+25936b
+243,357817,2:43:18.3494668 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,5fed1d1a0cbbd528381281f9d2d442ecf9fa80b2245aad12a64aca07bb26c23b,windows.storage.dll / worker,windows.storage.dll+d0ce4
+244,358202,2:43:18.3530344 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,windows.storage.dll / worker,windows.storage.dll+25936b
+245,358204,2:43:18.3530579 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,windows.storage.dll / worker,windows.storage.dll+d0ce4
+246,358319,2:43:18.3541555 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+25936b
+247,358321,2:43:18.3541777 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+d0ce4
+248,358716,2:43:18.3577928 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,windows.storage.dll / worker,windows.storage.dll+25936b
+249,358718,2:43:18.3578161 AM,8412,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,windows.storage.dll / worker,windows.storage.dll+d0ce4
+250,358987,2:43:18.3602838 AM,8412,RegSetValue,bc3a8bb930881c58ca90603cce49685f64c66f817a962b089f3ee4a915676ecc,windows.storage.dll / worker,shcore.dll+2cb1e
+251,361668,2:43:18.4957563 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,a9ee53a02953a44d1685cbef58af98c39aff8b9ced6fce08d1f14a96db7f0986,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+252,361672,2:43:18.4957827 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,6c50f472ab7e4976b968095b051f8ed369915f51ec0f62edd1cdfa4258f6d52d,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+253,361677,2:43:18.4958155 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,decaf2e08b2d0b455fcea0914187203ab58b448d3f69a25ab14154f0dd5616b9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+254,361682,2:43:18.4958472 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,99e4d3fae6979d85c5f0691bb13206ec88b8eabeda39b4ef9d7dc4e1282f2bce,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+255,361687,2:43:18.4958784 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,70209a63ee801ec3a9af1c72e052991e60215feb5742941e95516756b97f8abb,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+256,361692,2:43:18.4959103 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,0aedb3e94de38303b069e4a89c0bb31d288260022c26fa89570f0f79733a8882,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+257,361697,2:43:18.4959413 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,8afad296dd302fadcab2e88146b7daa0701882957a1d2201603674a6b89ac914,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+258,361704,2:43:18.4960134 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,9c4fe652c79a937c05c108f83d5bddabac9ec0c698fd6c1b63e1eca5fbf013f9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+259,361726,2:43:18.4962159 AM,8404,RegSetValue,36a320085a70b680c02450b28e835ad8aaec353449f5b0c145d2055cedffc8e8,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+260,361730,2:43:18.4962523 AM,8404,RegSetValue,b5ee1c78bba972ba121b98a8e52b1cef5e944e274a4a414fed3ec1d38f864078,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+261,361739,2:43:18.4963422 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,93d93000097dba72a2a45ccddf9185688dbab2180fc48ceb5107cda025a24afb,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+262,361762,2:43:18.4964877 AM,8404,RegSetValue,be13e1f6f5112e4acbcc357c664f2f5a4d0922f64fa3c6daeac6bc8cb8bb4658,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+263,361765,2:43:18.4965094 AM,8404,RegSetValue,0d91cfd9547e33e56c9ebd7d5f3996681281572561c29f597736e2c070d388a5,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+264,362853,2:43:18.5120577 AM,8404,RegSetValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+265,362866,2:43:18.5122210 AM,8404,RegDeleteValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+4fe75
+266,362870,2:43:18.5122561 AM,8404,RegSetValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+267,362876,2:43:18.5122895 AM,8404,RegDeleteValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+4fe75
+268,362879,2:43:18.5123146 AM,8404,RegSetValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+269,362882,2:43:18.5123292 AM,8404,RegSetValue,5e9c2a9e1fe39c4a98ebd14a049234d29785322499c4044fd2203886c64675ed,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+270,365944,2:43:18.5525288 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+271,365952,2:43:18.5525914 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+272,365960,2:43:18.5526854 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+273,365967,2:43:18.5527736 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+274,365973,2:43:18.5528328 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+275,365989,2:43:18.5529617 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+276,366004,2:43:18.5530906 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+277,366020,2:43:18.5532226 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+278,366036,2:43:18.5533742 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+279,366059,2:43:18.5535809 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,d94efeb6aa25437b14c44c080033997d55190da0f818d9534409018e098592c9,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+280,366067,2:43:18.5536575 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ab05dec776c4f57e811f009e3cebf3eefe23058849734bd4df5bb393631e2e12,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+281,366074,2:43:18.5537648 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,523a7049d910f7c54fe6e6e05e7c9211b435a95cf0b18a8f559da520e1f119f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+282,366079,2:43:18.5538623 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,987af4fab043263bbfe1b47b6ffd15e081ab9ae602a12fdb651ef0f395fe8c4e,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+283,366085,2:43:18.5539610 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,02789e9d70917bc1d7c92c4dea657d7d8c7c8153cf10ef3b615c3d7c1ac86e5b,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+284,366090,2:43:18.5540466 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,bd519a1bcc3725085a057ea55c45ea2e8eb4edc21e5ad3df4123f6a88172f7af,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+285,366103,2:43:18.5542622 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,3fbae4666de5b04cb624a76dbda9256de6b091884ee1261a4020b2bf047cecdf,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+286,366105,2:43:18.5542956 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,3b30fc0b273b968edcfa5abd7670ac81dc2276c3fd4d15933a02226c8f5bff2b,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+287,366108,2:43:18.5543364 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,e50f6f023095431870b963c91e93766e77b85f31f66e08d44ddd7b0258f6f58d,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+288,366111,2:43:18.5544767 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,33bf86b6a1b94b0eb1f1654b4d7201bcc18ba65db53f5fb8a95e112c21ae6065,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+289,366114,2:43:18.5545890 AM,8404,RegSetValue,3254121a3e26cb9e0c8d5445cbc61d2815af06323358e87c7e0b94f9b5671f43,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+290,366115,2:43:18.5546190 AM,8404,RegSetValue,5999b85fb8f8255103c68329bd8238ccbe9241e4f5c60446fd2c3e9bcb2002ae,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+291,366116,2:43:18.5546401 AM,8404,RegSetValue,f9b7df5dfdc1da40ffe8fde193193148fb17b7b086e8e6be5388cbf7e839de66,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+292,366117,2:43:18.5546608 AM,8404,RegSetValue,07736eef9fd2b411cf67889e91127d9ac664e8c3e9b9bc399f4618034303a327,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+293,366118,2:43:18.5547173 AM,8404,RegSetValue,38e624ff1b83e0fe53f89efb735d001b069d2732a6ff9ef8aa16e05e956f96dd,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+294,366119,2:43:18.5547506 AM,8404,RegSetValue,c16c4cc913025323833b3badbbc87512cbe1b9bf905421c90e83e577682b651c,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+295,366124,2:43:18.5548678 AM,8404,RegSetValue,432a34c4b0cf0859143b799099409c9ab0f769d11b6ccaf78d67da6e7c5fde35,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+296,366125,2:43:18.5549059 AM,8404,RegSetValue,b2b04780716f7ec5ccae36d393c931903775681c9298306441fa47b42ee52b5d,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+297,366126,2:43:18.5549313 AM,8404,RegSetValue,6b280a96b6d32c376e983568f3c906ff1ec297c129680a6b23c7684f7b0d500f,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+298,366127,2:43:18.5549526 AM,8404,RegSetValue,697358118a7db9986e43b365401fa78e533daa4c67793e69beaccf9552d8c2d8,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+299,366679,2:43:18.5599210 AM,8404,RegSetValue,3254121a3e26cb9e0c8d5445cbc61d2815af06323358e87c7e0b94f9b5671f43,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+300,366682,2:43:18.5599435 AM,8404,RegSetValue,f9b7df5dfdc1da40ffe8fde193193148fb17b7b086e8e6be5388cbf7e839de66,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+301,366691,2:43:18.5600375 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,faf806c7a741c6ca085d199def3623235b40bb48f8cc4ee82956ca2955f976fc,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+302,366697,2:43:18.5600887 AM,8404,RegSetValue,ea39b27c3997d2deb85a06238f35d6685e2f91137955334eabfaa83008242c47,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+303,366774,2:43:18.5607876 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,294f42bfc8928b7391a8b927d457d31685056555e446edc8bd984b947cfd2267,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+304,366779,2:43:18.5608370 AM,8404,RegSetValue,a7279c0979238b0e73c56bbc625c566fd09cceeaeb5ba8288effaec1a475987f,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+305,366965,2:43:18.5629938 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,294f42bfc8928b7391a8b927d457d31685056555e446edc8bd984b947cfd2267,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+306,366971,2:43:18.5630297 AM,8404,RegSetValue,a7279c0979238b0e73c56bbc625c566fd09cceeaeb5ba8288effaec1a475987f,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+307,377106,2:43:19.2413967 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,0e76e446c57b85603bde971424e456d142e33242401bf1374efc6f545da7da39,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+308,378392,2:43:19.3046002 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,9d565fb66e9c8a248f12a4f47c937efdf7bd863a5e47d671ded1a9c1a3bfd20d,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+309,379445,2:43:19.3254538 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+310,379448,2:43:19.3255238 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+311,379452,2:43:19.3256104 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+312,379459,2:43:19.3256890 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+313,379462,2:43:19.3257244 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+314,379466,2:43:19.3257679 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+315,379485,2:43:19.3259560 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+316,379488,2:43:19.3259896 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+317,379492,2:43:19.3260324 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+318,379499,2:43:19.3260947 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+319,379502,2:43:19.3261270 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+320,379506,2:43:19.3261778 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+321,379629,2:43:19.3279484 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+322,379632,2:43:19.3279937 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+323,379636,2:43:19.3280520 AM,8404,RegSetValue,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+324,379638,2:43:19.3281182 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+325,379648,2:43:19.3283251 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+326,379651,2:43:19.3283614 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+327,379652,2:43:19.3283766 AM,8404,RegSetValue,26e1127049bb6d283c228b8f483bdc9b69750fef3bc7e964cfe29e18b5cc0e74,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+328,379653,2:43:19.3283926 AM,8404,RegSetValue,46571799890b21bd464b3851b5b5476004d0e53d4a72b5356e63f6470d025fd0,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+329,379659,2:43:19.3284824 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,3fbae4666de5b04cb624a76dbda9256de6b091884ee1261a4020b2bf047cecdf,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+330,379661,2:43:19.3285078 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,b1e4de99fd2f12084774a10fd1d1572de12b8e2855f20ca43d68f0b4450ffda4,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+331,379664,2:43:19.3285547 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,e60a903e0e476ed71390f24c3ea8f499e096484585c1774dd14f6587a026e726,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+332,379667,2:43:19.3286032 AM,8404,RegSetValue,1f5ef236506679c141c098fc60380a98417fe60bd7936fae603a71ffdeaa4dd0,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+333,379734,2:43:19.3294223 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+334,379737,2:43:19.3294658 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+335,379741,2:43:19.3295334 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+336,379743,2:43:19.3295612 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+337,379747,2:43:19.3296061 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+338,379970,2:43:19.3319525 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+339,379973,2:43:19.3319934 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+340,379977,2:43:19.3320462 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+341,379979,2:43:19.3320723 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+342,379983,2:43:19.3321157 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+343,379995,2:43:19.3322424 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+344,379998,2:43:19.3322771 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+345,380002,2:43:19.3323438 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+346,380004,2:43:19.3323711 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+347,380009,2:43:19.3324227 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+348,380736,2:43:19.3442445 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+25936b
+349,380743,2:43:19.3442856 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+d0ce4
+350,381093,2:43:19.3517105 AM,8872,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+25936b
+351,381095,2:43:19.3517447 AM,8872,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+d0ce4
+352,381498,2:43:19.3562522 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+25936b
+353,381504,2:43:19.3562903 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+d0ce4
+354,382369,2:43:19.3787897 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,a37db07b7d5a58dc96ab6eb75c83b60b930233c9477c6344fd278f110cc4ae9e,explorerframe.dll / worker,windows.storage.dll+d0ce4
+355,383014,2:43:19.3849335 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+25936b
+356,383016,2:43:19.3849677 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+357,383223,2:43:19.3871910 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+25936b
+358,383226,2:43:19.3872252 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+d0ce4
+359,383274,2:43:19.3878853 AM,8404,RegSetValue,1f5ef236506679c141c098fc60380a98417fe60bd7936fae603a71ffdeaa4dd0,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+360,383303,2:43:19.3881840 AM,8404,RegSetValue,1f5ef236506679c141c098fc60380a98417fe60bd7936fae603a71ffdeaa4dd0,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+361,383416,2:43:19.3894938 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+25936b
+362,383420,2:43:19.3895288 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+d0ce4
+363,383563,2:43:19.3916360 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,5fed1d1a0cbbd528381281f9d2d442ecf9fa80b2245aad12a64aca07bb26c23b,explorerframe.dll / worker,windows.storage.dll+25936b
+364,383565,2:43:19.3916682 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,5fed1d1a0cbbd528381281f9d2d442ecf9fa80b2245aad12a64aca07bb26c23b,explorerframe.dll / worker,windows.storage.dll+d0ce4
+365,384015,2:43:19.3968870 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+25936b
+366,384017,2:43:19.3969204 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+d0ce4
+367,384228,2:43:19.3992352 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,explorerframe.dll / worker,windows.storage.dll+25936b
+368,384232,2:43:19.3992697 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,explorerframe.dll / worker,windows.storage.dll+d0ce4
+369,384473,2:43:19.4020147 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+25936b
+370,384475,2:43:19.4020496 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+371,385350,2:43:19.4106656 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+25936b
+372,385352,2:43:19.4107094 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+373,385503,2:43:19.4123925 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,cfe42ef8fd02e80fd4dca07768008b8c0fa4e9082048a82755d2bd019cd949b2,comdlg32.dll / nxmd.exe+48c747,comctl32.dll+be284
+374,385512,2:43:19.4124774 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+25936b
+375,385516,2:43:19.4125138 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+d0ce4
+376,385740,2:43:19.4147872 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+25936b
+377,385743,2:43:19.4148441 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+d0ce4
+378,385871,2:43:19.4166154 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+25936b
+379,385876,2:43:19.4166669 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+380,386077,2:43:19.4182494 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+25936b
+381,386081,2:43:19.4182859 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+d0ce4
+382,386958,2:43:19.4276074 AM,8872,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+25936b
+383,386970,2:43:19.4277998 AM,8872,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+d0ce4
+384,387008,2:43:19.4283237 AM,9132,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,comdlg32.dll / worker,windows.storage.dll+25936b
+385,387014,2:43:19.4283604 AM,9132,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,comdlg32.dll / worker,windows.storage.dll+d0ce4
+386,387072,2:43:19.4287766 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,bcd480d9bf8b724dca33ae727ee3ef0c5ecd3e3f90e604b4be5033e08598c4b1,explorerframe.dll / worker,windows.storage.dll+25936b
+387,387077,2:43:19.4288094 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,bcd480d9bf8b724dca33ae727ee3ef0c5ecd3e3f90e604b4be5033e08598c4b1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+388,387091,2:43:19.4289233 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+25936b
+389,387096,2:43:19.4289852 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+d0ce4
+390,387317,2:43:19.4308707 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,bd28106f63b01c828eea2697bc5eb15bb84dc5ec68bc79d8a417b775d33b2ef8,explorerframe.dll / worker,windows.storage.dll+25936b
+391,387323,2:43:19.4309073 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,bd28106f63b01c828eea2697bc5eb15bb84dc5ec68bc79d8a417b775d33b2ef8,explorerframe.dll / worker,windows.storage.dll+d0ce4
+392,387560,2:43:19.4331972 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,7ba33946308912c1cf5701b710624f3511fc9295e54f196a1a5807acb87a3bd5,explorerframe.dll / worker,windows.storage.dll+25936b
+393,387565,2:43:19.4332351 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,7ba33946308912c1cf5701b710624f3511fc9295e54f196a1a5807acb87a3bd5,explorerframe.dll / worker,windows.storage.dll+d0ce4
+394,387792,2:43:19.4353238 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,c57a12af93dace95c843d3f8ab86ff4ebc8e1ee1d2f9b6d69449334c11438dc3,explorerframe.dll / worker,windows.storage.dll+25936b
+395,387794,2:43:19.4353502 AM,8308,RegCreateKey REG_OPENED_EXISTING_KEY,c57a12af93dace95c843d3f8ab86ff4ebc8e1ee1d2f9b6d69449334c11438dc3,explorerframe.dll / worker,windows.storage.dll+d0ce4
+396,394113,2:43:19.4892321 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+25936b
+397,394122,2:43:19.4892718 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+398,394667,2:43:19.4930772 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+25936b
+399,394674,2:43:19.4931410 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,explorerframe.dll / worker,windows.storage.dll+d0ce4
+400,395515,2:43:19.5006628 AM,8872,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+25936b
+401,395523,2:43:19.5007194 AM,8872,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,explorerframe.dll / worker,windows.storage.dll+d0ce4
+402,396090,2:43:19.5052066 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+25936b
+403,396128,2:43:19.5054677 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,explorerframe.dll / worker,windows.storage.dll+d0ce4
+404,396509,2:43:19.5095263 AM,8812,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+25936b
+405,396513,2:43:19.5095632 AM,8812,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+d0ce4
+406,396568,2:43:19.5099935 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+25936b
+407,396578,2:43:19.5100291 AM,8928,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,explorerframe.dll / worker,windows.storage.dll+d0ce4
+408,398058,2:43:19.6734537 AM,6052,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+25936b
+409,398060,2:43:19.6734825 AM,6052,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+d0ce4
+410,398611,2:43:20.3302029 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+25936b
+411,398613,2:43:20.3302337 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,windows.storage.dll / worker,windows.storage.dll+d0ce4
+412,398839,2:43:20.3332115 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,98dac143bb368c6a4017735a0a3f94a12a6d7f803e101fd54f600f5f1cbc17b9,windows.storage.dll / worker,windows.storage.dll+d0ce4
+413,398857,2:43:20.3333954 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,a37db07b7d5a58dc96ab6eb75c83b60b930233c9477c6344fd278f110cc4ae9e,windows.storage.dll / worker,windows.storage.dll+d0ce4
+414,400104,2:43:20.3484166 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,windows.storage.dll / worker,windows.storage.dll+25936b
+415,400106,2:43:20.3484422 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,8a62334668312ee5d5f43401d804faaf0686be5dc505a419edf479a2d1c774a1,windows.storage.dll / worker,windows.storage.dll+d0ce4
+416,400221,2:43:20.3495517 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,windows.storage.dll / worker,windows.storage.dll+25936b
+417,400223,2:43:20.3495737 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,9f92c728da873241e31f62a5a7e615d0ecfac3d8d49c3aef0f856897a97e5c03,windows.storage.dll / worker,windows.storage.dll+d0ce4
+418,400338,2:43:20.3506874 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,windows.storage.dll / worker,windows.storage.dll+25936b
+419,400340,2:43:20.3507106 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,7133701d834b0ce901e38250b90517016a83d870d65288503db043a4ee50b85c,windows.storage.dll / worker,windows.storage.dll+d0ce4
+420,400452,2:43:20.3518394 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,5fed1d1a0cbbd528381281f9d2d442ecf9fa80b2245aad12a64aca07bb26c23b,windows.storage.dll / worker,windows.storage.dll+25936b
+421,400454,2:43:20.3518656 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,5fed1d1a0cbbd528381281f9d2d442ecf9fa80b2245aad12a64aca07bb26c23b,windows.storage.dll / worker,windows.storage.dll+d0ce4
+422,400838,2:43:20.3552565 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,windows.storage.dll / worker,windows.storage.dll+25936b
+423,400840,2:43:20.3552805 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,62a0e4a5c92849dfbb5dcfcb1a4cc0418b918463f462d2ce34e4baf42b694d22,windows.storage.dll / worker,windows.storage.dll+d0ce4
+424,401086,2:43:20.3577510 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,windows.storage.dll / worker,windows.storage.dll+25936b
+425,401088,2:43:20.3577761 AM,9124,RegCreateKey REG_OPENED_EXISTING_KEY,49eb95b48c2cc81faf0fed202b547ebce5e123996b50ab71ad7271d176d6e1d1,windows.storage.dll / worker,windows.storage.dll+d0ce4
+426,406432,2:43:20.5335049 AM,8376,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,comdlg32.dll / worker,windows.storage.dll+25936b
+427,406434,2:43:20.5335325 AM,8376,RegCreateKey REG_OPENED_EXISTING_KEY,b89605e88a52d06eb6b9be2dae48a3b8d5aebad18a835bb5fe304a0d7651c060,comdlg32.dll / worker,windows.storage.dll+d0ce4
+428,407377,2:43:20.5437984 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,ed7cf8ce6b14728ddd509976a82520b9ba94e00379fd454febe9bea96244a1f6,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+429,407397,2:43:20.5440712 AM,8404,RegSetValue,538097b731f8f3ad14473c2427749e49b1e08ce8022af59a0fce3a22ced5c494,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+430,407400,2:43:20.5440953 AM,8404,RegSetValue,b5ee1c78bba972ba121b98a8e52b1cef5e944e274a4a414fed3ec1d38f864078,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+431,407405,2:43:20.5441372 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,93d93000097dba72a2a45ccddf9185688dbab2180fc48ceb5107cda025a24afb,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+432,407416,2:43:20.5442270 AM,8404,RegSetValue,47abe81da4d41d1fc534af2ed9545273ed3ddf562d61065c53ea023d84e2ca99,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+433,407417,2:43:20.5442574 AM,8404,RegSetValue,0d91cfd9547e33e56c9ebd7d5f3996681281572561c29f597736e2c070d388a5,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+434,408493,2:43:20.5558940 AM,8404,RegDeleteValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+4fe75
+435,408500,2:43:20.5559474 AM,8404,RegSetValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+436,408513,2:43:20.5560468 AM,8404,RegDeleteValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+4fe75
+437,408519,2:43:20.5560960 AM,8404,RegSetValue,d2fccade5718aa56599f27eb0d5927cde251515021c87656d0c387b78009bf49,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+438,408522,2:43:20.5561157 AM,8404,RegSetValue,5e9c2a9e1fe39c4a98ebd14a049234d29785322499c4044fd2203886c64675ed,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+439,409385,2:43:20.5645142 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,fc25095198a8fc8ab1644df1ad0c8542e91e659ff1ecce61497e32d5dfdd433c,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+440,409391,2:43:20.5645938 AM,8404,RegSetValue,708fbe2f373d525ad88f42b3d397edab4f3fe6333acf4786958b51e6b9df29e9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+441,409403,2:43:20.5647145 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+442,409412,2:43:20.5647804 AM,8404,RegSetValue,bace41f77839b8de0fa34fb769c2a5a112068f9fb4fa0fa5b3f3f9274f9640de,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+443,409424,2:43:20.5648543 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b571a8dd8c28dc8b6b9836451edf1f10e99697b408fda5b9dac15e5dc0ef18ec,comdlg32.dll / nxmd.exe+48c747,windows.storage.dll+97cc3
+444,409450,2:43:20.5650014 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,3fbae4666de5b04cb624a76dbda9256de6b091884ee1261a4020b2bf047cecdf,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+445,409456,2:43:20.5650367 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,b1e4de99fd2f12084774a10fd1d1572de12b8e2855f20ca43d68f0b4450ffda4,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+446,409464,2:43:20.5650875 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,f2a03dd50d520176c81d4201cca184709429239271f9e31d19a6998664d89924,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+447,409482,2:43:20.5652397 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,262979695ca6d04403c157b1e6e7605e1293c6a53e666d9cca4a115946ffc84e,comdlg32.dll / nxmd.exe+48c747,shlwapi.dll+6011
+448,409492,2:43:20.5653156 AM,8404,RegSetValue,129281a2cf7cd1150f52386d1fc9daada6308d29e42e8dcd26527aee591af4fe,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+449,409496,2:43:20.5653451 AM,8404,RegSetValue,8ac97cfd354fa767d62ddc707fd89779986ae8226366783849eb64903ceea35e,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+450,409500,2:43:20.5653683 AM,8404,RegSetValue,e5f1ea77da6683f5ebe4aae4380ed0d1d35e6ca6e65ec30c2b18bb26e3d82f7e,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+451,409504,2:43:20.5653917 AM,8404,RegSetValue,c6a33643b8bdb4b98ebc5df8859d31c7b34841d06c3b6206b0921b3d1215ebda,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+452,409508,2:43:20.5654228 AM,8404,RegSetValue,01498452bba706a3059f9c1d9ecf7042ada0990987bcaf644baf937b3c9c4610,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+453,409514,2:43:20.5654570 AM,8404,RegSetValue,8c9a2dc05a9bb4318cfa7703856f584f67720cee79b8712d6bc0e45bba87b65b,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+454,409532,2:43:20.5655625 AM,8404,RegSetValue,86e9ed00bba182d0501757b1c1b9b64295b700bba3f641b62bca4586a366797e,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+455,409537,2:43:20.5655894 AM,8404,RegSetValue,e09d06362169c46053f7b986f4990da964cdd785bb4ff7996339c2f5c4dc6390,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+456,409540,2:43:20.5656224 AM,8404,RegSetValue,ca0ab935c4d3a34d05ba716c71684607d97b85f5c7bcadbd46b29ee0bfb0b4d6,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+457,409544,2:43:20.5656451 AM,8404,RegSetValue,1cb0c7ae36a1eb5e01476ea45377ba93b3809d2905d062f5eca62f5925a1abf7,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+458,409891,2:43:20.5680489 AM,8404,RegSetValue,129281a2cf7cd1150f52386d1fc9daada6308d29e42e8dcd26527aee591af4fe,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+459,409894,2:43:20.5680659 AM,8404,RegSetValue,e5f1ea77da6683f5ebe4aae4380ed0d1d35e6ca6e65ec30c2b18bb26e3d82f7e,comdlg32.dll / nxmd.exe+48c747,shcore.dll+49a3f
+460,409907,2:43:20.5681812 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,a9ee53a02953a44d1685cbef58af98c39aff8b9ced6fce08d1f14a96db7f0986,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+461,409911,2:43:20.5682076 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,6c50f472ab7e4976b968095b051f8ed369915f51ec0f62edd1cdfa4258f6d52d,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+462,409917,2:43:20.5682657 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,decaf2e08b2d0b455fcea0914187203ab58b448d3f69a25ab14154f0dd5616b9,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+463,409923,2:43:20.5683270 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,99e4d3fae6979d85c5f0691bb13206ec88b8eabeda39b4ef9d7dc4e1282f2bce,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+464,409929,2:43:20.5683615 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,70209a63ee801ec3a9af1c72e052991e60215feb5742941e95516756b97f8abb,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+465,409934,2:43:20.5683939 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,d0c8c9971983e85d2ca39a4657f77ce1da9f2b81e0cb3d9458ae288de7bb2dea,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+466,409945,2:43:20.5684766 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,6a5a7cbd718ac3267820965633a8b48da12966a75b951068001b01af53aee277,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+467,409960,2:43:20.5685530 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,44ec3573fa6ee5af566fdda686380dacd2537aad0dcbe0baee152f019f37b5ca,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+468,409989,2:43:20.5687678 AM,8404,RegCreateKey REG_CREATED_NEW_KEY,8ba1fbb6d19b38d3ec20497e97f7a57deee2dce316ef44614523c4da425481ec,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+469,410002,2:43:20.5688358 AM,8404,RegSetValue,988fe8eca38ad85917992d2054d03a9f9fa5f2bfcf13889356ac7ff8c73be14b,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+470,410133,2:43:20.5699661 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,294f42bfc8928b7391a8b927d457d31685056555e446edc8bd984b947cfd2267,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+471,410898,2:43:20.5823240 AM,8404,RegSetValue,a7279c0979238b0e73c56bbc625c566fd09cceeaeb5ba8288effaec1a475987f,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+472,411274,2:43:20.5897862 AM,8404,RegCreateKey REG_OPENED_EXISTING_KEY,294f42bfc8928b7391a8b927d457d31685056555e446edc8bd984b947cfd2267,comdlg32.dll / nxmd.exe+48c747,shcore.dll+36bbb
+473,411280,2:43:20.5898346 AM,8404,RegSetValue,a7279c0979238b0e73c56bbc625c566fd09cceeaeb5ba8288effaec1a475987f,comdlg32.dll / nxmd.exe+48c747,shcore.dll+50da2
+474,419176,2:43:21.9355119 AM,8560,RegCreateKey REG_OPENED_EXISTING_KEY,1e2f013256d28c1c2ca94f3f171c37d5d121e670a89f9fa2dd2a8aefeb089a27,other / nxmd.exe+cf7b36,kernel32.dll+419db
+475,419182,2:43:21.9355964 AM,8560,RegCreateKey REG_OPENED_EXISTING_KEY,1e2f013256d28c1c2ca94f3f171c37d5d121e670a89f9fa2dd2a8aefeb089a27,other / nxmd.exe+cf7b36,kernel32.dll+419db
+476,419183,2:43:21.9356172 AM,8560,RegSetValue,d9471ed2723dc0113250be716c76dbc006ad3f7e00226cbd41128683acd5ba5e,other / nxmd.exe+cf7b36,kernel32.dll+419db

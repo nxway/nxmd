@@ -1,0 +1,135 @@
+{
+  "events": 440597,
+  "pid": "8556",
+  "publications": [
+    "stage note",
+    "backup",
+    "publish note",
+    "settings",
+    "export",
+    "settings"
+  ],
+  "input_reads": 7,
+  "events_of_interest": [
+    {
+      "Time of Day": "2:43:10.3315001 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "SetRenameInformationFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\.tmpD0bGqX",
+      "Result": "SUCCESS",
+      "Detail": "ReplaceIfExists: False, FileName: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\.nxmd-save-55bc0d8ce3cf22ea450fd56d9e5a61d42895b0357afe25c5ea42916ad59b3d6e\\editor"
+    },
+    {
+      "Time of Day": "2:43:10.3333614 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "SetRenameInformationEx",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\Trace.md",
+      "Result": "SUCCESS",
+      "Detail": "Flags: FILE_RENAME_REPLACE_IF_EXISTS, FILE_RENAME_SUPPRESS_PIN_STATE_INHERITANCE, FileName: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\.nxmd-save-55bc0d8ce3cf22ea450fd56d9e5a61d42895b0357afe25c5ea42916ad59b3d6e\\displaced"
+    },
+    {
+      "Time of Day": "2:43:10.3357092 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "SetRenameInformationEx",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\.nxmd-save-55bc0d8ce3cf22ea450fd56d9e5a61d42895b0357afe25c5ea42916ad59b3d6e\\editor",
+      "Result": "SUCCESS",
+      "Detail": "Flags: FILE_RENAME_REPLACE_IF_EXISTS, FILE_RENAME_SUPPRESS_PIN_STATE_INHERITANCE, FileName: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\Trace.md"
+    },
+    {
+      "Time of Day": "2:43:15.7518391 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "SetRenameInformationFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\trace-install\\data\\.tmpQ3bixT",
+      "Result": "SUCCESS",
+      "Detail": "ReplaceIfExists: False, FileName: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\trace-install\\data\\settings.json"
+    },
+    {
+      "Time of Day": "2:43:18.6729157 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "SetRenameInformationFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\.tmpjwMPrD",
+      "Result": "SUCCESS",
+      "Detail": "ReplaceIfExists: False, FileName: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\explicit.json"
+    },
+    {
+      "Time of Day": "2:43:20.6234962 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "ReadFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\incoming.json",
+      "Result": "SUCCESS",
+      "Detail": "Offset: 0, Length: 32, Priority: Low"
+    },
+    {
+      "Time of Day": "2:43:20.6235273 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "ReadFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\incoming.json",
+      "Result": "SUCCESS",
+      "Detail": "Offset: 32, Length: 32"
+    },
+    {
+      "Time of Day": "2:43:20.6235360 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "ReadFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\incoming.json",
+      "Result": "SUCCESS",
+      "Detail": "Offset: 64, Length: 64"
+    },
+    {
+      "Time of Day": "2:43:20.6235431 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "ReadFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\incoming.json",
+      "Result": "SUCCESS",
+      "Detail": "Offset: 128, Length: 128"
+    },
+    {
+      "Time of Day": "2:43:20.6235500 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "ReadFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\incoming.json",
+      "Result": "SUCCESS",
+      "Detail": "Offset: 256, Length: 256"
+    },
+    {
+      "Time of Day": "2:43:20.6235570 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "ReadFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\incoming.json",
+      "Result": "SUCCESS",
+      "Detail": "Offset: 512, Length: 512"
+    },
+    {
+      "Time of Day": "2:43:20.6235638 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "ReadFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\test-vault\\incoming.json",
+      "Result": "SUCCESS",
+      "Detail": "Offset: 1,024, Length: 806"
+    },
+    {
+      "Time of Day": "2:43:21.1205426 AM",
+      "Process Name": "nxmd.exe",
+      "PID": "8556",
+      "Operation": "SetRenameInformationFile",
+      "Path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\trace-install\\data\\.tmpqyedJS",
+      "Result": "SUCCESS",
+      "Detail": "ReplaceIfExists: True, FileName: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\f4fb9b0a-a4c7-4165-8ac0-a0f2e5dbb2dc\\trace-install\\data\\settings.json"
+    }
+  ],
+  "unexpected": [],
+  "complete": true,
+  "raw": 440597
+}

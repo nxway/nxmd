@@ -1,0 +1,80 @@
+{
+  "sha256": "FDC595F947A92D5F0723A17EF0CE2B24504FCA5A38B6612C16E43A9036481FB7",
+  "pid": 6740,
+  "hashes": {
+    "fixture.csv": "274ded161bf9d8545375b6ab196333a32efb329e03a9ca51565fb181ead37a66",
+    "fixture.pml": "a1c8dd8006c904fdfb1dbfb639e99163549e20fda0c9b39a4ade3fc9d4daae7b"
+  },
+  "records": 449526,
+  "pid_events": 82991,
+  "lifetime": [
+    [
+      62855,
+      "Process Start",
+      "9:31:51.4787179 PM"
+    ],
+    [
+      447034,
+      "Process Exit",
+      "9:32:09.8520878 PM"
+    ]
+  ],
+  "original_rows": 1087,
+  "expanded_rows": 1099,
+  "original_count": 483,
+  "distinct_paths": 121,
+  "groups": {
+    "urlmon.dll / nxmd.exe+4b449f": {
+      "REG_OPENED_EXISTING_KEY": 1,
+      "RegSetValue": 8
+    },
+    "comdlg32.dll / nxmd.exe+4b462f": {
+      "REG_OPENED_EXISTING_KEY": 6,
+      "REG_CREATED_NEW_KEY": 2,
+      "RegSetValue": 1
+    },
+    "comdlg32.dll / nxmd.exe+48c747": {
+      "REG_CREATED_NEW_KEY": 30,
+      "REG_OPENED_EXISTING_KEY": 161,
+      "RegSetValue": 115,
+      "WriteFile": 1,
+      "RegDeleteValue": 4
+    },
+    "explorerframe.dll / worker": {
+      "REG_OPENED_EXISTING_KEY": 96,
+      "RegSetValue": 1
+    },
+    "comdlg32.dll / worker": {
+      "REG_OPENED_EXISTING_KEY": 8
+    },
+    "windows.storage.dll / worker": {
+      "REG_OPENED_EXISTING_KEY": 42,
+      "RegSetValue": 4
+    },
+    "other / nxmd.exe+cfd816": {
+      "REG_OPENED_EXISTING_KEY": 2,
+      "RegSetValue": 1
+    }
+  },
+  "unmapped_user_stacks": 0,
+  "other_sets": {
+    "SetStorageReservedIdInformation": 23,
+    "SetPipeInformation": 1
+  },
+  "expanded_classes": {
+    "registry handle tag": 373,
+    "unsuccessful": 84,
+    "portable data": 76,
+    "NTFS metadata": 32,
+    "fixture vault": 47,
+    "unclassified": 483,
+    "Windows registry activity": 15
+  },
+  "payload_writes": {
+    "portable data": 24,
+    "NTFS metadata": 32,
+    "fixture vault": 24,
+    "unclassified": 1
+  },
+  "unchanged_unknown_list": true
+}

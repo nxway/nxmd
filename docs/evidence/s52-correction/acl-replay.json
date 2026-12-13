@@ -1,0 +1,13 @@
+{
+  "candidate": "20db44feb1e19282c353d400d381d921fbf3989d",
+  "exe_sha256": "bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5",
+  "acl": "Can write and remove a file; cannot create a child directory",
+  "window_class": "#32770",
+  "message": "OK  NXMD could not start.\n\nPortable profile must be writable: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\b2b53417-6729-4661-a27b-a83cfb58af80\\portable 東京\\data: Create recovery slot directory in C:\\Users\\runneradmin\\AppData\\Local\\Temp\\b2b53417-6729-4661-a27b-a83cfb58af80\\portable 東京\\data\\profile/recovery-v1: Access is denied. (os error 5) at path \"C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\b2b53417-6729-4661-a27b-a83cfb58af80\\\\portable 東京\\\\data\\\\profile/recovery-v1\\\\.preflight-SQKHrV\"",
+  "result": "Refused before editing",
+  "reopened": "before",
+  "drafts_after_restart": 1,
+  "writable_control": "beforey",
+  "clean_restarts": 2,
+  "recovered": "beforeyz"
+}

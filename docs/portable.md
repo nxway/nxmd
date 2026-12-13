@@ -33,7 +33,7 @@ An interrupted import may leave a hidden `.import-*` directory. While an incompl
 
 ## Appearance in S5.2 builds
 
-> **Development build warning.** The [S5.2 independent review](s5-settings-independent.md) found that candidate `c9eaac8` accepts some invalid JSON arrays and object-form choices. An explicit Save can replace such a settings file. Use a disposable profile for testing.
+> **Development builds only.** Use a disposable profile. [Rejected build c9eaac8](s5-settings-independent.md) could overwrite malformed settings on explicit Save. [Correction 20db44f](s5-settings-correction.md) awaits independent retesting.
 
 Open Settings with Ctrl+, or the gear on the tab strip. Choose a palette, then use Save changes or Ctrl+S. Escape discards the preview. The CLI overrides `--theme=graphite`, `--theme=dark` and `--theme=bright` last for one launch. Explicitly select a theme to change the saved preference.
 

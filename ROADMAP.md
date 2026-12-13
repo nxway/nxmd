@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-13 · Revision 148
+Updated: 2026-12-13 · Revision 149
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,7 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED at Stage 2.** [Independent engineering and native functional FAIL](docs/s5-settings-independent.md). Invalid JSON can bypass settings protection. The observer qualified, but the original destination check failed. Portable footprint compliance remains UNVERIFIED. No integration.
+**[S5.2 · Settings and Custom](#s52--settings-and-custom--blocked) · BLOCKED.** [Corrections submitted for independent retest](docs/s5-settings-correction.md) at `20db44f`. IA-01 and IA-02 remain open. The default portable control passed separately. The focused Settings destination assertion failed and footprint compliance remains UNVERIFIED. No integration.
 
 **S5.1 · Visual Foundation & Branding · DONE.** [Independent PASS and main validation](docs/s5-visual-independent.md) · [Status alignment](docs/evidence/s51/status/status-review.pdf) · [Native visual comparison](docs/evidence/s51/visual-review.pdf) · [Design system](docs/s5-visual-foundation.md). The owner approved the design and status alignment. No new release.
 
@@ -526,6 +526,12 @@ Starting with S4.5, ordinary slices follow the two-stage workflow below. Previou
 
 #### S5.2 — Settings and Custom · BLOCKED
 
+**Revision 149 · Targeted Stage 1 resubmission.** [Corrective report, native receipts and footprint attribution](docs/s5-settings-correction.md). [Original rejection](docs/s5-settings-independent.md) retained. Exact source `20db44feb1e19282c353d400d381d921fbf3989d` on `feature/s5-settings-and-custom`. Main stays at `fb2ab6663900d28e6987aeab59255ffeb7099e46`.
+
+- IA-01 P1 and IA-02 P2 remain OPEN. Named v1 objects, string choices and preview retirement after successful workspace close passed the targeted controls. All seven invalid representations and the previous 170 negatives were rejected. Both surviving native windows reproduced the old fault and restored the expected palette on the candidate. A veto kept the preview.
+- [Windows package](https://github.com/nxway/nxmd/actions/runs/49056082516/artifacts/16652400263) · [Settings controls](https://github.com/nxway/nxmd/actions/runs/49056981898/job/150899339017) · [Standalone dialogs](https://github.com/nxway/nxmd/actions/runs/49056986072). Locked suites passed. Release workflow failed on the recovery restart clipboard sentinel. The unchanged script and remaining native interactions passed on the same package in [separate validation](https://github.com/nxway/nxmd/actions/runs/49057234707/job/150900163678). Original cause unresolved.
+- The separate default trace passed. The [qualified Settings trace](https://github.com/nxway/nxmd/actions/runs/49057714284) verified the journal, preference saves, export and import. The original destination gate flagged 476 occurrences on the same 119 case-folded paths as the 483 retained observations. Module evidence does not grant a policy exception. Overall footprint UNVERIFIED. Preserve all failed receipts, first-use observations, F4 thresholds and backlog. No self-acceptance, merge or S5.3.
+
 **Revision 148 · Owner authorization for targeted corrections.** Start on `feature/s5-settings-and-custom` at independent rejection `72aa1fc1fdd404aa62fc7fbd94f9b289f9286254` of `c9eaac8323d6b119ffbc38bed9f9a90eb582da69`. Main stays at `fb2ab6663900d28e6987aeab59255ffeb7099e46`.
 
 - IA-01 requires strict named v1 objects, string choices, duplicate detection on original bytes, protected settings and transactional import. Keep file publication unchanged. Replay the seven failures, 170 negative cases and packaged gestures.
@@ -772,3 +778,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-12 | 146 | S5.2 Stage 1 implementation and packaged native evidence recorded. Hold for unverified portable footprint following failed observer qualification. |
 | 2026-12-12 | 147 | Owner authorized independent S5.2 review and one archived-package footprint attempt. Engineering and Windows native functional FAIL on IA-01. IA-02 recorded. Observer qualified, destination gate failed, compliance UNVERIFIED. Integration blocked. |
 | 2026-12-13 | 148 | Owner authorized combined S5.2 IA-01 and IA-02 corrections and separate evidence attribution before implementation. Integration remains blocked. |
+| 2026-12-13 | 149 | S5.2 correction 20db44f submitted. Both findings open for independent retest. Default footprint passed separately, Settings attribution still UNVERIFIED. Release sentinel failure retained. |

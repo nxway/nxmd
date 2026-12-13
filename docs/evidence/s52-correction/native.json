@@ -1,0 +1,173 @@
+{
+  "corrective_archive": {
+    "product": "nxmd",
+    "executable_sha256": "bd93cf81039752ee86f5ba628e3d5ba02c9b6753e81739361ba53a96f7a8cab5",
+    "target": "x86_64-pc-windows-msvc",
+    "version": "0.4.0-alpha",
+    "display_name": "NXMD",
+    "commit": "20db44feb1e19282c353d400d381d921fbf3989d",
+    "authenticode": "NotSigned",
+    "zip_sha256": "e778fcae41a8d3c6351422a52a76af54cbd55a408f4416e5f84d6a859104b22e",
+    "artifact": 16652400263,
+    "run": 49056082516,
+    "archive_size": 7257868,
+    "exe_size": 18665984,
+    "entries": 18
+  },
+  "input_and_draft": {
+    "wire/before": "2c9acb08c21f33c9cfbbe03f4287802b0aa6fb832d20da3e9a982ac462b1e35a",
+    "wire/after": "2c9acb08c21f33c9cfbbe03f4287802b0aa6fb832d20da3e9a982ac462b1e35a",
+    "import/import": "6b77cb9c210727552dbd291694762caf79b5051aba0052eb9604c91536c7527c",
+    "all_61_and_base_equal": true
+  },
+  "survivors": {
+    "oldnative-171717": {
+      "disk-base": "171717",
+      "disk-veto": "FAFAFA",
+      "disk-cancel": "171717",
+      "review-base": "171717",
+      "disk-preview": "FAFAFA",
+      "review-preview": "FAFAFA",
+      "disk-surviving": "FAFAFA",
+      "review-surviving": "FAFAFA",
+      "events": [
+        "launch 1360 override= client=998 x 671 dpi=1 org=11,34 panel=90,80",
+        "main=196726",
+        "expected 171717 observed 171717",
+        "PID=1360 aux=131434 Disk version",
+        "disk-base hwnd=131434 canvas=171717",
+        "disk-veto hwnd=131434 canvas=FAFAFA",
+        "disk-cancel hwnd=131434 canvas=171717",
+        "PID=1360 aux=66050 Recovered draft",
+        "review-base hwnd=66050 canvas=171717",
+        "review-preview hwnd=66050 canvas=FAFAFA",
+        "disk-preview hwnd=131434 canvas=FAFAFA",
+        "disk-surviving hwnd=131434 canvas=FAFAFA",
+        "review-surviving hwnd=66050 canvas=FAFAFA",
+        "after workspace close expected=171717 disk=FAFAFA recovery=FAFAFA",
+        "exit=0 note=3C4623849A49A53911C4A3E48D8CEAD8A1858960BCCDEA7A1B978D73EC2F06D7 draft=682C2DEE9089B41BBCABA661E859FCCBE06C1D386908A6CCF654285258802277",
+        "Exact external source and draft preserved, settings absent"
+      ]
+    },
+    "native-171717": {
+      "disk-base": "171717",
+      "disk-veto": "FAFAFA",
+      "disk-cancel": "171717",
+      "review-base": "171717",
+      "disk-preview": "FAFAFA",
+      "review-preview": "FAFAFA",
+      "disk-surviving": "171717",
+      "review-surviving": "171717",
+      "events": [
+        "launch 8380 override= client=998 x 671 dpi=1 org=11,34 panel=90,80",
+        "main=524840",
+        "expected 171717 observed 171717",
+        "PID=8380 aux=655898 Disk version",
+        "disk-base hwnd=655898 canvas=171717",
+        "disk-veto hwnd=655898 canvas=FAFAFA",
+        "disk-cancel hwnd=655898 canvas=171717",
+        "PID=8380 aux=3015200 Recovered draft",
+        "review-base hwnd=3015200 canvas=171717",
+        "review-preview hwnd=3015200 canvas=FAFAFA",
+        "disk-preview hwnd=655898 canvas=FAFAFA",
+        "disk-surviving hwnd=655898 canvas=171717",
+        "review-surviving hwnd=3015200 canvas=171717",
+        "after workspace close expected=171717 disk=171717 recovery=171717",
+        "exit=0 note=3C4623849A49A53911C4A3E48D8CEAD8A1858960BCCDEA7A1B978D73EC2F06D7 draft=445EC52E262A6055D8DD021FE2BD5D96F6021E5D26E8E1D533418368EE9A3D4F",
+        "Exact external source and draft preserved, settings absent",
+        "PASS"
+      ]
+    },
+    "native-202020": {
+      "disk-base": "202020",
+      "disk-veto": "FAFAFA",
+      "disk-cancel": "202020",
+      "review-base": "202020",
+      "disk-preview": "FAFAFA",
+      "review-preview": "FAFAFA",
+      "disk-surviving": "202020",
+      "review-surviving": "202020",
+      "events": [
+        "launch 5092 override=dark client=998 x 671 dpi=1 org=11,34 panel=90,80",
+        "main=524864",
+        "expected 202020 observed 202020",
+        "PID=5092 aux=3080736 Disk version",
+        "disk-base hwnd=3080736 canvas=202020",
+        "disk-veto hwnd=3080736 canvas=FAFAFA",
+        "disk-cancel hwnd=3080736 canvas=202020",
+        "PID=5092 aux=590376 Recovered draft",
+        "review-base hwnd=590376 canvas=202020",
+        "review-preview hwnd=590376 canvas=FAFAFA",
+        "disk-preview hwnd=3080736 canvas=FAFAFA",
+        "disk-surviving hwnd=3080736 canvas=202020",
+        "review-surviving hwnd=590376 canvas=202020",
+        "after workspace close expected=202020 disk=202020 recovery=202020",
+        "exit=0 note=3C4623849A49A53911C4A3E48D8CEAD8A1858960BCCDEA7A1B978D73EC2F06D7 draft=C9ED5CBC24A93E7B69AE09CC35C6CA5CC332C28F82531CF5BD0868BC91648C92",
+        "Exact external source and draft preserved, settings absent",
+        "PASS"
+      ]
+    }
+  },
+  "functional": {
+    "rgb": [
+      "launch 5584 override= client=998 x 671 dpi=1 org=11,34 panel=90,80",
+      "clipboard actual=[#122238] expected=[#122238]",
+      "disk rgb custom canvas=#122238",
+      "expected 122238 observed 122238",
+      "before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 after=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 active=Ridge survey.md",
+      "launch 7012 override= client=998 x 671 dpi=1 org=11,34 panel=90,80",
+      "expected 122238 observed 122238",
+      "before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 after=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 active=Ridge survey.md",
+      "PASS rgb",
+      "source before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 final=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2"
+    ],
+    "import": [
+      "launch 8232 override= client=998 x 671 dpi=1 org=11,34 panel=90,80",
+      "dialog returned D:\\a\\_temp\\ac1f591a-46ce-4b97-9492-1d7962e4c2ca\\invalid.json",
+      "dialog returned D:\\a\\_temp\\ac1f591a-46ce-4b97-9492-1d7962e4c2ca\\draft.json",
+      "draft canvas #171717",
+      "All 61 colors plus base preserved",
+      "before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 after=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 active=Ridge survey.md",
+      "PASS import",
+      "source before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 final=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2"
+    ],
+    "ime": [
+      "launch 7352 override= client=998 x 671 dpi=1 org=11,34 panel=90,80",
+      "clipboard actual=[23] expected=[23]",
+      "clipboard actual=[\u304b] expected=[\u304b]",
+      "clipboard actual=[23] expected=[23]",
+      "clipboard actual=[23] expected=[23]",
+      "before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 after=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 active=Ridge survey.md",
+      "PASS ime",
+      "source before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 final=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2"
+    ],
+    "denied": [
+      "launch 10060 override= client=998 x 671 dpi=1 org=11,34 panel=90,80",
+      "disk baseline dark canvas=#171717",
+      "expected 202020 observed 202020",
+      "before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 after=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 active=Ridge survey.md",
+      "PASS denied",
+      "source before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 final=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2"
+    ],
+    "wire": [
+      "launch 9356 override= client=998 x 671 dpi=1 org=11,34 panel=90,80",
+      "initial canvas 171717",
+      "expected 171717 observed 171717",
+      "expected 171717 observed 171717",
+      "before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 after=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 active=Ridge survey.md",
+      "after save canvas (prior capture recorded), before=2C9ACB08C21F33C9CFBBE03F4287802B0AA6FB832D20DA3E9A982AC462B1E35A after=2C9ACB08C21F33C9CFBBE03F4287802B0AA6FB832D20DA3E9A982AC462B1E35A",
+      "PASS wire",
+      "source before=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2 final=06010E815AB835936A6C2DE4BCADB4BCE927CAF0B2EA7054D431E402F5FDF8B2"
+    ]
+  },
+  "ime": {
+    "languages": [
+      "en-US",
+      "ja"
+    ],
+    "status": "PASS",
+    "reason": "Numeric field commit, invalid save, undo and preedit cancel, unchanged underlying selection and bytes",
+    "keyboardLayout": 68224017,
+    "openStatus": 1
+  }
+}

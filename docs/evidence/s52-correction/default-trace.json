@@ -1,0 +1,43 @@
+{
+  "sha256": "BD93CF81039752EE86F5BA628E3D5BA02C9B6753E81739361BA53A96F7A8CAB5",
+  "pid": 9028,
+  "hashes": {
+    "fixture.csv": "86a1d269191aceb1dee0e1e3fbaecb9fa8eb23733ce3e754ff0cd627b7d76815",
+    "fixture.pml": "822ae8af373fec08ff6abf00abc027564d1f5695d8eb13157295808527390c99"
+  },
+  "records": 295939,
+  "pid_events": 4359,
+  "lifetime": [
+    [
+      90440,
+      "Process Start",
+      "2:37:09.8042898 AM"
+    ],
+    [
+      277049,
+      "Process Exit",
+      "2:37:13.5334044 AM"
+    ]
+  ],
+  "original_rows": 162,
+  "expanded_rows": 162,
+  "original_count": 0,
+  "distinct_paths": 0,
+  "groups": {},
+  "unmapped_user_stacks": 0,
+  "other_sets": {},
+  "expanded_classes": {
+    "registry handle tag": 3,
+    "unsuccessful": 36,
+    "portable data": 63,
+    "NTFS metadata": 26,
+    "fixture vault": 39,
+    "Windows registry activity": 3
+  },
+  "payload_writes": {
+    "portable data": 21,
+    "NTFS metadata": 26,
+    "fixture vault": 22
+  },
+  "unchanged_unknown_list": true
+}
