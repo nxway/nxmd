@@ -20,7 +20,8 @@ try{
        $ack=$timer.Elapsed.TotalMilliseconds
        $s=[IO.File]::ReadAllText($session)|ConvertFrom-Json
        if($s.sidebar_visible -ne ($n%2 -eq 0) -or $s.vault -ne $v -or $s.tabs.Count -ne 1 -or $s.tabs[0] -cne 'A.md' -or $s.active -ne 0 -or $s.sidebar_width -ne 256 -or $s.recent.Count){throw 'Session mismatch'}
-       Event 'toggle' @{n=$n;elapsed=$ack}
+       $app.Refresh()
+       Event 'toggle' @{n=$n;elapsed=$ack;pid=$app.Id;private=$app.PrivateMemorySize64;working=$app.WorkingSet64;handles=$app.HandleCount;threads=$app.Threads.Count}
     } finally {$observer.Dispose()}
  }
  Close-App
