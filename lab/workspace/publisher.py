@@ -1,7 +1,7 @@
 """Research only. Serialized reactor, virtual monotonic ms, real disposable files.
 One writer, final compare + replace is a non-yielding section. No CAS claim.
 """
-import json, os, stat, tempfile
+import json, os, stat, secrets
 from pathlib import Path
 
 class Conflict(Exception):
@@ -93,7 +93,10 @@ class Publisher:
         try:
             self.check()
             hook('create')
-            fd,name = tempfile.mkstemp(dir=self.path.parent,prefix='.research-')
+            # CPython 3.12 mkstemp can loop on denied add-file on Windows.
+            # One random O_EXCL name per attempt, no internal retries.
+            name = self.path.parent/('.research-'+secrets.token_hex(16))
+            fd = os.open(name,os.O_CREAT|os.O_EXCL|os.O_WRONLY|getattr(os,'O_BINARY',0),0o600)
             tmp = Path(name)
             with os.fdopen(fd,'wb') as f:
                 identity = stamp(tmp)
