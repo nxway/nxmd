@@ -126,9 +126,17 @@ def exercise(name,d):
             subprocess.run(['icacls',str(data),*args],check=True,stdout=subprocess.DEVNULL)
         acl('/deny','*'+sid+':(WD)')
         try:
+            kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+            kernel.CreateFileW.restype=ctypes.c_void_p
+            h=kernel.CreateFileW(str(data/'acl-test'),0x40000000,0,None,1,128,None)
+            report['create_winerror']=ctypes.get_last_error()
+            if h!=ctypes.c_void_p(-1).value:
+                kernel.CloseHandle(ctypes.c_void_p(h))
+                raise AssertionError('ACL not enforced')
+            assert report['create_winerror']==5
             assert not pub.tick(150)
             record()
-            assert path.read_bytes()==prior and pub.error[1]==5
+            assert path.read_bytes()==prior and pub.error[0]==13 and pub.message=='retry'
         finally: acl('/remove:d','*'+sid)
         assert pub.tick(250)
     elif name in ('external','deleted','same-bytes-new-id','directory','redirect','hardlink','midflush'):
@@ -203,6 +211,7 @@ if __name__=='__main__':
     bad=[]
     with open(sys.argv[1],'x',encoding='utf8') as output:
         for name in cases:
+            print(name,flush=True)
             with tempfile.TemporaryDirectory() as d:
                 try: result=exercise(name,Path(d))
                 except Exception:

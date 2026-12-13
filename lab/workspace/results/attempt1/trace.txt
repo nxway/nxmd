@@ -1,0 +1,14 @@
+2026-12-13T18:14:17.6265551Z [36;1mpython lab/workspace/faults.py evidence/windows.jsonl[0m
+2026-12-13T18:19:07.9242623Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\tempfile.py", line 256, in _mkstemp_inner
+2026-12-13T18:19:07.9291898Z     fd = _os.open(file, flags, 0o600)
+2026-12-13T18:19:07.9341070Z   File "D:\a\nxmd\nxmd\lab\workspace\faults.py", line 207, in <module>
+2026-12-13T18:19:07.9430174Z   File "D:\a\nxmd\nxmd\lab\workspace\faults.py", line 129, in exercise
+2026-12-13T18:19:07.9434612Z     fd,name = tempfile.mkstemp(dir=self.path.parent,prefix='.research-')
+2026-12-13T18:19:07.9436544Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\tempfile.py", line 357, in mkstemp
+2026-12-13T18:19:07.9437715Z     return _mkstemp_inner(dir, prefix, suffix, flags, output_type)
+2026-12-13T18:19:07.9439004Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\tempfile.py", line 262, in _mkstemp_inner
+2026-12-13T18:19:07.9439574Z     if (_os.name == 'nt' and _os.path.isdir(dir) and
+2026-12-13T18:19:07.9440506Z KeyboardInterrupt
+2026-12-13T18:19:07.9443807Z PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmp14lsf7l3\\guard'
+2026-12-13T18:19:07.9448276Z   File "D:\a\nxmd\nxmd\lab\workspace\faults.py", line 206, in <module>
+2026-12-13T18:19:07.9449953Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\tempfile.py", line 950, in __exit__
