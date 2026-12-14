@@ -1,4 +1,6 @@
-# Foundation architecture
+# NXMD architecture
+
+The [current contracts](README.md#contracts-on-main) include protected Explorer restoration and the B08 publisher. Window placement and Settings are separate candidates. See [held decisions](backlog.md#held-decisions).
 
 ## Initial technology decision · 2026-11-11
 
@@ -30,7 +32,7 @@ No HTTP client is initialized and no remote image loader is installed by NXMD. F
 
 The editor owns committed replacements, history, caret restoration and durable change notification. Provisional IME display stays outside the host save pipeline. Visual interaction consumes compatible published geometry. Document navigation binds source locations to their vault, document and source snapshot. Tables separate intrinsic span measurement from width allocation. Immutable layout blocks can share shaped data for compatible inputs while keeping row and source mapping exact. The pinned Windows backend preserves translated keyboard ordering, revokes registered OLE drop targets on native teardown and uses persistent picker apartments.
 
-The F4 runtime audit received a candidate-specific **CONDITIONAL PASS**. Reinvestigate progressive growth at matched live state, per-operation accumulation, nonretiring owners, correctness regressions or relevant Windows backend changes. The frozen handle, USER and GDI investigation thresholds still apply. Physical display timing, GPU residency and bounds beyond four hours remain unverified. [Consolidated audit](f4-hosted-completion.md) · [Owner acceptance and backlog](../ROADMAP.md)
+The F4 runtime audit received a candidate-specific **CONDITIONAL PASS**. Reinvestigate progressive growth at matched live state, per-operation accumulation, nonretiring owners, correctness regressions or relevant Windows backend changes. The frozen handle, USER and GDI investigation thresholds still apply. Physical display timing, GPU residency and bounds beyond four hours remain unverified. [Consolidated audit](f4-hosted-completion.md) · [Owner acceptance and monitoring](backlog.md#runtime-monitoring)
 
 ## Safety limits
 
@@ -71,7 +73,7 @@ The shell uses GPUI primitives from the pinned `gpui-pre` 0.3.12, with tiny embe
 
 Tabs retain their original editor entities and undo histories. All mouse/keyboard close paths save the selected target before removal, refusing a failed save. Context actions capture the clicked path and verify it loaded before invoking an operation. Secondary file actions reuse the existing asynchronous prompts. The reading container and editor theme change presentation without replacing source/projection machinery. Sidebar size and visibility use backward-compatible session fields.
 
-The scheduling tick runs every 100 ms with a 900 ms save debounce; external byte comparisons run every two seconds and before every save. The shell no longer requests a render on every idle tick. There is no filesystem scan in rendering. The open editor's own caret and text-layout costs remain.
+The scheduling tick runs every 100 ms with a 900 ms save debounce; external byte comparisons run every two seconds and before every save. The shell no longer requests a render on every idle tick. There is no filesystem scan in rendering. Leaving a vault joins the old catalog worker synchronously. See [B13](large-vault-switch.md) for the measured input delay. The open editor's own caret and text-layout costs remain.
 
 ### Vault-wide Search
 

@@ -18,11 +18,11 @@ Candidate [`e9496d56634c681702818fcc77ceb1c610a7a314`](https://github.com/nxway/
 - **Clipboard.** The original select-and-copy p95 differences were +19.36, +28.61 and −14.37 ms. Two crossed the greater of 15 ms or 10% of the paired baseline. Zero complete replay pairs left attribution unresolved. The single candidate p95 of 125.30 ms cannot settle this comparison.
 - **Resources.** All 108 matched close observations retained one window and zero drafts. The 13 investigations cover nine handle series, two rising private-memory medians, one thread series and one USER-object series. The +8 handle investigation threshold stands. Individual ownership and longer-term bounds remain uncertain. [Matched ledger](https://github.com/nxway/nxmd/blob/e2b2934092ee7646e4bb8699dc387ee25b6449e4/docs/evidence/perf03-sparse-widget/matched-replay/resource-ledger.json)
 
-The [reactivation conditions](../ROADMAP.md#reactivation-conditions) retain the existing independent review and validation requirements. Both large-EOF observations remain P2. B01 and B02 remain measured debt, B08 remains open at P2, and all other backlog and F4 monitoring conditions stand. [Program ledger](performance-program.md) · [F4 evidence](f4-hosted-completion.md)
+The [reactivation conditions](../ROADMAP.md#reactivation-conditions) retain the existing independent review and validation requirements. Both large-EOF observations remain P2. B01 and B02 remain measured debt. B08 was open at P2 at this checkpoint and [subsequently closed on main](b08-integration.md). All other backlog and F4 monitoring conditions stand. [Program ledger](performance-program.md) · [F4 evidence](f4-hosted-completion.md)
 
 ## Historical PERF-01 checkpoint
 
-The sections below preserve the original integration assessment and the subsequent owner decision. The cumulative summary above governs current work.
+The sections below preserve the original integration assessment and the subsequent owner decision. The [roadmap](../ROADMAP.md) governs current work.
 
 **Subsequent owner disposition, 2026-12-09.** PERF-01 is closed. The original observations below are retained as recorded. The twelve-gesture diagnostic and single unchanged full standalone replay passed. The original first-capture failure remains unexplained. [Timing and replay evidence](perf01-selection-timing.md)
 

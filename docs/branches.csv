@@ -1,0 +1,125 @@
+branch,expected_head,milestone,in_main,outside_main,exclusive,disposition,proposal,purpose_and_evidence
+acceptance/f2-final-record-b4ba0b5,7f4d1ad085b2d62c0897ca9e3c726ef3454c6bc0,F2,yes,0,0,integrated,delete proposal,Final portability acceptance and F2-IA-01 closure
+acceptance/f2-independent-03f59ee,45f6c392bc497d34c731c4a84bbcb670e2fbbbc2,F2,no,2,2,historical probes,archive first,Rejected recovery ACL case and independent Windows driver
+acceptance/f2-retest-probes-b4ba0b5,8ecb31d47d7117ccbdc9ca99e2a0b989877ee798,F2,no,1,1,historical probes,archive first,Original split-permissions replay on corrected package
+acceptance/f3-final-record-adfb323,13906bcc8c4acc752b912b3dd92c73f7b2686137,F3,yes,0,0,integrated,delete proposal,Independent table acceptance and both closures
+acceptance/f3-independent-record,9935ceaa062f2f3c223144d66363aa466bf40f12,F3,yes,0,0,integrated,delete proposal,Original spanning and RTL geometry rejection record
+acceptance/f4-integrated-p1,d3c3726b4fde17313cffc6dd771acf4e8186b6fa,F4,no,17,3,historical probes,archive first,Integrated P1 layout phases and posted input backlog probes
+acceptance/perf01-independent-8716522,33e1bc8fd4ed5d5b91b1ddfbca8f83bbcd198cb5,PERF-01,yes,0,0,integrated,delete proposal,Independent compact decoration decision
+acceptance/s4-1-quick-open,16676a1543c522c5318298641849c12f11420fb0,S4.1,no,4,4,historical probes,archive first,"Quick Open denial, rename and ownership probes"
+acceptance/s4-2-find,9be44b73e55dea7535a8258f7574fb85d7be52ab,S4.2,no,4,0,historical probes,archive first,"First Find geometry, lifetime and folded-range rejection oracles"
+acceptance/s42-correction-retest,4522dabcd3c8a0b2f940c6540c556231fa5d20dd,S4.2,no,3,3,historical probes,archive first,Original Find retest assertions and live paint checks
+architecture/stage-1-committed-edits,bcd0f69d26e012397eec470b13f3cd96945eda59,F1,yes,0,0,integrated,delete proposal,Stage 1 committed edit and equal-byte Undo paths
+architecture/stage-2-layout-contract,3f19790e9ef4425ebaa156039fc37daebd5b3229,F1,yes,0,0,integrated,delete proposal,Stage 2 layout publication and native grip checks
+architecture/stage-3-navigation-contract,0b1cdc31cb8f6e6373e4fba27f07985b6c9b4193,F1,yes,0,0,integrated,delete proposal,Stage 3 canonical navigation and reveal contract
+audit/f4-vault-package-validation,4f9b3331f01336a04f1db0e573e6c69f16e59091,F4,yes,0,0,CI ref,retain,Picker namespace and calibration control used in workflow predicate
+diagnostic/f4-rs01-decision,3860bc9e22f63e12a206300b99e213015dbe3efd,F4,no,14,0,historical probes,archive first,"RS-01 decision probes, package timings and native dialog observations"
+diagnostics/full-system-torture-test,80283d71617217872e0d33121726cc6c9885ab47,Post-S4,no,8,0,research,retain,"Seeded full-system stress harness, faults and unresolved observations"
+diagnostics/memory-ownership-profiling,a4ae70e64e192b2a39eb23a4c4251aa82067510c,PERF research,no,18,10,research,retain,Memory ownership instrumentation and causal allocation experiments
+diagnostics/perf-06-07-workers,0f0b2140eb39439d2512c48cf1b6a81f2d273341,PERF-06/07,no,2,2,research,retain,"Workspace, verification and search worker experiments"
+diagnostics/perf-publication-equivalence,d0ce0eef5bf83becd4ba88585d92ae904a40170b,PERF-01/02,no,2,0,research,retain,GPUI publication comparison and Rust peak controls
+diagnostics/perf01-selection-timing,836bf56ec55c133e5527784a64f4d24b6f3e8c79,PERF-01,no,4,3,historical probes,archive first,"Failed paint timing, 12 gestures and unchanged dialog replay"
+diagnostics/perf05-hybrid-history,19bf0787c5577d117d913365070151e9219a8b4c,PERF-05,no,4,4,research,retain,"Hybrid Undo prototype, IME failure and crossover measurements"
+diagnostics/performance-initiative,7c76943c86e63d1e7887492a3296f5c393970188,PERF research,no,6,0,research,retain,"Initiative specification, copy and frame workloads"
+docs/f1-stage-3-acceptance,d5cab643b3772ceb8cc6f56268eb114f42901ae7,F1,yes,0,0,integrated,delete proposal,Final Stage 3 verdict before integration
+docs/roadmap-adoption,1a07d6f65649a53e8525e7d688ec943599ad4757,Governance,yes,0,0,integrated,delete proposal,Adopted planning and repository working rules
+feature/main-window-restoration,f1d660cecc7c179d2eb7c1466e293e903a865ac4,Workspace,no,4,2,blocked line,retain,"Main-window placement, native receipts and outstanding mixed-DPI review"
+feature/per-vault-explorer,fff10eca8e47bdde248685bd3736776746b14090,Workspace,yes,0,0,integrated,delete proposal,Per-vault Explorer migration and independent campaign acceptance
+feature/s4-in-note-find,1c8c556818104b7590763013711bab8593b0908e,S4.2,yes,0,0,integrated,delete proposal,Find implementation and UA-01 investigation
+feature/s4-local-links,b53d4ac657fe9ae12828a333ab17a67e81e4cacf,S4.4,yes,0,0,integrated,delete proposal,Local links and live fragment correction acceptance
+feature/s4-navigation-history,efaa766fbae47b00841156523f7420143d6d9f7f,S4.5,yes,0,0,integrated,delete proposal,"Navigation history, reveal ownership and selection-generation verdict"
+feature/s4-quick-open,9b910dbbc96fc28d4859300f743ec414109dc134,S4.1,yes,0,0,integrated,delete proposal,Quick Open candidate and Windows acceptance
+feature/s4-vault-search,782e719c06b5548f9e4a684fed2d287326066451,S4.3,yes,0,0,integrated,delete proposal,Search activation and query-focus evidence
+feature/s5-settings-and-custom,d60cca44554cbc0d66584c9533cdbae77d391a2e,S5.2,no,14,6,blocked line,retain,"Settings and Custom, corrected IA findings and blocked picker evidence"
+feature/s5-visual-foundation,4dd0e8a91fb3cb83ab7c38bdc42b1da7a43e6313,S5.1,yes,0,0,integrated,delete proposal,"Palette, branding and corrected selection observation"
+fix/b08-session-publication,50e03f18febe2aabc43a506603aaf3726317a01d,B08,yes,0,0,integrated,delete proposal,"Session publisher, original denial and independent correction receipts"
+fix/responsive-markdown-tables,d9c90b0d59b368fece1165f8c1615f47d3c22305,F3 predecessor,no,6,1,legacy line,archive first,"Old responsive implementation and release-preparation chain, selectively ported"
+foundation/f2-portable-by-design,b4ba0b577860ec3a50e460189bc98c94715ea27c,F2,yes,0,0,integrated,delete proposal,"Portable installation, recovery and corrected ACL checks"
+foundation/f3-responsive-tables,adfb3235ca12e340c92dba5471771e49f051c9d3,F3,yes,0,0,integrated,delete proposal,Responsive tables and RTL span fix
+foundation/f4-runtime-audit,d33f638a3a860c8c4fbf0a916270c740256ee54d,F4,yes,0,0,CI ref,retain,Conditional audit decision and scoped trigger target for legacy jobs
+foundation/f5-v0.3.0-alpha,561c4926f1d1417a626cc3897dcf41278f161625,F5,yes,0,0,CI ref,retain,Stabilized Foundation prerelease and desktop baseline trigger
+governance/performance-program,e43d973a1b96115141b0b04aa516e668c74f6e43,PERF governance,yes,0,0,integrated,delete proposal,"Program mandate at adoption, later suspended"
+investigate/windows-multiline-selection-1412a6b,0f8c9d9850bac071f465cd1947ff78a72507976b,S2,yes,0,0,integrated,delete proposal,Windows multiline selection and blank Markdown breaks
+main,748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18,Project,yes,0,0,accepted,retain,"Accepted Explorer closure, product, contracts and current planning base"
+operations/f5-prerelease-assets,5efe831135e3ee24b35a97c90b3c2ef8c55d0bfc,v0.3.0-alpha,no,1,1,one-off staging,archive first,One-time upload workflow for the accepted F5 archive
+operations/v040-prerelease-assets,5bd36f06ee157d1f1bf5c0792ec8bc5153dd7b5d,v0.4.0-alpha,no,1,1,one-off staging,archive first,One-time digest-pinned prerelease asset staging workflow
+performance/exact-row-capacity,5114f4d85575f21ac8a89e26612748b904c08638,PERF-02,yes,0,0,integrated,delete proposal,Exact row reservation and integrated observer decision record
+performance/gpui-decoration-capacity,94506e69b1d2cdee139db21d8577cabd6946bb68,PERF-01,yes,0,0,CI ref,retain,Pinned GPUI correction and branch-specific decoration controls
+performance/sparse-widget-storage,e9496d56634c681702818fcc77ceb1c610a7a314,PERF-03,no,2,0,deferred line,retain,Unintegrated sparse widget implementation
+probe/s42-correction,2fa0684659a868106cf3967829c5d3d91d1b7d64,S4.2,no,6,2,historical probes,archive first,Original rejection gestures replayed after Find correction
+probe/s42-owner-selection,a37cd43ba1eba475017a03cbca6a40b1ddffae13,S4.2,no,8,8,historical probes,archive first,"UA-01 owner selection, clipboard timing and no-resend driver"
+records/performance-program-perf01-hold,456abca677bbe6e491831de366ba7ba6ddc1cc88,PERF-01,no,1,0,historical hold,archive first,Initial integration hold and performance research evidence
+release/prepare-v0.3.0-alpha,714230b53fbe84cf37e70dc6e439b7b60cc1f26c,F5 predecessor,no,5,0,legacy line,archive first,Early release packaging and notices on the pre-port table line
+release/v0.2.0-alpha-publish,dc93d65312b2a592dcf1ed425c05f60c9316e296,v0.2.0-alpha,no,1,1,one-off staging,archive first,One-time verified artifact publication driver
+release/v0.4.0-alpha,446bbcf2268011a243391baf192a89ec789ba003,v0.4.0-alpha,yes,0,0,integrated,delete proposal,Release preparation and owner footprint disposition
+remediation/p0-p1-editor-storage,ded3da7ef0d4ad52e5ee90b4548aea532619e520,S3,yes,0,0,integrated,delete proposal,Editor and storage P0/P1 remediation with saved-byte checks
+research/perf03-widget-pages,0bef2539e2ff9f0f7badb6984c0f79387a2be01e,PERF-03,no,1,1,deferred line,retain,"Dense, lazy and widget page measurements"
+research/perf04-eof,a406b7b20a8688ea2730d486eb8d80a2aef67a16,PERF-04,no,10,0,research,retain,"Large EOF receipt precision, keyboard paint and cold layout controls"
+research/workspace-state-and-session-reliability,25d9e58b1da7d27f6a48b94bb511deedddf58b1f,Workspace,no,8,5,research,retain,"Session publication research, fault experiments and B08 specification"
+sprint-1-images,e274007a26add4db17df92aeef6ce37f0f581b6a,S1,yes,0,0,integrated,delete proposal,"Images, autosave and Explorer integration"
+sprint-2-live-preview,e73350c4a8a98e115979ef456de3af4b7b601434,S2,yes,0,0,integrated,delete proposal,Live Preview selection and wrapped table caret fixes
+sprint-3-reliability,9665a82921cdaa39321e9a7ef76737fcad9dedf2,S3,yes,0,0,integrated,delete proposal,"Reliability, storage and native observation controls"
+stabilize-editor-qa,1412a6b3044b0c882cedf74fb1315a68995c2175,S2,yes,0,0,integrated,delete proposal,Editor QA and exact long-note fixture checks
+submission/perf03-sparse-widget-storage,e2b2934092ee7646e4bb8699dc387ee25b6449e4,PERF-03,no,8,6,deferred line,retain,"Sparse widget submission, failed comparisons and all replay flags"
+ui-polish,59e2647cdad0822300dd82e9857ba58717eac77c,S1–S3,yes,0,0,integrated,delete proposal,"Early native UI, context copy and package identity controls"
+validation/b08-independent-diagnostic,e33346310cd52ce2009b90dbcc3bdfff4283f961,B08,no,1,1,validation,archive first,Separate mutation fixture failure from publication behavior
+validation/b08-independent-green,7fdff22b1122f6b8176b525280c88a8e7252ace8,B08,no,1,1,validation,archive first,Independent supersession and transient denial on correction
+validation/b08-independent-red,af80b73902fa3b63b17abb67f68c36ab8cb0bcef,B08,no,1,1,validation,archive first,Independent denial and restart on accepted predecessor
+validation/b08-integrated,606e5ba156588d68f26ec1162a111e9364e26cf4,B08,no,1,1,validation,archive first,"Integrated denial, restarts, note protection and dialogs"
+validation/b08-native,d8338c437f3bfdc75aedc4d6e93cceebef7dc9d2,B08,no,5,5,validation,archive first,Status click calibration and matched shipping comparisons
+validation/b08-release-remaining,3185d72434a6a6753e3290812d95f5d1acf4458f,B08,no,1,1,validation,archive first,Original oversized startup failure and skipped-check continuation driver
+validation/explorer-candidate,c0953dd9f724294faba90e8cee41283d0b43492e,Explorer,no,1,0,validation,archive first,Archived upgrade and Explorer lifecycle controls
+validation/explorer-downgrade,af4792ee9b013ab12f47071683183f8eaa754adb,Explorer,no,1,1,validation,archive first,Released and B08 reader rejection with and without a vault
+validation/explorer-overlap,9d6da4bc25814ce0ea3086c7adee5be2a101a636,Explorer,no,2,1,validation,archive first,Legacy footer and pre-readiness switch control
+validation/night-general,262b1a4bec1f044e3a45a2ea36dc999b96c0d158,Explorer,no,1,1,validation,archive first,Skipped general Windows checks on artifact 16726132275
+validation/night-general-integration,3a82498bf2b81b3e8c8481d288da20e547c0a43a,Explorer,no,1,1,validation,archive first,Integrated package general Windows continuation
+validation/night-integrated-explorer,67a8394d0e1e9b3a017f241de3963a2592054587,Explorer,no,1,1,validation,archive first,"Integrated migration, expansion and standalone dialogs"
+validation/night-integrated-observer,dd1aaaa36cf5644c5619e5bd3174d1ef81c9015b,Explorer,no,3,1,reusable evidence,retain,"Integrated observer progress, attribution and journal checks"
+validation/night-observer,09d218a30d0bb2f7407e9f25a2f9092df1e29382,Explorer,no,6,4,reusable evidence,retain,"Candidate observer fixes, adverse controls and independent integrated receipts"
+validation/night-switch,aaa1926f6f7ab0ad08a8703b294389c8647aa36e,B13,no,5,5,reusable evidence,retain,"Paired switch and input clocks, phase probes and analysis"
+validation/night-window-find-hold,1230fe8aa518d9cc5587ffa4270fc5b9fa6661a3,Window,no,3,1,blocked line,retain,Find flags at 36 cycles with matched idle samples
+validation/night-window-tests,43906d1433d94ab2b609f0523f348a888ca771fe,Window,no,4,3,blocked line,retain,"Placement, consent, dirty close, lease and restart controls"
+validation/perf-program-native,b50547530fa8808651870a73336f9ad50525e954,PERF program,no,3,0,validation,archive first,Paired shipping actions and per-fixture budget reporting
+validation/perf02-eof,5b0f0c91dac1817b03e62f70efc28b7992ad999d,PERF-02,no,11,1,validation,archive first,Pinned subjects for unchanged EOF control
+validation/perf02-etw-observer,ddda1aec3d27f5b970de9c74453ef299d60f4683,PERF-02,no,7,6,reusable evidence,retain,"ETW helper, attribution rules and independent qualification decisions"
+validation/perf02-exact-package-continuation,4b620ff0c499c49e2347e4f47bf3305877104d4f,PERF-02,no,1,1,validation,archive first,Pinned integrated continuation under one executable exception
+validation/perf02-footprint-once,516631693105c9abcb1e693f9f4972d9da802f31,PERF-02,no,1,0,validation,archive first,First dual observer capture and raw preservation
+validation/perf02-observer-readiness,b5cd58664faebc5f40334d46e3c9393878a8519c,PERF-02,no,1,1,validation,archive first,Provenance-pinned canary and readiness driver
+validation/perf02-observer-retirement,2216b96b363f0413b21e5a7716a02085c4a0ea5d,PERF-02,no,4,0,validation,archive first,Memory observer process disposal ordering
+validation/perf02-publication-754c695,b93c17ed03c8e017f0dfb39718c0bfbed02dd26c,PERF-02,no,3,1,validation,archive first,"Publication equivalence, allocation tags and retained growth counts"
+validation/perf03-matched-widget-replay,fa23dfcf6d06ec59ba2eecfe3a1a23100521955f,PERF-03,no,6,1,deferred line,retain,Matched hover and separately sampled clipboard phases
+validation/perf03-tagged-widgets,552c2e3c465adec0998724bb240f3663c8e0edc4,PERF-03,no,6,2,deferred line,retain,Tagged widget allocations on Windows
+validation/perf03-widget-native,744103b1d60c662d8b5942696cc8fac3f1026ce8,PERF-03,no,5,0,deferred line,retain,Native paired widget memory and interaction workload
+validation/s43-ia01-candidate-replay,84d6a2c46570172fe6feab84decb8fe702b487c4,S4.3,no,4,0,validation,archive first,Original activation gestures on final corrected package
+validation/s43-ia01-fresh-native,6e32b58200757970aad8457f211dd01e33d0e443,S4.3,no,1,1,validation,archive first,"Independent activation, clipboard and IME replay"
+validation/s43-ia01-original-replay,b2e56313d7271eb86d34000fbae40815ea7e0ab4,S4.3,no,2,0,validation,archive first,Overlapping native result activation and hidden table controls
+validation/s43-independent-21b2275,d347dc1638204f2352b7a8962c665c68192bfe94,S4.3,no,4,2,validation,archive first,Independent ownership rejection and freshness GPUI probes
+validation/s43-query-focus-geometry,978708bb8455d107416c98722774f3f5782bf7e5,S4.3,no,5,1,validation,archive first,"Query-focus, full-width and hidden activation controls"
+validation/s44-engineering,561f349f9026765c9655738c0a9bf4091769a295,S4.4,no,6,0,validation,archive first,Engineering alias and same-document junction rejection
+validation/s44-final-fragments,c4707b878288927ab3371399c49d57759723d74a,S4.4,no,1,1,validation,archive first,Corrected absent and redirected live fragment controls
+validation/s44-fragment-replay,92e4c2f1df99dd28c2cd03576d2b28ebeb721b08,S4.4,no,7,1,validation,archive first,Original NTFS alias probe on corrected package
+validation/s44-owner-checklist,651265c2d97fbcf63b422ec5a65350501c15e7b2,S4.4,no,5,0,validation,archive first,Packaged desktop checklist and HWND calibration
+validation/s45-caret-controls,ac0d27fae2396b30c7ce80233e60be9d1c5fc6ae,S4.5,no,3,1,validation,archive first,History replay on selection-generation correction
+validation/s45-corrected-controls,c5694032cfed961980b89c3ed3abd4307fe8cc4f,S4.5,no,2,0,validation,archive first,Toolbar and keyboard replay on first correction
+validation/s45-native-ia,91c107de059b021b62671d6675bdb5fdbed8ba43,S4.5,no,2,1,validation,archive first,"Independent traversal with closed targets, junctions and Search focus"
+validation/s51-selection-acceptance,7a909cb6a4502922433027c030e2b485492bd9e2,S5.1,no,1,1,validation,archive first,"Hover-free selection, IME and metrics continuation"
+validation/s51-visual-review,49e4333ce0ec52c51d7147b723d8c5957ddaafba,S5.1,no,3,3,validation,archive first,Native palette and status-label screenshots
+validation/s52-corrective-remaining,af7cf41ff0185907d0e5e004addb663b2f4671fe,S5.2,no,9,1,blocked line,retain,Skipped checks and complete observer constraints on correction
+validation/s52-corrective-windows,d47978ea4fe235510ec1ec66920c0b37f1eaa7be,S5.2,no,9,1,blocked line,retain,Corrective Windows regressions and qualification attempt
+validation/s52-ia-windows,54fd2284209612a33c6433d544d5a80599b50fd7,S5.2,no,4,1,blocked line,retain,Independent original Settings validation and footprint driver
+validation/s52-independent-corrective-20db44f,9809285e84c7b2f875bc63f0c49463951453ee68,S5.2,no,9,1,blocked line,retain,Independent corrective package driver for both IA findings
+validation/s52-observed-trace-tail,7efe7e9df515da7e46c37c4949d1574f8a100938,S5.2,no,10,1,blocked line,retain,Trace tail from child exit to recorder stop
+validation/s52-picker-alternatives,7c9516ed78ffcea7027ff760812d72ccbc63b9fb,S5.2,no,17,5,blocked line,retain,Bounded native picker alternatives and HWND observation repair
+validation/s52-picker-independent,f7b730a7cdc43a207638c0cef0a4e28f9d7637c2,S5.2,no,13,1,blocked line,retain,Independent export preimage and overwrite reproduction
+validation/s52-pinned-settings-trace,4e72c237efac425cdb2989fe08cb686ad488cf14,S5.2,no,9,0,blocked line,retain,Pinned Process Monitor preflight on corrective Settings package
+validation/s52-rejected-close,e61076ad2a2c951cd0dc025db2133bd2bd16906a,S5.2,no,4,1,blocked line,retain,Rejected workspace close with surviving native dialog
+validation/s52-settings-visual,3f5370abfe24886130885e2e8cafebedc2dde434,S5.2,no,6,3,blocked line,retain,Settings visual checks and eight matched dialog lifecycle samples
+validation/s52-zone-comparison,7270e18fe6c9f49d2fb1fc03fe754b0ff72664ac,S5.2,no,12,0,blocked line,retain,"ZoneMap direct launch, export and standalone comparison"
+validation/v040-continuation,956a5764c2e96fc93809da3a72cca1daab9ddbbf,v0.4.0-alpha,no,3,3,reusable evidence,retain,Archived release continuation and Microsoft-signed desktop kit
+validation/v040-formatted-pair,7bc11ddbf91864a723d9795af85e1bf047e853c7,v0.4.0-alpha,no,5,1,validation,archive first,Missing formatted pair and desktop analyzer checks
+validation/ws-publication-lab,d956b3ccce7ac672ce1ebd051f7a486f5eac00bf,Workspace,no,5,2,validation,archive first,"Win32 publication denial, temp creation and retry research"
+validation/ws-shipping-session,3ee89ab68ea7be6da7c0b254391eb6a9dd161565,Workspace,no,3,1,validation,archive first,"B08, picker and startup controls on S5.1"
+verification/f3-blocker-replay,268e131083fe3ac7c7d98da56f7dadb288ca0e62,F3,no,1,0,historical probes,archive first,Original table rejection replay on pinned correction
+verification/f3-final-retest-adfb323,33f29ad1ef42c7796ed021292a7d88318eea3661,F3,no,2,1,historical probes,archive first,Final spanning cell and bidirectional table retest
+verification/f3-independent,d507eb8e01be0fe5f5f76f83fe458dad99fd2035,F3,no,2,2,historical probes,archive first,Independent RTL and spanning-cell failure reproductions
+verification/perf01-independent-8716522,3cd7d8ce7382f49c36ccb66a20cd3a6a3cf0699d,PERF-01,no,2,2,historical probes,archive first,Independent three-runner rich editing comparisons

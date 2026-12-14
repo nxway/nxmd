@@ -1,6 +1,8 @@
-# Validation record
+# Historical validation record
 
-Foundation v0.3.0-alpha retains the accepted F1–F3 regressions and the F4 conditional runtime disposition. The release workflow tests the locked sources and portable executable. The dialog workflow downloads the exact artifact, starts it from an unrelated directory with a system-only child PATH and checks runtime version, fresh profile and native dialogs. Hosted images have development tools installed. Physical desktop acceptance is a separate owner gate. [Foundation audit](f4-hosted-completion.md) · [Release procedure](windows-release.md) · [Manual checklist](foundation-alpha.md)
+For current gates and workflow responsibilities, see the [CI inventory](repository.md#validation-inventory) and [working instructions](../AGENTS.md). Earlier release requirements and samples below apply to their original subjects.
+
+Foundation v0.3.0-alpha retains the accepted F1–F3 regressions and the F4 conditional runtime disposition. The release workflow tests the locked sources and portable executable. The dialog workflow downloads the exact artifact, starts it from an unrelated directory with a system-only child PATH and checks runtime version, fresh profile and native dialogs. Hosted images have development tools installed. Physical desktop acceptance was a separate owner gate for F5. [Foundation audit](f4-hosted-completion.md) · [Release procedure](windows-release.md) · [Manual checklist](foundation-alpha.md)
 
 ## Historical observations
 

@@ -4,9 +4,7 @@
 
 Native Rust Markdown editor using GPUI and zorite-editor. Local Markdown files are the storage format. No browser UI, account or cloud service.
 
-See the [project roadmap](ROADMAP.md) for the active milestone, acceptance gates and backlog.
-
-Development builds from main open in Graphite. For a neutral palette, launch `nxmd.exe --theme=dark` or `nxmd.exe --theme=bright`. The choice lasts for this process. See the [design system and icon sources](docs/s5-visual-foundation.md). The published alpha predates these changes.
+Open a folder of Markdown files as a vault. Edit in Live Preview, follow local links, search across notes and use Back and Forward to retrace your steps. Your files stay on your machine.
 
 ## v0.4.0-alpha portable prerelease
 
@@ -34,7 +32,28 @@ Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. 
 
 Vault Search keeps focus in the query when you open a result. Click the note to edit it. Search runs locally without a persistent index. [Search limits](docs/s4-vault-search.md) · [Large-note memory measurements](docs/performance-program-report.md)
 
-## Windows build
+## Working with a vault
+
+The vault argument is optional. NXMD otherwise opens the last published workspace. Resize the sidebar by dragging its divider. Close tabs with ×, middle-click or Ctrl+W. Right-click a Markdown file to move, rename, save a copy or delete it recoverably. These actions target the clicked file.
+
+* Live Preview covers heading styles, inline emphasis/code, lists, tasks, quotes, rules, links and tables with caret-aware source reveal.
+* Debounced autosave, explicit save, UTF-8 loading, source-text persistence, external-change conflict detection and close prevention on failed dirty saves.
+* Recent vaults, tab paths, active tab and sidebar preferences are stored outside the vault. If workspace saving fails in v0.4, restart can reopen older tabs or a previous vault.
+* Paste or import PNG, JPEG, GIF and WebP images. NXMD copies them beside the note under unused names such as `image-1.png`. Image links resolve relative to the note with a vault-root fallback. Open images read-only in Explorer. Press F5 to refresh the tree manually.
+* Folder creation, sidebar toggle and safe tab closing.
+* Moving or renaming a note never replaces another file. Deleting a note keeps a recovery copy in `.nxmd-trash`.
+
+Crash recovery, conflict review, retained backups and separate-copy recovery are described in [Saving and recovery on Windows](docs/reliability.md).
+
+See [image behavior, safety limits and validation](docs/images.md) for Obsidian block embeds, background loading, cache limits and watcher behavior.
+
+## Alpha limitations
+
+Back up the vault and portable folder before upgrading. Large notes with deep Undo history can use substantial memory. Leaving a vault during a very large directory scan can briefly stall input. Image paste inserts at the caret even with a selection. Animated GIF and WebP files show the first frame. Physical file drops, IME combinations, displays and graphics drivers have limited coverage.
+
+## Building from main
+
+Main includes changes after v0.4.0-alpha. Graphite is the default. Launch `nxmd.exe --theme=dark` or `nxmd.exe --theme=bright` to change the palette for one process. Main also retries [workspace publication](docs/reliability.md) and can [remember Explorer folders per vault](docs/portable.md#remembering-explorer-folders). **Back up before opting in. Older builds cannot read the upgraded workspace.** Settings and automatic window placement are absent from main.
 
 Install Rust stable with the `x86_64-pc-windows-msvc` toolchain, Visual Studio 2022 C++ Build Tools and Windows SDK. From this directory:
 
@@ -44,39 +63,4 @@ cargo build --locked --release
 .\target\release\nxmd.exe C:\Notes
 ```
 
-Extract the executable into a writable folder. NXMD keeps sessions, recovery and logs in `data/` beside it. Close NXMD and move the whole folder to relocate the application. Existing Windows users can explicitly import their legacy profile before first launch. [Portable storage, migration and rollback](docs/portable.md)
-
-The vault argument is optional; the previous session is restored otherwise. Ctrl+O opens a directory, Ctrl+N creates a note, Ctrl+S saves. Ctrl+W closes a tab; Ctrl+Shift+L toggles the sidebar. Standard editing shortcuts are supplied by zorite-editor. Right-click a Markdown file for rename/move, save as copy or recoverable deletion; these actions target the clicked file. Close tabs with their × button, middle-click or Ctrl+W. Drag the explorer divider to resize it; width and visibility are restored with the session. Save-as-copy refuses to overwrite existing files.
-
-## Implemented integration
-
-* Charcoal/sage native GPUI shell, embedded vector icons, compact virtualized explorer, Unicode-aware natural sorting (folders first), tooltips and horizontally scrollable tabs.
-* Reused live Markdown editor: heading styles, inline emphasis/code, lists, tasks, quotes, rules, links and tables with caret-aware source reveal. Windows smoke coverage includes typing, selection, undo/redo and source preservation.
-* Debounced autosave, explicit save, UTF-8 loading, source-text persistence, external-change conflict detection and close prevention on failed dirty saves.
-* Recent vault history and tab paths persisted outside the vault; previous vault/tabs restore.
-* Local image provider, PNG/JPEG/GIF/WebP import, image-clipboard handler and file-drop handler. Images are copied beside the receiving note under collision-safe names such as `image-1.png`. GIF/WebP rendering currently decodes the first frame. Path resolution supports note-relative paths and vault-root fallback. Supported image files also appear in the explorer and open in read-only image tabs. Native vault watching refreshes the tree automatically; F5 forces a refresh.
-* Folder creation, sidebar toggle and safe tab closing.
-* Non-overwriting note move/rename; note deletion retains a recovery copy in `.nxmd-trash`.
-
-Crash recovery, conflict review, retained backups and separate-copy recovery are described in [Saving and recovery on Windows](docs/reliability.md).
-
-See [image behavior, safety limits and validation](docs/images.md) for Obsidian block embeds, background loading, cache limits and watcher behavior.
-
-## Still incomplete
-
-Broader IME, clipboard and physical-display coverage; folder rename/move/delete controls; tab reordering; recent-vault picker; settings UI and configurable attachments location; virtualized large-document rendering. Image paste inserts at the caret rather than replacing a selection. Basic external-file-drop semantics need native OS testing.
-
-Foundation engineering is accepted. The runtime audit received a **CONDITIONAL PASS** for the measured package and workloads. Physical testing of this update is deferred. See [foundation and safety decisions](docs/architecture.md). The Windows workflow records comparable process measurements; methodology and limitations are in the validation record.
-
-## Tests
-
-```sh
-cargo test --locked --no-default-features
-cargo check --locked
-```
-
-Core tests exercise byte preservation, external-conflict refusal, containment, collisions and relative image paths. They do not establish end-to-end editor correctness. Windows CI builds the locked release, audits PE dependencies, publishes the executable, and drives the real window through native-dialog, context-menu, tab, conflict and panic-log checks. See the observed run links in the validation record.
-
-See [measured validation and remaining Windows acceptance](docs/validation.md).
-
-[Local link rules](docs/s4-local-links.md) · [Previous Foundation notes](docs/foundation-alpha.md)
+Keep the executable and adjacent data together. See [local link rules](docs/s4-local-links.md), [engineering documentation](docs/README.md), [roadmap](ROADMAP.md) and [working instructions](AGENTS.md).

@@ -2,7 +2,7 @@
 
 **Production suspended by the owner on 2026-12-11.** Further performance work requires owner direction. [Cumulative summary](performance-program-report.md) · [Reactivation conditions](../ROADMAP.md#reactivation-conditions)
 
-Owner mandate recorded 2026-12-08. The verified program baseline is `eaeba7f25ab5582e90d122bec162a4e568f7a470`. Sprint 4 is complete. S5 and release publication require separate authorization.
+Historical scope at adoption on 2026-12-08 follows. See the [roadmap](../ROADMAP.md) for subsequent decisions. The verified program baseline is `eaeba7f25ab5582e90d122bec162a4e568f7a470`. Sprint 4 is complete. S5 and release publication require separate authorization.
 
 | Package | Authorized outcome | Current evidence and gate |
 |---|---|---|

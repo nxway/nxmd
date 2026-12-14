@@ -1,6 +1,6 @@
 # Per-vault Explorer restoration
 
-> Historical decision at revision 148. See the [subsequent independent assessment](explorer-campaign.md) for the current gate status.
+> Explorer is CLOSED on main. The contract below remains applicable. The hold and recommendations from revision 148 are historical. See [candidate review](explorer-campaign-review.md) and [independent main verification](explorer-integration-review.md).
 
 
 ## What the upgrade changes

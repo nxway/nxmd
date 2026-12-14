@@ -1,0 +1,88 @@
+# NXMD · Issues, limits and decisions
+
+[Roadmap](../ROADMAP.md) sets priorities. This ledger carries unresolved conditions forward. Link to it instead of copying the inventory into each work order. Historical findings describe the cited build unless verified more recently.
+
+## Confirmed defects and measured debt
+
+| ID | Classification and evidence | Disposition and check |
+| --- | --- | --- |
+| B13 | **P2 open.** An 86,000-file directory delays input during synchronous catalog retirement. [Eight switches](large-vault-switch.md) delayed a sidebar command 3.909–4.749 s on B08 and 4.556–4.739 s on Explorer. The destination worker was ready within 2.16 ms in diagnostic controls. | Existing cost on both builds. Replay pending and refresh switches on both baselines. Measure input separately from readiness, reject stale catalogs and verify session, source, draft, lease and resource retirement. No correction authorized now. |
+| Large EOF | **Two P2 observations.** [2× scale receipt](https://github.com/nxway/nxmd/blob/a406b7b20a8688ea2730d486eb8d80a2aef67a16/docs/perf04-eof.md) failed on snapped adjacent coordinates. At 96 DPI Ctrl+End on a 4 MiB plain fixture could leave the head painted after 17 s until Left. | Keep the strict assertion and [native paint comparison](perf02-exact-row-capacity.md#historical-eof-behavior) separate. Neither is resolved by the allocation changes. Recheck on affected packages before scheduling. |
+| B01 | [Measured debt](f4-resumed-audit-results.md). Up to 256 whole-source Undo snapshots, no total byte cap. Up to 294.1 MiB incremental private on the 1 MiB cell. | Keep source and Undo oracles. Hybrid history is research only. |
+| B02 | [Measured debt](f4-resumed-audit-results.md). Eligible external bytes are reread every two seconds. | Keep conflict protection. Measure against eligible bytes before considering a polling change. |
+| B03 | Legacy edit paths and optional vendor overlays | Reproduce an actual contract failure before scheduling changes. |
+| B09 | P3 vendor example build debt on Linux. Missing `os_spellcheck` import at demo.rs:16 on `08a4182` and `d33f638`. | Recheck with `cargo test --locked --no-run -p zorite-editor --example demo`. Separate from application and editor library results. |
+
+## Held decisions
+
+### Main window
+
+[Branch f1d660c](https://github.com/nxway/nxmd/blob/f1d660cecc7c179d2eb7c1466e293e903a865ac4/docs/window-restoration.md) contains the [reviewed ed4f700 build](https://github.com/nxway/nxmd/blob/f1d660cecc7c179d2eb7c1466e293e903a865ac4/docs/window-independent.md) and reconciles the Explorer checkpoint. Engineering, hosted functional and both footprint controls passed on that candidate. Hosted evidence covers one 96-DPI display only. Integration remains BLOCKED.
+
+Use the pinned desktop kit and original ZIP on two physical displays at unequal DPI. Record movement across displays, negative origins, cold restart on secondary, maximized close and restart, Restore Down and repeat for drift. Separately check missing display and changed work area. Capture actual DPI, bounds, maximization and complete session. Review gaps independently. Preserve consent, protected v3 migration, distinct backup safety and actual old-reader refusal. Require alignment with current main and fresh integrated-package checks. Otherwise defer.
+
+### Settings and Custom
+
+**S5.2 BLOCKED.** The [independent functional review](https://github.com/nxway/nxmd/blob/d60cca44554cbc0d66584c9533cdbae77d391a2e/docs/evidence/s52/corrective-independent/functional/README.md) closed IA-01 (invalid JSON) and IA-02 (surviving preview) on `20db44f`. Preserve the [approved scope](https://github.com/nxway/nxmd/blob/d60cca44554cbc0d66584c9533cdbae77d391a2e/docs/s5-settings.md), 61 roles, protected preferences and six Find paint assertions. A veto must keep preview alive until final close acceptance.
+
+- [Default control PASS, extended assertion FAIL, extended compliance UNVERIFIED](https://github.com/nxway/nxmd/blob/d60cca44554cbc0d66584c9533cdbae77d391a2e/docs/evidence/s52/corrective-independent/footprint/README.md). Preserve 476 primary (310 existing opens, 150 direct dialog operations, 16 residual) and 24 supplemental observations, incomplete payloads, RunMRU, ZoneMap, MuiCache, IPC, TIP, worker/downstream uncertainty and interrupted captures.
+- [Bounded investigation complete](https://github.com/nxway/nxmd/blob/d60cca44554cbc0d66584c9533cdbae77d391a2e/docs/s5-settings-picker.md). On the tested Windows image, opening Import or Export initialized absent HKCU ZoneMap values or changed `0001` to `1110` before confirmation. Matching `1110` ended equal. Order is ProxyBypass, IntranetName, UNCAsIntranet, AutoDetect. Cancel and exit retained changes. All three native alternatives failed preservation. Historical preimages, wider policy effects and security consequences remain unknown.
+- Owner options include deferral, separately scoping a reduced slice or considering a supported solution. Any recording-specific risk decision is separate. No implicit exception, registry repair, policy change, allowlist expansion or new picker trial without a specific hypothesis or supported guidance. The Windows Shell support draft stays private and unsent.
+
+### Performance
+
+**PERF-03 DEFERRED**, with production suspended across packages. [Native evidence](performance-program-report.md) retains the one-pixel geometry differences, incomplete matched launches, two clipboard threshold crossings, zero complete replay pairs and all 13 resource flags. Preserve the savings, publication equivalence, release, footprint and dialog evidence on that candidate. [Reactivation conditions](../ROADMAP.md#reactivation-conditions) require a qualified environment, exact geometry, complete paired timings and independent acceptance. No automatic successor.
+
+## Enhancements and coverage
+
+| ID | Retained issue | Next check if scoped |
+| --- | --- | --- |
+| B04 | [Images](images.md) show first GIF/WebP frame. Paste inserts at caret. External file-drop coverage is incomplete. | Reverify physical Explorer drop, paste selection and animation requirements. |
+| B05 | Folder rename, move and delete, tab reordering and recent-vault picker | Product backlog, preserve containment and tab identity. |
+| B06 | Heading spacing, bullets, table controls, paragraph drag and dropdown feedback | Reproduce on current build for UX prioritization. |
+| B07 | Clean-machine Windows runtime, notices, broader DPI, IME and OS coverage | Check each release's [requirements](windows-release.md). Hosted evidence covers only the tested environment. |
+| B10 | P3 physical rapid typing on `5718e2f` briefly outran caret following | Monitor sustained input and catch-up on physical desktops. |
+| B11 | Open Vault rejects ancestors of portable data, possibly the drive root | Keep containment until separate protected-subtree design and validation. |
+| B12 | Temporary reveal of hidden delimiters while stepping through Find | Enhancement only. Accepted source-only behavior remains valid. |
+
+Physical follow-ups include S4.3 query focus, S4.4 discoverability, status prominence and pointer comfort, S4.5 navigation and v0.4 desktop coverage. Preserve hosted results without claiming physical approval. B08 Retry label spacing remains P3.
+
+## Runtime monitoring
+
+[Frozen F4 protocol and all budgets](https://github.com/nxway/nxmd/blob/7294c4b9a26c724764819fb044babde851d9dc84/docs/f4-runtime-audit.md) · [W0–W6 ledger](f4-hosted-completion.md) · [Owner conditions](../ROADMAP-152.md#owner-decision-on-w2-and-w6--2026-12-03)
+
+- Investigate gross changes of **+8 process handles, +2 threads, +4 USER or +4 GDI** at equal settled state. Keep every count. Check owner, repetition and idle recovery. Reinvestigate progressive growth, per-operation accumulation, nonretiring owners, correctness regressions and relevant Windows backend changes.
+- Preserve W2 private growth ≤ max(16 MiB, 10% warm) after 50 cycles. W6 slope ≤4 MiB/hour and final within max(24 MiB, 10%) of block two. Keep all other frozen CPU, latency, memory, I/O, task, safety and stop rules.
+- F4 CONDITIONAL PASS applies to `9c473f5` and its measured workload only. W2 handle deviation accepted as P2. Both uninterrupted W6 runs included a first-use step, ending +370 hosted / +401.5 standard handles, +14 USER and +26 GDI. Hosted handles rose another 11 between blocks one and eight. Individual ETW, semaphore and event attribution, longer bounds, GPU residency and physical timing remain open.
+- Keep the original Find +8 step, S5.1 +9/+3, [Explorer resource series](explorer-integration.md#observations-to-retain) including 1,000-file Vault Search +8 handles/+3 threads and [window Find +8/+12](https://github.com/nxway/nxmd/blob/f1d660cecc7c179d2eb7c1466e293e903a865ac4/docs/window-independent.md). Short plateaus do not prove indefinite safety. Do not repeat F4 without relevant evidence.
+
+## Footprint exceptions
+
+Only these integrated or released binaries received owner risk acceptance. Their portable footprints remain **UNVERIFIED**. Failed captures neither demonstrate a product regression nor prove compliance. Preserve all original failures. A later successful trace belongs to its own binary and measured interval.
+
+| Decision | Source and artifact | nxmd.exe SHA-256 |
+| --- | --- | --- |
+| [PERF-02 integrated only](perf02-integration.md#executable-specific-owner-disposition) | `aad4cfaa1894ff76eba6467b14f970ea6b651587` · 16428252217 | `af8143a5b54ab044f200695213c1511f79d00f0a9eac79fc170fa373c5900a0c` |
+| [v0.4.0-alpha only](release04-validation.md) | `e510d16131981ba1e4b456ddcb6e51dac07cf362` · 16565860012 | `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b` |
+
+Retain the interactive Windows verification requirement and original kits. All future builds keep the default gate. Capture readiness, encrypted raw evidence access, delivery lifetimes and complete attribution are separate from exact saved-byte verification. A synthetic qualification on another host cannot clear a recording.
+
+## Closed findings and unresolved observations
+
+- **B08 CLOSED.** [Historical denial](f4-b08-diagnosis.md) affected workspace publication. [Independent integrated PASS](b08-integration.md) on `7bc73a7` verified bounded latest-intent retries and explicit close decisions. Preserve default footprint PASS and incomplete extended attribution including the 24-byte registry event. Original denying handles, oversized-table startup failure and prompted-exit HWND diagnostics remain unresolved. Keep the failed job and authenticated continuation separate. Synchronous I/O can stall, external writers can race final checks and power-loss durability is unverified.
+- **Explorer CLOSED.** [Independent main review](explorer-integration-review.md) includes actual protected upgrade, backup, downgrade refusal, folder changes, restart, exact-package dialogs and qualified footprint. Keep both original candidate failures and the failed integrated default recording. No exemption.
+- F2 recovery, F3 geometry and F4-IN-01, RS-01, LC-01, LC-02 and Open Vault corrections stay closed. Retain the [historical decisions](../ROADMAP-152.md), clipboard sentinel, unexpected picker character, focus/timeouts, row-selection and native teardown observations.
+- S4.2 IA-01/02 closed. The historical JumpReceipt assertion was superseded for live visibility only. Retain [the failed assertion](s4-in-note-find-corrective-retest.md) and [UA-01](s4-find-owner-selection.md), closed NOT REPRODUCED / owner retest PASS with no production fix or established clipboard cause.
+- [S4.3](s4-vault-search-corrective-retest.md), [S4.4](s4-local-links-engineering.md) and [S4.5](s4-history-independent.md) IA-01 closures stand. Keep the simulated clipboard correction separate from the unexplained selection paint discrepancy, both screenshots and unchanged replay. Preserve the white-client startup and pending image-decode assertion failures and passing replays.
+- [PERF-01](perf01-selection-timing.md) closed with 12 diagnostic gestures and an unchanged standalone replay. The first selection-paint anomaly remains unexplained. [S5.1](s5-visual-independent.md) independently qualified the distinct gutter-grip observation. Do not transfer that explanation.
+
+## Change control
+
+For a new issue record ID, observed behavior, severity, affected SHA and milestone, reproduction or uncertainty, impact, decision and acceptance test. Verify current behavior before scheduling. Preserve evidence and return to interrupted work only after blocker acceptance.
+
+- **P0** Data loss, corruption or serious containment/security failure. Stop affected work immediately, notify owner and require correction and retest.
+- **P1** Reproducible crash, broken essential workflow, serious unbounded growth or milestone-contract breach. Block the affected milestone or release and prioritize a narrow regression-backed correction.
+- **P2** Localized defect, measurable noncritical degradation or maintainability problem. Schedule separately unless required for the current gate.
+- **P3** Cosmetic or optional improvement. Backlog by default.
+
+Record owner-approved scope or sequence changes before proceeding, or promptly document an emergency interruption. Never infer closure from a code change or a passing retry alone.

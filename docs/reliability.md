@@ -8,15 +8,15 @@ An external change pauses autosave for that tab. Inspect the disk text, save the
 
 Windows saves compare the actual disk bytes to the loaded baseline and skip replacement when all three versions match. A changed save flushes a temporary file and calls ReplaceFileW with a displaced-file backup. It checks both the displaced contents and the installed contents before acknowledging success. A detected race or ambiguous OS result leaves a transaction directory beside the note. Its target.json identifies the intended destination, editor is the staged version if still present, and displaced is the original if Windows moved it. The error identifies the directory. Preserve these files, the note, and the profile draft before resolving the conflict. The app blocks further saves through that target while the transaction is present. Independent programs can change a file again after a completed verification.
 
-## Session restoration in the alpha
+## Session restoration on main and in v0.4.0-alpha
 
 NXMD remembers the vault, recent vaults, tabs, active tab, sidebar width and sidebar visibility in `data/profile/session.json`. New or [explicitly upgraded](portable.md#remembering-explorer-folders) workspaces also remember expanded folders per verified vault in that file. A workspace discard can restore an older folder selection on restart. This file is separate from note saves and recovery drafts. Only the last successfully published workspace is available after restart. The published v0.4.0-alpha can reopen older tabs or an older vault after a single denial.
 
-With the [B08 correction](b08-publication.md), an unsaved workspace warning remains visible even when a note saves. NXMD retries temporary access failures up to five times while keeping the latest workspace. Click **Retry** after releasing a file lock or restoring permissions. A changed, removed or redirected destination needs investigation. Retry does not grant permission to overwrite a conflicting session.
+On main, after v0.4.0-alpha, the [B08 correction](b08-publication.md) means an unsaved workspace warning remains visible even when a note saves. NXMD retries temporary access failures up to five times while keeping the latest workspace. Click **Retry** after releasing a file lock or restoring permissions. A changed, removed or redirected destination needs investigation. Retry does not grant permission to overwrite a conflicting session.
 
 If the workspace is still unsaved at exit, **Keep open** or Escape returns to the editor. **Retry** closes only on success. **Close without saving workspace** can bring back the previous tabs or vault next time. It cannot discard an unsaved note or override a failed checkpoint. Preserve the portable profile when investigating a session error.
 
-Undo retains up to 256 whole-source snapshots without a total byte budget (B01). External verification periodically rereads eligible note bytes (B02). Both costs were measured in F4. The upstream demo build issue B09 is separate from application and editor-library validation. [Measured limits and follow-up](../ROADMAP.md)
+Undo retains up to 256 whole-source snapshots without a total byte budget (B01). External verification periodically rereads eligible note bytes (B02). Both costs were measured in F4. The upstream demo build issue B09 is separate from application and editor-library validation. [Measured limits and follow-up](backlog.md)
 
 ## Regression fixtures
 
