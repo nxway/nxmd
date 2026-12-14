@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-14 · Revision 146
+Updated: 2026-12-14 · Revision 147
 
 **Your notes. Your files. Your machine.**
 
@@ -9,6 +9,8 @@ Updated: 2026-12-14 · Revision 146
 Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a source-preserving Live Preview workflow. Windows 10/11 x64 is the primary target. No Electron, embedded browser UI, mandatory account, cloud service or background service. Prefer reliable core workflows over feature breadth. Preserve ordinary Markdown files and user ownership of data. Adopt portable-by-design distribution with no application-owned writes to system profile directories or registry in normal use (OS-managed traces are outside this guarantee).
 
 ## Current checkpoint
+
+**Per-vault Explorer expansion · authorized, compatibility gate first.** Start from `5f1c18e` on `feature/per-vault-explorer`. Use the [workspace experiments](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md) as input only. Require byte-preserving rejection by the released and integrated B08 executables for both populated and empty profiles before production implementation. Scope covers verified vault identities, relative expanded folders, catalog readiness and explicit protected migration through the existing publisher. Require an independent reviewer, fresh native, storage and footprint checks and verified post-integration results. No Settings, picker, window, caret or viewport work.
 
 **B08 · P2 · Integrated and CLOSED.** The owner approved [38f5b19 and its independent acceptance](docs/b08-independent.md) at `50e03f1`. [Independent post-integration PASS](docs/b08-integration.md) on main `7bc73a77eb8ac85491798231aef0f7963ece6e83` verified identical production and test content. Locked suites, [Windows validation](https://github.com/nxway/nxmd/actions/runs/49218099605), default footprint and [exact-package controls and dialogs](https://github.com/nxway/nxmd/actions/runs/49219138013) passed. Retain the [owner disposition and recording limits](docs/b08-publication.md#owner-integration-disposition). No extended footprint clearance.
 
@@ -750,3 +752,4 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-13 | B08.2 | Independent engineering, exact-package native controls and default footprint passed on 38f5b19. [Validation record](docs/b08-publication.md) retains the original failures and incomplete extended attribution. No merge or release. S5.2 remains blocked. |
 | 2026-12-14 | 145 | Integrated the B08 history and recorded the owner disposition. Validate main separately before closure. S5.2 remains blocked. |
 | 2026-12-14 | 146 | Closed B08 after owner-authorized integration at 7bc73a7, locked tests, fresh Windows and exact-package validation and independent PASS. [Evidence and remaining limitations](docs/b08-publication.md#integration-closure). S5.2 remains blocked. |
+| 2026-12-14 | 147 | Authorized the bounded per-vault Explorer package with protected downgrade proof first. Conditional integration requires independent PASS. No release. |
