@@ -1,5 +1,8 @@
 # Per-vault Explorer restoration
 
+> Historical decision at revision 148. See the [subsequent independent assessment](explorer-campaign.md) for the current gate status.
+
+
 ## What the upgrade changes
 
 New profiles write the protected format on first publication. A six-field profile keeps legacy behavior until the user [explicitly upgrades](portable.md#remembering-explorer-folders). Paths in the session can reveal local folder names. Store the portable profile and backup accordingly.
