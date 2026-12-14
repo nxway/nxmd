@@ -51,3 +51,7 @@ The [two follow-ups](https://github.com/nxway/nxmd/actions/runs/49369203313) end
 ## Physical follow-up
 
 Use the separate `NXMD-ed4f700-display-kit.zip` (SHA-256 `5bc56c4ecffd55dcbe913f77f340a95f28c717fe21eb6b96cfcee7c2fbb13dbc`) with the unchanged application ZIP named `nxmd-ed4f700-windows-x64-test.zip`. Extract only the kit and follow its README on a physical extended desktop with two differently scaled displays. The script creates an isolated installation, records current display, DPI, workspace geometry and restart receipts, and does not change host display settings. Offline checks on this kit are separate from physical evidence. A reviewer must check the actual output and any unexercised topology conditions.
+
+## Branch reconciliation
+
+The [Explorer main closure](https://github.com/nxway/nxmd/commit/748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18) contains the same production sources, test corpus and packaging logic as the original Explorer dependency. The window branch incorporated only its documentation and evidence since the common ancestor. All files outside documentation and the roadmap match the tested `ed4f700` tree exactly. Use that archived package for the outstanding native check. The reconciliation did not create an accepted integrated window executable.

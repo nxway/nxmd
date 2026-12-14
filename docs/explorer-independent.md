@@ -1,5 +1,8 @@
 # Independent per-vault Explorer engineering review
 
+> Historical decision at revision 148. See the [subsequent independent assessment](explorer-campaign.md) for the current gate status.
+
+
 Reviewed source `a0b0a9e6b902d672546faaeaddd55431db723081` on top of `b89805a` (scope) and `5f1c18e18b6849b4d101412f15b25f4d24bd438f` (accepted B08 main). Independently checked remote heads and the two-commit ancestry. No S5.2, research branch, picker, window or caret persistence, dependency, or unrelated production changes enter the diff. The two compatibility adjustments to Windows checks compare the previous vault assertion to the required current field and additionally require v2 and an empty Explorer list for a new profile.
 
 ## Format proof and migration
