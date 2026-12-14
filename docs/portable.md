@@ -30,6 +30,14 @@ Make a copy of the entire installation before upgrading. The upgrade also preser
 
 Each verified local vault remembers its own folders. Collapse a parent to hide its children. Expanding it again restores any expanded children. A moved or replaced vault starts with the default tree. Folder preferences do not locate a moved vault or change a note. See the [storage limits and compatibility checks](explorer-restoration.md).
 
+## Remembering the main window on Windows
+
+In the [window restoration build](window-restoration.md), new installations use protected session version 3. NXMD remembers one normal window position and size for the portable application across all vaults. Closing while maximized reopens maximized and keeps the normal size for Restore Down. Closing while minimized reuses the last non-minimized state. Other windows and dialogs have no saved placement.
+
+If you already use Explorer restoration (version 2), you can keep using that format until you want window restoration. Back up the entire installation as described above. Choose **Remember window…** in Explorer and confirm **Upgrade workspace**, or use the same explicit command while NXMD is closed. Six-field profiles use **Remember folders…** to enable both features together. Cancelling leaves the previous format in use. The upgrade keeps the exact previous session as `session.v2.backup.json` or `session.v1.backup.json` beside `session.json`. A v2 upgrade leaves the v1 backup alone. Never delete a conflicting backup just to dismiss an upgrade error.
+
+A different monitor setup can change the restored position. NXMD fits the window to the available work area and falls back to the primary display when the saved display is unavailable. Invalid session data stops startup to protect the file. Preserve the installation before troubleshooting. Earlier builds, including the Explorer-only build, cannot use a v3 session.
+
 ## Importing an existing Windows profile
 
 1. Close **all** old NXMD processes and keep the original vault and profile. Use a fresh extraction of the new binary, before its first ordinary launch. A populated portable profile can be preserved by choosing another extraction.

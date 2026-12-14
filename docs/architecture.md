@@ -12,7 +12,7 @@ Inspected current upstream sources before implementing the editor integration:
 ## Boundaries
 
 `vault`: filesystem containment, UTF-8 document baseline and atomic replacement.
-`config` validates legacy and protected session JSON under the executable-relative portable data root. The [Explorer restoration contract](explorer-restoration.md) binds relative paths to the current catalog and vault identity. The B08 publisher remains the sole session writer.
+`config` validates legacy and protected session JSON under the executable-relative portable data root. The [Explorer restoration contract](explorer-restoration.md) binds relative paths to the current catalog and vault identity. The B08 publisher remains the sole session writer. In the [Windows placement candidate](window-restoration.md), only the main workspace observes native bounds. Its latest normal geometry and maximize flag join the protected session at publication. No monitor, tab or vault owns a second position store.
 `attachments`: collision-safe imports and vault-local path resolution.
 `images`: bounded first-frame decoding and bitmap clipboard conversion.
 `catalog`: background directory snapshots, basename index and native notifications.
