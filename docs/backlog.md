@@ -73,6 +73,8 @@ Only these integrated or released binaries received owner risk acceptance. Their
 
 Retain the interactive Windows verification requirement and original kits. All future builds keep the default gate. Capture readiness, encrypted raw evidence access, delivery lifetimes and complete attribution are separate from exact saved-byte verification. A synthetic qualification on another host cannot clear a recording.
 
+The [r156 CI checks](repository.md#r156-verification) passed the default gate. Retain the main recording’s early indexed cutoff, three incompletely attributed late registry events and short resource series. No new exception.
+
 ## Closed findings and unresolved observations
 
 - **B08 CLOSED.** [Historical denial](f4-b08-diagnosis.md) affected workspace publication. [Independent integrated PASS](b08-integration.md) on `7bc73a7` verified bounded latest-intent retries and explicit close decisions. Preserve default footprint PASS and incomplete extended attribution including the 24-byte registry event. Original denying handles, oversized-table startup failure and prompted-exit HWND diagnostics remain unresolved. Keep the failed job and authenticated continuation separate. Synchronous I/O can stall, external writers can race final checks and power-loss durability is unverified.
