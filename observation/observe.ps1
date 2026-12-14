@@ -240,7 +240,7 @@ function Capture([string]$kind){
         Json "$folder/spec.json" $spec
         Get-WinEvent -FilterHashtable @{LogName='System';StartTime=[datetime]$spec.arm} -ErrorAction SilentlyContinue |
             Select-Object TimeCreated,Id,ProviderName,Message | Export-Csv "$folder/system.csv" -NoTypeInformation
-        $summary=[ordered]@{kind=$kind;arm=$spec.arm;idle=$spec.idle;stopRequest=$spec.stopRequest;stopped=$spec.stopped;exported=$spec.exported;stage=$stage;etw=$spec.etw;progress=@($spec.actors | Select-Object role,id,start,exitUtc,observedUtc,progress,sha256,tree,inputUtc,autosavedUtc,consentUtc,upgradedUtc,publishedUtc,finalHex)}
+        $summary=[ordered]@{kind=$kind;arm=$spec.arm;idle=$spec.idle;stopRequest=$spec.stopRequest;stopped=$spec.stopped;exported=$spec.exported;stage=$stage;etw=$spec.etw;progress=@($spec.actors | ForEach-Object {[pscustomobject]$_} | Select-Object role,id,start,exitUtc,observedUtc,progress,sha256,tree,inputUtc,autosavedUtc,consentUtc,upgradedUtc,publishedUtc,finalHex)}
         Json "results/$kind-clocks.json" $summary
     }
     python observation/score.py $folder
@@ -256,7 +256,7 @@ function Capture([string]$kind){
             $spec.decodeError=$_.Exception.Message
         }finally{
             Json "$folder/spec.json" $spec
-            Json "results/providers.json" @{counts=@($spec.actors|Select-Object role,id,etwFile,etwRegistry)}
+            Json "results/providers.json" @{counts=@($spec.actors | Where-Object { $_.role -in 'upgrade','restart' } | ForEach-Object {[pscustomobject]$_} | Select-Object role,id,etwFile,etwRegistry)}
         }
     }
     if(!$scored -or $stage -ne 'observed' -or $spec.error -or $spec.stopError -or $spec.etwStopError -or $spec.decodeError){throw "Failed $kind at $stage. Inspect counters and encrypted originals."}

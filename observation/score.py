@@ -24,7 +24,8 @@ def write(row):
 # Lock operations, memory mappings and transport connections do not by themselves
 # establish a durable mutation. All mapped writes still need a classified destination.
 neutral = re.compile(r'^(?:Query\w+|Reg(?:CloseKey|EnumKey|EnumValue|OpenKey|Query\w+)|ReadFile|CloseFile|CreateFile|CreateFileMapping|FileSystemControl|LockFile|UnlockFile\w*|NotifyChangeDirectory|Thread (?:Create|Exit)|Process (?:Profiling|Start|Exit)|Load Image|FASTIO_(?:ACQUIRE_FOR_CC_FLUSH|RELEASE_FOR_CC_FLUSH|MDL_READ_COMPLETE|RELEASE_FOR_SECTION_SYNCHRONIZATION)|IRP_MJ_CLOSE)$')
-def score(root,spec,out,problems):
+def score(root,spec,out,problems,output=None):
+    if output is None:output=root
     def require(ok,label):
         if not ok and label not in problems:problems.append(label)
     kind=spec['kind']
@@ -49,7 +50,18 @@ def score(root,spec,out,problems):
         payload=[]
         data,vault=(PureWindowsPath(spec[x]) for x in ('data','vault')) if kind=='product' else (None,None)
         published=[data/'profile'/'session.v1.backup.json',data/'profile'/'session.json',vault/'Trace.md'] if data else []
-        stages=set()
+        # Class 5 is a separate TCP/UDP sequence in the captured PML v9.
+        # The second recording can start after 1 when the driver remains loaded.
+        # Check each complete indexed domain independently. A missing, duplicated,
+        # out-of-order or cross-domain event is an error, even outside the fixture.
+        streams=out['streams']={}
+        journal = vault/('.nxmd-save-'+hashlib.sha256(b'trace.md').hexdigest()) if vault else None
+        stage={}
+        displacement={}
+        out['chains']=[]
+        out['platformRows']=[]
+        out['drains']={}
+        require(spec['stage']=='observed' and spec.get('stopped') and spec.get('exported'),'incomplete acquisition')
         writes=collections.Counter()
         out['reviewRequired']=collections.Counter()
         out['lifetimePlatformEvents']=collections.Counter()
@@ -64,7 +76,14 @@ def score(root,spec,out,problems):
             base=u(off+5*(i-1))
             instant=q(base+28)
             if i==1:out['firstUTC']=utc_filetime(instant)
-            out['sequenceGaps']+=int(u(base+16)!=i)
+            family,sequence=u(base+8),u(base+16)
+            net=family==5
+            require(1<=family<=6 and bool(re.match('^(TCP|UDP) ',op))==net,'wrong event class')
+            require((sequence>>29)==int(net),'wrong sequence domain')
+            group=streams.setdefault('network' if net else 'main',dict(first=sequence,last=sequence-1,count=0))
+            out['sequenceGaps']+=int(sequence!=group['last']+1)
+            group['last']=sequence
+            group['count']+=1
             out['timestampMismatch']+=int(seconds(row['Time of Day'])!=instant%864000000000)
             out['pidMismatch']+=int(ids.get(u(base))!=pid)
             require(not re.search('events? (lost|dropped)|(dropped|lost) events?',op,re.I),'PML reports loss')
@@ -73,7 +92,9 @@ def score(root,spec,out,problems):
                     if 'files' not in test:continue
                     r=counters[test['role']]
                     if op=='WriteFile':
-                        if test.get('drain','').casefold()==path.casefold() and pid==str(spec['controller']) and r['exit'] and r['exit']<i:r['drain']+=1
+                        if test.get('drain','').casefold()==path.casefold() and pid==str(spec['controller']) and r['exit'] and r['exit']<i:
+                            r['drain']+=1
+                            out['drains'][test['role']]=i
                         for j,fname in enumerate(test['files']):
                             if path.casefold()==fname.casefold():
                                 r['anyPidFiles'][j]+=1
@@ -100,19 +121,45 @@ def score(root,spec,out,problems):
                     if success and (not r['start'] or r['exit']):
                         category=classify(row,path,data,vault)
                         out['lifetimePlatformEvents'][category]+=1
+                        out['platformRows'].append(dict(row=i,role=role,op=op,category=category))
                         require(category in ('Windows registry activity','NTFS metadata'),role+' mutation outside lifetime')
-                    if success and op=='WriteFile':
-                        stages.add((pid,PureWindowsPath(path)))
+                    src=(pid,PureWindowsPath(path))
+                    if success and op=='WriteFile' and 'Paging I/O' not in detail:
+                        size=re.match(r'^Offset: 0, Length: ([0-9,]+)',detail)
+                        if size:
+                            stage[src]=dict(write=i,bytes=int(size[1].replace(',','')))
+                    if success and op=='FlushBuffersFile' and src in stage:
+                        stage[src]['flush']=i
                     if success and op.startswith(('SetRename','SetLink','CreateHardLink')):
                         dest=detail.partition('FileName: ')[2]
                         require(bool(dest) and PureWindowsPath(dest).is_absolute(),role+' missing destination')
                         r['renames'].append([path,dest])
-                        src=(pid,PureWindowsPath(path))
-                        if PureWindowsPath(dest) in published:
-                            require(src in stages,role+' unobserved write before publish')
-                            writes[(role,PureWindowsPath(dest))]+=1
-                        stages.discard(src)
-                        if op.startswith('CreateHardLink'):problems.append('unexpected hardlink')
+                        to=PureWindowsPath(dest)
+                        require(op.startswith('SetRename'),'unexpected hardlink')
+                        # Consume proof once. The only permitted multi-hop staging
+                        # is the exact ReplaceFileW transaction in windows_save.rs.
+                        chain=stage.pop(src,{})
+                        if to==journal/'editor':
+                            require(src[1].parent==vault and src[1].name.startswith('.tmp')
+                                    and chain.get('bytes')==11 and chain.get('flush'),role+' bad journal stage')
+                            stage[pid,to]=dict(chain,stage=i)
+                        elif to==journal/'displaced':
+                            require(src[1]==published[2] and (pid,journal/'editor') in stage,
+                                    role+' invalid displacement')
+                            displacement[pid]=i
+                        elif to in published:
+                            require(chain.get('flush') and chain.get('bytes'),role+' unobserved write before publish')
+                            if to==published[2]:
+                                moved=displacement.pop(pid,0)
+                                require(src[1]==journal/'editor' and chain.get('stage',0)<moved<i and 'stage' in chain,
+                                        role+' broken replacement chain')
+                                chain['displace']=moved
+                            else:
+                                require(src[1].parent==to.parent and src[1].name.startswith('.tmp'),role+' wrong publish source')
+                            writes[(role,to)]+=1
+                            out['chains'].append(dict(role=role,dest=to.name,publish=i,**chain))
+        require(not displacement,'unfinished replacement')
+        require('main' in streams and (kind!='qualification' or streams['main']['first']==1),'unexpected first sequence')
         require(not out['reviewRequired'],'additional operation needs review')
         require(n and n==out['csvRows'],'PML/CSV mismatch')
         for k in ('timestampMismatch','sequenceGaps','pidMismatch'):require(out[k]==0,k)
@@ -122,7 +169,7 @@ def score(root,spec,out,problems):
             # controller witness or product records after the last indexed event.
             out['extraHeaders']=0
             cur=base
-            for seq in range(n+1,n+10000):
+            for seq in range(streams['main']['last']+1,streams['main']['last']+10000):
                 k=b.find(seq.to_bytes(4,'little'),cur+17,off)
                 if k<0:break
                 cur=k-16
@@ -140,13 +187,13 @@ def score(root,spec,out,problems):
                 require(r['registry']>0,role+' missing registry write')
                 require(r['drain']>0,role+' no controller drain after writer exit')
     if kind=='product':
-        target=root/'monitor-writes.csv'
+        target=output/'monitor-writes.csv'
         with target.open('w',encoding='utf-8-sig',newline='') as f:
             w=csv.DictWriter(f,fieldnames=['PID','Operation','Result','Path','Detail'],extrasaction='ignore')
             w.writeheader();w.writerows(payload)
         data,vault=(PureWindowsPath(spec[x]) for x in ('data','vault'))
         decision=assess(target,data,vault)
-        (root/'destinations.json').write_text(json.dumps(decision,indent=2))
+        (output/'destinations.json').write_text(json.dumps(decision,indent=2))
         out['payload']=decision['payload_writes'];out['classes']=decision['boundaries']
         require(not decision['unclassified'],'unclassified destination')
         require(all(decision['payload_writes'][k] for k in ('portable data','fixture vault')),'missing payloads')
@@ -155,9 +202,16 @@ def score(root,spec,out,problems):
             require(writes['upgrade',path]>=need,'missing staged payload for '+path.name)
         require(not writes['restart',published[0]] and not writes['restart',published[2]],'unexpected rewrite on restart')
         require(not writes['restart',published[1]] or spec.get('restartBytesVerified'),'restart content not verified')
+        expected_paths={published[0].name:['legacy.json'],published[2].name:['upgrade-source.md'],published[1].name:['upgraded.json','upgrade-session.json']}
+        expected_sizes={k:[(root.parent/p).stat().st_size for p in v] for k,v in expected_paths.items()}
+        for entry in out['chains']:
+            sizes=expected_sizes[entry['dest']]
+            expected=sizes[0] if entry['role']=='upgrade' and entry['dest']==published[1].name and not any(
+                other['dest']==entry['dest'] and other['publish']<entry['publish'] for other in out['chains']) else sizes[-1]
+            require(entry.get('bytes')==expected,'staged payload length differs')
         etw=spec.get('etw',[])
         require(len(etw)==5 and etw[0]==etw[1]==etw[3]==etw[4]==0 and etw[2]>0,'ETW loss, stop or buffer failure')
-        (root/'actor-details.json').write_text(json.dumps(counters,indent=2))
+        (output/'actor-details.json').write_text(json.dumps(counters,indent=2))
         for r in counters.values():r['renames']=len(r['renames'])
 if __name__=='__main__':
     root=Path(sys.argv[1]);problems=[]; out={'issues':problems}
