@@ -59,3 +59,16 @@ On 2026-12-14 the owner approved integration of `38f5b19c4ccb1127a308a6f27d74e0b
 The candidate's default footprint result belongs to that executable. Keep the incomplete extended attribution, including the unresolved 24-byte registry event. There is no broader allowlist, extended clearance or future exception. The integrated executable needs its own default check. Synchronous I/O can stall on unusually slow storage. A noncooperating writer can race final filesystem checks. Power-loss durability is unverified. Keep the P3 Retry label spacing and teardown observations open as follow-ups.
 
 This decision covers B08 only. S5.2 stays blocked. No Settings, picker change, research history, validation workflow, compatibility overlay, migration or expanded restoration is included. F4 monitoring and PERF-03 deferral continue.
+
+## Integration closure
+
+**B08 integrated and CLOSED.** [Independent post-integration PASS](b08-integration.md) on main `7bc73a77eb8ac85491798231aef0f7963ece6e83`. The [Windows release workflow](https://github.com/nxway/nxmd/actions/runs/49218099605) passed all nine applicable jobs. All six [standalone and B08 jobs](https://github.com/nxway/nxmd/actions/runs/49219138013) used the integrated [x64 archive](https://github.com/nxway/nxmd/actions/runs/49218099605/artifacts/16719693295). The validation-only branch remained separate.
+
+| Integrated evidence | Checked outcome |
+| --- | --- |
+| [Tab closes under denial](https://github.com/nxway/nxmd/actions/runs/49219138013/artifacts/16719754406) | One and two consecutive closes converged on 00.md alone, active index 0, the original vault, two ordered recents and the hidden 231 px sidebar. The restarted session matched the published bytes. |
+| [Close decisions](https://github.com/nxway/nxmd/actions/runs/49219138013/artifacts/16719439315) and [vault changes](https://github.com/nxway/nxmd/actions/runs/49219138013/artifacts/16719434393) | Keep open, Escape and a newer change left the exhausted budget intact. Explicit Retry published the latest snapshot. Discard restored the previous session. Transient vault denial converged automatically. Persistent denial met the negative control's original 15-second timeout. |
+| [External changes](https://github.com/nxway/nxmd/actions/runs/49219138013/artifacts/16720301186) | Modification, deletion, equal-byte replacement and directory substitution stayed protected through Retry and exit. A supplemental byte comparison found one formatting difference across restart. The external writer's compact JSON stayed byte-identical until the fresh process restored all six fields and serialized them with the standard indentation. |
+| [Shutdown and recovery](https://github.com/nxway/nxmd/actions/runs/49219138013/artifacts/16720117978) | Two dirty-note close vetoes protected the external original. A denied checkpoint preserved generation 1 until generation 2 could publish the newer text. Termination during session denial retained the previous published state. |
+
+The default footprint decision is specific to this run. [Encrypted capture originals](https://github.com/nxway/nxmd/actions/runs/49218099605/artifacts/16720400985) remain separate from the analyzed exports. Retain the limitations above, including the unresolved startup and teardown observations. S5.2 remains blocked.
