@@ -11,10 +11,12 @@ def log(label):
     return f'log::info!("SW {variant} {label}");'
 def put(path,who,before='',after=''):
     p=root/'src'/path
-    body=p.read_text()
+    raw=p.read_bytes()
+    nl='\r\n' if b'\r\n' in raw else '\n'
+    body=raw.decode('utf-8').replace('\r\n','\n')
     assert body.count(who)==1, (path,who,body.count(who))
     body=body.replace(who, (before+'\n' if before else '')+who+ ('\n'+after if after else ''))
-    p.write_text(body)
+    p.write_bytes(body.replace('\n',nl).encode('utf-8'))
 u='ui.rs'
 put(u,'match this.portable.open_vault(p) {',log('resolve'))
 put(u,'this.install_vault(v, window, cx);',log('resolved'),log('installed'))
