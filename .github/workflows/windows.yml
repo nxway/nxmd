@@ -1,50 +1,58 @@
-name: Build isolated switch diagnostic twins
+name: Matched archived and instrumented catalog switch measurements
 on:
   push:
     branches: [validation/night-switch]
 permissions:
   contents: read
+  actions: read
 jobs:
-  compile:
+  compare:
     runs-on: windows-latest
-    timeout-minutes: 40
-    env:
-      CARGO_BUILD_JOBS: 3
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 7bc73a77eb8ac85491798231aef0f7963ece6e83
-          path: base
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: a0b0a9e6b902d672546faaeaddd55431db723081
-          path: explorer
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
-      - shell: pwsh
+      - name: Authenticate unchanged shipping targets and diagnostics
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference='Stop'
-          $env:CARGO_TARGET_DIR="$env:RUNNER_TEMP/switch-target"
-          New-Item -ItemType Directory twins|Out-Null
-          rustc -Vv > twins/compiler.txt
-          foreach($v in @('B','E')){
-            $src=if($v -eq 'B'){'base'}else{'explorer'}
-            $commit=(git -C $src rev-parse HEAD).Trim()
-            python lab/switch/phase.py $v $src
-            if($LASTEXITCODE){throw 'bad source'}
-            git -C $src diff -- src > twins/$v.diff
-            cargo build --locked --release --bin nxmd --manifest-path "$src/Cargo.toml"
-            if($LASTEXITCODE){throw 'build failed'}
-            Copy-Item "$env:CARGO_TARGET_DIR/release/nxmd.exe" "twins/$v.exe"
-            @{diagnostic=$true;source=$commit;driver=$env:GITHUB_SHA;sha256=(Get-FileHash "twins/$v.exe").Hash;patch=(Get-FileHash "twins/$v.diff").Hash} | ConvertTo-Json | Tee-Object "twins/$v.json"
+          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $PSVersionTable.PSVersion -lt [version]'7.4'){throw 'Only disposable, binary-clean Windows hosts'}
+          mkdir evidence | Out-Null
+          $pins=Get-Content lab/switch/pins.json -Raw|ConvertFrom-Json
+          foreach($v in 'B','E','twins'){
+            $pin=$pins.$v
+            gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)/zip" > "$v.zip"
+            if($LASTEXITCODE -or (Get-FileHash "$v.zip").Hash -ne $pin.zip){throw 'Wrong archive'}
+            Expand-Archive "$v.zip" $v
+            if($v -ne 'twins'){
+              $metadata=Get-Content "$v/package.json" -Raw|ConvertFrom-Json
+              if($metadata.executable_sha256 -ne $pin.exe -or (Get-FileHash "$v/nxmd.exe").Hash -ne $pin.exe -or (Get-Content "$v/commit.txt") -cne $pin.source -or $metadata.commit -cne $pin.source -or $metadata.target -cne 'x86_64-pc-windows-msvc'){throw 'Shipping mismatch'}
+              Copy-Item "$v/package.json" "evidence/$v-shipping.json"
+            }
           }
+          Copy-Item twins/*.json,twins/*.diff,twins/compiler.txt evidence/
+          Copy-Item lab/switch/pins.json evidence/
+          Copy-Item lab/switch/pins.json probes.json
+          Copy-Item E package -Recurse
+          foreach($v in 'B','E'){
+            if((Get-FileHash "twins/$v.exe").Hash -eq $pins.$v.exe){throw 'Instrumentation absent'}
+          }
+      - name: Same-host ABBA archived processes followed by one diagnostic pair
+        shell: pwsh
+        run: |
+          $pins=Get-Content probes.json -Raw|ConvertFrom-Json
+          $env:F4_LC_PACKAGE_SHA=$pins.E.source
+          $env:F4_LC_PACKAGE_HASH=$pins.E.exe
+          $env:TWINS_SHA=$pins.twins.source
+          pwsh -NoLogo -NoProfile -STA -File lab/switch/measure.ps1
+          if($LASTEXITCODE){throw 'Incomplete switch controls'}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: isolated-twins
-          path: twins/
-          retention-days: 14
+          name: switch-controls
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

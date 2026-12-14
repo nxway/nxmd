@@ -1,0 +1,232 @@
+# Disposable Windows runner only. Preserve the existing F4 15 second oracles.
+$ErrorActionPreference='Stop'
+if($env:RUNNER_ENVIRONMENT -ne 'github-hosted'){throw 'Only disposable Windows'}
+. "$PSScriptRoot/../../scripts/audit/f4-lab.ps1"
+. "$PSScriptRoot/../../scripts/audit/f4-interaction.ps1"
+Add-Type -Path "$PSScriptRoot/Clocks.cs"
+$env:NXMD_DIAGNOSTICS='verbose'
+function Frame([string]$name) {
+    $bounds=[Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $b=[Drawing.Bitmap]::new($bounds.Width,$bounds.Height)
+    $g=[Drawing.Graphics]::FromImage($b)
+    try{
+       $g.CopyFromScreen($bounds.Location,[Drawing.Point]::Empty,$bounds.Size)
+       $b.Save("$results/$name.png",[Drawing.Imaging.ImageFormat]::Png)
+    }finally{$g.Dispose();$b.Dispose()}
+}
+function Log-Text {
+    if(!$script:trace){
+        $script:trace=(Get-ChildItem "$appDir/data/logs" -Filter "*-$($app.Id).log").FullName
+    }
+    if($trace){return (Read-SmokeSnapshot $trace)}
+    return ''
+}
+function Touch-Row([int]$index,[int]$rows,[string]$state='true'){
+    $prior=[regex]::Matches((Log-Text),'explorer toggle:').Count
+    $clockToggle=[Diagnostics.Stopwatch]::StartNew()
+    [NativeSmoke]::Click($app.MainWindowHandle,100,(119+30*$index))
+    $sent=$clockToggle.Elapsed.TotalMilliseconds
+    do{
+        $lines=[regex]::Matches((Log-Text),'explorer toggle: [^\r\n]+')
+        if($lines.Count -gt $prior){break}
+        Start-Sleep -Milliseconds 4
+    }while($clockToggle.ElapsedMilliseconds -lt 15000)
+    $elapsed=$clockToggle.Elapsed.TotalMilliseconds
+    $line=$lines[$prior].Value
+    Event 'toggle' @{pid=$app.Id;line=$line;row=$index;sent_ms=$sent;observed_ms=$elapsed}
+    if($lines.Count -ne ($prior+1) -or $line -notmatch "rows=$rows elapsed_us=\d+" -or ($state -and $line -notmatch "ready=$state\b")){throw "wrong toggle at row $index expected $rows $state, got $line"}
+}
+function Fresh-Tree($dir){
+    New-Item -ItemType Directory -Force "$dir/Parent/Child"|Out-Null
+    [IO.File]::WriteAllText("$dir/Parent/Child/hidden.md", "Ω $dir")
+    [IO.File]::WriteAllText("$dir/Probe.md", "top $dir")
+}
+function Check-Bytes {
+    foreach($dir in @($va,$vb)){
+        foreach($sample in @(@{file="$dir/Parent/Child/hidden.md";body="Ω $dir"},@{file="$dir/Probe.md";body="top $dir"})){
+            $expected=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($sample.body)))
+            if((Get-FileHash $sample.file).Hash -cne $expected){throw 'source bytes'}
+            Event 'exact' @{file=$sample.file;sha256=$expected}
+        }
+        if([IO.File]::ReadAllText("$dir/Parent/Child/hidden.md") -cne "Ω $dir" -or [IO.File]::ReadAllText("$dir/Probe.md") -cne "top $dir"){throw 'note change'}
+    }
+    $records=@(Get-ChildItem "$profile/recovery-v1" -File -Recurse)
+    if($records.Count){throw 'unexpected recovery or lease record'}
+    Event 'intact' @{hiddenA=(Get-FileHash "$va/Parent/Child/hidden.md").Hash;hiddenB=(Get-FileHash "$vb/Parent/Child/hidden.md").Hash;recoveryFiles=$records.Count}
+}
+
+function Ink([int]$row, [int]$from, [int]$width){
+    $point=[NativeSmoke]::ScreenPoint($h,$from,112+30*$row)
+    $img=[Drawing.Bitmap]::new($width,15)
+    $g=[Drawing.Graphics]::FromImage($img)
+    try{
+        $g.CopyFromScreen($point[0],$point[1],0,0,$img.Size)
+        $n=0
+        for($x=0;$x -lt $width;$x+=2){
+            for($y=0;$y -lt 15;$y++){
+                $v=$img.GetPixel($x,$y)
+                if($v.R -gt 100 -and $v.G -gt 110 -and $v.B -gt 90){$n++}
+            }
+        }
+        return $n
+    }finally{$g.Dispose();$img.Dispose()}
+}
+function Expected([string]$path,[string[]]$recent,[bool]$visible){
+    $state=[ordered]@{vault=$path;recent=@($recent);tabs=@();active=0;sidebar_width=256.0;sidebar_visible=$visible}
+    if($variant -eq 'E'){
+        $state.version=2
+        $folders=@()
+        if($identity){$folders+=@{root=$va;identity=$identity;expanded=@('Parent','Parent\Child')}}
+        $state.vault=@{current=$path;explorer=$folders}
+    }
+    return ($state|ConvertTo-Json -Depth 7 -Compress)
+}
+function Verify([string]$stage,[string]$want) {
+    $observed=Read-SmokeSnapshot $session
+    Event 'session' @{stage=$stage;actual=$observed;expected=$want}
+    if(!$observed -or ![Text.Json.Nodes.JsonNode]::DeepEquals([Text.Json.Nodes.JsonNode]::Parse($want),[Text.Json.Nodes.JsonNode]::Parse($observed))){throw "Wrong full session $stage"}
+}
+function Observe([string]$label,[string]$path,[string[]]$recent){
+    $watch=[SwitchClock]::new($h,$session,"$results/$label.csv")
+    try{
+        $target=Expected $path $recent $true
+        $hidden=Expected $path $recent $false
+        $before=[regex]::Matches((Log-Text),'dialog open-vault completed').Count
+        $watch.Mark('ctrl-o')
+        Key '^o'
+        Wait-Until {[NativeSmoke]::Dialog($app.Id) -ne 0} 'folder picker'
+        $dlg=[NativeSmoke]::Dialog($app.Id)
+        [void][NativeSmoke]::SetForegroundWindow($dlg)
+        Wait-Until {[NativeSmoke]::GetDlgItem($dlg,1) -ne 0 -and [NativeSmoke]::GetForegroundWindow() -eq $dlg} 'dialog ready'
+        Key '^l'
+        [Windows.Forms.Clipboard]::SetText($path);Key '^v';Key '{ENTER}'
+        Start-Sleep -Milliseconds 800
+        [Windows.Forms.Clipboard]::SetText('sentinel')
+        Key '^l';Key '^a';Key '^c'
+        Wait-Until {Test-ClipboardText $path} 'folder readback'
+        Event 'requested-and-selected' @{requested=$path;selected=[Windows.Forms.Clipboard]::GetText();hwnd=$dlg.ToInt64()}
+        $btn=[NativeSmoke]::GetDlgItem($dlg,1)
+        $text=[Text.StringBuilder]::new(256);[void][NativeSmoke]::GetWindowText($btn,$text,256)
+        if($text.ToString().Replace('&','') -ne 'Open vault'){throw 'Unexpected folder confirmation'}
+        if($watch.Count){throw 'unexpected prior session mutation'}
+        $elapsed=[Diagnostics.Stopwatch]::StartNew()
+        $watch.Mark('accept')
+        if(![F4Window]::PostMessage($btn,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)){throw 'confirmation failed'}
+        Wait-Until {[regex]::Matches((Log-Text),'dialog open-vault completed').Count -eq ($before+1) -and [F4Window]::GetForegroundWindow() -eq $h -and [NativeSmoke]::IsWindowEnabled($h)} 'callback and foreground'
+        $watch.Mark('callback-seen')
+        if($label -eq 'to-large'){
+            Wait-Until {$watch.Count -ge 1} 'published large'
+            Verify 'to-large' $target
+            $watch.Mark('payload')
+            Wait-Until {(Ink 2 54 68) -ge 9} 'Probe row A'
+            $watch.Mark('large-first-tree')
+            if($variant -eq 'E'){Wait-Until {(Log-Text) -match 'VaultId\(3\).*ready=false'} 'first A snapshot after B'}
+            if($elapsed.ElapsedMilliseconds -gt 15000){throw 'switch watchdog'}
+            return
+        }
+        Start-Sleep -Milliseconds 90
+        $watch.SendShortcut()
+        Wait-Until {$watch.Count -ge 2} 'switch and keyboard session publications'
+        if($elapsed.ElapsedMilliseconds -gt 15000){throw 'switch watchdog'}
+        Verify "$label-hidden" $hidden
+        $watch.Mark('hidden-verified')
+        Wait-Until {(Ink 0 56 50) -lt 5} 'sidebar hidden paint'
+        $watch.Mark('hidden')
+        Frame "$label-hidden"
+        Start-Sleep -Milliseconds 300
+        $watch.SendShortcut()
+        Wait-Until {$watch.Count -ge 3} 'idle keyboard publication'
+        Verify "$label-shown" $target
+        Wait-Until {(Ink 0 56 50) -ge 9 -and (Ink 2 54 68) -lt 5} 'B has only two visible root rows'
+        $watch.Mark('visible')
+        Frame "$label-shown"
+        if($watch.Count -ne 3){throw "unexpected publication count $($watch.Count)"}
+        $epoch=if($label -eq 'after-ready'){2}else{4}
+        if($variant -eq 'E'){Wait-Until {(Log-Text) -match "VaultId\($epoch\).*ready=true unreadable=0 rows=2 expanded=0"} 'small catalog ready'}
+        if($label -eq 'pending' -and (Log-Text) -match '(?s)VaultId\(4\).*VaultId\(3\)'){throw 'stale catalog'}
+        Event 'confirmed' @{stage=$label;ms=$elapsed.Elapsed.TotalMilliseconds;pid=$app.Id}
+    }finally{$watch.Dispose()}
+}
+function Check-Bulk {
+    $n=0
+    foreach($entry in [IO.DirectoryInfo]::new($bulk).EnumerateFiles()){
+        if($entry.Length -ne 0 -or $entry.Name -cnotmatch '^n(0|[1-9][0-9]*)\.md$' -or [int]$Matches[1] -ge 86000){throw "bulk contents changed $($entry.Name)"}
+        $n++
+    }
+    if($n -ne 86000){throw "bulk inventory $n"}
+    Event 'bulk' $n
+}
+$va=Join-Path $root 'A'
+$vb=Join-Path $root 'B'
+$baseResults=$results
+Guard
+Fresh-Tree $va
+Fresh-Tree $vb
+$bulk=(mkdir "$va/Z").FullName
+for($i=0;$i -lt 86000;$i++){[IO.File]::WriteAllText("$bulk/n$i.md",'')}
+Check-Bulk
+$failures=@()
+$group=Get-Content 'probes.json' -Raw | ConvertFrom-Json
+foreach($role in @('1-B','2-E','3-E','4-B','5-E-diag','6-B-diag')){
+    $variant=$role.Split('-')[1]
+    $diag=$role.EndsWith('-diag')
+    $results=(mkdir "$baseResults/$role").FullName
+    Guard
+    $appDir=(mkdir "$root/$role").FullName
+    $expected=$group.$variant
+    if($diag){
+        $pin=Get-Content "twins/$variant.json" -Raw|ConvertFrom-Json
+        if($pin.source -cne $expected.source -or $pin.driver -cne $env:TWINS_SHA -or !$pin.diagnostic -or (Get-FileHash "twins/$variant.diff").Hash -cne $pin.patch){throw 'wrong diagnostic provenance'}
+        $expectedHash=$pin.sha256
+        $file="twins/$variant.exe"
+    }else{
+        $expectedHash=$expected.exe
+        $file="$variant/nxmd.exe"
+    }
+    $exe=(Copy-Item $file "$appDir/nxmd.exe" -PassThru).FullName
+    $profile=Join-Path $appDir 'data/profile'
+    $session=Join-Path $profile 'session.json'
+    $env:LOCALAPPDATA=(mkdir "$appDir/isolated-local").FullName
+    if((Get-FileHash $exe).Hash -ne $expectedHash -or (Test-Path $session)){throw 'wrong executable or reused session'}
+    $trace=$null;$identity=$null;$app=$null
+    try{
+        $app=Start-Process $exe -ArgumentList $va -WorkingDirectory $root -PassThru
+        Wait-Until {$app.Refresh(); $app.MainWindowHandle -ne 0} 'main window'
+        $h=$app.MainWindowHandle
+        [void][F4Window]::SetForegroundWindow($h)
+        Wait-Until {[F4Window]::GetForegroundWindow() -eq $h} 'foreground'
+        Event 'started' @{pid=$app.Id;hwnd=$h.ToInt64();role=$role;exe=$expectedHash;version=$variant;instrumented=$diag;driver=$env:GITHUB_SHA}
+        Wait-Until {(Ink 0 56 50) -ge 9} 'Parent row'
+        Verify 'initial' (Expected $va @() $true)
+        if($diag -and (Log-Text) -notmatch "SW $variant "){throw 'wrong diagnostic markers'}
+        $early=if($variant -eq 'E'){'false'}else{''}
+        Touch-Row 0 3 $early
+        Wait-Until {(Ink 1 70 40) -ge 9} 'Child appeared after catalog'
+        Event 'first-child' ([SwitchClock]::Now())
+        $late=if($variant -eq 'E'){'true'}else{''}
+        Touch-Row 1 5 $late
+        if($variant -eq 'E'){
+            $identity=(Current).vault.explorer[0].identity
+            if($identity -cnotmatch '^[a-f0-9]{64}$'){throw 'missing identity'}
+        }
+        Verify 'before-switch' (Expected $va @() $true)
+        Observe 'after-ready' $vb @($vb)
+        Observe 'to-large' $va @($va,$vb)
+        Observe 'pending' $vb @($vb,$va)
+        Close-App
+        Verify 'exit' (Expected $vb @($vb,$va) $true)
+        Check-Bytes
+        Check-Bulk
+        Event 'pass' $role
+    }catch{
+        $failures+=$role
+        Event 'failure' @{message=($_|Out-String);stack=$_.ScriptStackTrace}
+        Frame 'fault'
+    }finally{
+        if($app -and !$app.HasExited){$app.Kill();$app.WaitForExit()}
+        if(Test-Path $session){Copy-Item $session "$results/final.json"}
+        Copy-Item "$appDir/data/logs/*.log" $results -Force -ErrorAction Continue
+    }
+    if($failures.Count -ge 2){break}
+}
+if($failures.Count){throw "incomplete probes $failures"}
