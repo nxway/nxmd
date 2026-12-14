@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-14 · Revision 148
+Updated: 2026-12-14 · Revision 149
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,9 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**Per-vault Explorer expansion · integration BLOCKED.** [Candidate and evidence](docs/explorer-restoration.md) at `a0b0a9e6b902d672546faaeaddd55431db723081` on `feature/per-vault-explorer`. [Independent review](docs/explorer-independent.md) passed engineering and focused native behavior, including the real-binary downgrade barrier. Overall acceptance FAIL. The [default observer](https://github.com/nxway/nxmd/actions/runs/49233302846/job/151462096877) failed canary qualification before the traced launch. Footprint is UNVERIFIED and subsequent build checks were skipped. Retain the [first driver timeout](https://github.com/nxway/nxmd/actions/runs/49234511169) and [successful focused supplement](https://github.com/nxway/nxmd/actions/runs/49234835714) separately. No exception, integration or release. Await the owner's verification decision. All prior monitoring conditions and backlog dispositions stand.
+**Owner authorization · Explorer and main-window campaign.** Revalidate archived `a0b0a9e` on top of accepted `5f1c18e`, with driver commits outside product history. One diagnostic acquisition and at most two hypothesis-driven observer replays. Require independent review, same-host qualification, complete migration, backup, expansion and restart attribution, the original portable controls and the skipped general checks. Preserve the failed captures and all limits. Compare large-vault switches against integrated B08 on one host with a bounded counterbalanced workload, separate UI and catalog clocks and isolated phase probes. Correct only a demonstrated new regression. Develop main-window placement separately from this reviewed Explorer tree with its own migration, close and native display contract. No dependent integration without independent PASS and verified integration of the prerequisite. Each package needs its own locked, Windows and footprint evidence before closure. No exception, Settings, renewed picker research, document view restoration, performance resumption or release.
+
+**Per-vault Explorer expansion · integration BLOCKED.** [Candidate and evidence](docs/explorer-restoration.md) at `a0b0a9e6b902d672546faaeaddd55431db723081` on `feature/per-vault-explorer`. [Independent review](docs/explorer-independent.md) passed engineering and focused native behavior, including the real-binary downgrade barrier. Overall acceptance FAIL. The [default observer](https://github.com/nxway/nxmd/actions/runs/49233302846/job/151462096877) failed canary qualification before the traced launch. Footprint is UNVERIFIED and subsequent build checks were skipped. Retain the [first driver timeout](https://github.com/nxway/nxmd/actions/runs/49234511169) and [successful focused supplement](https://github.com/nxway/nxmd/actions/runs/49234835714) separately. No exception, integration or release. Verification authorized in revision 149. All prior monitoring conditions and backlog dispositions stand.
 
 **Revision 147 · authorized scope and compatibility gate.** Start from `5f1c18e` on `feature/per-vault-explorer`. Use the [workspace experiments](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md) as input only. Require byte-preserving rejection by the released and integrated B08 executables for both populated and empty profiles before production implementation. Scope covers verified vault identities, relative expanded folders, catalog readiness and explicit protected migration through the existing publisher. Require an independent reviewer, fresh native, storage and footprint checks and verified post-integration results. No Settings, picker, window, caret or viewport work.
 
@@ -755,3 +757,5 @@ The startup path uses the production lease, checkpoint, replacement and retireme
 | 2026-12-14 | 145 | Integrated the B08 history and recorded the owner disposition. Validate main separately before closure. S5.2 remains blocked. |
 | 2026-12-14 | 146 | Closed B08 after owner-authorized integration at 7bc73a7, locked tests, fresh Windows and exact-package validation and independent PASS. [Evidence and remaining limitations](docs/b08-publication.md#integration-closure). S5.2 remains blocked. |
 | 2026-12-14 | 147 | Authorized the bounded per-vault Explorer package with protected downgrade proof first. Conditional integration requires independent PASS. No release. |
+| 2026-12-14 | 148 | Retained the Explorer candidate and independent results under a footprint hold. |
+| 2026-12-14 | 149 | Owner authorized bounded Explorer qualification, matched large-vault diagnosis and separately gated main-window placement. |
