@@ -395,7 +395,7 @@ fn restore_skips_missing_paths_without_activating_an_unrelated_index(cx: &mut Te
         );
     })
     .unwrap();
-    let stored: Session = serde_json::from_slice(&fs::read(config).unwrap()).unwrap();
+    let stored = Session::load(&config).unwrap();
     assert_eq!(stored.tabs[stored.active], Path::new("pic.png"));
 }
 
@@ -1297,4 +1297,150 @@ fn workspace_close_decisions_are_single_use_and_never_waive_note_protection(cx: 
     assert!(!cx.has_pending_prompt());
     assert_eq!(fs::read(&note).unwrap(), b"another writer");
     assert_eq!(fs::read(&path).unwrap(), b"external");
+}
+
+#[gpui::test]
+fn explorer_intent_is_bound_to_catalog_mount_and_user_toggles(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let a = f.dir.path().join("vault");
+    let b = f.dir.path().join("other");
+    for root in [&a, &b] {
+        fs::create_dir_all(root.join("left/child")).unwrap();
+        fs::write(root.join("left/child/hidden.md"), b"never open").unwrap();
+    }
+    let parent = Path::new("left");
+    let child = Path::new("left/child");
+    let mut scan = nxmd::catalog::Snapshot::default();
+    let vault = Vault::open(&a).unwrap();
+    for dir in [Path::new(""), parent, child] {
+        scan.directories
+            .insert(dir.into(), vault.entries(dir).unwrap().into());
+    }
+    f.view
+        .update(cx, |s, w, cx| {
+            let root = &vault.root;
+            let key = vault.explorer_identity().unwrap();
+            let session_path = s.portable.session_path();
+            assert_eq!(s.publisher.expansion(root, &key), None);
+            s.toggle_directory(s.vault_id, parent);
+            s.toggle_directory(s.vault_id, child);
+            s.toggle_directory(s.vault_id, parent);
+            assert!(s.expanded.contains(child) && !s.expanded.contains(parent));
+            assert!(
+                s.entries
+                    .iter()
+                    .all(|(entry, _)| !entry.path.starts_with(child))
+            );
+            assert_eq!(
+                s.publisher.expansion(root, &key).unwrap(),
+                &[child.to_owned()]
+            );
+            let stale = s.vault_id;
+            s.install_vault(Vault::open(&b).unwrap(), w, cx);
+            s.persist();
+            scan.ready = true;
+            s.restore_folders(stale, &scan);
+            s.toggle_directory(stale, parent);
+            assert!(s.expanded.is_empty());
+            let other = s.vault.as_ref().unwrap();
+            assert_eq!(
+                s.publisher
+                    .expansion(&other.root, &other.explorer_identity().unwrap()),
+                None
+            );
+            s.toggle_directory(s.vault_id, parent);
+            s.toggle_directory(s.vault_id, parent);
+            let other = s.vault.as_ref().unwrap();
+            assert_eq!(
+                s.publisher
+                    .expansion(&other.root, &other.explorer_identity().unwrap())
+                    .unwrap()
+                    .len(),
+                0
+            );
+            s.install_vault(vault.clone(), w, cx);
+            s.persist();
+            scan.ready = false;
+            s.restore_folders(s.vault_id, &scan);
+            assert!(s.expanded.is_empty());
+            s.toggle_directory(s.vault_id, parent);
+            scan.ready = true;
+            s.restore_folders(s.vault_id, &scan);
+            assert!(s.expanded.contains(parent) && s.expanded.contains(child));
+            s.toggle_directory(s.vault_id, child);
+            s.restore_folders(s.vault_id, &scan);
+            assert!(!s.expanded.contains(child));
+            s.install_vault(vault.clone(), w, cx);
+            s.persist();
+            s.toggle_directory(s.vault_id, parent);
+            s.toggle_directory(s.vault_id, parent);
+            s.restore_folders(stale, &scan);
+            s.restore_folders(s.vault_id, &scan);
+            assert!(s.expanded.is_empty());
+            assert_eq!(s.publisher.expansion(root, &key).unwrap().len(), 0);
+            assert!(s.tabs.is_empty() && s.pending.is_empty());
+            assert!(Session::load(&session_path).unwrap().tabs.is_empty());
+            assert_eq!(
+                fs::read(a.join("left/child/hidden.md")).unwrap(),
+                b"never open"
+            );
+            assert_eq!(fs::read_dir(s.portable.recovery_root()).unwrap().count(), 0);
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn explorer_unreadable_is_not_missing_and_replacement_has_no_authority(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let path = f.dir.path().join("vault");
+    let left = Path::new("left");
+    let vault = Vault::open(&path).unwrap();
+    let key = vault.explorer_identity().unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            s.toggle_directory(s.vault_id, left);
+            s.install_vault(vault.clone(), w, cx);
+            let mut scan = nxmd::catalog::Snapshot::default();
+            scan.directories.insert(PathBuf::new(), Default::default());
+            s.catalog = None;
+            fs::rename(path.join(left), f.dir.path().join("away")).unwrap();
+            let check = |s: &Workspace| {
+                assert_eq!(
+                    s.publisher.expansion(&vault.root, &key).unwrap(),
+                    &[left.to_owned()]
+                )
+            };
+            s.restore_folders(s.vault_id, &scan);
+            check(s);
+            scan.ready = true;
+            scan.unreadable.insert(left.into());
+            s.restore_folders(s.vault_id, &scan);
+            check(s);
+            scan.unreadable.clear();
+            scan.error = Some("failed scan".into());
+            s.restore_folders(s.vault_id, &scan);
+            check(s);
+            scan.error = None;
+            s.restore_folders(s.vault_id, &scan);
+            assert_eq!(s.publisher.expansion(&vault.root, &key).unwrap().len(), 0);
+            fs::rename(f.dir.path().join("away"), path.join(left)).unwrap();
+            s.toggle_directory(s.vault_id, left);
+            let original = f.dir.path().join("moved");
+            // Release OS directory subscriptions before the fixture rename.
+            s.catalog = None;
+            fs::rename(&path, &original).unwrap();
+            fs::create_dir_all(path.join(left)).unwrap();
+            scan.directories.insert(left.into(), Default::default());
+            s.restore_folders(s.vault_id, &scan);
+            assert!(s.expanded.is_empty());
+            check(s);
+            s.install_vault(Vault::open(&path).unwrap(), w, cx);
+            s.restore_folders(s.vault_id, &scan);
+            assert!(s.expanded.is_empty());
+            s.install_vault(Vault::open(&original).unwrap(), w, cx);
+            s.restore_folders(s.vault_id, &scan);
+            assert!(s.expanded.is_empty());
+            assert!(s.tabs.is_empty());
+        })
+        .unwrap();
 }

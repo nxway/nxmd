@@ -1,3 +1,4 @@
+mod explorer;
 mod find;
 mod navigation;
 mod quick_open;
@@ -134,6 +135,7 @@ pub struct Workspace {
     tabs: Vec<Tab>,
     active: usize,
     expanded: HashSet<PathBuf>,
+    explorer: explorer::Restore,
     entries: Vec<(Entry, usize)>,
     status: String,
     session: Session,
@@ -222,6 +224,7 @@ impl Workspace {
             tabs: vec![],
             active: 0,
             expanded: HashSet::new(),
+            explorer: Default::default(),
             entries: vec![],
             status: "Local Markdown · Live Preview".into(),
             session,
@@ -231,6 +234,7 @@ impl Workspace {
             checkpoint_busy: false,
             _timer: timer,
         };
+        app.mount_explorer();
         app.scan_recovery();
         app.refresh();
         for (i, path) in paths.into_iter().enumerate() {
@@ -242,7 +246,8 @@ impl Workspace {
             }
         }
         app.focus_active(window, cx);
-        if app.vault.is_some() {
+        // Preserve the original migration preimage on an unchanged legacy launch.
+        if app.vault.is_some() && (!app.publisher.legacy() || !app.current_session()) {
             app.persist();
         }
         app
@@ -713,6 +718,7 @@ impl Workspace {
         let snapshot = catalog.snapshot();
         if snapshot.revision != self.catalog_revision {
             self.catalog_revision = snapshot.revision;
+            self.restore_folders(self.vault_id, &snapshot);
             if let Some(picker) = &mut self.quick_open {
                 picker.refresh(&snapshot, cx, false);
             }
@@ -733,6 +739,8 @@ impl Workspace {
                 self.status = "Local Markdown · Live Preview".into();
             }
             self.rebuild_tree();
+            log::info!("Explorer catalog epoch={:?} revision={} ready={} unreadable={} rows={} expanded={}",
+                self.vault_id,snapshot.revision,snapshot.ready,snapshot.unreadable.len(),self.entries.len(),self.expanded.len());
             cx.notify();
         }
         if !snapshot.ready || self.image_task.is_some() {
@@ -1235,6 +1243,7 @@ impl Workspace {
     fn tree_row(&self, index: usize, cx: &mut Context<Self>) -> AnyElement {
         use crate::design::*;
         let colors = crate::theme::palette(cx);
+        let epoch = self.vault_id;
         let (entry, depth) = &self.entries[index];
         let path = entry.path.clone();
         let directory = entry.directory;
@@ -1305,18 +1314,18 @@ impl Workspace {
                 }),
             )
             .on_click(cx.listener(move |s, _, w, cx| {
+                if epoch != s.vault_id { return; }
                 s.menu = None;
                 if directory {
-                    if !s.expanded.remove(&path) {
-                        s.expanded.insert(path.clone());
-                    }
                     let began = Instant::now();
-                    s.rebuild_tree();
+                    s.toggle_directory(epoch, &path);
                     log::info!(
-                        "explorer toggle: {} rows={} elapsed_us={}",
+                        "explorer toggle: {} rows={} elapsed_us={} epoch={:?} ready={}",
                         path.display(),
                         s.entries.len(),
-                        began.elapsed().as_micros()
+                        began.elapsed().as_micros(),
+                        epoch,
+                        s.catalog.as_ref().is_some_and(|c| c.snapshot().ready)
                     );
                 } else {
                     let _ = s.navigate(s.document(path.clone()), w, cx);
@@ -1645,7 +1654,20 @@ impl Render for Workspace {
                     .border_t_1()
                     .border_color(rgb(colors.border))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child("NXMD"),
+                    .map(|footer| {
+                        if self.publisher.legacy() {
+                            footer.child(
+                                div()
+                                    .id("upgrade-workspace")
+                                    .cursor_pointer()
+                                    .text_color(rgb(colors.text))
+                                    .child("Remember folders…")
+                                    .on_click(cx.listener(|s, _, w, cx| s.enable_folders(w, cx))),
+                            )
+                        } else {
+                            footer.child("NXMD")
+                        }
+                    }),
             );
         let is_image = image_path.is_some();
         let main_content = if let Some(path) = image_path {

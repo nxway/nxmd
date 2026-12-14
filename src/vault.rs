@@ -39,6 +39,51 @@ impl Document {
         &self.baseline
     }
 }
+pub(crate) fn validate_relative(relative: &Path) -> Result<()> {
+    if relative
+        .components()
+        .any(|c| !matches!(c, Component::Normal(_) | Component::CurDir))
+    {
+        bail!("Path must stay inside the vault");
+    }
+    if relative.components().any(|c| {
+        c.as_os_str()
+            .to_string_lossy()
+            .eq_ignore_ascii_case(".obsidian")
+    }) {
+        bail!("Obsidian configuration is protected");
+    }
+    for component in relative.components() {
+        if let Component::Normal(name) = component {
+            let name = name.to_string_lossy();
+            let stem = name
+                .split('.')
+                .next()
+                .unwrap_or("")
+                .trim_end()
+                .to_ascii_uppercase();
+            let reserved = matches!(
+                stem.as_str(),
+                "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$" | "CLOCK$"
+            ) || ["COM", "LPT"].iter().any(|prefix| {
+                stem.strip_prefix(prefix).is_some_and(|n| {
+                    matches!(
+                        n,
+                        "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
+                    )
+                })
+            });
+            if reserved
+                || name.chars().any(char::is_control)
+                || name.contains([':', '\\', '<', '>', '"', '|', '?', '*'])
+                || name.ends_with(['.', ' '])
+            {
+                bail!("Unsupported Windows filename");
+            }
+        }
+    }
+    Ok(())
+}
 impl Vault {
     pub fn save_copy(&self, relative: &Path, text: &str) -> Result<()> {
         let path = self.resolve(relative)?;
@@ -56,48 +101,7 @@ impl Vault {
         Ok(Self { root })
     }
     pub fn resolve(&self, relative: &Path) -> Result<PathBuf> {
-        if relative
-            .components()
-            .any(|c| !matches!(c, Component::Normal(_) | Component::CurDir))
-        {
-            bail!("Path must stay inside the vault");
-        }
-        if relative.components().any(|c| {
-            c.as_os_str()
-                .to_string_lossy()
-                .eq_ignore_ascii_case(".obsidian")
-        }) {
-            bail!("Obsidian configuration is protected");
-        }
-        for component in relative.components() {
-            if let Component::Normal(name) = component {
-                let name = name.to_string_lossy();
-                let stem = name
-                    .split('.')
-                    .next()
-                    .unwrap_or("")
-                    .trim_end()
-                    .to_ascii_uppercase();
-                let reserved = matches!(
-                    stem.as_str(),
-                    "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$" | "CLOCK$"
-                ) || ["COM", "LPT"].iter().any(|prefix| {
-                    stem.strip_prefix(prefix).is_some_and(|n| {
-                        matches!(
-                            n,
-                            "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
-                        )
-                    })
-                });
-                if reserved
-                    || name.chars().any(char::is_control)
-                    || name.contains([':', '\\', '<', '>', '"', '|', '?', '*'])
-                    || name.ends_with(['.', ' '])
-                {
-                    bail!("Unsupported Windows filename");
-                }
-            }
-        }
+        validate_relative(relative)?;
         let path = self.root.join(relative);
         let mut parent = path.as_path();
         while !parent.exists() {
@@ -356,5 +360,69 @@ mod tests {
         v.create(Path::new("a.md"), false)?;
         assert!(v.create(Path::new("a.md"), false).is_err());
         Ok(())
+    }
+}
+
+impl Vault {
+    /// Presentation key only. It never grants access or locates a moved vault.
+    pub fn explorer_identity(&self) -> Result<String> {
+        use crate::portable::plain;
+        plain(&self.root, true)?;
+        anyhow::ensure!(
+            dunce::canonicalize(&self.root)? == self.root,
+            "Vault redirected"
+        );
+        let mut options = fs::File::options();
+        options.read(true);
+        #[cfg(windows)]
+        {
+            use std::{os::windows::fs::OpenOptionsExt, path::Prefix};
+            use windows_sys::Win32::Storage::FileSystem::*;
+            anyhow::ensure!(
+                matches!(self.root.components().next(),Some(Component::Prefix(p)) if matches!(p.kind(),Prefix::Disk(_) | Prefix::VerbatimDisk(_))),
+                "Expected a local drive"
+            );
+            options
+                .access_mode(FILE_READ_ATTRIBUTES)
+                .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS);
+        }
+        let file = options.open(&self.root)?;
+        let metadata = file.metadata()?;
+        anyhow::ensure!(metadata.is_dir(), "Vault is no longer a directory");
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            anyhow::ensure!(
+                metadata.file_attributes() & 0x400 == 0,
+                "Vault is a reparse point"
+            );
+        }
+        let (volume, id) = crate::note_move::identity(&file)?;
+        #[cfg(unix)]
+        let id = id.to_le_bytes();
+        let birth = metadata
+            .created()?
+            .duration_since(std::time::UNIX_EPOCH)?
+            .as_nanos();
+        let mut bytes = volume.to_le_bytes().to_vec();
+        bytes.extend(id);
+        bytes.extend(birth.to_le_bytes());
+        Ok(crate::recovery::fingerprint(&bytes))
+    }
+
+    /// A filtered or inaccessible path is not a deletion. Never walk through
+    /// an alias while checking a missing catalog row.
+    pub fn confirm_missing_folder(&self, relative: &Path) -> bool {
+        if validate_relative(relative).is_err() {
+            return false;
+        }
+        let mut current = self.root.clone();
+        for part in relative.components() {
+            current.push(part);
+            if let Err(e) = crate::portable::plain(&current, true) {
+                return e.kind() == std::io::ErrorKind::NotFound;
+            }
+        }
+        false
     }
 }

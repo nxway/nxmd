@@ -157,14 +157,18 @@ impl Portable {
         let session = legacy.join("session.json");
         let get_session = || -> Result<Option<Vec<u8>>> {
             if optional_file(&session)? {
-                Ok(Some(fs::read(&session)?))
+                Ok(Some(crate::config::read_limited(&File::open(&session)?)?))
             } else {
                 Ok(None)
             }
         };
         let captured = get_session()?;
         if let Some(bytes) = &captured {
-            let _: Session = serde_json::from_slice(bytes).context("Invalid legacy session")?;
+            // Import still copies the original bytes, including incomplete legacy
+            // seeds. Protected profiles must pass the complete versioned reader.
+            if serde_json::from_slice::<Session>(bytes).is_err() {
+                crate::config::decode(bytes).context("Invalid legacy session")?;
+            }
             write_new(&stage.path().join("session.json"), bytes)?;
         }
         let source = legacy.join("recovery-v1");

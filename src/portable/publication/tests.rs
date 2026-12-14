@@ -4,8 +4,8 @@ use std::process::Command;
 fn wanted(n: usize) -> Session {
     let v = std::path::PathBuf::from(format!("vault-{n}"));
     Session {
-        vault: Some(v.clone()),
-        recent: vec![v.clone(), "other".into()],
+        vault: Some(std::env::temp_dir().join(&v)),
+        recent: vec![std::env::temp_dir().join(&v), std::env::temp_dir().join("other")],
         tabs: vec![v.join("a.md"), v.join("二.md")],
         active: n % 2,
         sidebar_width: 210. + n as f32,
@@ -24,7 +24,10 @@ fn install(root: &Path) -> (Portable, Publisher) {
 }
 fn baseline() -> (tempfile::TempDir, Portable, Publisher) {
     let dir = tempfile::tempdir().unwrap();
-    let (owner, mut p) = install(dir.path());
+    // Retain the original byte-for-byte six-field publisher oracle.
+    let (owner, _) = install(dir.path());
+    fs::write(owner.session_path(), b"{}").unwrap();
+    let (_, mut p) = Publisher::load(&owner).unwrap();
     p.change(&owner, &wanted(0));
     assert!(p.saved());
     assert_eq!(fs::read(owner.session_path()).unwrap(), bytes(0));

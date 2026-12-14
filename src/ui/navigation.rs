@@ -213,7 +213,7 @@ impl Workspace {
         self.vault = Some(vault);
         self.tabs.clear();
         self.active = 0;
-        self.expanded.clear();
+        self.mount_explorer();
         window.focus(&self.focus, cx);
     }
 

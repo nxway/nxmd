@@ -15,7 +15,7 @@ impl Workspace {
         true
     }
 
-    fn current_session(&self) -> bool {
+    pub(super) fn current_session(&self) -> bool {
         self.session.vault.as_ref() == self.vault.as_ref().map(|v| &v.root)
             && self
                 .session

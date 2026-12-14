@@ -66,8 +66,16 @@ fn run() -> Result<()> {
         .prepare()
         .with_context(|| format!("Portable profile must be writable: {}", root.display()))?;
     diagnostics::init(&root).context("Cannot open portable diagnostics")?;
-    let (session, publisher) = portable::publication::Publisher::load(&owner)
+    let (session, mut publisher) = portable::publication::Publisher::load(&owner)
         .with_context(|| format!("Cannot load {}", session_path.display()))?;
+    if arg.as_deref() == Some(std::ffi::OsStr::new("--upgrade-session")) {
+        publisher.upgrade(&owner, &session, None)?;
+        anyhow::ensure!(
+            publisher.saved(),
+            "Upgrade failed. Check session.json and session.v1.backup.json before retrying."
+        );
+        return Ok(());
+    }
     let vault = match arg.map(PathBuf::from) {
         Some(path) => Some(owner.open_vault(&path)?),
         None => session

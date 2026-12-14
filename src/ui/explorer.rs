@@ -1,0 +1,164 @@
+//! Per-installation folder preferences. The catalog belongs to one workspace
+//! vault epoch. Its initial root-only publication permits real user input.
+use super::*;
+use nxmd::catalog::Snapshot;
+use std::collections::BTreeSet;
+
+#[derive(Default)]
+pub(super) struct Restore {
+    identity: Option<String>,
+    pending: BTreeSet<PathBuf>,
+}
+
+impl Workspace {
+    pub(super) fn mount_explorer(&mut self) {
+        self.expanded.clear();
+        self.explorer = Restore::default();
+        if let Some(vault) = &self.vault
+            && let Ok(key) = vault.explorer_identity()
+        {
+            if let Some(saved) = self.publisher.expansion(&vault.root, &key) {
+                self.explorer.pending.extend(saved.iter().cloned());
+            }
+            self.explorer.identity = Some(key);
+        }
+    }
+
+    fn verified_explorer(&mut self) -> bool {
+        let Some(key) = self.explorer.identity.as_ref() else {
+            return false;
+        };
+        if self
+            .vault
+            .as_ref()
+            .and_then(|v| v.explorer_identity().ok())
+            .as_ref()
+            == Some(key)
+        {
+            return true;
+        }
+        // Never rebind this epoch to a substitution, even if the path returns.
+        self.explorer = Restore::default();
+        self.expanded.clear();
+        self.status = "Vault changed or unavailable · reopen to remember folders".into();
+        false
+    }
+
+    pub(super) fn restore_folders(&mut self, epoch: VaultId, snapshot: &Snapshot) {
+        if self.vault_id != epoch || !self.verified_explorer() || !snapshot.ready {
+            return;
+        }
+        let clean = snapshot.error.is_none()
+            && snapshot.unreadable.is_empty()
+            && snapshot.directories.contains_key(Path::new(""));
+        let Some(vault) = self.vault.as_ref() else {
+            return;
+        };
+        let missing = |path: &Path| {
+            clean && !snapshot.directories.contains_key(path) && vault.confirm_missing_folder(path)
+        };
+        let mut pruned = false;
+        self.explorer.pending.retain(|path| {
+            if snapshot.directories.contains_key(path) {
+                self.expanded.insert(path.clone());
+                false
+            } else if missing(path) {
+                pruned = true;
+                false
+            } else {
+                true
+            }
+        });
+        if clean {
+            self.expanded.retain(|path| {
+                let drop = missing(path);
+                pruned |= drop;
+                !drop
+            });
+        }
+        if pruned {
+            self.save_folders();
+        }
+    }
+
+    fn save_folders(&mut self) {
+        if self.publisher.legacy() {
+            return;
+        }
+        let (Some(vault), Some(key)) = (&self.vault, &self.explorer.identity) else {
+            self.status = "Folder changes are temporary · reopen a verified local vault".into();
+            return;
+        };
+        let mut paths = self.explorer.pending.clone();
+        paths.extend(self.expanded.iter().cloned());
+        match self
+            .publisher
+            .remember(&self.session, &vault.root, key, paths.into_iter().collect())
+        {
+            Ok(()) => self.persist(),
+            Err(e) => self.status = format!("Folder changes are temporary: {e}"),
+        }
+    }
+
+    pub(super) fn toggle_directory(&mut self, epoch: VaultId, path: &Path) {
+        if self.vault_id != epoch {
+            return;
+        }
+        if self.explorer.identity.is_some() && !self.verified_explorer() {
+            self.rebuild_tree();
+            return;
+        }
+        // Remove even on the first click. Returning to the original visual
+        // state before readiness must not resurrect the stored expansion.
+        self.explorer.pending.remove(path);
+        if !self.expanded.remove(path) {
+            self.expanded.insert(path.to_owned());
+        }
+        self.rebuild_tree();
+        self.save_folders();
+    }
+
+    pub(super) fn enable_folders(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.dialog_busy || self.close_prompt || !self.publisher.legacy() {
+            return;
+        }
+        self.dialog_busy = true;
+        let epoch = self.vault_id;
+        let question = window.prompt(
+            PromptLevel::Warning,
+            "Remember expanded folders?",
+            Some("Upgrade this portable workspace and keep a backup of session.json. Older NXMD versions cannot open the upgraded profile."),
+            &[
+                PromptButton::cancel("Cancel"),
+                PromptButton::new("Upgrade workspace"),
+            ],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            let answer = question.await;
+            let _ = this.update(cx, |this, cx| {
+                this.dialog_busy = false;
+                if matches!(answer, Ok(1)) && this.vault_id == epoch {
+                    let initial = if !this.expanded.is_empty() && this.verified_explorer() {
+                        let mut paths = this.expanded.iter().cloned().collect::<Vec<_>>();
+                        paths.sort();
+                        this.vault
+                            .as_ref()
+                            .zip(this.explorer.identity.as_deref())
+                            .map(|(v, key)| (v.root.as_path(), key, paths))
+                    } else {
+                        None
+                    };
+                    if let Err(error) =
+                        this.publisher
+                            .upgrade(&this.portable, &this.session, initial)
+                    {
+                        this.status = format!("Workspace upgrade unavailable: {error}");
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}

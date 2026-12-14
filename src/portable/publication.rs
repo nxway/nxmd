@@ -2,11 +2,14 @@
 //! writer. The existing workspace tick polls the current deadline, so there is
 //! no queue of timers, tasks, or callbacks holding old vaults alive.
 use super::{Portable, plain};
-use crate::{config::Session, note_move::identity};
+use crate::{
+    config::{self, Folders, Session},
+    note_move::identity,
+};
 use anyhow::{Context, Result, ensure};
 use std::{
     fs::{self, File},
-    io::{self, Read, Write},
+    io::{self, Write},
     path::Path,
     time::{Duration, Instant},
 };
@@ -79,10 +82,9 @@ fn snapshot(path: &Path) -> Result<Option<Snapshot>> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
         other => other?,
     };
-    let mut file = open(path, false, true)?;
+    let file = open(path, false, true)?;
     let id = identity(&file)?;
-    let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes)?;
+    let bytes = config::read_limited(&file)?;
     ensure!(
         identity(&open(path, false, false)?)? == id,
         "Session changed during read"
@@ -108,6 +110,8 @@ enum State {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Step {
+    BackupSynced,
+    BackupPublished,
     Created,
     Written,
     Synced,
@@ -121,6 +125,8 @@ pub struct Publisher {
     root: File,
     profile: File,
     baseline: Option<Snapshot>,
+    folders: Option<Vec<Folders>>,
+    upgrading: bool,
     desired: Option<Vec<u8>>,
     generation: u64,
     acknowledged: u64,
@@ -136,6 +142,8 @@ impl Publisher {
             root: open(&owner.root, true, false)?,
             profile: open(path.parent().unwrap(), true, false)?,
             baseline: None,
+            folders: None,
+            upgrading: false,
             desired: None,
             generation: 0,
             acknowledged: 0,
@@ -146,23 +154,73 @@ impl Publisher {
         this.check_owner(owner)?;
         this.baseline = snapshot(&path)?;
         this.check_owner(owner)?;
-        let session = match &this.baseline {
-            None => Session::default(),
-            Some(old) => {
-                // Keep legacy omissions, but do not silently drop fields from
-                // a newer or foreign format during the first publication.
-                let session: Session = serde_json::from_slice(&old.bytes)?;
-                let input: serde_json::Map<String, serde_json::Value> =
-                    serde_json::from_slice(&old.bytes)?;
-                let known = serde_json::to_value(&session)?;
-                ensure!(
-                    input.keys().all(|k| known.get(k).is_some()),
-                    "Unknown session fields"
-                );
-                session
-            }
+        let (session, folders) = match &this.baseline {
+            None => (Session::default(), Some(Vec::new())),
+            Some(old) => config::decode(&old.bytes)?,
         };
+        this.folders = folders;
         Ok((session, this))
+    }
+
+    pub fn legacy(&self) -> bool {
+        self.folders.is_none()
+    }
+
+    /// The caller obtained explicit consent. The backup must still be verified
+    /// at each attempt, including a retry after the first replace was denied.
+    pub fn upgrade(
+        &mut self,
+        owner: &Portable,
+        session: &Session,
+        initial: Option<(&Path, &str, Vec<std::path::PathBuf>)>,
+    ) -> Result<()> {
+        ensure!(
+            self.legacy() && self.saved(),
+            "Upgrade requires a saved legacy workspace"
+        );
+        let records = initial
+            .into_iter()
+            .map(|(root, key, expanded)| Folders {
+                root: root.to_owned(),
+                identity: key.to_owned(),
+                expanded,
+            })
+            .collect::<Vec<_>>();
+        config::encode(session, Some(&records))?;
+        self.check(owner)?;
+        self.upgrading = true;
+        self.folders = Some(records);
+        self.change(owner, session);
+        Ok(())
+    }
+
+    pub fn expansion(&self, root: &Path, identity: &str) -> Option<&[std::path::PathBuf]> {
+        self.folders
+            .as_ref()?
+            .iter()
+            .find(|f| f.root == root && f.identity == identity)
+            .map(|f| f.expanded.as_slice())
+    }
+
+    /// Commit only a complete, encodable record. A bound cannot evict other
+    /// vaults or sacrifice the core workspace to make room.
+    pub fn remember(
+        &mut self,
+        session: &Session,
+        root: &Path,
+        identity: &str,
+        paths: Vec<std::path::PathBuf>,
+    ) -> Result<()> {
+        let mut next = self.folders.clone().context("Upgrade the session first")?;
+        next.retain(|f| f.root != root);
+        next.push(Folders {
+            root: root.to_path_buf(),
+            identity: identity.to_owned(),
+            expanded: paths,
+        });
+        config::encode(session, Some(&next))?;
+        self.folders = Some(next);
+        Ok(())
     }
 
     fn check_owner(&self, owner: &Portable) -> Result<()> {
@@ -220,7 +278,7 @@ impl Publisher {
         if self.state == State::Discarded {
             return;
         }
-        let bytes = serde_json::to_vec_pretty(session);
+        let bytes = config::encode(session, self.folders.as_deref());
         // Repeated close requests for the same pending intent are not edits.
         if let Ok(ref raw) = bytes
             && self.desired.as_ref() == Some(raw)
@@ -307,6 +365,7 @@ impl Publisher {
         match result {
             Ok(Some(published)) => {
                 self.baseline = Some(published);
+                self.upgrading = false;
                 self.acknowledged = generation;
                 self.slots = 0;
                 self.episode_end = None;
@@ -346,6 +405,50 @@ impl Publisher {
     ) -> Result<Option<Snapshot>> {
         self.check(owner)?;
         let path = owner.session_path();
+        let backup = path.with_file_name("session.v1.backup.json");
+        let evidence = if self.upgrading {
+            let old = self.baseline.as_ref().context("Missing legacy session")?;
+            let original = old.bytes.clone();
+            let saved = match snapshot(&backup)? {
+                Some(existing) => existing,
+                None => {
+                    match self.stage(owner, generation, &backup, &original, true, None, step)? {
+                        Some(saved) => saved,
+                        None => return Ok(None),
+                    }
+                }
+            };
+            ensure!(
+                saved.bytes == original,
+                "A different session backup already exists"
+            );
+            Some(saved)
+        } else {
+            None
+        };
+        self.stage(
+            owner,
+            generation,
+            &path,
+            raw,
+            false,
+            evidence.as_ref(),
+            step,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn stage(
+        &mut self,
+        owner: &Portable,
+        generation: u64,
+        path: &Path,
+        raw: &[u8],
+        backup: bool,
+        evidence: Option<&Snapshot>,
+        step: &mut impl FnMut(Step, &mut Self) -> io::Result<()>,
+    ) -> Result<Option<Snapshot>> {
+        self.check(owner)?;
         let mut tmp = tempfile::Builder::new()
             .disable_cleanup(true)
             .tempfile_in(path.parent().unwrap())?;
@@ -354,33 +457,59 @@ impl Publisher {
         // Keep this object alive through cleanup, including failed persist.
         let _pin = tmp.as_file().try_clone()?;
         let attempt = (|| -> Result<Option<Snapshot>> {
-            step(Step::Created, self)?;
+            if !backup {
+                step(Step::Created, self)?;
+            }
             tmp.write_all(raw)?;
-            step(Step::Written, self)?;
+            if !backup {
+                step(Step::Written, self)?;
+            }
             tmp.as_file().sync_all()?;
-            step(Step::Synced, self)?;
+            step(
+                if backup {
+                    Step::BackupSynced
+                } else {
+                    Step::Synced
+                },
+                self,
+            )?;
             self.check_owner(owner)?;
             let stage = snapshot(&staging)?.context("Missing session stage")?;
             ensure!(
                 stage.id == id && stage.bytes == raw,
                 "Session stage changed"
             );
+            if let Some(expected) = evidence {
+                let current = snapshot(&path.with_file_name("session.v1.backup.json"))?
+                    .context("Missing session backup")?;
+                ensure!(
+                    expected.id == current.id && expected.bytes == current.bytes,
+                    "Session backup changed"
+                );
+            }
             self.check(owner)?;
             if self.generation != generation {
                 return Ok(None);
             }
             // No dispatch between this guard and replacement. The portable
             // lease cannot exclude a foreign writer racing that last step.
-            let file = if self.baseline.is_none() {
-                tmp.persist_noclobber(&path)
+            let file = if backup || self.baseline.is_none() {
+                tmp.persist_noclobber(path)
             } else {
-                tmp.persist(&path)
+                tmp.persist(path)
             }
             .map_err(|e| e.error)?;
             drop(file);
-            step(Step::Published, self)?;
+            step(
+                if backup {
+                    Step::BackupPublished
+                } else {
+                    Step::Published
+                },
+                self,
+            )?;
             self.check_owner(owner)?;
-            let saved = snapshot(&path)?.context("Cannot confirm session replacement")?;
+            let saved = snapshot(path)?.context("Cannot confirm session replacement")?;
             ensure!(
                 saved.id == id && saved.bytes == raw,
                 "Session changed after publication"
@@ -409,3 +538,6 @@ impl Publisher {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod explorer_tests;
