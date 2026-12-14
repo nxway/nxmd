@@ -15,13 +15,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.source_run_id }}
-          pattern: nxmd-windows-x64-*
-          merge-multiple: true
-          path: release-under-test
+      - name: Authenticate the successful release and original package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: python .github/ci/package.py release-under-test
       - name: Verify executable matches checked-out commit
         shell: pwsh
         env:
