@@ -1,6 +1,6 @@
 # S4.2 · In-note Find
 
-Candidate `f89c4feff06779b5c3097eb23c5cafec40d33ae6` on `feature/s4-in-note-find`, from main `5cf243c2bb3708f63bde4ddb2370a2748b17306c`. Submitted for independent acceptance. The published version remains v0.3.0-alpha.
+Candidate `f89c4feff06779b5c3097eb23c5cafec40d33ae6` on [`feature/s4-in-note-find`](https://github.com/nxway/nxmd/commit/f89c4feff06779b5c3097eb23c5cafec40d33ae6), from main `5cf243c2bb3708f63bde4ddb2370a2748b17306c`. Submitted for independent acceptance. The published version remains v0.3.0-alpha.
 
 ## Using Find
 

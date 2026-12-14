@@ -1,6 +1,6 @@
 # S4.1 Quick Open candidate
 
-Candidate `685ee7310b03a650550d838226896bd1c0202c32` on `feature/s4-quick-open` is ready for independent acceptance. The base is the Foundation closure at `1ad77a654a3bb5c2cf89dce70332efcfb53f27ce`. The branch's test package retains the Foundation version metadata. Use its commit and SHA-256 to identify it.
+Candidate `685ee7310b03a650550d838226896bd1c0202c32` on [`feature/s4-quick-open`](https://github.com/nxway/nxmd/commit/685ee7310b03a650550d838226896bd1c0202c32) is ready for independent acceptance. The base is the Foundation closure at `1ad77a654a3bb5c2cf89dce70332efcfb53f27ce`. The branch's test package retains the Foundation version metadata. Use its commit and SHA-256 to identify it.
 
 ## Behavior
 

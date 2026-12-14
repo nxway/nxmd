@@ -54,7 +54,7 @@ The following identity, test results and resource observations describe the prio
 |---|---|
 | Accepted main | `14e72dc075407198ae045e0679c7051802dce897` |
 | Authorization, revision 140 | `04853fec8881d9a5f566e9fac33bc52571100a31` |
-| Candidate on `feature/s5-visual-foundation` | `5dce760495017de477fb6b706c4f3bd9bba16e7c` |
+| Candidate on [`feature/s5-visual-foundation`](https://github.com/nxway/nxmd/commit/5dce760495017de477fb6b706c4f3bd9bba16e7c) | `5dce760495017de477fb6b706c4f3bd9bba16e7c` |
 | [Windows release](https://github.com/nxway/nxmd/actions/runs/48975130951) | [Windows x64 test ZIP 16617935556](https://github.com/nxway/nxmd/actions/runs/48975130951/artifacts/16617935556) |
 | ZIP SHA-256 | `58e86bf5bfb8b13e4c15053279077a86589fae2ec62a2ebc206b2915c5440610` |
 | EXE SHA-256 | `7717bd96bb2c6a8abbf42942a58601dbb82a91723327e286d1ae617b910c64d6` |

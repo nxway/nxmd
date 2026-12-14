@@ -1,31 +1,63 @@
-# Repository consolidation · main r153
+# Repository inventory and housekeeping · main r154
 
-## What changed
+## Consolidation at r153
 
 | Before, main [7489281](https://github.com/nxway/nxmd/commit/748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18) | After |
 | --- | --- |
 | 767 lines mixed the plan with candidate history and a long revision log | [Current roadmap](../ROADMAP.md) links to the [complete frozen copy](../ROADMAP-152.md). Relative links retain the same root. |
 | B08 still appeared open in earlier summaries. A past mandate appeared to permit automatic performance work. | One [issue ledger](backlog.md), [engineering index](README.md) and [working instructions](../AGENTS.md) distinguish current decisions from records of past builds. |
-| 124 heads, including 57 validation refs, with no common retirement list | Same refs, [one proposed manifest](branches.csv). No branches, releases, tags, artifacts or workflows removed. |
+| 124 heads, including 57 validation refs, with no common retirement list | Same refs, [original proposals](https://github.com/nxway/nxmd/blob/315ea0759e840a5308d81ccb12e9205519969666/docs/branches.csv). No branches, releases, tags, artifacts or workflows removed. |
 | One observer failure could skip unrelated Windows controls | Below is a proposal only. No orchestration, product or acceptance change. |
 
 The archive is the exact [ROADMAP.md at r152](https://github.com/nxway/nxmd/blob/748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18/ROADMAP.md), Git blob `fa7220952e14916b932a93dccc97bafa5d3aa085`, 171,719 bytes, SHA-256 `bce4f1700f323e1996718a31424fb9fbaf89345d86301b7bb861369da2a8623a`. Read old relative links in that commit for the contemporary files. All original reviews and decision revisions remain in Git. No validation campaign was run for this documentation change.
 
-## Ref snapshot and cleanup proposal
+## Verified housekeeping
 
-Snapshot on 14 December 2026 **before** the documentation commit. Remote main was `748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18`. No open PRs returned at inventory. The local consolidation branch is outside this snapshot. Refresh before any action.
+On 14 December 2026 the owner approved only the 29 rows marked `delete proposal` in the [immutable r153 inventory](https://github.com/nxway/nxmd/blob/315ea0759e840a5308d81ccb12e9205519969666/docs/branches.csv). Its SHA-256 is `02620ac0bacd2a45b5fc1948d6f72cec1053c8a5670d1e0543f5d976ba1375c3`.
 
-The CSV is one row per remote head. `expected_head` is an immutable review pin. `in_main` means the tip and all ancestors are reachable from that main. `outside_main` counts commits in `main..tip`. `exclusive` counts commits reachable through this tip alone among the observed heads and tags. Git ancestry counts distinct objects, including merges. It cannot certify patch equivalence, acceptance or preservation of external artifacts. See a row's commits with `git log --oneline 7489281..<expected_head>` and the change set with `git diff --stat 7489281...<expected_head>`.
+- Before deletion main was `315ea0759e840a5308d81ccb12e9205519969666`. All 29 remote tips matched and were ancestors of main. No open PR, active run, protected branch, ruleset, cross-tracking dependency or named workflow/script dependency required exclusion. The scan covered all 124 tips including 182 distinct workflow blobs. Sixteen matching local checkouts were clean. One was behind its remote with no extra commits. Local branches and worktrees were left intact.
+- A dry run and one atomic push checked each advertised remote SHA against the approved deletion set. All 29 were removed, zero excluded. All 583 previously reachable commits and the complete reachable object set survived the batch. All 39 retain and 56 archive-first refs remained, including all 57 validation branches. Readback preserved three tags, three prereleases and six assets.
+- [Current inventory](branches.csv) is the post-deletion snapshot **before this documentation commit**. Main alone advances for documentation. `outside_main` counts commits beyond the pinned main. `exclusive` counts commits reachable only via that ref among heads and tags. `r153_class` identifies the original authorization group. `actions_items` counts artifacts by workflow head branch, which may differ from the product under test.
 
-- **34 reachable** including main. **90 outside** main, spanning 233 distinct additional commits. Of those 90 refs, 68 have individually exclusive commits. Some of the other 22 share the same history with each other. Removing a set together can lose history even when each individual count is zero.
-- **Retain 39.** Main, four workflow-dependent refs (F4 audit, vault-package control, F5 and PERF-01), blocked and deferred lines with supporting drivers, research baselines and reusable observer or diagnosis evidence.
-- **Archive first 56.** Preserve in place until an owner-approved archive covers the commits, failed runs, drivers and dependencies. Forty-two have individually exclusive commits. This category includes historical one-off publishing workflows. Do not execute those to archive them.
-- **Delete proposal 29.** Only merged tips outside the retained set. The union of reachable commits is unchanged if this whole proposed set is excluded from the snapshot. No deletion approved or performed. Historical names in old reports remain identifiable by their exact commits.
-- The 57 `validation/` entries comprise 21 retained and 36 archive-first refs. The manifest includes other evidence under acceptance, verification, diagnostic, research, operation and feature names. Preserve the independent review chain and treat a driver as distinct from the binary it exercised.
+### Restorable Git archive
+
+The owner handoff includes `NXMD-r153-archive-first-56.bundle` (33,058,245 bytes), SHA-256 `fe95759b0288d49e949d804fb364f89a43b282b41dc9470b4704374a9d71505a`. It contains exactly the 56 named heads with complete history and no prerequisites. An isolated bare repository with no alternates restored all 56 tip and tree IDs. Strict fsck passed. All 475 commits and 4,279 reachable objects matched. No default branch is assigned. Keep the bundle with its restore manifest in owner-controlled storage.
+
+In an empty directory with the bundle, verify its digest and restore without touching a remote.
+
+```sh
+sha256sum NXMD-r153-archive-first-56.bundle
+git init --bare restored.git
+git -C restored.git bundle verify ../NXMD-r153-archive-first-56.bundle
+git -C restored.git fetch --no-tags ../NXMD-r153-archive-first-56.bundle 'refs/heads/*:refs/heads/*'
+git -C restored.git fsck --full --strict --no-reflogs
+git -C restored.git for-each-ref --format='%(refname:strip=2) %(objectname) %(tree)' refs/heads
+```
+
+Compare with the supplied restore CSV. An unborn default HEAD notice is expected. The bundle contains Git history only.
+
+### External evidence
+
+Separate Actions inventory at deletion time, grouped by workflow head. All 2,036 listed items across 535 runs matched by ID, name, size, digest, creation, expiration and expiry status before and after the batch. Of these, 343 referenced removed names, 373 the 56 archived heads, 1,318 retained heads and two the v0.3 tag. Metadata checks cannot certify every payload or missing historical upload. The first listed expiry was 15 December 2026. Preserve required receipts separately before expiry.
+
+The existing restricted custody path holds digest-verified copies of 26 identified encrypted observer archives and two transfer parts. No decryption, key export, permission change to existing records or public copy. The separate Actions register contains metadata and authenticated GitHub links only. It confers no additional access.
+
+## Next owner decision
+
+All 56 branches remain live. [Inventory](branches.csv) marks the exact groups below. No second batch has been authorized.
+
+| Proposal | Count | Reason |
+| --- | ---: | --- |
+| `approval required` | 11 | Each tip has a named surviving descendant in the CSV. Excluding the full proposed batch preserves every reachable commit. |
+| `hold exclusive` | 42 | Each carries commits otherwise absent from live refs. Preserve hosted history and evidence links. |
+| `hold workflow` | 3 | Historical workflow filters name the F4 decision, Explorer candidate or F3 blocker replay branch. Review dependencies before retirement. |
+| `retain` | 39 | Original retained set, including main, blocked work, research and supporting refs. |
+
+Review only the 11 named rows for possible later approval. Require fresh checks, independent receipt availability and durable custody before removal. A restored Git tip cannot replace an Actions artifact.
 
 ## Tags and public releases
 
-Three tags and three published Windows x64 prereleases. All six downloaded assets matched the recorded GitHub SHA-256 digests and sizes. ZIP CRCs and the supplied checksums matched. The v0.2 asset supplies only a ZIP checksum. No release was rebuilt.
+Three tags and three published Windows x64 prereleases. At r153 all six downloaded assets matched the recorded GitHub SHA-256 digests and sizes. ZIP CRCs and the supplied checksums matched. The v0.2 asset supplies only a ZIP checksum. No release was rebuilt.
 
 | Prerelease | Tag object → source | ZIP SHA-256 |
 | --- | --- | --- |
@@ -38,7 +70,7 @@ Three tags and three published Windows x64 prereleases. All six downloaded asset
 1. Start a scoped branch from verified main. Normally one production milestone is active. Keep blocked or deferred work pinned and separate. Label experiments `research/` or `diagnostics/` and port only accepted changes.
 2. Use short-lived `validation/` branches for drivers that cannot run on the product ref. The existing feature report can hold the product, driver and independent review SHAs, tests, package hashes, raw evidence custody and outstanding limits. Avoid parallel planning files.
 3. At handoff preserve both failed and passing receipts before Actions retention expires. Keep sensitive raw captures encrypted under the approved custody path. A commit link cannot recover an expired artifact. Keep the ref when evidence is incomplete or a review depends on it.
-4. For a future approved archive, preserve non-main history with named refs in a verified Git bundle or equivalent durable store. Restore it in isolation and check every tip. Check artifact coverage separately. No tag or namespace change is implied.
+4. For future approved archives, preserve non-main history with named refs in a verified Git bundle or equivalent durable store. Restore it in isolation and check every tip. Check artifact coverage separately. No tag or namespace change is implied.
 5. Before any owner-approved removal, refresh heads, PRs, branch protections, dependent work, named links, workflow filters and the entire batch's reachability. Exclude changed or uncertain refs. Require the exact approved names and SHAs. Preserve main, tags and published assets. Never rewrite history.
 
 ## Validation inventory
