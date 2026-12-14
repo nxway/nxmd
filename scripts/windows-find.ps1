@@ -55,7 +55,17 @@ if ($FindReveal) {
     return
 }
 $queries=@();$reveals=@();$resources=@();$rapid=@()
-for($i=-2;$i -lt 12;$i++){
+# Supplemental observation of the original closed checkpoints. Preserve every gesture.
+function Sample-Closed([int]$cycle,[int]$idle) {
+    $record=Res $cycle
+    if($process.HasExited -or (Get-FileHash $note).Hash -cne $before){throw 'Changed bytes or early exit'}
+    $record.idle=$idle
+    $record.utc=[datetime]::UtcNow.ToString('o')
+    $record.driver=$env:GITHUB_SHA
+    $record.threadIds=@($process.Threads|ForEach-Object {$_.Id})
+    $record | ConvertTo-Json -Compress | Add-Content (Join-Path $resultDir 'closed.jsonl')
+}
+for($i=-2;$i -lt 36;$i++){
     Key '^f'
     PasteFind 'no-such-S42-987';Ink 'empty'
     if($i -eq 0){$frame=Capture-Images 'find-empty.png';$frame.Dispose()}
@@ -82,6 +92,13 @@ for($i=-2;$i -lt 12;$i++){
         Key '{ESC}';Ink 'empty'
     }
     if($i -in -1,5,11){$resources+=Res ($i+1)}
+    if($i -in -1,5,11,17,23,29,35){Sample-Closed ($i+1) 0}
+    if($i -in 11,35){
+        Start-Sleep -Seconds 10
+        Sample-Closed ($i+1) 10
+        Start-Sleep -Seconds 20
+        Sample-Closed ($i+1) 30
+    }
 }
 Key '^f';$frequent=[Diagnostics.Stopwatch]::StartNew()
 PasteFind 'STRASSE';Ink 'any';$frequentMs=$frequent.Elapsed.TotalMilliseconds
