@@ -20,7 +20,7 @@ Checked GitHub run, artifact, source, digest and byte count. Rechecked ZIP integ
 | Skipped Windows checks | [All 13 steps](explorer-windows-continuation.md) passed across [seven jobs](https://github.com/nxway/nxmd/actions/runs/49362710873). Includes the live Japanese profile, original Stage 2 comparator, seven table fixtures, launch and native smoke, both line endings, spaces, selection and clipboard, links including both live junction cases, Quick Open at three sizes, and the two release-mode test measurements. |
 | Qualified observer and destinations | [Independent offline footprint PASS](explorer-footprint.md) on the [new acquisition](https://github.com/nxway/nxmd/actions/runs/49364374763). Both official workflow failures remain. [Validation-only scoring correction](https://github.com/nxway/nxmd/commit/c01e39e5714c6618fed6e2109b900ff61766e96b). No additional acquisition was necessary for this product. |
 | Large-vault comparison | [Same-host shipping and isolated phase probes](large-vault-switch.md) demonstrate a shared catalog teardown stall. Preserve B13 as P2. No Explorer-specific correction justified. |
-| Combined independent acceptance | [PASS on a0b0a9e](explorer-campaign-review.md). Post-integration validation is a separate gate. |
+| Combined independent acceptance | [PASS on a0b0a9e](explorer-campaign-review.md). See the [subsequent integration evidence](explorer-integration.md) for the separate main gate. |
 
 ## Monitoring
 
