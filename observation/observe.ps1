@@ -4,7 +4,11 @@ if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or ![Environment]::UserInteracti
 . ./scripts/windows-portable-procmon.ps1
 . ./scripts/windows-portable-copy.ps1
 . ./scripts/windows-snapshot.ps1
+# External window monitor from b2c7a599312f500d48640b1e4c59cc06ebef716d.
+Add-Type -Path "$PSScriptRoot/geometry.cs"
+if([Wnd]::SetThreadDpiAwarenessContext([IntPtr](-4)) -eq [IntPtr]::Zero){throw 'Observer DPI awareness'}
 Add-Type -AssemblyName System.Windows.Forms
+$desired=[ordered]@{display=[Windows.Forms.Screen]::PrimaryScreen.DeviceName;x=52;y=36;width=672;height=436;maximized=$false}
 Add-Type -Path "$PSScriptRoot/Live.cs"
 Add-Type -Path "$PSScriptRoot/mon.cs"
 $tokens=$null; $errs=$null
@@ -16,6 +20,7 @@ $scratch=(New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP ([guid]::NewG
 $env:LOCALAPPDATA=(mkdir "$scratch/isolated").FullName
 $env:NXMD_DIAGNOSTICS='verbose'
 Get-FileHash observation/*.*,scripts/footprint/*.*,scripts/windows-portable-procmon.ps1,scripts/windows-portable-copy.ps1,scripts/windows-snapshot.ps1,scripts/windows-smoke.ps1,.github/workflows/windows.yml|Select-Object Path,Hash|ConvertTo-Json|Set-Content results/components.json
+$script:vaultKey=$null
 $pin=Get-Content observation/pin.json -Raw|ConvertFrom-Json
 $tool=& ./scripts/footprint/get-tool.ps1 $scratch $raw
 Copy-Item "$raw/observer.json" results/
@@ -96,12 +101,60 @@ function Witness([string]$role){
         if(Test-Path "HKCU:\$reg"){Remove-Item -LiteralPath "HKCU:\$reg" -Force}
     }
 }
-function Verify-Session([int]$n){
+function Dpi-Px($logical,$dpi){return [int][math]::Round($logical*$dpi/96.0,[MidpointRounding]::AwayFromZero)}
+function Frame($main){
+    $dpi=[Wnd]::GetDpiForWindow($main)
+    $info=[Wnd]::Display($main)
+    $work=$info.Work
+    $rect=[Wnd]::Bounds($main)
+    return [ordered]@{utc=Now;dpi=$dpi;display=$info.Name;work=$work;left=$rect.Left;top=$rect.Top;width=$rect.Width;height=$rect.Height;normal=([Wnd]::IsWindowVisible($main) -and ![Wnd]::IsIconic($main) -and ![Wnd]::IsZoomed($main))}
+}
+function Exact($actual){
+    return ($actual.normal -and $actual.display -ceq $desired.display -and
+        $actual.left -eq ($actual.work.Left+(Dpi-Px $desired.x $actual.dpi)) -and
+        $actual.top -eq ($actual.work.Top+(Dpi-Px $desired.y $actual.dpi)) -and
+        $actual.width -eq (Dpi-Px $desired.width $actual.dpi) -and
+        $actual.height -eq (Dpi-Px $desired.height $actual.dpi))
+}
+function Move-Observed($main,$a){
+    $a.before=Frame $main
+    $w=$a.before.work
+    $dpi=$a.before.dpi
+    $x=$w.Left+(Dpi-Px $desired.x $dpi)
+    $y=$w.Top+(Dpi-Px $desired.y $dpi)
+    $width=Dpi-Px $desired.width $dpi
+    $height=Dpi-Px $desired.height $dpi
+    if(!$a.before.normal -or $a.before.display -cne $desired.display -or ($x+$width) -gt $w.Right -or ($y+$height) -gt $w.Bottom -or (Exact $a.before)){throw 'Invalid native move precondition'}
+    $a.moveMarker=Join-Path $scratch ([guid]::NewGuid().ToString('N')+'.move')
+    $watch=[Renames]::new($session)
+    try{
+        [IO.File]::WriteAllText($a.moveMarker,'move')
+        $a.moveUtc=Now
+        $a.requestMs=$watch.Clock.Elapsed.TotalMilliseconds
+        $a.moveTimings=[Wnd]::Move($main,$x,$y,$width,$height)
+        $a.window=Frame $main
+        if(!(Exact $a.window)){throw 'Requested placement not observed'}
+        Wait-Until {$watch.Read().Count -gt 0} 'delayed window publication'
+        $a.movePublications=$watch.Read()
+        $a.moveAcknowledgedUtc=Now
+        Verify-Session 1 -Placed
+        Copy-Item $session "$raw/moved.json"
+        if($a.movePublications.Count -ne 1 -or $a.movePublications[0] -lt ($a.requestMs+350)){throw 'Unexpected publication timing'}
+    }finally{$watch.Dispose()}
+}
+function Verify-Session([int]$n,[switch]$Placed){
     $s=Read-SmokeSnapshot $session|ConvertFrom-Json
     if($s.version -ne $pin.version -or $s.vault.current -cne $vault -or $s.tabs.Count -ne 1 -or $s.tabs[0] -cne 'Trace.md' -or $s.active -ne 0 -or $s.recent.Count -or $s.sidebar_width -ne 256 -or $s.sidebar_visible -ne $true -or $s.vault.explorer.Count -ne $n){throw 'Wrong protected session'}
+    if(!($s.PSObject.Properties.Name -ccontains 'window') -or @($s.PSObject.Properties).Count -ne 8){throw 'Incomplete session'}
+    if($Placed){
+        if(!$s.window -or @($s.window.PSObject.Properties).Count -ne 6){throw 'Window object'}
+        foreach($k in $desired.Keys){if($s.window.$k -cne $desired[$k]){throw 'Wrong window publication'}}
+    }elseif($null -ne $s.window){throw 'Unexpected initial placement'}
     if((Read-SmokeSnapshot $backup -Hash) -cne $source){throw 'Backup mismatch'}
     if($n){
         $r=$s.vault.explorer[0]
+        if(!$script:vaultKey){$script:vaultKey=$r.identity}
+        if($r.identity -cne $script:vaultKey){throw 'Explorer identity changed'}
         if($r.root -cne $vault -or $r.identity -cnotmatch '^[a-f0-9]{64}$' -or $r.expanded.Count -ne 1 -or $r.expanded[0] -cne 'Nested'){throw 'Explorer identity or expansion'}
     }
 }
@@ -145,12 +198,20 @@ function Product([string]$role){
             Wait-Until {(Read-SmokeSnapshot $trace).Contains('explorer toggle: Nested rows=3 ')} 'Explorer toggle'
             Verify-Session 1
             $a.publishedUtc=Now
-        }else{ Verify-Session 1 }
+            Copy-Item $session "$raw/expanded.json"
+            Move-Observed $main $a
+        }else{
+            Verify-Session 1 -Placed
+            Wait-Until {Exact (Frame $main)} 'exact unseeded restore'
+            $a.window=Frame $main
+            if(!(Exact $a.window)){throw 'Restore unstable'}
+        }
+        Json "$raw/$role-native.json" $a.window
         if(!$proc.CloseMainWindow() -or !$proc.WaitForExit(15000) -or $proc.ExitCode -ne 0){throw 'No clean exit'}
         $a.exitUtc=$proc.ExitTime.ToUniversalTime().ToString('o')
         $a.finalHex=[Convert]::ToHexString([IO.File]::ReadAllBytes($note))
         if($a.finalHex -cne '636F6E74726F6C6C656478' -or [Convert]::ToHexString([IO.File]::ReadAllBytes($hidden)) -cne '756E746F7563686564' -or (Test-Path "$env:LOCALAPPDATA/nxmd")){throw 'Wrong final bytes or unexpected profile'}
-        Verify-Session 1
+        Verify-Session 1 -Placed
         Copy-Item $session "$raw/$role-session.json"
         Copy-Item $trace "$raw/$role.log"
         Copy-Item $backup "$raw/$role-backup.json"
@@ -208,7 +269,7 @@ function Capture([string]$kind){
             Product 'upgrade'
             $stage='restart'
             Product 'restart'
-            if((Get-FileHash "$raw/upgrade-session.json").Hash -cne (Get-FileHash "$raw/restart-session.json").Hash){throw 'Restart changed protected session'}
+            if((Get-FileHash "$raw/moved.json").Hash -cne (Get-FileHash "$raw/upgrade-session.json").Hash -or (Get-FileHash "$raw/upgrade-session.json").Hash -cne (Get-FileHash "$raw/restart-session.json").Hash){throw 'Restart changed protected session'}
             $spec.restartBytesVerified=$true
             $stage='after'
             Witness 'after'
@@ -240,7 +301,7 @@ function Capture([string]$kind){
         Json "$folder/spec.json" $spec
         Get-WinEvent -FilterHashtable @{LogName='System';StartTime=[datetime]$spec.arm} -ErrorAction SilentlyContinue |
             Select-Object TimeCreated,Id,ProviderName,Message | Export-Csv "$folder/system.csv" -NoTypeInformation
-        $summary=[ordered]@{kind=$kind;arm=$spec.arm;idle=$spec.idle;stopRequest=$spec.stopRequest;stopped=$spec.stopped;exported=$spec.exported;stage=$stage;etw=$spec.etw;progress=@($spec.actors | ForEach-Object {[pscustomobject]$_} | Select-Object role,id,start,exitUtc,observedUtc,progress,sha256,tree,inputUtc,autosavedUtc,consentUtc,upgradedUtc,publishedUtc,finalHex)}
+        $summary=[ordered]@{kind=$kind;arm=$spec.arm;idle=$spec.idle;stopRequest=$spec.stopRequest;stopped=$spec.stopped;exported=$spec.exported;stage=$stage;etw=$spec.etw;progress=@($spec.actors | ForEach-Object {[pscustomobject]$_} | Select-Object role,id,start,exitUtc,observedUtc,progress,sha256,tree,inputUtc,autosavedUtc,consentUtc,upgradedUtc,publishedUtc,moveUtc,requestMs,moveTimings,movePublications,moveAcknowledgedUtc,window,finalHex)}
         Json "results/$kind-clocks.json" $summary
     }
     python observation/score.py $folder

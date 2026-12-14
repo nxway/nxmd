@@ -61,6 +61,8 @@ def score(root,spec,out,problems,output=None):
         out['chains']=[]
         out['platformRows']=[]
         out['drains']={}
+        markers={a['moveMarker'].casefold() for a in actors.values() if 'moveMarker' in a}
+        out['moveMarkers']=[]
         require(spec['stage']=='observed' and spec.get('stopped') and spec.get('exported'),'incomplete acquisition')
         writes=collections.Counter()
         out['reviewRequired']=collections.Counter()
@@ -88,6 +90,8 @@ def score(root,spec,out,problems,output=None):
             out['pidMismatch']+=int(ids.get(u(base))!=pid)
             require(not re.search('events? (lost|dropped)|(dropped|lost) events?',op,re.I),'PML reports loss')
             if success and op in ['WriteFile','RegSetValue']:
+                if op=='WriteFile' and pid==str(spec['controller']) and path.casefold() in markers and 'Paging I/O' not in detail:
+                    out['moveMarkers'].append(i)
                 for who,test in actors.items():
                     if 'files' not in test:continue
                     r=counters[test['role']]
@@ -202,12 +206,26 @@ def score(root,spec,out,problems,output=None):
             require(writes['upgrade',path]>=need,'missing staged payload for '+path.name)
         require(not writes['restart',published[0]] and not writes['restart',published[2]],'unexpected rewrite on restart')
         require(not writes['restart',published[1]] or spec.get('restartBytesVerified'),'restart content not verified')
-        expected_paths={published[0].name:['legacy.json'],published[2].name:['upgrade-source.md'],published[1].name:['upgraded.json','upgrade-session.json']}
-        expected_sizes={k:[(root.parent/p).stat().st_size for p in v] for k,v in expected_paths.items()}
+        # Steady launch profile v3, with separate immutable copies for the
+        # exact transition from null placement to a real native rectangle.
+        v3=json.loads((root.parent/'upgraded.json').read_bytes())['version']==3
+        upgraded=(root.parent/'upgraded.json').stat().st_size
+        legacy=(root.parent/'legacy.json').stat().st_size
+        final=(root.parent/'upgrade-session.json').stat().st_size
+        expanded=(root.parent/'expanded.json').stat().st_size if v3 else final
+        sessions=[c for c in out['chains'] if c['dest']==published[1].name]
+        if v3:
+            require(spec.get('restartBytesVerified') and len(markers)==1 and len(out['moveMarkers'])==1,'missing move evidence')
+            marker=out['moveMarkers'][0] if out['moveMarkers'] else 0
+            require(len(sessions)>=3 and sessions[1]['publish']<marker<sessions[2].get('write',0),
+                    'wrong move boundary')
+            require((root.parent/'moved.json').stat().st_size==final and writes['upgrade',published[1]]>=3,
+                    'missing separate move publication')
+        ordered_sizes=[upgraded,expanded]+[final]*max(0,len(sessions)-2)
+        require([entry.get('bytes') for entry in sessions]==ordered_sizes,'staged payload length differs')
         for entry in out['chains']:
-            sizes=expected_sizes[entry['dest']]
-            expected=sizes[0] if entry['role']=='upgrade' and entry['dest']==published[1].name and not any(
-                other['dest']==entry['dest'] and other['publish']<entry['publish'] for other in out['chains']) else sizes[-1]
+            if entry['dest']==published[1].name:continue
+            expected=legacy if entry['dest']==published[0].name else 11
             require(entry.get('bytes')==expected,'staged payload length differs')
         etw=spec.get('etw',[])
         require(len(etw)==5 and etw[0]==etw[1]==etw[3]==etw[4]==0 and etw[2]>0,'ETW loss, stop or buffer failure')

@@ -50,7 +50,7 @@ def replay(raw,proof):
             if isinstance(a['renames'],list):a['renames']=len(a['renames'])
         out['clocks']={k:spec[k] for k in ('arm','idle','stopRequest','stopped','exported')}
         for a in spec['actors']:
-            keys=('start','exitUtc','observedUtc','progress','tree','inputUtc','autosavedUtc','consentUtc','upgradedUtc','publishedUtc','finalHex','etwFile','etwRegistry')
+            keys=('start','exitUtc','observedUtc','progress','tree','inputUtc','autosavedUtc','consentUtc','upgradedUtc','publishedUtc','finalHex','window','moveUtc','moveTimings','requestMs','movePublications','moveAcknowledgedUtc','etwFile','etwRegistry')
             out['actors'][a['role']]['evidence']={k:a[k] for k in keys if k in a}
             if 'files' not in a:
                 role=a['role']
@@ -64,12 +64,29 @@ def replay(raw,proof):
     verify((raw/'upgrade-session.json').read_bytes()==(raw/'restart-session.json').read_bytes(),'restart altered session')
     legacy=load(raw/'legacy.json')
     verify(legacy==dict(vault=spec['vault'],tabs=['Trace.md'],active=0),'legacy')
-    for file in ('upgraded.json','upgrade-session.json','restart-session.json'):
+    paths=['upgraded.json','upgrade-session.json','restart-session.json']
+    if pin['version']==3:
+        paths[1:1]=['expanded.json','moved.json']
+        verify((raw/'moved.json').read_bytes()==(raw/'restart-session.json').read_bytes(),'window or session changed')
+        before,after=spec['actors'][1:3]
+        verify(len(before['movePublications'])==1 and before['movePublications'][0]-before['requestMs']>=350,'settle')
+        display=before['before']['display']
+        for who in (before,after):
+            geom=who['window']
+            verify(geom['normal'] and geom['display']==display and geom['dpi']>0,'monitor')
+            scale=lambda n:(n*geom['dpi']+48)//96
+            verify((geom['left'],geom['top'],geom['width'],geom['height'])==
+                   (geom['work']['Left']+scale(52),geom['work']['Top']+scale(36),scale(672),scale(436)),'geometry')
+    vault_key=load(raw/'upgrade-session.json')['vault']['explorer'][0]['identity']
+    for file in paths:
         session=load(raw/file)
         expected=dict(version=pin['version'],vault=dict(current=spec['vault'],explorer=[]),recent=[],tabs=['Trace.md'],active=0,sidebar_width=256.,sidebar_visible=True)
+        if pin['version']==3:
+            expected['window']=None if file in ('upgraded.json','expanded.json') else dict(
+                x=52,y=36,width=672,height=436,maximized=False,display=display)
         if file!='upgraded.json':
             marker=session['vault']['explorer'][0]['identity']
-            verify(len(bytes.fromhex(marker))==32,'vault identity')
+            verify(marker==vault_key and len(bytes.fromhex(marker))==32,'vault identity')
             expected['vault']['explorer']=[dict(root=spec['vault'],identity=marker,expanded=['Nested'])]
         verify(expected==session,'session')
     result['qualificationComplete']=sentinel
