@@ -159,6 +159,12 @@ function Check-Bulk {
 $va=Join-Path $root 'A'
 $vb=Join-Path $root 'B'
 $baseResults=$results
+Event 'host' @{
+    os=(Get-CimInstance Win32_OperatingSystem|Select-Object Caption, Version, BuildNumber)
+    cpu=(Get-CimInstance Win32_Processor|Select-Object Name, NumberOfLogicalProcessors)
+    locale=[System.Globalization.CultureInfo]::CurrentCulture.Name
+    dpi=[Windows.Forms.Screen]::PrimaryScreen.Bounds.ToString()
+}
 Guard
 Fresh-Tree $va
 Fresh-Tree $vb
@@ -196,7 +202,12 @@ foreach($role in @('1-B','2-E','3-E','4-B','5-E-diag','6-B-diag')){
         [void][F4Window]::SetForegroundWindow($h)
         Wait-Until {[F4Window]::GetForegroundWindow() -eq $h} 'foreground'
         Event 'started' @{pid=$app.Id;hwnd=$h.ToInt64();role=$role;exe=$expectedHash;version=$variant;instrumented=$diag;driver=$env:GITHUB_SHA}
-        Wait-Until {(Ink 0 56 50) -ge 9} 'Parent row'
+        # The previous bright-pixel test fired before Explorer epoch 1 was
+        # published. Require both the light labels and empty adjacent row.
+        if($variant -eq 'E'){Wait-Until {(Log-Text) -match 'Explorer catalog epoch=VaultId\(1\).*ready=false unreadable=0 rows=3 expanded=0'} 'initial partial catalog'}
+        Wait-Until {(Ink 0 56 50) -ge 9 -and (Ink 2 54 68) -ge 9 -and (Ink 3 54 68) -lt 5} 'Parent and Probe rows with blank below'
+        Event 'partial' ([SwitchClock]::Now())
+        Frame 'partial'
         Verify 'initial' (Expected $va @() $true)
         if($diag -and (Log-Text) -notmatch "SW $variant "){throw 'wrong diagnostic markers'}
         $early=if($variant -eq 'E'){'false'}else{''}
