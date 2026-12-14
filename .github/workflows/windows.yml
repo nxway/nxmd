@@ -1,7 +1,7 @@
 name: Isolated Explorer portable observer
 on:
   push:
-    branches: [validation/night-observer]
+    branches: [validation/night-integrated-observer]
 permissions: {contents: read, actions: read}
 jobs:
   observe:
