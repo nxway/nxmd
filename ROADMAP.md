@@ -70,7 +70,7 @@ This can proceed under separate authorization while display or Shell evidence is
 Measure actual input during retirement as well as readiness. Reject stale publications and preserve session, note, recovery, lease and resource invariants.
 
 **4. Committed caret and viewport.** Decide scope and safe format evolution on the accepted workspace base.
-Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
+Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.
 Require clean restart and vault isolation without changing note bytes, Undo or recovery. Coordinate any pending window format first.
 Selection and Undo persistence are outside this proposal.
