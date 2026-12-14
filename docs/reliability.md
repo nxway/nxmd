@@ -12,7 +12,7 @@ Windows saves compare the actual disk bytes to the loaded baseline and skip repl
 
 NXMD remembers the vault, recent vaults, tabs, active tab, sidebar width and sidebar visibility in `data/profile/session.json`. This file is separate from note saves and recovery drafts. Only the last successfully published workspace is available after restart. The published v0.4.0-alpha can reopen older tabs or an older vault after a single denial.
 
-In the [B08 candidate](b08-publication.md), an unsaved workspace warning remains visible even when a note saves. NXMD retries temporary access failures up to five times while keeping the latest workspace. Click **Retry** after releasing a file lock or restoring permissions. A changed, removed or redirected destination needs investigation. Retry does not grant permission to overwrite a conflicting session.
+With the [B08 correction](b08-publication.md), an unsaved workspace warning remains visible even when a note saves. NXMD retries temporary access failures up to five times while keeping the latest workspace. Click **Retry** after releasing a file lock or restoring permissions. A changed, removed or redirected destination needs investigation. Retry does not grant permission to overwrite a conflicting session.
 
 If the workspace is still unsaved at exit, **Keep open** or Escape returns to the editor. **Retry** closes only on success. **Close without saving workspace** can bring back the previous tabs or vault next time. It cannot discard an unsaved note or override a failed checkpoint. Preserve the portable profile when investigating a session error.
 

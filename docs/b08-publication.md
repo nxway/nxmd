@@ -1,6 +1,6 @@
 # B08 · Session publication
 
-Implementation policy on the S5.1 base. [Owner-approved specification](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/b08-session-reliability-spec.md). Integration requires a separate decision.
+Implementation policy on the S5.1 base. [Owner-approved specification](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/b08-session-reliability-spec.md). The separate owner decision is recorded [below](#owner-integration-disposition).
 
 ## Timing decision before candidate testing
 
@@ -51,3 +51,11 @@ In a **disposable** overlay on the blocked Settings branch d60cca4, moving previ
 [Original Windows workflow](https://github.com/nxway/nxmd/actions/runs/49164197491) remains **failed**. Portable extraction, split NTFS recovery, default footprint and all Find and Vault Search lanes passed. The build job reported an unresponsive startup in the oversized fixture before table input. [Unchanged archived-package continuation](https://github.com/nxway/nxmd/actions/runs/49165427101) passed all five jobs. The candidate passed all seven table cases, and the reference passed the preceding exercise and oversized controls. Selection, Quick Open, local links, both live-fragment forms, process comparison, Japanese IME and both locked release measurements passed. The separate dialog job covered Move, save, Undo and three forced terminations with recovery. The initial readiness failure remains unexplained. Capture thread and readiness evidence if it recurs.
 
 The original footprint policy passed for PID 8968 and the exact binary. Extended destination attribution remains incomplete, including a 24-byte registry event without a verified absolute parent. [Review the independent reconciliation](b08-independent.md) before integration. No earlier exception transfers. Preserve S5.2's 476 primary and 24 supplemental observations separately. All F4 conditions, original denying-handle uncertainty, existing backlog and PERF-03 deferral stand.
+
+## Owner integration disposition
+
+On 2026-12-14 the owner approved integration of `38f5b19c4ccb1127a308a6f27d74e0bf3b9bee92` with the evidence in `50e03f18febe2aabc43a506603aaf3726317a01d` from accepted main `fb2ab6663900d28e6987aeab59255ffeb7099e46`. The handoff above describes the original candidate. Its Windows workflow remains failed. The authenticated unchanged continuation stands separately. The original oversized-table startup failure is unexplained. A recurrence requires preservation and native readiness and thread evidence.
+
+The candidate's default footprint result belongs to that executable. Keep the incomplete extended attribution, including the unresolved 24-byte registry event. There is no broader allowlist, extended clearance or future exception. The integrated executable needs its own default check. Synchronous I/O can stall on unusually slow storage. A noncooperating writer can race final filesystem checks. Power-loss durability is unverified. Keep the P3 Retry label spacing and teardown observations open as follow-ups.
+
+This decision covers B08 only. S5.2 stays blocked. No Settings, picker change, research history, validation workflow, compatibility overlay, migration or expanded restoration is included. F4 monitoring and PERF-03 deferral continue.
