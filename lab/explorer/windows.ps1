@@ -214,6 +214,11 @@ public static class TreeWindow {
 '@
 function Check-Bytes {
     foreach($dir in @($va,$vb)){
+        foreach($sample in @(@{file="$dir/Parent/Child/hidden.md";body="Ω $dir"},@{file="$dir/Probe.md";body="top $dir"})){
+            $expected=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($sample.body)))
+            if((Get-FileHash $sample.file).Hash -cne $expected){throw 'source bytes'}
+            Event 'exact' @{file=$sample.file;sha256=$expected}
+        }
         if([IO.File]::ReadAllText("$dir/Parent/Child/hidden.md") -cne "Ω $dir" -or [IO.File]::ReadAllText("$dir/Probe.md") -cne "top $dir"){throw 'note change'}
     }
     $records=@(Get-ChildItem "$profile/recovery-v1" -File -Recurse)
@@ -221,7 +226,11 @@ function Check-Bytes {
     Event 'intact' @{hiddenA=(Get-FileHash "$va/Parent/Child/hidden.md").Hash;hiddenB=(Get-FileHash "$vb/Parent/Child/hidden.md").Hash;recoveryFiles=$records.Count}
 }
 function Upgrade-UI($answer){
-    $y=[TreeWindow]::Height($app.MainWindowHandle)-20
+    $y=[TreeWindow]::Height($app.MainWindowHandle)-28-19
+    $pt=[NativeSmoke]::ScreenPoint($app.MainWindowHandle,76,$y)
+    Event 'footer' @{clientY=$y;screen=$pt}
+    Frame "target-$answer"
+    Start-Sleep -Milliseconds 180
     [NativeSmoke]::Click($app.MainWindowHandle,76,$y)
     Wait-Until {[NativeSmoke]::Dialog($app.Id) -ne 0} 'upgrade question'
     $dlg=[NativeSmoke]::Dialog($app.Id)
@@ -471,7 +480,7 @@ Capture-Lab
             }
             'pending' {
                 $bulk=(mkdir "$va/Z").FullName
-                for($i=0;$i -lt 32000;$i++){[IO.File]::WriteAllText("$bulk/n$i.md",'')}
+                for($i=0;$i -lt 86000;$i++){[IO.File]::WriteAllText("$bulk/n$i.md",'')}
                 Start-Tree 'bulk'
                 Wait-Until {(Log-Text) -match 'ready=false unreadable=0 rows=3'} 'partial catalog'
                 Start-Sleep -Milliseconds 125
@@ -488,6 +497,7 @@ Capture-Lab
                 Observe-Picker $vb
                 Wait-Tree 2 0 4
                 Event 'switch-timing' @{completedBeforeReturn=((Log-Text) -match 'VaultId\(3\).*ready=true')}
+                if((Log-Text) -match 'VaultId\(3\).*ready=true'){throw 'Third epoch finished before switch'}
                 Start-Sleep -Seconds 3
                 $s=Inspect-Tree 'retired'
                 Paths $s $vb 'absent'
