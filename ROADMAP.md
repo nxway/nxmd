@@ -1,6 +1,6 @@
 # NXMD — Product & Engineering Roadmap
 
-Updated: 2026-12-14 · Revision 147
+Updated: 2026-12-14 · Revision 148
 
 **Your notes. Your files. Your machine.**
 
@@ -10,7 +10,9 @@ Build a fast, minimal, native Rust/GPUI Markdown editor for local vaults, with a
 
 ## Current checkpoint
 
-**Per-vault Explorer expansion · authorized, compatibility gate first.** Start from `5f1c18e` on `feature/per-vault-explorer`. Use the [workspace experiments](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md) as input only. Require byte-preserving rejection by the released and integrated B08 executables for both populated and empty profiles before production implementation. Scope covers verified vault identities, relative expanded folders, catalog readiness and explicit protected migration through the existing publisher. Require an independent reviewer, fresh native, storage and footprint checks and verified post-integration results. No Settings, picker, window, caret or viewport work.
+**Per-vault Explorer expansion · integration BLOCKED.** [Candidate and evidence](docs/explorer-restoration.md) at `a0b0a9e6b902d672546faaeaddd55431db723081` on `feature/per-vault-explorer`. [Independent review](docs/explorer-independent.md) passed engineering and focused native behavior, including the real-binary downgrade barrier. Overall acceptance FAIL. The [default observer](https://github.com/nxway/nxmd/actions/runs/49233302846/job/151462096877) failed canary qualification before the traced launch. Footprint is UNVERIFIED and subsequent build checks were skipped. Retain the [first driver timeout](https://github.com/nxway/nxmd/actions/runs/49234511169) and [successful focused supplement](https://github.com/nxway/nxmd/actions/runs/49234835714) separately. No exception, integration or release. Await the owner's verification decision. All prior monitoring conditions and backlog dispositions stand.
+
+**Revision 147 · authorized scope and compatibility gate.** Start from `5f1c18e` on `feature/per-vault-explorer`. Use the [workspace experiments](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md) as input only. Require byte-preserving rejection by the released and integrated B08 executables for both populated and empty profiles before production implementation. Scope covers verified vault identities, relative expanded folders, catalog readiness and explicit protected migration through the existing publisher. Require an independent reviewer, fresh native, storage and footprint checks and verified post-integration results. No Settings, picker, window, caret or viewport work.
 
 **B08 · P2 · Integrated and CLOSED.** The owner approved [38f5b19 and its independent acceptance](docs/b08-independent.md) at `50e03f1`. [Independent post-integration PASS](docs/b08-integration.md) on main `7bc73a77eb8ac85491798231aef0f7963ece6e83` verified identical production and test content. Locked suites, [Windows validation](https://github.com/nxway/nxmd/actions/runs/49218099605), default footprint and [exact-package controls and dialogs](https://github.com/nxway/nxmd/actions/runs/49219138013) passed. Retain the [owner disposition and recording limits](docs/b08-publication.md#owner-integration-disposition). No extended footprint clearance.
 

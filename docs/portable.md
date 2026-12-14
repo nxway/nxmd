@@ -20,6 +20,16 @@ For v0.3.0-alpha → v0.4.0-alpha, use the portable copy procedure below. The le
 
 Close NXMD and back up the entire installation, including pending recovery records in `data`. Back up your vault separately. Extract the new ZIP into a **new writable folder**. Before launching it, copy the old portable `data` directory into that folder. Keep the old extraction intact for rollback. Launch the new executable, verify the expected vault, tabs and recent history, and review pending drafts with Ctrl+Shift+R. Use one installation at a time with the same vault. A rollback to a backup restores that session snapshot. Preserve newer drafts and note edits before rolling back.
 
+## Remembering Explorer folders
+
+This applies to builds with per-vault Explorer restoration, after the v0.4.0-alpha release. A new installation uses the protected workspace format. An existing six-field workspace stays in legacy mode until you choose **Remember folders…** at the bottom of Explorer, then **Upgrade workspace**. Cancel keeps folder changes temporary. With NXMD closed, you can instead run `Start-Process .\nxmd.exe -ArgumentList --upgrade-session -Wait -PassThru` in the installation directory. The command needs an existing legacy session and exits after the upgrade. Check for exit code zero.
+
+Make a copy of the entire installation before upgrading. The upgrade also preserves the original session bytes in `data/profile/session.v1.backup.json`. NXMD will refuse to replace a different backup. If the upgrade is interrupted, keep the files together and check which session is present. When the legacy file and backup still match, repeat the explicit command. A completed upgrade opens normally. The backup is evidence of the prior workspace and cannot recover later edits or drafts.
+
+**Older NXMD builds cannot open this upgraded workspace.** For rollback, close the current app, preserve the current installation and its recovery data, and use your separate pre-upgrade installation. The vault files are shared. Check for pending drafts before switching versions.
+
+Each verified local vault remembers its own folders. Collapse a parent to hide its children. Expanding it again restores any expanded children. A moved or replaced vault starts with the default tree. Folder preferences do not locate a moved vault or change a note. See the [storage limits and compatibility checks](explorer-restoration.md).
+
 ## Importing an existing Windows profile
 
 1. Close **all** old NXMD processes and keep the original vault and profile. Use a fresh extraction of the new binary, before its first ordinary launch. A populated portable profile can be preserved by choosing another extraction.
