@@ -1,56 +1,39 @@
-name: Isolated Explorer and window portable observer
+name: Isolated Explorer transport of encrypted placement evidence
 on:
   push:
     branches: [validation/night-observer]
 permissions: {contents: read, actions: read}
 jobs:
-  observe:
+  transfer:
     if: github.run_attempt == 1
-    runs-on: windows-latest
-    timeout-minutes: 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Verify the archived target separately from the validation driver
-        shell: pwsh
+      - name: Verify the existing encrypted archive and split at 24 MiB for transfer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $ErrorActionPreference='Stop'
-          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $PSVersionTable.PSVersion -lt [version]'7.4'){throw 'Only disposable, binary-clean Windows hosts'}
-          if((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA){throw 'Driver identity'}
-          $pin=Get-Content observation/pin.json -Raw|ConvertFrom-Json
-          $path="repos/nxway/nxmd/actions/artifacts/$($pin.id)"
-          $meta=gh api $path|ConvertFrom-Json
-          if($LASTEXITCODE -or $meta.workflow_run.head_sha -cne $pin.source -or $meta.workflow_run.id -ne $pin.run -or $meta.digest -cne "sha256:$($pin.archive)" -or $meta.id -ne $pin.id){throw 'Wrong archive identity'}
-          gh api "$path/zip" > target.zip
-          if($LASTEXITCODE -or (Get-FileHash target.zip).Hash -ne $pin.archive){throw 'ZIP hash'}
-          Expand-Archive target.zip package
-          $manifest=Get-Content package/package.json -Raw|ConvertFrom-Json
-          if((Get-FileHash package/nxmd.exe).Hash -ne $pin.executable -or $manifest.executable_sha256 -ne $pin.executable -or $manifest.commit -cne $pin.source -or $manifest.target -cne 'x86_64-pc-windows-msvc' -or (Get-Content package/commit.txt -Raw).Trim() -cne $pin.source){throw 'Archived target provenance'}
-          mkdir raw | Out-Null
-          mkdir results | Out-Null
-          Copy-Item package/package.json,observation/pin.json results
-          @{driver=$env:GITHUB_SHA;run=$env:GITHUB_RUN_ID;runner=$env:ImageVersion;sha256=(Get-FileHash package/nxmd.exe).Hash;zip=(Get-FileHash target.zip).Hash;source=$meta.workflow_run.head_sha;sourceRun=$meta.workflow_run.id;artifact=$meta.id}|ConvertTo-Json|Set-Content results/target.json
-      - name: Qualify with controlled writes before tracing NXMD
-        shell: pwsh
-        run: pwsh -NonInteractive -NoProfile -STA -File observation/observe.ps1
-      - name: Encrypt all-process originals with the existing observer certificate
-        shell: pwsh
-        if: always() && hashFiles('raw/**') != ''
-        run: |
-          7z a -tzip -mx=3 raw.zip ./raw/*
-          if ($LASTEXITCODE) {throw 'Compression failed'}
-          openssl cms -encrypt -binary -aes-256-cbc -in raw.zip -out observer.cms -outform DER scripts/footprint/observer.pem
-          if ($LASTEXITCODE) {throw 'Encryption failed'}
-          Get-FileHash raw.zip,observer.cms | ConvertTo-Json | Set-Content results/digests.json
+          set -eu
+          gh api repos/nxway/nxmd/actions/artifacts/16796907269 > meta.json
+          jq -e '.workflow_run.id==49366633131 and .workflow_run.head_sha=="b7df410797948392219105f9e8c34ec683716726" and .size_in_bytes==33604000 and .id==16796907269' meta.json
+          gh api repos/nxway/nxmd/actions/artifacts/16796907269/zip > encrypted.zip
+          echo '99bc816b3a2a0ecb3a43b32d55ced77593d302cbfa3a96e03800d6b301d1550b  encrypted.zip'|sha256sum -c -
+          split -b 24M encrypted.zip parcel-
+          sha256sum encrypted.zip parcel-aa parcel-ab > integrity
+          cat parcel-aa parcel-ab | cmp - encrypted.zip
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: placement-observer-${{ github.run_id }}
+          name: parcel-aa
           path: |
-            results/
-            observer.cms
-          if-no-files-found: error
-          retention-days: 30
+            parcel-aa
+            integrity
+          retention-days: 2
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parcel-ab
+          path: |
+            parcel-ab
+            integrity
+          retention-days: 2
+          compression-level: 0
