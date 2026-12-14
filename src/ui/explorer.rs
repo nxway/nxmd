@@ -119,14 +119,14 @@ impl Workspace {
     }
 
     pub(super) fn enable_folders(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy || self.close_prompt || !self.publisher.legacy() {
+        if self.dialog_busy || self.close_prompt || self.publisher.remembers_window() {
             return;
         }
         self.dialog_busy = true;
         let epoch = self.vault_id;
         let question = window.prompt(
             PromptLevel::Warning,
-            "Remember expanded folders?",
+            "Remember folders and window placement?",
             Some("Upgrade this portable workspace and keep a backup of session.json. Older NXMD versions cannot open the upgraded profile."),
             &[
                 PromptButton::cancel("Cancel"),

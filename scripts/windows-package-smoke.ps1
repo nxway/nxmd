@@ -33,7 +33,7 @@ try {
     $process.Dispose()
 }
 $session = Get-Content (Join-Path $root 'data/profile/session.json') -Raw | ConvertFrom-Json
-if ($session.version -ne 2 -or $session.vault.current -ne $vault -or $session.vault.explorer.Count -ne 0 -or !(Test-Path (Join-Path $root 'data/profile/recovery-v1'))) { throw 'Incorrect portable initialization' }
+if ($session.version -ne 3 -or $session.vault.current -ne $vault -or $session.vault.explorer.Count -ne 0 -or !(Test-Path (Join-Path $root 'data/profile/recovery-v1'))) { throw 'Incorrect portable initialization' }
 if ((Test-Path (Join-Path $cwd 'data')) -or (Test-Path (Join-Path $profile 'nxmd'))) { throw 'Unexpected profile location' }
 if (!(Select-String -Path (Join-Path $root 'data/logs/*.log') -SimpleMatch "nxmd $($meta.version) started")) { throw 'Application startup version mismatch' }
 @{commit=$meta.commit; version=$meta.version; executable_sha256=$hash; restored_path=$session.vault.current; working_directory=$cwd; child_path=$start.Environment['PATH']; runner=$env:ImageVersion} |

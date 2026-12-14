@@ -54,10 +54,10 @@ try {
     $exe=Join-Path $moved 'nxmd.exe'
     $session=Join-Path $moved 'data/profile/session.json'
     $current=Get-Content $session -Raw|ConvertFrom-Json
-    if ($current.version -ne 2 -or $current.vault.current -ne $vault -or $current.vault.explorer.Count -ne 0) {throw 'Session did not move with application'}
+    if ($current.version -ne 3 -or $current.vault.current -ne $vault -or $current.vault.explorer.Count -ne 0) {throw 'Session did not move with application'}
     Close-Editor (Start-Isolated $exe)
     $current=Get-Content $session -Raw|ConvertFrom-Json
-    if ($current.version -ne 2 -or $current.vault.current -ne $vault -or $current.vault.explorer.Count -ne 0) {throw 'Relocated application lost vault'}
+    if ($current.version -ne 3 -or $current.vault.current -ne $vault -or $current.vault.explorer.Count -ne 0) {throw 'Relocated application lost vault'}
     if ((Get-ChildItem -Force $cwd) -or (Test-Path (Join-Path $legacyBase 'nxmd'))) {throw 'Unexpected application state outside portable root'}
 
     $blocked=Join-Path $scratch 'read only'

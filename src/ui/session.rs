@@ -46,6 +46,8 @@ impl Workspace {
         if self.close_prompt || !self.protect_notes(cx) {
             return false;
         }
+        #[cfg(windows)]
+        self.stage_window(Some(window));
         self.persist();
         if self.publisher.saved() {
             self.accept_close();
@@ -74,6 +76,8 @@ impl Workspace {
                 this.close_prompt = false;
                 cx.notify();
                 let Ok(choice @ (1 | 2)) = answer else { return };
+                #[cfg(windows)]
+                this.stage_window(Some(window));
                 if !this.current_session() {
                     this.persist();
                     return;

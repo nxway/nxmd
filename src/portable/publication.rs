@@ -3,7 +3,7 @@
 //! no queue of timers, tasks, or callbacks holding old vaults alive.
 use super::{Portable, plain};
 use crate::{
-    config::{self, Folders, Session},
+    config::{self, Folders, Placement, Session, WindowField},
     note_move::identity,
 };
 use anyhow::{Context, Result, ensure};
@@ -121,12 +121,20 @@ enum Step {
 const DELAYS_MS: [u64; 5] = [250, 500, 1000, 2000, 4000];
 const EPISODE: Duration = Duration::from_secs(10);
 
+const LEGACY_BACKUP: &str = "session.v1.backup.json";
+const EXPLORER_BACKUP: &str = "session.v2.backup.json";
+const SETTLE: Duration = Duration::from_millis(350);
+const MAX_BURST: Duration = Duration::from_secs(2);
+
 pub struct Publisher {
     root: File,
     profile: File,
     baseline: Option<Snapshot>,
     folders: Option<Vec<Folders>>,
-    upgrading: bool,
+    window: WindowField,
+    upgrading: Option<&'static str>,
+    // First change and next publication deadline. Retry episodes take priority.
+    burst: Option<(Instant, Instant)>,
     desired: Option<Vec<u8>>,
     generation: u64,
     acknowledged: u64,
@@ -143,7 +151,9 @@ impl Publisher {
             profile: open(path.parent().unwrap(), true, false)?,
             baseline: None,
             folders: None,
-            upgrading: false,
+            window: None,
+            upgrading: None,
+            burst: None,
             desired: None,
             generation: 0,
             acknowledged: 0,
@@ -154,16 +164,42 @@ impl Publisher {
         this.check_owner(owner)?;
         this.baseline = snapshot(&path)?;
         this.check_owner(owner)?;
-        let (session, folders) = match &this.baseline {
-            None => (Session::default(), Some(Vec::new())),
+        let (session, folders, window) = match &this.baseline {
+            None => (Session::default(), Some(Vec::new()), Some(None)),
             Some(old) => config::decode(&old.bytes)?,
         };
         this.folders = folders;
+        this.window = window;
         Ok((session, this))
     }
 
     pub fn legacy(&self) -> bool {
         self.folders.is_none()
+    }
+
+    pub fn remembers_window(&self) -> bool {
+        self.window.is_some()
+    }
+
+    pub fn placement(&self) -> Option<&Placement> {
+        self.window.as_ref()?.as_ref()
+    }
+
+    /// The latest placement is always part of the complete desired session.
+    /// No deferred callback holds an old copy of tabs, folders or vault.
+    pub fn moved(&mut self, session: &Session, placement: Placement, now: Instant) {
+        if !self.remembers_window()
+            || self.placement() == Some(&placement)
+            || self.state == State::Discarded
+        {
+            return;
+        }
+        self.window = Some(Some(placement));
+        self.offer(session);
+        if self.state == State::Ready {
+            let start = self.burst.map_or(now, |(first, _)| first);
+            self.burst = Some((start, (now + SETTLE).min(start + MAX_BURST)));
+        }
     }
 
     /// The caller obtained explicit consent. The backup must still be verified
@@ -175,20 +211,28 @@ impl Publisher {
         initial: Option<(&Path, &str, Vec<std::path::PathBuf>)>,
     ) -> Result<()> {
         ensure!(
-            self.legacy() && self.saved(),
-            "Upgrade requires a saved legacy workspace"
+            !self.remembers_window() && self.saved(),
+            "Upgrade requires a saved v1 or v2 workspace"
         );
-        let records = initial
-            .into_iter()
-            .map(|(root, key, expanded)| Folders {
-                root: root.to_owned(),
-                identity: key.to_owned(),
-                expanded,
-            })
-            .collect::<Vec<_>>();
-        config::encode(session, Some(&records))?;
+        let (backup, records) = if let Some(folders) = &self.folders {
+            (EXPLORER_BACKUP, folders.clone())
+        } else {
+            (
+                LEGACY_BACKUP,
+                initial
+                    .into_iter()
+                    .map(|(root, key, expanded)| Folders {
+                        root: root.to_owned(),
+                        identity: key.to_owned(),
+                        expanded,
+                    })
+                    .collect::<Vec<_>>(),
+            )
+        };
+        config::encode(session, Some(&records), &Some(None))?;
         self.check(owner)?;
-        self.upgrading = true;
+        self.upgrading = Some(backup);
+        self.window = Some(None);
         self.folders = Some(records);
         self.change(owner, session);
         Ok(())
@@ -218,7 +262,7 @@ impl Publisher {
             identity: identity.to_owned(),
             expanded: paths,
         });
-        config::encode(session, Some(&next))?;
+        config::encode(session, Some(&next), &self.window)?;
         self.folders = Some(next);
         Ok(())
     }
@@ -271,6 +315,7 @@ impl Publisher {
     pub fn discard(&mut self) {
         // Only called after final close acceptance. Retire the deadline too.
         self.desired = None;
+        self.burst = None;
         self.state = State::Discarded;
     }
 
@@ -278,7 +323,7 @@ impl Publisher {
         if self.state == State::Discarded {
             return;
         }
-        let bytes = config::encode(session, self.folders.as_deref());
+        let bytes = config::encode(session, self.folders.as_deref(), &self.window);
         // Repeated close requests for the same pending intent are not edits.
         if let Ok(ref raw) = bytes
             && self.desired.as_ref() == Some(raw)
@@ -309,6 +354,9 @@ impl Publisher {
 
     pub fn tick(&mut self, owner: &Portable, now: Instant) -> bool {
         if self.state == State::Ready {
+            if self.burst.is_some_and(|(_, due)| now < due) {
+                return false;
+            }
             self.run(owner, now, |_, _| Ok(()));
             return true;
         }
@@ -355,6 +403,7 @@ impl Publisher {
         now: Instant,
         mut step: impl FnMut(Step, &mut Self) -> io::Result<()>,
     ) {
+        self.burst = None;
         let generation = self.generation;
         let raw = self.desired.take().expect("pending workspace");
         self.state = State::Writing;
@@ -365,7 +414,7 @@ impl Publisher {
         match result {
             Ok(Some(published)) => {
                 self.baseline = Some(published);
-                self.upgrading = false;
+                self.upgrading = None;
                 self.acknowledged = generation;
                 self.slots = 0;
                 self.episode_end = None;
@@ -405,8 +454,8 @@ impl Publisher {
     ) -> Result<Option<Snapshot>> {
         self.check(owner)?;
         let path = owner.session_path();
-        let backup = path.with_file_name("session.v1.backup.json");
-        let evidence = if self.upgrading {
+        let evidence = if let Some(name) = self.upgrading {
+            let backup = path.with_file_name(name);
             let old = self.baseline.as_ref().context("Missing legacy session")?;
             let original = old.bytes.clone();
             let saved = match snapshot(&backup)? {
@@ -422,7 +471,7 @@ impl Publisher {
                 saved.bytes == original,
                 "A different session backup already exists"
             );
-            Some(saved)
+            Some((backup, saved))
         } else {
             None
         };
@@ -445,7 +494,7 @@ impl Publisher {
         path: &Path,
         raw: &[u8],
         backup: bool,
-        evidence: Option<&Snapshot>,
+        evidence: Option<&(std::path::PathBuf, Snapshot)>,
         step: &mut impl FnMut(Step, &mut Self) -> io::Result<()>,
     ) -> Result<Option<Snapshot>> {
         self.check(owner)?;
@@ -479,9 +528,8 @@ impl Publisher {
                 stage.id == id && stage.bytes == raw,
                 "Session stage changed"
             );
-            if let Some(expected) = evidence {
-                let current = snapshot(&path.with_file_name("session.v1.backup.json"))?
-                    .context("Missing session backup")?;
+            if let Some((backup_path, expected)) = evidence {
+                let current = snapshot(backup_path)?.context("Missing session backup")?;
                 ensure!(
                     expected.id == current.id && expected.bytes == current.bytes,
                     "Session backup changed"
@@ -541,3 +589,6 @@ mod tests;
 
 #[cfg(test)]
 mod explorer_tests;
+
+#[cfg(test)]
+mod placement_tests;

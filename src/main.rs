@@ -72,7 +72,7 @@ fn run() -> Result<()> {
         publisher.upgrade(&owner, &session, None)?;
         anyhow::ensure!(
             publisher.saved(),
-            "Upgrade failed. Check session.json and session.v1.backup.json before retrying."
+            "Upgrade failed. Check session.json and its versioned backup before retrying."
         );
         return Ok(());
     }
@@ -93,22 +93,25 @@ fn run() -> Result<()> {
             zorite_editor::bind_keys(cx);
             ui::bind_workspace_keys(cx);
             let bounds = Bounds::centered(None, size(px(1100.), px(760.)), cx);
-            cx.open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(bounds)),
-                    titlebar: Some(TitlebarOptions {
-                        title: Some("NXMD".into()),
+            let _main = cx
+                .open_window(
+                    WindowOptions {
+                        window_bounds: Some(WindowBounds::Windowed(bounds)),
+                        titlebar: Some(TitlebarOptions {
+                            title: Some("NXMD".into()),
+                            ..Default::default()
+                        }),
                         ..Default::default()
-                    }),
-                    ..Default::default()
-                },
-                move |w, cx| {
-                    cx.new(|cx| {
-                        ui::Workspace::start(w, cx, session, vault, workspace_owner, publisher)
-                    })
-                },
-            )
-            .expect("Cannot open native window");
+                    },
+                    move |w, cx| {
+                        cx.new(|cx| {
+                            ui::Workspace::start(w, cx, session, vault, workspace_owner, publisher)
+                        })
+                    },
+                )
+                .expect("Cannot open native window");
+            #[cfg(windows)]
+            ui::placement::attach(_main, cx);
             cx.activate(true);
         });
     drop(owner);

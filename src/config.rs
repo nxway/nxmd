@@ -52,10 +52,50 @@ struct Vaults {
     current: Option<PathBuf>,
     explorer: Vec<Folders>,
 }
+/// The normal outer rectangle in logical pixels relative to the work area.
+/// A minimized window has no persisted state of its own.
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Placement {
+    pub display: String,
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
+    pub maximized: bool,
+}
+
+impl Placement {
+    fn validate(&self) -> Result<()> {
+        ensure!(
+            !self.display.is_empty()
+                && self.display.len() <= 64
+                && !self.display.contains(char::is_control)
+                && self.width > 0
+                && self.height > 0,
+            "Invalid normal window geometry or display"
+        );
+        Ok(())
+    }
+}
+
+// Missing belongs to v2 only. v3 must contain either null or a complete object.
+pub(crate) type WindowField = Option<Option<Placement>>;
+
+fn present_window<'de, D: serde::Deserializer<'de>>(d: D) -> Result<WindowField, D::Error> {
+    Option::<Placement>::deserialize(d).map(Some)
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Protected {
     version: u32,
+    #[serde(
+        default,
+        deserialize_with = "present_window",
+        skip_serializing_if = "Option::is_none"
+    )]
+    window: WindowField,
     vault: Vaults,
     recent: Vec<PathBuf>,
     tabs: Vec<PathBuf>,
@@ -123,7 +163,7 @@ pub(crate) fn validate_folders(records: &[Folders]) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
+pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>, WindowField)> {
     ensure!(
         bytes.len() <= MAX_SESSION
             && bytes.iter().find(|c| !c.is_ascii_whitespace()) == Some(&b'{'),
@@ -131,11 +171,14 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
     );
     // Parse the original bytes with typed structs. Parsing via a Value first
     // would silently drop duplicate keys, including escaped equivalents.
-    let (session, records) = if let Ok(s) = serde_json::from_slice::<Session>(bytes) {
-        (s, None)
+    let (session, records, window) = if let Ok(s) = serde_json::from_slice::<Session>(bytes) {
+        (s, None, None)
     } else {
         let s: Protected = serde_json::from_slice(bytes).context("Unrecognized session format")?;
-        ensure!(s.version == 2, "Unsupported session version");
+        ensure!(
+            matches!((s.version, s.window.is_some()), (2, false) | (3, true)),
+            "Unsupported session version or incompatible fields"
+        );
         // serde also permits positional arrays for structs. Require objects.
         let shape: serde_json::Value = serde_json::from_slice(bytes)?;
         ensure!(
@@ -145,6 +188,10 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
                     .is_some_and(|v| v.iter().all(|entry| entry.is_object())),
             "Expected named vault fields"
         );
+        if let Some(Some(placement)) = &s.window {
+            ensure!(shape["window"].is_object(), "Expected named window fields");
+            placement.validate()?;
+        }
         validate_folders(&s.vault.explorer)?;
         (
             Session {
@@ -156,6 +203,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
                 sidebar_visible: s.sidebar_visible,
             },
             Some(s.vault.explorer),
+            s.window,
         )
     };
     ensure!(
@@ -171,14 +219,26 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
         ensure!(!tab.as_os_str().is_empty(), "Empty tab path");
         crate::vault::validate_relative(tab)?;
     }
-    Ok((session, records))
+    Ok((session, records, window))
 }
 
-pub(crate) fn encode(s: &Session, explorer: Option<&[Folders]>) -> Result<Vec<u8>> {
+pub(crate) fn encode(
+    s: &Session,
+    explorer: Option<&[Folders]>,
+    window: &WindowField,
+) -> Result<Vec<u8>> {
+    ensure!(
+        explorer.is_some() || window.is_none(),
+        "Unprotected window data"
+    );
+    if let Some(Some(p)) = window {
+        p.validate()?;
+    }
     let bytes = if let Some(records) = explorer {
         validate_folders(records)?;
         serde_json::to_vec_pretty(&Protected {
-            version: 2,
+            version: if window.is_some() { 3 } else { 2 },
+            window: window.clone(),
             vault: Vaults {
                 current: s.vault.clone(),
                 explorer: records.to_vec(),

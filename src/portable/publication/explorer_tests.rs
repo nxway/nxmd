@@ -63,7 +63,7 @@ fn strict_format_preserves_bad_inputs_and_unusual_valid_lists() {
         (s.tabs, s.recent, 4999)
     );
     let minimal =
-        String::from_utf8(config::encode(&Session::default(), Some(&[])).unwrap()).unwrap();
+        String::from_utf8(config::encode(&Session::default(), Some(&[]), &None).unwrap()).unwrap();
     let valid = serde_json::from_str::<serde_json::Value>(&minimal).unwrap();
     for key in [
         "vault",
@@ -149,7 +149,7 @@ fn migration_checks_original_and_backup_across_both_barriers() {
             let (s, mut p) = Publisher::load(&owner).unwrap();
             let path = owner.session_path();
             let backup = path.with_file_name("session.v1.backup.json");
-            p.upgrading = true;
+            p.upgrading = Some(LEGACY_BACKUP);
             p.folders = Some(vec![]);
             p.offer(&s);
             p.run(&owner, Instant::now(), |at, _| {
@@ -184,7 +184,7 @@ fn protected_newest_intent_survives_migration_and_supersession() {
     ] {
         let (dir, owner, raw) = legacy();
         let (mut s, mut p) = Publisher::load(&owner).unwrap();
-        p.upgrading = true;
+        p.upgrading = Some(LEGACY_BACKUP);
         p.folders = Some(vec![]);
         p.offer(&s);
         let id = "c".repeat(64);
@@ -221,7 +221,7 @@ fn terminate_at_migration_barriers_and_resume_safely() {
         let dir = Path::new(&root);
         let owner = Portable::acquire(dir.join("data")).unwrap();
         let (s, mut p) = Publisher::load(&owner).unwrap();
-        p.upgrading = true;
+        p.upgrading = Some(LEGACY_BACKUP);
         p.folders = Some(vec![]);
         p.offer(&s);
         p.run(&owner, Instant::now(), |step, _| {

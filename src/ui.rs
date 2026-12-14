@@ -1,6 +1,8 @@
 mod explorer;
 mod find;
 mod navigation;
+#[cfg(any(windows, test))]
+pub(crate) mod placement;
 mod quick_open;
 mod session;
 mod vault_search;
@@ -140,6 +142,8 @@ pub struct Workspace {
     status: String,
     session: Session,
     publisher: Publisher,
+    #[cfg(windows)]
+    placement: placement::Tracker,
     close_prompt: bool,
     pending: Vec<nxmd::recovery::Candidate>,
     checkpoint_busy: bool,
@@ -229,6 +233,8 @@ impl Workspace {
             status: "Local Markdown · Live Preview".into(),
             session,
             publisher,
+            #[cfg(windows)]
+            placement: Default::default(),
             close_prompt: false,
             pending: vec![],
             checkpoint_busy: false,
@@ -246,8 +252,8 @@ impl Workspace {
             }
         }
         app.focus_active(window, cx);
-        // Preserve the original migration preimage on an unchanged legacy launch.
-        if app.vault.is_some() && (!app.publisher.legacy() || !app.current_session()) {
+        // Preserve the original migration preimage on an unchanged v1/v2 launch.
+        if app.vault.is_some() && (app.publisher.remembers_window() || !app.current_session()) {
             app.persist();
         }
         app
@@ -258,6 +264,8 @@ impl Workspace {
         self.session.active = self.active;
         self.session.sidebar_width = self.sidebar_width;
         self.session.sidebar_visible = self.sidebar;
+        #[cfg(windows)]
+        self.stage_window(None);
         self.publisher.change(&self.portable, &self.session);
     }
     fn focus_active(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -565,6 +573,8 @@ impl Workspace {
         }
     }
     fn tick(&mut self, cx: &mut Context<Self>) {
+        #[cfg(windows)]
+        self.stage_window(None);
         if !self.close_prompt && self.publisher.tick(&self.portable, Instant::now()) {
             cx.notify();
         }
@@ -1655,13 +1665,17 @@ impl Render for Workspace {
                     .border_color(rgb(colors.border))
                     .font_weight(FontWeight::SEMIBOLD)
                     .map(|footer| {
-                        if self.publisher.legacy() {
+                        if !self.publisher.remembers_window() {
                             footer.child(
                                 div()
                                     .id("upgrade-workspace")
                                     .cursor_pointer()
                                     .text_color(rgb(colors.text))
-                                    .child("Remember folders…")
+                                    .child(if self.publisher.legacy() {
+                                        "Remember folders…"
+                                    } else {
+                                        "Remember window…"
+                                    })
                                     .on_click(cx.listener(|s, _, w, cx| s.enable_folders(w, cx))),
                             )
                         } else {
