@@ -1,9 +1,9 @@
 # NXMD · Product and engineering roadmap
 
-Main revision 154 · 14 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Main revision 155 · 14 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **Feature implementation is paused by the owner.** This is the single planning authority.
-The owner authorized only the 29 merged remote branch removals from the [r153 manifest](https://github.com/nxway/nxmd/blob/315ea0759e840a5308d81ccb12e9205519969666/docs/branches.csv). That batch is complete. No further removal, implementation, risk exception or publication is authorized.
+The owner authorized only the 11 approval-required remote retirements in the [r154 inventory](https://github.com/nxway/nxmd/blob/7ec2a03f855a2cbfa8783234dfc6bcb01f8b167c/docs/branches.csv) after rechecking dependencies, reachability and evidence custody, plus Windows CI orchestration on `ci/windows-consolidation`. Preserve all other refs, gates and evidence. No product, risk or publication changes.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
 
@@ -83,7 +83,7 @@ file tree, tabs, table affordances, icons and visual feedback within the approve
 Check the locked build, functional and storage coverage, native runtime, footprint, redistribution notices, upgrade and rollback.
 Authenticate the tested ZIP, EXE, stamp, annotated source tag and published downloads. Preserve prior releases.
 
-Separately, review the [11 proposed retirements](docs/repository.md#next-owner-decision) against the [95-head inventory](docs/branches.csv). The [CI proposal](docs/repository.md#ci-proposal-for-separate-review) is advisory.
+Windows CI starts from `7ec2a03f855a2cbfa8783234dfc6bcb01f8b167c`. Require one authenticated package, independent native and footprint consumers, fail-closed aggregation, separate dialogs, adverse controls, independent PASS before integration and fresh main validation.
 Historical observations enter scheduling through the ledger. They do not automatically block unrelated work.
 
 ## Reactivation conditions
@@ -113,6 +113,6 @@ For PERF-03 retain the frozen gates and all 13 resource flags.
 
 ## Revision record
 
-Main r154 records [verified housekeeping](docs/repository.md#verified-housekeeping) and the separate archive of 56 still-live branches.
+r155 [closed repository housekeeping](docs/repository.md#final-housekeeping--closed) after the 29 r154 retirements and 11 final retirements. The 56-tip archive remains available.
 Main r153 replaced the operational log with current decisions. [Revision history through r152](ROADMAP-152.md#revision-log) remains intact.
 Record each subsequent decision in its affected row or section with an evidence link and revision. Keep detailed receipts with the work.

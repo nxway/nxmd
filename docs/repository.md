@@ -1,4 +1,4 @@
-# Repository inventory and housekeeping · main r154
+# Repository inventory and housekeeping · r155
 
 ## Consolidation at r153
 
@@ -7,7 +7,7 @@
 | 767 lines mixed the plan with candidate history and a long revision log | [Current roadmap](../ROADMAP.md) links to the [complete frozen copy](../ROADMAP-152.md). Relative links retain the same root. |
 | B08 still appeared open in earlier summaries. A past mandate appeared to permit automatic performance work. | One [issue ledger](backlog.md), [engineering index](README.md) and [working instructions](../AGENTS.md) distinguish current decisions from records of past builds. |
 | 124 heads, including 57 validation refs, with no common retirement list | Same refs, [original proposals](https://github.com/nxway/nxmd/blob/315ea0759e840a5308d81ccb12e9205519969666/docs/branches.csv). No branches, releases, tags, artifacts or workflows removed. |
-| One observer failure could skip unrelated Windows controls | Below is a proposal only. No orchestration, product or acceptance change. |
+| One observer failure could skip unrelated Windows controls | At r153 the orchestration change was only a proposal. |
 
 The archive is the exact [ROADMAP.md at r152](https://github.com/nxway/nxmd/blob/748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18/ROADMAP.md), Git blob `fa7220952e14916b932a93dccc97bafa5d3aa085`, 171,719 bytes, SHA-256 `bce4f1700f323e1996718a31424fb9fbaf89345d86301b7bb861369da2a8623a`. Read old relative links in that commit for the contemporary files. All original reviews and decision revisions remain in Git. No validation campaign was run for this documentation change.
 
@@ -17,7 +17,7 @@ On 14 December 2026 the owner approved only the 29 rows marked `delete proposal`
 
 - Before deletion main was `315ea0759e840a5308d81ccb12e9205519969666`. All 29 remote tips matched and were ancestors of main. No open PR, active run, protected branch, ruleset, cross-tracking dependency or named workflow/script dependency required exclusion. The scan covered all 124 tips including 182 distinct workflow blobs. Sixteen matching local checkouts were clean. One was behind its remote with no extra commits. Local branches and worktrees were left intact.
 - A dry run and one atomic push checked each advertised remote SHA against the approved deletion set. All 29 were removed, zero excluded. All 583 previously reachable commits and the complete reachable object set survived the batch. All 39 retain and 56 archive-first refs remained, including all 57 validation branches. Readback preserved three tags, three prereleases and six assets.
-- [Current inventory](branches.csv) is the post-deletion snapshot **before this documentation commit**. Main alone advances for documentation. `outside_main` counts commits beyond the pinned main. `exclusive` counts commits reachable only via that ref among heads and tags. `r153_class` identifies the original authorization group. `actions_items` counts artifacts by workflow head branch, which may differ from the product under test.
+- [r154 inventory](https://github.com/nxway/nxmd/blob/7ec2a03f855a2cbfa8783234dfc6bcb01f8b167c/docs/branches.csv) records the first batch before its documentation commit. Main alone advances for documentation. `outside_main` counts commits beyond the pinned main. `exclusive` counts commits reachable only via that ref among heads and tags. `r153_class` identifies the original authorization group. `actions_items` counts artifacts by workflow head branch, which may differ from the product under test.
 
 ### Restorable Git archive
 
@@ -42,18 +42,14 @@ Separate Actions inventory at deletion time, grouped by workflow head. All 2,036
 
 The existing restricted custody path holds digest-verified copies of 26 identified encrypted observer archives and two transfer parts. No decryption, key export, permission change to existing records or public copy. The separate Actions register contains metadata and authenticated GitHub links only. It confers no additional access.
 
-## Next owner decision
+## Final housekeeping · CLOSED
 
-All 56 branches remain live. [Inventory](branches.csv) marks the exact groups below. No second batch has been authorized.
+On 14 December 2026 the owner approved exactly the 11 `approval required` rows of the r154 inventory above (CSV SHA-256 `d9e8c56ab584f0fe4803a52ae908dc039919f0da41bb5c2205978deb18111c5b`). All 11 were retired in one atomic push after a dry run. The guard checked every advertised old SHA and refused unexpected updates. No other ref was changed.
 
-| Proposal | Count | Reason |
-| --- | ---: | --- |
-| `approval required` | 11 | Each tip has a named surviving descendant in the CSV. Excluding the full proposed batch preserves every reachable commit. |
-| `hold exclusive` | 42 | Each carries commits otherwise absent from live refs. Preserve hosted history and evidence links. |
-| `hold workflow` | 3 | Historical workflow filters name the F4 decision, Explorer candidate or F3 blocker replay branch. Review dependencies before retirement. |
-| `retain` | 39 | Original retained set, including main, blocked work, research and supporting refs. |
-
-Review only the 11 named rows for possible later approval. Require fresh checks, independent receipt availability and durable custody before removal. A restored Git tip cannot replace an Actions artifact.
+- Each pinned survivor contained its recorded tip. No open PR, protection, ruleset, active run, dependent tracking ref or named workflow/script dependency required exclusion across 95 heads and 170 distinct workflow blobs. The local release branch already pointed to its survivor. The retired observer checkout contained only generated bytecode beyond the tracked files. Local branches and worktrees remain untouched.
+- A fresh isolated restore verified all 56 archived heads and their trees, object set and strict integrity. Before and after the batch the remote refs reached the same 584 commits and 5,514 objects. All three tags, three prereleases, six assets and 2,036 Actions listings matched.
+- Before retirement, restricted owner storage received all 86 listed artifact ZIPs (46,313,479 bytes, GitHub digests and ZIP CRCs verified) and run/job records for 28 runs, including one cancelled run with no artifact. The `r154-retirement` custody manifest SHA-256 is `2c93f00f891d94507bcd1c199c1b8e1f971f2bf749e25a7905c2a4a58e6d3493`. Encrypted evidence stays encrypted. This covers the 11 refs and available receipts only.
+- [Inventory](branches.csv) is the verified snapshot after retirement, before publication of this documentation and the dedicated CI branch. It retains all 39 designated branches, 42 with exclusive work and three workflow dependencies, 84 in total including 49 validation branches. No further retirement is pending.
 
 ## Tags and public releases
 
