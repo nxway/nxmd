@@ -42,7 +42,7 @@ Dirty tabs checkpoint committed UTF-8 bytes by generation under the executable-r
 
 ## Document navigation
 
-[Protected session v4](portable.md#remembering-explorer-folders) records eligible committed carets through the same bounded session publisher. Startup and first activation use the existing navigation and reveal contract. Restoration requires the verified vault and file, matching saved bytes and a valid source boundary. Input can cancel pending restoration. Selection, Undo, exact viewport and window placement are outside this behavior.
+[Protected session v5](portable.md#remembering-explorer-folders) records eligible committed carets through the same bounded session publisher. Startup and first activation use the existing navigation and reveal contract. Restoration requires the verified vault and file, matching saved bytes and a valid source boundary. After a Visible caret receipt, [reading position restoration](document-viewport.md) can make one compatible adjustment through the same scroll handle. A later paint must verify the result independently. Input cancels remaining work. Selection, Undo, exact physical scroll coordinates and window placement are outside this behavior.
 
 `Workspace::document(path)` binds a vault-relative path to the current vault lifetime. Every successful vault installation creates a new lifetime, even for the same folder. Explorer, tab clicks, session restore, create, copy and move share `Workspace::navigate`. Interactive requests reuse the live tab or load one supported document, then activate its image context, focus and session selection. Restoration loads surviving tabs in session order and focuses once. Close still owns its save/conflict policy. Recovery review owns its separate editor and viewport.
 

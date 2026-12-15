@@ -1,6 +1,6 @@
 # NXMD · Product and engineering roadmap
 
-Branch revision 165 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Branch revision 166 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **[Committed caret restoration](docs/document-caret.md) · DONE. [CARET-IA-01](docs/windows-move-safety.md#integrated-main) · CLOSED.** Independent candidate and integrated checks passed. The owner lifted the pause only for [document viewports](docs/document-viewport.md). This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
@@ -70,6 +70,7 @@ A combined build must reconcile with the accepted publisher and retire previews 
 
 **3. Viewport restoration · ACTIVE.** Committed caret restoration is complete. Preserve the [original Move failure](docs/evidence/caret/verdict.md), interim failures and [independent acceptance](docs/windows-move-safety.md#independent-correction-review).
 r165 authorizes the [viewport package](docs/document-viewport.md) on 93c19da. Require independent pre-implementation design review, strict v5 consent and downgrade proof, compatible row placement with caret priority, native frame comparisons, locked suites, exact-package default footprint, dialogs and independent acceptance. Only the reviewer may integrate on unconditional PASS. Validate the integrated package before closure.
+r166 submits [ba7e6f6](docs/document-viewport.md#candidate-and-scope) with [validation receipts](docs/document-viewport.md#validation-receipts). Independent decision and post-integration validation remain required.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.
 Require clean restart and vault isolation without changing note bytes, Undo or recovery. Reserve the parked v3 contract. Carry window metadata without applying it.

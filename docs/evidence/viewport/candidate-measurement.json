@@ -1,0 +1,692 @@
+{
+  "subject": {
+    "run": "49555169828",
+    "source": "ba7e6f6cd032be5ce3047a93c28756b30becd014",
+    "artifact": 16886207286,
+    "members": 18,
+    "ZIP_SHA256": "bb70f683f27250b95480ece483bb16a9bfb5e1cfa1ed75e83b4f734d8a6ac788",
+    "EXE_SHA256": "55e71f65382db38d5dfa561ee74f4f98063797c2c01dfcd6850c5e37406a9e18",
+    "stamp": "MATCH",
+    "CRC": "verified",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "cost": [
+    {
+      "pid": 7028,
+      "tab_ready_ms": 41.6289,
+      "startup_copy_ms": 428.0478,
+      "window_ms": 118.6385,
+      "role": "1-V",
+      "bytes": 975,
+      "burst_ms": 1472.6925,
+      "ready_ms": 278.8198,
+      "threads": 14,
+      "tab_copy_ms": 170.7723,
+      "tab_published_ms": 4.7767,
+      "private": 39739392,
+      "handles": 362,
+      "end_to_publication_observed_ms": 387.2910999999999,
+      "catalog_ms": 271.5488,
+      "writes": 1,
+      "lost": false
+    },
+    {
+      "pid": 6528,
+      "tab_ready_ms": 40.7216,
+      "startup_copy_ms": 456.1966,
+      "window_ms": 179.4987,
+      "role": "2-C",
+      "bytes": 1196,
+      "burst_ms": 1555.6116,
+      "ready_ms": 338.4961,
+      "threads": 14,
+      "tab_copy_ms": 172.9201,
+      "tab_published_ms": 4.8037,
+      "private": 39645184,
+      "handles": 363,
+      "end_to_publication_observed_ms": 382.11120000000005,
+      "catalog_ms": 337.2641,
+      "writes": 1,
+      "lost": false
+    },
+    {
+      "pid": 3180,
+      "tab_ready_ms": 57.1293,
+      "startup_copy_ms": 395.2699,
+      "window_ms": 127.6079,
+      "role": "3-C",
+      "bytes": 1196,
+      "burst_ms": 1631.7087,
+      "ready_ms": 294.8384,
+      "threads": 14,
+      "tab_copy_ms": 174.2227,
+      "tab_published_ms": 4.844,
+      "private": 39698432,
+      "handles": 362,
+      "end_to_publication_observed_ms": 335.6219000000001,
+      "catalog_ms": 293.9198,
+      "writes": 1,
+      "lost": false
+    },
+    {
+      "pid": 5776,
+      "tab_ready_ms": 52.5524,
+      "startup_copy_ms": 400.5741,
+      "window_ms": 138.3825,
+      "role": "4-V",
+      "bytes": 975,
+      "burst_ms": 1597.0856,
+      "ready_ms": 294.2654,
+      "threads": 14,
+      "tab_copy_ms": 176.5436,
+      "tab_published_ms": 6.9206,
+      "private": 38662144,
+      "handles": 357,
+      "end_to_publication_observed_ms": 290.3631999999998,
+      "catalog_ms": 292.1119,
+      "writes": 1,
+      "lost": false
+    }
+  ],
+  "reading": {
+    "row": [
+      {
+        "row": 590,
+        "again": 590,
+        "tag": "aV-base",
+        "stamp_ms": 422.3756,
+        "pid": 1352
+      },
+      {
+        "row": 527,
+        "again": 527,
+        "tag": "aV-saved",
+        "stamp_ms": 291.0164,
+        "pid": 1352
+      },
+      {
+        "row": 590,
+        "again": 590,
+        "tag": "aV-restart",
+        "stamp_ms": 272.7611,
+        "pid": 1412
+      },
+      {
+        "row": 590,
+        "again": 590,
+        "tag": "bC-base",
+        "stamp_ms": 306.7981,
+        "pid": 5984
+      },
+      {
+        "row": 527,
+        "again": 527,
+        "tag": "bC-saved",
+        "stamp_ms": 294.0585,
+        "pid": 5984
+      },
+      {
+        "row": 527,
+        "again": 527,
+        "tag": "bC-restart",
+        "stamp_ms": 304.8076,
+        "pid": 7276
+      },
+      {
+        "row": 275,
+        "again": 275,
+        "tag": "bC-lazy-saved",
+        "stamp_ms": 275.9408,
+        "pid": 7276
+      },
+      {
+        "row": 275,
+        "again": 275,
+        "tag": "bC-lazy-restored",
+        "stamp_ms": 272.6304,
+        "pid": 8872
+      },
+      {
+        "row": 590,
+        "again": 590,
+        "tag": "cC-base",
+        "stamp_ms": 317.4994,
+        "pid": 1396
+      },
+      {
+        "row": 527,
+        "again": 527,
+        "tag": "cC-saved",
+        "stamp_ms": 290.2581,
+        "pid": 1396
+      },
+      {
+        "row": 527,
+        "again": 527,
+        "tag": "cC-restart",
+        "stamp_ms": 306.4472,
+        "pid": 6332
+      },
+      {
+        "row": 275,
+        "again": 275,
+        "tag": "cC-lazy-saved",
+        "stamp_ms": 290.9883,
+        "pid": 6332
+      },
+      {
+        "row": 275,
+        "again": 275,
+        "tag": "cC-lazy-restored",
+        "stamp_ms": 289.8482,
+        "pid": 2372
+      },
+      {
+        "row": 590,
+        "again": 590,
+        "tag": "dV-base",
+        "stamp_ms": 309.7956,
+        "pid": 3564
+      },
+      {
+        "row": 527,
+        "again": 527,
+        "tag": "dV-saved",
+        "stamp_ms": 305.2286,
+        "pid": 3564
+      },
+      {
+        "row": 590,
+        "again": 590,
+        "tag": "dV-restart",
+        "stamp_ms": 306.8254,
+        "pid": 8672
+      }
+    ],
+    "lazy-present": [
+      {
+        "frames": [
+          {
+            "y": 275,
+            "ms": 43.4022
+          },
+          {
+            "y": 275,
+            "ms": 123.1118
+          },
+          {
+            "y": 275,
+            "ms": 201.9388
+          },
+          {
+            "y": 275,
+            "ms": 280.8451
+          }
+        ],
+        "label": "bC"
+      },
+      {
+        "frames": [
+          {
+            "y": 590,
+            "ms": 45.2963
+          },
+          {
+            "y": 275,
+            "ms": 107.6193
+          },
+          {
+            "y": 275,
+            "ms": 171.4323
+          },
+          {
+            "y": 275,
+            "ms": 264.2653
+          },
+          {
+            "y": 275,
+            "ms": 327.0407
+          }
+        ],
+        "label": "cC"
+      }
+    ],
+    "idle": [
+      {
+        "private": 38510592,
+        "threads": 14,
+        "tag": "aV-before",
+        "user": 19,
+        "working": 50171904,
+        "handles": 351,
+        "gdi": 52,
+        "cpu_ms": 546.875,
+        "pid": 1412
+      },
+      {
+        "private": 39796736,
+        "threads": 15,
+        "tag": "aV-after",
+        "user": 21,
+        "working": 51105792,
+        "handles": 355,
+        "gdi": 52,
+        "cpu_ms": 4156.25,
+        "pid": 1412
+      },
+      {
+        "private": 39489536,
+        "threads": 14,
+        "tag": "bC-before",
+        "user": 19,
+        "working": 50266112,
+        "handles": 351,
+        "gdi": 52,
+        "cpu_ms": 593.75,
+        "pid": 7276
+      },
+      {
+        "private": 39481344,
+        "threads": 14,
+        "tag": "bC-after",
+        "user": 20,
+        "working": 50634752,
+        "handles": 353,
+        "gdi": 52,
+        "cpu_ms": 4250.0,
+        "pid": 7276
+      },
+      {
+        "private": 39424000,
+        "threads": 14,
+        "tag": "cC-before",
+        "user": 19,
+        "working": 50290688,
+        "handles": 351,
+        "gdi": 52,
+        "cpu_ms": 578.125,
+        "pid": 6332
+      },
+      {
+        "private": 39456768,
+        "threads": 14,
+        "tag": "cC-after",
+        "user": 20,
+        "working": 50675712,
+        "handles": 353,
+        "gdi": 52,
+        "cpu_ms": 4406.25,
+        "pid": 6332
+      },
+      {
+        "private": 39346176,
+        "threads": 14,
+        "tag": "dV-before",
+        "user": 19,
+        "working": 50122752,
+        "handles": 351,
+        "gdi": 52,
+        "cpu_ms": 750.0,
+        "pid": 8672
+      },
+      {
+        "private": 38547456,
+        "threads": 14,
+        "tag": "dV-after",
+        "user": 20,
+        "working": 50585600,
+        "handles": 353,
+        "gdi": 52,
+        "cpu_ms": 4281.25,
+        "pid": 8672
+      }
+    ],
+    "restart-view": [
+      {
+        "status": null,
+        "window_ms": 126.8718,
+        "depth": 54,
+        "label": "aV",
+        "record": {
+          "vault": "9f6dc0ecbab48d2681dca27c125c9ddaa0c61f34c9346f0326f00e28b3c27094",
+          "path": "Alpha.md",
+          "file": "b6ca642c10aebd2ea6bfff43bdc5450d7166e5a447519f7235fd42e430efcb42",
+          "sha256": "19c250e919f9fcdb562b5c1ad14f9f9c2b54d203f9c152de6e2e1f1fbd1fa302",
+          "offset": 954
+        },
+        "restart": 590,
+        "role": "V",
+        "visible_log_ms": 297.1252,
+        "first_marker_ms": 286.7644,
+        "offset": 954,
+        "initial": 527,
+        "settled_ms": 652.1059,
+        "wheel_ms": 116.9291
+      },
+      {
+        "status": "workspace viewport Restored",
+        "window_ms": 165.2384,
+        "depth": 54,
+        "label": "bC",
+        "record": {
+          "vault": "dcd8211947f1d98185a9fadace44ae7f9b20fd05cf3a7c61a1e877a5d5f562ac",
+          "path": "Alpha.md",
+          "file": "f75e39779ee359ad0363ae024ee87d0425a7283d26e4ce14e7c0196f8fc70507",
+          "sha256": "19c250e919f9fcdb562b5c1ad14f9f9c2b54d203f9c152de6e2e1f1fbd1fa302",
+          "offset": 954,
+          "view": {
+            "anchor": 594,
+            "clip": 613,
+            "geometry": 3707768666035972858
+          }
+        },
+        "restart": 527,
+        "role": "C",
+        "visible_log_ms": 338.347,
+        "first_marker_ms": 336.5918,
+        "offset": 954,
+        "initial": 527,
+        "settled_ms": 668.3719,
+        "wheel_ms": 208.6346
+      },
+      {
+        "status": "workspace viewport Restored",
+        "window_ms": 161.7748,
+        "depth": 121,
+        "label": "cC",
+        "record": {
+          "vault": "7f6e94e5cea126f5f7175d52cfac58ea3913ead3bdc3d83e206d8b53cdb7f874",
+          "path": "Alpha.md",
+          "file": "2f7362293281f215254cb328049cc9d055c98dee5b78c7afff9a158c3d64c74c",
+          "sha256": "7f56aaecc8aa4985990f07060a94d4efe1c072d99b06f3037edeedeb04806fe9",
+          "offset": 2160,
+          "view": {
+            "anchor": 1800,
+            "clip": 728,
+            "geometry": 7834305411295750990
+          }
+        },
+        "restart": 527,
+        "role": "C",
+        "visible_log_ms": 292.5742,
+        "first_marker_ms": 290.5445,
+        "offset": 2160,
+        "initial": 527,
+        "settled_ms": 619.01,
+        "wheel_ms": 144.1732
+      },
+      {
+        "status": null,
+        "window_ms": 135.468,
+        "depth": 121,
+        "label": "dV",
+        "record": {
+          "vault": "8f76bf10ddf2adf43daf88efd16584e96e16c5d558b90721273a0170f9352a38",
+          "path": "Alpha.md",
+          "file": "648919c40b54434c6e66dd775c4eee7c07d966fd681c92e88fbbc51f353a4654",
+          "sha256": "7f56aaecc8aa4985990f07060a94d4efe1c072d99b06f3037edeedeb04806fe9",
+          "offset": 2160
+        },
+        "restart": 590,
+        "role": "V",
+        "visible_log_ms": 291.5418,
+        "first_marker_ms": 289.3989,
+        "offset": 2160,
+        "initial": 527,
+        "settled_ms": 636.4163,
+        "wheel_ms": 144.313
+      }
+    ],
+    "typing": [
+      {
+        "dispatch_ms": 1122.7102,
+        "label": "aV",
+        "through_verified_copy_ms": 1203.6376
+      },
+      {
+        "dispatch_ms": 1140.7739,
+        "label": "bC",
+        "through_verified_copy_ms": 1213.7638
+      },
+      {
+        "dispatch_ms": 1202.0061,
+        "label": "cC",
+        "through_verified_copy_ms": 1314.8462
+      },
+      {
+        "dispatch_ms": 1150.0853,
+        "label": "dV",
+        "through_verified_copy_ms": 1233.0732
+      }
+    ],
+    "scroll": [
+      {
+        "total_ms": 2458.1258,
+        "writes": 0,
+        "lost": false,
+        "label": "aV",
+        "wheel_to_ink_ms": [
+          110.308,
+          114.9726,
+          129.1573,
+          123.1262,
+          122.7995,
+          138.2183,
+          126.6702,
+          130.211,
+          110.8123,
+          111.4236,
+          114.6671,
+          108.0128,
+          64.9759,
+          114.1289,
+          143.6844,
+          137.8061
+        ]
+      },
+      {
+        "total_ms": 2270.9091,
+        "writes": 2,
+        "lost": false,
+        "label": "bC",
+        "wheel_to_ink_ms": [
+          110.9082,
+          110.0571,
+          126.5123,
+          95.7373,
+          96.9023,
+          110.6386,
+          94.7968,
+          108.8825,
+          112.585,
+          126.3055,
+          110.5103,
+          110.6423,
+          111.1316,
+          97.1297,
+          113.4965,
+          125.0571
+        ]
+      },
+      {
+        "total_ms": 2363.9796,
+        "writes": 2,
+        "lost": false,
+        "label": "cC",
+        "wheel_to_ink_ms": [
+          94.8187,
+          125.6179,
+          110.3956,
+          110.9099,
+          110.7402,
+          109.9584,
+          110.2182,
+          125.9298,
+          110.8157,
+          112.4972,
+          112.6954,
+          126.7013,
+          97.1232,
+          123.9563,
+          128.6948,
+          126.3116
+        ]
+      },
+      {
+        "total_ms": 2291.9034,
+        "writes": 0,
+        "lost": false,
+        "label": "dV",
+        "wheel_to_ink_ms": [
+          126.8431,
+          111.2392,
+          110.9786,
+          110.6214,
+          111.4921,
+          94.7443,
+          97.705,
+          126.0003,
+          126.762,
+          126.748,
+          111.3928,
+          112.9938,
+          108.8172,
+          110.6768,
+          96.229,
+          124.5063
+        ]
+      }
+    ],
+    "lazy-restart": [
+      {
+        "label": "bC",
+        "first": 527,
+        "record": [
+          {
+            "vault": "dcd8211947f1d98185a9fadace44ae7f9b20fd05cf3a7c61a1e877a5d5f562ac",
+            "path": "Alpha.md",
+            "file": "f75e39779ee359ad0363ae024ee87d0425a7283d26e4ce14e7c0196f8fc70507",
+            "sha256": "19c250e919f9fcdb562b5c1ad14f9f9c2b54d203f9c152de6e2e1f1fbd1fa302",
+            "offset": 954,
+            "view": {
+              "anchor": 756,
+              "clip": 7165,
+              "geometry": 3419186863097323441
+            }
+          }
+        ],
+        "offset": 954,
+        "restart": 275,
+        "second": 275
+      },
+      {
+        "label": "cC",
+        "first": 527,
+        "record": [
+          {
+            "vault": "7f6e94e5cea126f5f7175d52cfac58ea3913ead3bdc3d83e206d8b53cdb7f874",
+            "path": "Alpha.md",
+            "file": "2f7362293281f215254cb328049cc9d055c98dee5b78c7afff9a158c3d64c74c",
+            "sha256": "7f56aaecc8aa4985990f07060a94d4efe1c072d99b06f3037edeedeb04806fe9",
+            "offset": 2160,
+            "view": {
+              "anchor": 1962,
+              "clip": 7279,
+              "geometry": 6722580538357820494
+            }
+          }
+        ],
+        "offset": 2160,
+        "restart": 275,
+        "second": 275
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "record": {
+        "vault": "ec1c1e5e5a07099fb95fce2d30f416507ec5eb1178133c4d9d210d00eedc608b",
+        "path": "Alpha.md",
+        "file": "402b0c9859232d329869f9c765b2a5cc4d8e5d405f2b1e78b139e1990388e96d",
+        "sha256": "32a1e494f38efccda4eabbcc00c12cbe9d8acf0472dfdbd91b747669f56d7ba3",
+        "offset": 5863,
+        "view": {
+          "anchor": 4396,
+          "clip": 6476,
+          "geometry": 17887339042338657032
+        }
+      },
+      "tag": "wrapped",
+      "outcome": "Restored",
+      "offset": 5863
+    },
+    {
+      "record": {
+        "vault": "7da01877a2a48cbce24f8f21d15ed0dd4f07154a595a2557e348f8d7b8089a01",
+        "path": "Alpha.md",
+        "file": "9245fce5233546b3d1f274165ae6e3babe6d0cee2d1c8e5e7d42266c6d2fbd35",
+        "sha256": "974928e59406e39c3560005eacf83c99abe62743f369e7cb08eab6109f7bf7ff",
+        "offset": 2293,
+        "view": {
+          "anchor": 2149,
+          "clip": -3349,
+          "geometry": 5871653831832927894
+        }
+      },
+      "tag": "mixed",
+      "outcome": "Restored",
+      "offset": 2293
+    },
+    {
+      "record": {
+        "vault": "f8c6461355c23cd52ff23b15902b527a03160de6ade5bee4c18ab54ed1e923a8",
+        "path": "Alpha.md",
+        "file": "3bd74f9eb970b7a423faa92c949aab094426b97b075af8a818ee4309eee02f5c",
+        "sha256": "13e5bae9cde976701e9978a6a8350c797707985ec313543ccffae75bdab7451a",
+        "offset": 1941,
+        "view": {
+          "anchor": 1867,
+          "clip": 6284,
+          "geometry": 6104238577771381781
+        }
+      },
+      "tag": "media",
+      "outcome": "Fallback",
+      "offset": 1941
+    }
+  ],
+  "v4": {
+    "bytes": 975.0,
+    "window_ms": 128.51,
+    "ready_ms": 286.54,
+    "startup_copy_ms": 414.31,
+    "tab_ready_ms": 47.09,
+    "tab_copy_ms": 173.66,
+    "end_to_publication_observed_ms": 338.83,
+    "first_marker_ms": 288.08,
+    "settled_ms": 644.26,
+    "through_verified_copy_ms": 1218.36,
+    "wheel_median": 113.56,
+    "cpu_seconds": [
+      3.609,
+      3.531
+    ]
+  },
+  "v5": {
+    "bytes": 1196.0,
+    "window_ms": 153.55,
+    "ready_ms": 316.67,
+    "startup_copy_ms": 425.73,
+    "tab_ready_ms": 48.93,
+    "tab_copy_ms": 173.57,
+    "end_to_publication_observed_ms": 358.87,
+    "first_marker_ms": 313.57,
+    "settled_ms": 643.69,
+    "through_verified_copy_ms": 1264.3,
+    "wheel_median": 110.86,
+    "cpu_seconds": [
+      3.656,
+      3.828
+    ]
+  }
+}

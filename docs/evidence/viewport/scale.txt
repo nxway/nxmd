@@ -1,0 +1,10 @@
+
+running 1 test
+scale=1 width=780 old=170.5px candidate=305px receipt=Visible same=false
+scale=1.25 width=780 old=170.5px candidate=305.59998px receipt=Visible same=false
+scale=1.5 width=780 old=170.5px candidate=305.33337px receipt=Visible same=false
+scale=2 width=630 old=170.5px candidate=305.5px receipt=Visible same=false
+scale=2 width=780 old=170.5px candidate=170.5px receipt=Visible same=true
+test ui::navigation::navigation_tests::caret_tests::scale_probe::scale_and_wrap_change_during_lazy_reopen ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 91 filtered out; finished in 2.96s
