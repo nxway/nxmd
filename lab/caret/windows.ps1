@@ -210,6 +210,30 @@ function Visible([int]$n) {
     Wait-Until {([regex]::Matches([string](Log-Text),'workspace caret reveal Visible')).Count -ge $n} "reveal $n"
     Event 'visible' @{pid=$app.Id;count=$n}
 }
+function Ink([int]$row, [int]$from, [int]$width){
+    $point=[NativeSmoke]::ScreenPoint($h,$from,112+30*$row)
+    $img=[Drawing.Bitmap]::new($width,15)
+    $g=[Drawing.Graphics]::FromImage($img)
+    try{
+        $g.CopyFromScreen($point[0],$point[1],0,0,$img.Size)
+        $n=0
+        for($x=0;$x -lt $width;$x+=2){
+            for($y=0;$y -lt 15;$y++){
+                $v=$img.GetPixel($x,$y)
+                if($v.R -gt 100 -and $v.G -gt 110 -and $v.B -gt 90){$n++}
+            }
+        }
+        return $n
+    }finally{$g.Dispose();$img.Dispose()}
+}
+function Painted-Vault($epoch,$rows){
+    $h=$app.MainWindowHandle
+    $pattern="Explorer catalog epoch=VaultId\($epoch\) revision=\d+ ready=true unreadable=0 rows=$rows expanded=0\b"
+    Wait-Until {(Log-Text) -match $pattern} 'verify new catalog lifetime before mouse input'
+    Wait-Until { (Ink 0 56 50) -ge 9 -and (Ink ($rows-1) 56 50) -ge 9 -and (Ink $rows 56 50) -lt 5 } 'verify distinct painted rows before first click'
+    Frame "epoch-$epoch"
+    Event 'painted' @{epoch=$epoch;rows=$rows}
+}
 function Open-Tab([int]$i){
     $file=@('Alpha.md','Beta.md')[$i]
     Click-Row $i $file
@@ -318,18 +342,70 @@ Capture-Lab
     Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $dlg -and [NativeSmoke]::GetDlgItem($dlg,1) -ne 0} 'move ready'
     Start-Sleep -Milliseconds 300
     Key '%n'; Key '^a'
-    [Windows.Forms.Clipboard]::SetText("$va\Moved.md");Key '^v'
+    Key "$va\Moved.md"
     Start-Sleep -Milliseconds 150
+    Key '^a'
+    [Windows.Forms.Clipboard]::SetText('sentinel')
+    Key '^c'
+    Wait-Until {Test-ClipboardText "$va\Moved.md"} 'exact typed Move path'
+    if(Test-Path "$va/Moved.md"){throw 'preexisting destination'}
+    Event 'pre-move' @{destination="$va\Moved.md";source=$before.Hash;entries=@(Get-ChildItem -LiteralPath $va -Force -Name)}
     Frame 'move'
     $btn=[NativeSmoke]::GetDlgItem($dlg,1)
     if([B08Text]::Caption($btn).Replace('&','') -cne 'Save'){throw 'wrong move dialog'}
     [void][NativeSmoke]::SendMessage($btn,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)
+    Wait-Until {[NativeSmoke]::Dialog($app.Id) -eq 0 -and ((Log-Text) -match 'dialog operation failed' -or (Test-Path "$va/Moved.md"))} 'move result'
+    Event 'after-move' @{entries=@(Get-ChildItem -LiteralPath $va -Force -Name);failed=((Log-Text) -match 'dialog operation failed')}
     Wait-Until {[NativeSmoke]::Dialog($app.Id) -eq 0 -and (Test-Path "$va/Moved.md")} 'move complete'
     Require-Offset 'Moved.md' $betaPos
     if((Test-Path "$va/Beta.md") -or (At-Offset 'Beta.md' $betaPos)){throw 'old path retained'}
     Finish; Launch; Visible 1;Word 'X';Finish
     if((Get-FileHash "$va/Moved.md").Hash -ne $before.Hash){throw 'moved bytes'}
     Event 'moved' $before.Hash
+ }
+ if($Case -eq 'pair'){
+   foreach($label in 'base','move','next','orig'){
+    $build=if($label -in 'base','orig'){'M'}else{'C'}
+    $file=if($label -in 'base','move'){'Moved.md'}else{'Moved2.md'}
+    Seed $build $label;Launch
+    Open-Tab 1
+    Set-Offset 5;if($build -eq 'C'){Require-Offset 'Beta.md' $betaPos
+    }else{Start-Sleep -Milliseconds 800}
+    $before=Get-FileHash "$va/Beta.md"
+    [NativeSmoke]::RightClick($app.MainWindowHandle,80,149)
+    Start-Sleep -Milliseconds 200
+    [NativeSmoke]::Click($app.MainWindowHandle,120,202)
+    Wait-Until {[NativeSmoke]::Dialog($app.Id) -ne 0} 'move dialog'
+    $dlg=[NativeSmoke]::Dialog($app.Id)
+    [void][NativeSmoke]::SetForegroundWindow($dlg)
+    Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $dlg -and [NativeSmoke]::GetDlgItem($dlg,1) -ne 0} 'move ready'
+    Start-Sleep -Milliseconds 300
+    Key '%n'; Key '^a'
+    Key "$va\$file"
+    Start-Sleep -Milliseconds 150
+    Key '^a'
+    [Windows.Forms.Clipboard]::SetText('sentinel')
+    Key '^c'
+    Wait-Until {Test-ClipboardText "$va\$file"} 'exact typed Move path'
+    if(Test-Path "$va/$file"){throw 'preexisting destination'}
+    Event 'pre-move' @{destination="$va\$file";source=$before.Hash;entries=@(Get-ChildItem -LiteralPath $va -Force -Name)}
+    Frame "pre-$label"
+    $btn=[NativeSmoke]::GetDlgItem($dlg,1)
+    if([B08Text]::Caption($btn).Replace('&','') -cne 'Save'){throw 'wrong move dialog'}
+    [void][NativeSmoke]::SendMessage($btn,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)
+    Wait-Until {[NativeSmoke]::Dialog($app.Id) -eq 0 -and ((Log-Text) -match 'dialog operation failed' -or (Test-Path "$va/$file"))} 'move result'
+    Event 'after-move' @{entries=@(Get-ChildItem -LiteralPath $va -Force -Name);failed=((Log-Text) -match 'dialog operation failed')}
+    $moved=Test-Path "$va/$file"
+    $observed=if($moved){$file}else{'Beta.md'}
+    $rel=Join-Path $va $observed
+    if((Get-FileHash $rel).Hash -ne $before.Hash -or (Test-Path "$va/Beta.md") -eq $moved){throw 'source integrity'}
+    if(!$moved -and (Log-Text) -notmatch 'Cannot move note without replacing destination'){throw 'wrong refusal'}
+    if($moved){Wait-Until {(Current).tabs[1] -ceq $file} 'move published'}
+    if($build -eq 'C'){Require-Offset $observed $betaPos}
+    Event 'pair' @{build=$build;name=$file;length="$va\$file".Length;success=$moved;sha=$before.Hash;session=(Current)}
+    Finish
+    if($build -eq 'C'){Launch;Visible 1;Word 'X';Finish}
+   }
  }
  if($Case -eq 'positions'){
     Seed C positions
@@ -346,9 +422,11 @@ Capture-Lab
     Frame 'unicode';Word 'X'
     Open-Tab 0
     Switch-Vault $vb
+    Painted-Vault 2 1
     Open-Tab 0; Word 'a'
     Set-Offset 9;Require-Offset 'Alpha.md' 9
     Switch-Vault $va
+    Painted-Vault 3 2
     Open-Tab 0;Visible 3
     Word 'e'
     $s=Current

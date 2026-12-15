@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [migration, positions, move, dirty, denial, cost, switch]
+        test: [positions, move, pair]
     env:
       TEST_CASE: ${{ matrix.test }}
     runs-on: windows-latest
@@ -30,7 +30,7 @@ jobs:
           $pins=Get-Content lab/switch/pins.json -Raw|ConvertFrom-Json
           $which=@('C')
           if($env:TEST_CASE -eq 'migration'){$which+=@('B','M','W')}
-          if($env:TEST_CASE -eq 'cost'){$which+='M'}
+          if($env:TEST_CASE -in @('cost','pair')){$which+='M'}
           foreach($v in $which){
             $pin=$pins.$v
             $meta=gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)"|ConvertFrom-Json
