@@ -6,22 +6,20 @@
     "exe": "789e66308441919b3b4d0b6a183276a31e2176b425dbada6c8fb3d8d5cc9b59c",
     "zip": "dbdb59f842c1295e19ec3cc3458b7df7f5553b72c8db81a492155ddcc6b7085a"
   },
-  "C": {
+  "I": {
     "source": "6c8ef8b1f9398d6f0d70586bd73d4cd48bbba9e5",
-    "artifact": 16854020626,
-    "run": 49484642226,
-    "exe": "ba162dd4c15ddcbb4c2d26ef50a18899cfbca6e0b4835c1b057c6801507a9e0c",
-    "zip": "30380eafe9db2a6e6999b392440b00a6a3ca2972462a5e211a606cb215043052"
+    "artifact": 16854658646,
+    "run": 49490057139,
+    "exe": "8363fac51aa43be70fd50e58e58974b77036b3fc140d66b118921edf6d0ba0f5",
+    "zip": "0bbe3cd8c2770f5edd1a90c1135da68197c24538325e240c828913144bc1ae64"
   },
   "targets": [
     "M",
-    "C"
+    "I"
   ],
   "order": [
     "1-M",
-    "2-C",
-    "3-C",
-    "4-M"
+    "2-I"
   ],
   "repeat": 4
 }
