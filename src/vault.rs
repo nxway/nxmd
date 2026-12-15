@@ -420,7 +420,7 @@ impl Vault {
         anyhow::ensure!(
             doc.location() == Some(presentation_id(original)?.as_str())
                 && doc.location() == Some(self.checked_location(doc, false)?.as_str()),
-            "Source replaced while choosing the destination"
+            "Source file was replaced while choosing the destination"
         );
         anyhow::ensure!(
             self.move_destination(to)? == to,

@@ -1119,14 +1119,19 @@ impl Workspace {
                 cx.notify();
                 return;
             }
-            if tab.move_block.is_some()
+            // Only a new, explicit Move may clear a pre-rename dispute, and
+            // only after the actual original and saved bytes are back.
+            // A successful but unverified rename has no such retry path.
+            if tab.move_block == Some(MoveBlock::Unverified)
                 || vault.checked_move_source(doc).is_err()
+                || (tab.move_block == Some(MoveBlock::Source) && vault.verify(doc).is_err())
                 || !self.verified_explorer()
             {
                 self.refuse_move_source(self.active);
                 cx.notify();
                 return;
             }
+            self.tabs[self.active].move_block = None;
             if !self.save_tab(self.active, cx) {
                 cx.notify();
                 return;

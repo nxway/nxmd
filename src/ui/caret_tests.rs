@@ -438,6 +438,38 @@ fn move_refuses_identical_replacement_before_save_and_in_picker(cx: &mut TestApp
                 assert!(!s.session.tabs.contains(&PathBuf::from("Moved.md")));
             })
             .unwrap();
+        if timing == "during" {
+            f.view
+                .update(cx, |s, w, cx| {
+                    assert_eq!(
+                        s.status,
+                        "Source file was replaced while choosing the destination"
+                    );
+                    s.move_note(w, cx);
+                    assert!(!s.dialog_busy, "identical replacement still present");
+                    fs::rename(&src, root.join("winner.md")).unwrap();
+                    fs::rename(&original, &src).unwrap();
+                    fs::write(&src, "changed").unwrap();
+                    s.move_note(w, cx);
+                    assert!(!s.dialog_busy, "right file, wrong bytes");
+                    fs::write(&src, "second").unwrap();
+                    s.move_note(w, cx);
+                    assert!(s.dialog_busy, "{}", s.status);
+                })
+                .unwrap();
+            cx.simulate_new_path_selection(|_| Some(dest.clone()));
+            cx.run_until_parked();
+            f.view
+                .update(cx, |s, _, _| {
+                    assert_eq!(s.tabs[0].editor(), Some(&editor));
+                    assert_eq!(s.tabs[0].path, Path::new("Moved.md"));
+                    assert!(s.tabs[0].move_block.is_none());
+                    assert_eq!(fs::read(root.join("winner.md")).unwrap(), b"second");
+                    assert_eq!(fs::read(&dest).unwrap(), b"second");
+                    assert!(!src.exists());
+                })
+                .unwrap();
+        }
     }
 }
 
@@ -460,6 +492,9 @@ fn move_unverified_preserves_editor_draft_and_vetoes_writes(cx: &mut TestAppCont
             assert!(!s.save_tab(0, cx));
             assert!(!root.join(path).exists());
             fs::write(root.join(path), "second").unwrap();
+            s.move_note(w, cx);
+            assert!(!s.dialog_busy);
+            assert!(s.tabs[0].move_block == Some(MoveBlock::Unverified));
             editor.update(cx, |e, cx| e.replace_range(0..0, "new ", cx));
         })
         .unwrap();
