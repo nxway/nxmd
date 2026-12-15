@@ -6,7 +6,7 @@ function Reader([string]$build){
     if((Get-FileHash $exe).Hash -ne $env:F4_LC_PACKAGE_HASH){throw 'Reader identity mismatch'}
 }
 function Stamp {
-  $paths=Get-ChildItem "$profile/session*.json" -File|Sort-Object Name|ForEach-Object {$_.FullName}
+  $paths=@(Get-ChildItem "$profile/session*.json" -File|Sort-Object Name|ForEach-Object {$_.FullName})
   $s=python -c 'import os,sys,hashlib,json;print(json.dumps([[os.path.basename(p),os.stat(p).st_ino,os.stat(p).st_mtime_ns,hashlib.sha256(open(p,"rb").read()).hexdigest()] for p in sys.argv[1:]]))' @paths
   if($LASTEXITCODE -or !$s){throw 'fingerprint'}
   return $s
