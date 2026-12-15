@@ -1,15 +1,27 @@
 {
-  "targets": [
-    "M"
-  ],
-  "order": [
-    "1-M"
-  ],
   "M": {
     "source": "538d2a47bc2b1eef911a44de1be0587f4cdbf3c7",
     "artifact": 16807859233,
     "run": 49391717722,
     "exe": "789e66308441919b3b4d0b6a183276a31e2176b425dbada6c8fb3d8d5cc9b59c",
     "zip": "dbdb59f842c1295e19ec3cc3458b7df7f5553b72c8db81a492155ddcc6b7085a"
-  }
+  },
+  "C": {
+    "source": "6c8ef8b1f9398d6f0d70586bd73d4cd48bbba9e5",
+    "artifact": 16854020626,
+    "run": 49484642226,
+    "exe": "ba162dd4c15ddcbb4c2d26ef50a18899cfbca6e0b4835c1b057c6801507a9e0c",
+    "zip": "30380eafe9db2a6e6999b392440b00a6a3ca2972462a5e211a606cb215043052"
+  },
+  "targets": [
+    "M",
+    "C"
+  ],
+  "order": [
+    "1-M",
+    "2-C",
+    "3-C",
+    "4-M"
+  ],
+  "repeat": 4
 }

@@ -47,6 +47,8 @@ jobs:
           $env:F4_LC_PACKAGE_HASH=$pins.M.exe
           pwsh -NoLogo -NoProfile -STA -File lab/switch/measure.ps1
           if($LASTEXITCODE){throw 'Incomplete switch controls'}
+      - name: Require complete source, command and lifetime witnesses
+        run: python lab/switch/analyze.py evidence evidence/summary
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -86,12 +86,32 @@ function Verify([string]$stage,[string]$want) {
     Event 'session' @{stage=$stage;actual=$observed;expected=$want}
     if(!$observed -or ![Text.Json.Nodes.JsonNode]::DeepEquals([Text.Json.Nodes.JsonNode]::Parse($want),[Text.Json.Nodes.JsonNode]::Parse($observed))){throw "Wrong full session $stage"}
 }
-function Observe([string]$label,[string]$path,[string[]]$recent){
-    $watch=[SwitchClock]::new($h,$session,"$results/$label.csv")
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class B13Native {
+ [DllImport("user32.dll")] public static extern uint GetGuiResources(IntPtr hProcess, uint uiFlags);
+}
+'@
+function Sample-B([int]$cycle,[int]$epoch,[int]$idle){
+    if($build -ne 'M'){
+        Wait-Until { [regex]::Matches((Log-Text),'catalog \d+ retired').Count -eq ($epoch-1) } 'all previous catalog jobs retired'
+    }
+    Start-Sleep -Milliseconds $idle
+    $app.Refresh()
+    $log=Log-Text
+    $live=[regex]::Matches($log,'catalog \d+ initial').Count - [regex]::Matches($log,'catalog \d+ retired').Count
+    $jobs=if($build -ne 'M'){$live}else{$null}
+    Event 'settled' @{cycle=$cycle;epoch=$epoch;idle_ms=$idle;handles=$app.HandleCount;threads=$app.Threads.Count;private=$app.PrivateMemorySize64;working=$app.WorkingSet64;user=[B13Native]::GetGuiResources($app.Handle,1);gdi=[B13Native]::GetGuiResources($app.Handle,0);jobs=$jobs}
+    if($build -ne 'M' -and ($live -ne 1 -or $log -notmatch "catalog $epoch ready")){throw 'retirement count'}
+}
+function Observe([string]$label,[string]$path,[string[]]$recent,[string]$suffix=''){
+    $watch=[SwitchClock]::new($h,$session,"$results/$label$suffix.csv")
     try{
         $target=Expected $path $recent $true
         $hidden=Expected $path $recent $false
         $before=[regex]::Matches((Log-Text),'dialog open-vault completed').Count
+        $epoch=$before+2
         $watch.Mark('ctrl-o')
         Key '^o'
         Wait-Until {[NativeSmoke]::Dialog($app.Id) -ne 0} 'folder picker'
@@ -116,11 +136,11 @@ function Observe([string]$label,[string]$path,[string[]]$recent){
         $watch.Mark('callback-seen')
         if($label -eq 'to-large'){
             Wait-Until {$watch.Count -ge 1} 'published large'
-            Verify 'to-large' $target
+            Verify "to-large$suffix" $target
             $watch.Mark('payload')
             Wait-Until {(Ink 2 54 68) -ge 9} 'Probe row A'
             $watch.Mark('large-first-tree')
-            if($variant -eq 'E'){Wait-Until {(Log-Text) -match 'VaultId\(3\).*ready=false'} 'first A snapshot after B'}
+            if($variant -eq 'E'){Wait-Until {(Log-Text) -match "VaultId\($epoch\).*ready=false"} 'first A snapshot after B'}
             if($elapsed.ElapsedMilliseconds -gt 15000){throw 'switch watchdog'}
             return
         }
@@ -128,20 +148,20 @@ function Observe([string]$label,[string]$path,[string[]]$recent){
         $watch.SendShortcut()
         Wait-Until {$watch.Count -ge 2} 'switch and keyboard session publications'
         if($elapsed.ElapsedMilliseconds -gt 15000){throw 'switch watchdog'}
-        Verify "$label-hidden" $hidden
+        Verify "$label$suffix-hidden" $hidden
         $watch.Mark('hidden-verified')
         Wait-Until {(Ink 0 56 50) -lt 5} 'sidebar hidden paint'
         $watch.Mark('hidden')
-        Frame "$label-hidden"
+        Frame "$label$suffix-hidden"
         Start-Sleep -Milliseconds 300
         $watch.SendShortcut()
         Wait-Until {$watch.Count -ge 3} 'idle keyboard publication'
-        Verify "$label-shown" $target
+        Verify "$label$suffix-shown" $target
         Wait-Until {(Ink 0 56 50) -ge 9 -and (Ink 2 54 68) -lt 5} 'B has only two visible root rows'
         $watch.Mark('visible')
-        Frame "$label-shown"
+        Frame "$label$suffix-shown"
         if($watch.Count -ne 3){throw "unexpected publication count $($watch.Count)"}
-        $epoch=if($label -eq 'after-ready'){2}else{4}
+        if($label -eq 'pending' -and (Log-Text) -match "(?s)VaultId\($epoch\).*VaultId\($($epoch-1)\)"){throw 'stale epoch'}
         if($variant -eq 'E'){Wait-Until {(Log-Text) -match "VaultId\($epoch\).*ready=true unreadable=0 rows=2 expanded=0"} 'small catalog ready'}
         if($label -eq 'pending' -and (Log-Text) -match '(?s)VaultId\(4\).*VaultId\(3\)'){throw 'stale catalog'}
         Event 'confirmed' @{stage=$label;ms=$elapsed.Elapsed.TotalMilliseconds;pid=$app.Id}
@@ -221,6 +241,13 @@ foreach($role in $group.order){
         Observe 'after-ready' $vb @($vb)
         Observe 'to-large' $va @($va,$vb)
         Observe 'pending' $vb @($vb,$va)
+        Sample-B 0 4 1500
+        for($i=1;$i -le $group.repeat;$i++){
+            Observe 'to-large' $va @($va,$vb) "-$i"
+            Observe 'pending' $vb @($vb,$va) "-$i"
+            Sample-B $i (4+2*$i) 1500
+        }
+        Sample-B ($group.repeat+1) (4+2*$group.repeat) 6000
         Close-App
         Verify 'exit' (Expected $vb @($vb,$va) $true)
         Check-Bytes
