@@ -11,11 +11,9 @@ public static class ReadRow {
     public static int[] Size(IntPtr w){GetClientRect(w,out var r);return new[]{r.r,r.b};}
     [DllImport("user32.dll")] static extern void mouse_event(uint flags,int x,int y,int data,UIntPtr extra);
     public static void Scroll(int d){mouse_event(0x800,0,0,d,UIntPtr.Zero);}
-    public static int Find(int x,int y,int h){
+    public static int Find(Bitmap b,int h){
         int first=-1,last=-1;
-        using(var b=new Bitmap(92,h))
-        using(var g=Graphics.FromImage(b)){
-            g.CopyFromScreen(x,y,0,0,b.Size);
+        {
             for(int j=0;j<h;j++){
                 int n=0;
                 for(int i=0;i<92;i++){
@@ -38,7 +36,14 @@ function Bounds-Reading {
     if([ReadRow]::GetDpiForWindow($app.MainWindowHandle) -ne 96 -or $height -lt 235){throw 'unsupported placement'}
     Event 'viewport-client' @{pid=$app.Id;tag=$label;origin=$origin;size=$dims;crop=@($left,$top,$height)}
 }
-function Marker {return [ReadRow]::Find($left,$top,$height)}
+function Marker {
+    $bmp=[Drawing.Bitmap]::new(92,$height)
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    try{
+       $g.CopyFromScreen($left,$top,0,0,$bmp.Size)
+       return [ReadRow]::Find($bmp,$height)
+    }finally{$g.Dispose();$bmp.Dispose()}
+}
 function Away {[Windows.Forms.Cursor]::Position=[Drawing.Point]::new(54,58)}
 function Wheel($step){
    [Windows.Forms.Cursor]::Position=[Drawing.Point]::new(410,309)
