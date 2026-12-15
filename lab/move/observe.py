@@ -3,11 +3,12 @@ from pathlib import Path
 import sys
 import subprocess as sp
 import hashlib
+# Use explicit UTF-8 for all source patches.
 root=Path(sys.argv[1])
 assert sp.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()==sys.argv[2]
 assert not sp.check_output(['git','-C',str(root),'status','--porcelain'])
 p=root/'src/note_move.rs'
-b=p.read_text()
+b=p.read_text(encoding="utf-8")
 assert hashlib.sha256(b.encode()).hexdigest()=='8ccf19eb3f4a4de45fd89f851a20da0b96dce733fd150a7a80aef5e35bb6e31d'
 start=b.index('    let info = buffer.')
 end=b.index('\n    Ok(())',start)
@@ -34,9 +35,9 @@ p.write_text(b[:start]+r'''    let original_capacity=buffer.capacity()*size_of::
         let n=windows_sys::Win32::Storage::FileSystem::GetFinalPathNameByHandleW(file.as_raw_handle(),path.as_mut_ptr(),32768,0);
         log::info!("NATIVE_RESULT {}",serde_json::json!({"result":status,"error":error.as_ref().and_then(|e|e.raw_os_error()),"after":identity(file).unwrap(),"path":&path[..n.min(32768) as usize]}));
         if let Some(e)=error{return Err(e.into())}
-    }''' + b[end:])
+    }''' + b[end:],encoding="utf-8")
 p=root/'src/ui.rs'
-b=p.read_text()
+b=p.read_text(encoding="utf-8")
 sample=r'''
     fn sample_move(&self, phase:&str,cx:&App) {
         let tabs=self.tabs.iter().map(|t|{
@@ -52,4 +53,4 @@ sample=r'''
 assert b.count('    fn move_note(')==1
 b=b.replace('    fn move_note(',sample+'\n    fn move_note(').replace('        self.new_path(NewPath::Move','        self.sample_move("before",cx);\n        self.new_path(NewPath::Move')
 i=b.index('                cx.notify();',b.index('log::error!("dialog operation failed:'))
-p.write_text(b[:i]+'                this.sample_move("callback",cx);\n'+b[i:])
+p.write_text(b[:i]+'                this.sample_move("callback",cx);\n'+b[i:],encoding="utf-8")
