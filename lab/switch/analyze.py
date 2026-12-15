@@ -49,6 +49,7 @@ for path in sorted(root.glob('[1-6]-*')):
         target=json.loads(obs['actual'])
         assert target==json.loads(obs['expected']) and target['active']==0 and target['tabs']==[] and target['sidebar_width']==256
         assert target['sidebar_visible']==(not obs['stage'].endswith('-hidden'))
+    assert len(ed('folder'))==len(tags) and ed('folder')==ed('requested-and-selected')
     assert len(ed('requested-and-selected'))==len(tags)
     assert all(x['requested']==x['selected'] for x in ed('requested-and-selected'))
     assert len(ed('exact'))==4 and ed('intact')[0]['recoveryFiles']==0 and ed('bulk')==[86000]

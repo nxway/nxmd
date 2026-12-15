@@ -89,7 +89,34 @@ function Verify([string]$stage,[string]$want) {
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
 public static class B13Native {
+ [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+ [StructLayout(LayoutKind.Sequential)] struct Info { public int size,flags; public IntPtr active,focus,capture,menu,move,caret;public int l,t,r,b; }
+ [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint tid,ref Info info);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h,uint msg,IntPtr n,StringBuilder text,uint flags,uint ms,out IntPtr count);
+ public static string FocusText(IntPtr dialog){
+  uint p;var i=new Info();i.size=Marshal.SizeOf(i);if(!GetGUIThreadInfo(GetWindowThreadProcessId(dialog,out p),ref i)||i.focus==IntPtr.Zero)return "";
+  var text=new StringBuilder(2048);IntPtr copied;SendMessageTimeout(i.focus,13,(IntPtr)text.Capacity,text,2,200,out copied);return text.ToString();
+ }
+ [StructLayout(LayoutKind.Sequential)] struct RECT {public int left,top,right,bottom;}
+ [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out RECT r);
+ [DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);
+ [DllImport("user32.dll")] static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr extra);
+ [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h,int which);
+ [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(long pt);
+ // Hosted 96 DPI picker, Folder edit centred just above Open vault.
+ // Qualify the hit inside the dialog and require a second independent readback.
+ public static void Folder(IntPtr dialog, IntPtr button) {
+   RECT r;
+   if(GetForegroundWindow()!=dialog || !GetWindowRect(button,out r))throw new InvalidOperationException("picker focus");
+   int x=r.left+16,y=r.top-16;
+   if(GetAncestor(WindowFromPoint(((long)y<<32)|(uint)x),2)!=dialog || !SetCursorPos(x,y))throw new InvalidOperationException("Folder hit");
+   mouse_event(2,0,0,0,UIntPtr.Zero);
+   mouse_event(4,0,0,0,UIntPtr.Zero);
+ }
+
  [DllImport("user32.dll")] public static extern uint GetGuiResources(IntPtr hProcess, uint uiFlags);
 }
 '@
@@ -103,6 +130,9 @@ function Sample-B([int]$cycle,[int]$epoch,[int]$idle){
     $live=[regex]::Matches($log,'catalog \d+ initial').Count - [regex]::Matches($log,'catalog \d+ retired').Count
     $jobs=if($build -ne 'M'){$live}else{$null}
     Event 'settled' @{cycle=$cycle;epoch=$epoch;idle_ms=$idle;handles=$app.HandleCount;threads=$app.Threads.Count;private=$app.PrivateMemorySize64;working=$app.WorkingSet64;user=[B13Native]::GetGuiResources($app.Handle,1);gdi=[B13Native]::GetGuiResources($app.Handle,0);jobs=$jobs}
+    & "$PSScriptRoot/../../scripts/audit/lc02-correction/census.exe" $app.Id names-and-stacks | Set-Content "$results/objects-$cycle.txt"
+    if($LASTEXITCODE -or !(Select-String -Quiet -Pattern '^OBJECT ' -Path "$results/objects-$cycle.txt")){throw 'census'}
+    $app.Threads | Select-Object Id,ThreadState,StartTime | Export-Csv "$results/threads-$cycle.csv" -NoTypeInformation
     if($build -ne 'M' -and ($live -ne 1 -or $log -notmatch "catalog $epoch ready")){throw 'retirement count'}
 }
 function Observe([string]$label,[string]$path,[string[]]$recent,[string]$suffix=''){
@@ -128,6 +158,14 @@ function Observe([string]$label,[string]$path,[string[]]$recent,[string]$suffix=
         $btn=[NativeSmoke]::GetDlgItem($dlg,1)
         $text=[Text.StringBuilder]::new(256);[void][NativeSmoke]::GetWindowText($btn,$text,256)
         if($text.ToString().Replace('&','') -ne 'Open vault'){throw 'Unexpected folder confirmation'}
+        [B13Native]::Folder($dlg,$btn)
+        [Windows.Forms.Clipboard]::SetText($path)
+        Key '^a';Key '^v'
+        Wait-Until {[B13Native]::FocusText($dlg) -ceq $path} 'Folder edit value'
+        [Windows.Forms.Clipboard]::SetText('sentinel-folder')
+        Key '^a';Key '^c'
+        Wait-Until {Test-ClipboardText $path} 'absolute Folder field readback'
+        Event 'folder' @{requested=$path;selected=[Windows.Forms.Clipboard]::GetText();hwnd=$dlg.ToInt64()}
         if($watch.Count){throw 'unexpected prior session mutation'}
         $elapsed=[Diagnostics.Stopwatch]::StartNew()
         $watch.Mark('accept')

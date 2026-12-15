@@ -39,6 +39,12 @@ jobs:
           Copy-Item lab/switch/pins.json evidence/
           Copy-Item lab/switch/pins.json probes.json
           Copy-Item M package -Recurse
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build retained read-only F4 census
+        shell: pwsh
+        run: |
+          cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
       - name: Retained native controls
         shell: pwsh
         run: |
