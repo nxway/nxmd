@@ -1,0 +1,37 @@
+{
+  "targets": [
+    "C"
+  ],
+  "order": [
+    "1-C"
+  ],
+  "repeat": 1,
+  "M": {
+    "source": "6c8ef8b1f9398d6f0d70586bd73d4cd48bbba9e5",
+    "artifact": 16854658646,
+    "run": 49490057139,
+    "exe": "8363fac51aa43be70fd50e58e58974b77036b3fc140d66b118921edf6d0ba0f5",
+    "zip": "0bbe3cd8c2770f5edd1a90c1135da68197c24538325e240c828913144bc1ae64"
+  },
+  "C": {
+    "source": "26ff6047db0dfb137a2e5f9d4935acb84322372a",
+    "artifact": 16867152251,
+    "run": 49514436059,
+    "exe": "05dcfc1f5407130151b4147c3f47ae36236f60f62bd2bbe0b55334b69c37a3e4",
+    "zip": "e802a5e4b67f394d012d7627a305b65d18870059fc914a4b23ae3237429af111"
+  },
+  "B": {
+    "source": "7bc73a77eb8ac85491798231aef0f7963ece6e83",
+    "artifact": 16719693295,
+    "run": 49218099605,
+    "exe": "140495fe0e38d47f1f73b45aa857fb465407b98a72d2b01c6e31bb5af7030354",
+    "zip": "5b7459d12c26da6a5d4d55d8e1b2df1d47d210685fc274f2ebda7c06dd6a9600"
+  },
+  "W": {
+    "source": "ed4f700924216b4a1459d912dbbbc6a8b105dc50",
+    "artifact": 16797631061,
+    "run": 49364341770,
+    "exe": "d1eed0b12f93e9dc27fe39bbba0f73eb8dfbf906cdeae33c13d6faab3f427bd1",
+    "zip": "9e5c0655337295df8f6e8db0371e50ff409333387d3558252dd5c6ddbb96eff1"
+  }
+}
