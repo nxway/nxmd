@@ -23,6 +23,7 @@ Event environment @{case=$env:REVIEW_CASE;kernel=[Environment]::OSVersion.Versio
 try{
     if($env:REVIEW_CASE -eq 'frame'){. "$PSScriptRoot/frame.ps1"}
     elseif($env:REVIEW_CASE -eq 'migration'){. "$PSScriptRoot/migration.ps1"}
+    elseif($env:REVIEW_CASE -eq 'end'){. "$PSScriptRoot/end.ps1"}
     else{throw 'unrecognized challenge'}
     Event finished $env:REVIEW_CASE
 } catch {

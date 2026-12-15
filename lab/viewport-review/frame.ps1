@@ -6,6 +6,7 @@ public static class ViewportWitness {
  [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
  [DllImport("user32.dll")] static extern void mouse_event(uint flags,int x,int y,int data,UIntPtr extra);
  public static void Detent(){mouse_event(0x800,0,0,120,UIntPtr.Zero);}
+ public static void Down(){mouse_event(0x800,0,0,-120,UIntPtr.Zero);}
  // Marker alone extends across this band. Exclude top chrome and bottom status.
  public static int Marker(Bitmap bmp,int left,int top,int bottom){
         int start=-1,end=-1;

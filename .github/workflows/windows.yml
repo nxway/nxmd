@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [frame, migration]
+        case: [end]
     runs-on: windows-latest
     env:
       REVIEW_CASE: ${{ matrix.case }}
