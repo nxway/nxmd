@@ -329,7 +329,18 @@ if((Get-FileHash $session).Hash -cne $prior){throw 'denied protected session rep
 Capture-Lab
 }
  if($Case -eq 'move'){
-    Seed C move;Launch
+    Add-Type -Path "$PSScriptRoot/../move/Watch.cs"
+    function Record-Move($phase){
+        $record=[MoveWatch]::Info($live)
+        Event $phase @{held=$record;tree=[MoveWatch]::Tree($va);requested=[MoveWatch]::Raw("$va\Moved.md");state=(Current)}
+        if($record.Sha -ne 'd83fa3d10c6690908d6fcd96c5b8d87a0ca7e20e5f21e7b986edf0044aaeb636' -or $record.Error){throw 'held source'}
+        return $record
+    }
+    Seed C move
+    $live=[MoveWatch]::Open("$va/Beta.md")
+    try{
+    $original=Record-Move 'seeded-file'
+    Launch
     Open-Tab 1
     Set-Offset 5;Require-Offset 'Beta.md' $betaPos
     $before=Get-FileHash "$va/Beta.md"
@@ -350,6 +361,7 @@ Capture-Lab
     Wait-Until {Test-ClipboardText "$va\Moved.md"} 'exact typed Move path'
     if(Test-Path "$va/Moved.md"){throw 'preexisting destination'}
     Event 'pre-move' @{destination="$va\Moved.md";source=$before.Hash;entries=@(Get-ChildItem -LiteralPath $va -Force -Name)}
+    $null=Record-Move 'before-confirmation'
     Frame 'move'
     $btn=[NativeSmoke]::GetDlgItem($dlg,1)
     if([B08Text]::Caption($btn).Replace('&','') -cne 'Save'){throw 'wrong move dialog'}
@@ -361,6 +373,11 @@ Capture-Lab
     if((Test-Path "$va/Beta.md") -or (At-Offset 'Beta.md' $betaPos)){throw 'old path retained'}
     Finish; Launch; Visible 1;Word 'X';Finish
     if((Get-FileHash "$va/Moved.md").Hash -ne $before.Hash){throw 'moved bytes'}
+    $named=Record-Move 'confirmed'
+    if($named.Id -cne $original.Id -or $named.Volume -cne $original.Volume -or $named.Final -cne "\\?\$va\Moved.md"){throw 'final handle differs'}
+    }finally{
+        try{$null=Record-Move 'after-finally'}finally{$live.Dispose()}
+    }
     Event 'moved' $before.Hash
  }
  if($Case -eq 'pair'){
