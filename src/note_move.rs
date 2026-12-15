@@ -68,6 +68,12 @@ fn transact(
             bail!("External change detected before move");
         }
     }
+    // A caller can use an 8.3 spelling of an existing parent (e.g. TEMP).
+    // Freeze the comparison path before the call. Never resolve a potentially
+    // different leaf after the rename or change the requested native input.
+    #[cfg(windows)]
+    let resolved = dunce::canonicalize(dest.parent().context("Missing Move parent")?)?
+        .join(dest.file_name().context("Missing Move filename")?);
     before_rename()?;
     #[cfg(windows)]
     rename_handle(&file, dest).context("Cannot move note without replacing destination")?;
@@ -83,6 +89,8 @@ fn transact(
         renameat_with(CWD, source, CWD, dest, RenameFlags::NOREPLACE)
             .context("Cannot move note without replacing destination")?;
     }
+    #[cfg(windows)]
+    let dest = resolved.as_path();
     #[cfg(any(windows, target_os = "linux", target_vendor = "apple"))]
     return verify_rename(&file, dest, expected.map(|(_, bytes)| bytes)).context(UnverifiedMove);
 
@@ -114,8 +122,9 @@ fn verify_rename(file: &fs::File, dest: &Path, expected: Option<&[u8]>) -> Resul
         let actual = std::path::PathBuf::from(std::ffi::OsString::from_wide(&path[..n]));
         anyhow::ensure!(
             dunce::simplified(&actual) == dunce::simplified(dest),
-            "Unexpected final path {}",
-            actual.display()
+            "Unexpected final path {} (wanted {})",
+            actual.display(),
+            dest.display()
         );
     }
     crate::portable::plain(dest, false)?;
