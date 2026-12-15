@@ -56,6 +56,8 @@ mod tables;
 mod literal_find;
 pub use literal_find::LiteralMatches;
 mod source_navigation;
+mod viewport;
+pub use viewport::ViewAnchor;
 pub use source_navigation::{FindInk, RevealProgress, RevealResult};
 use tables::*;
 

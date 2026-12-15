@@ -1136,6 +1136,9 @@ impl Workspace {
                 cx.notify();
                 return;
             }
+            if self.publisher.remembers_views() && self.capture_caret(self.active, None, cx) {
+                self.persist();
+            }
         }
         let tab = self.tabs.get(self.active);
         if matches!(kind, NewPath::Move | NewPath::Copy) && tab.and_then(Tab::editor).is_none() {
@@ -1774,13 +1777,13 @@ impl Render for Workspace {
                     .border_color(rgb(colors.border))
                     .font_weight(FontWeight::SEMIBOLD)
                     .map(|footer| {
-                        if !self.publisher.remembers_carets() {
+                        if !self.publisher.remembers_views() {
                             footer.child(
                                 div()
                                     .id("upgrade-workspace")
                                     .cursor_pointer()
                                     .text_color(rgb(colors.text))
-                                    .child("Remember carets…")
+                                    .child("Remember positions…")
                                     .on_click(cx.listener(|s, _, w, cx| s.enable_folders(w, cx))),
                             )
                         } else {
@@ -1842,11 +1845,12 @@ impl Render for Workspace {
             div()
                 .id("document")
                 .track_scroll(&self.document_scroll)
-                .when(self.restoring_caret(), |view| {
-                    view.capture_any_mouse_down(cx.listener(|s, _, _, _| s.interrupt_restoration()))
-                        .capture_key_down(cx.listener(|s, _, _, _| s.interrupt_restoration()))
-                        .on_scroll(cx.listener(|s, _, _, _| s.interrupt_restoration()))
-                })
+                .on_scroll(cx.listener(|s, _, _, _| {
+                    s.interrupt_restoration();
+                    if s.publisher.remembers_views() && let Some(tab) = s.tabs.get_mut(s.active) {
+                        tab.caret.scrolled(Instant::now());
+                    }
+                }))
                 .flex_1()
                 .min_h_0()
                 .overflow_y_scroll()
@@ -1921,6 +1925,8 @@ impl Render for Workspace {
             .text_color(rgb(colors.text))
             .font_family("Segoe UI")
             .text_size(px(13.))
+            .capture_any_mouse_down(cx.listener(|s, _, _, _| s.interrupt_restoration()))
+            .capture_key_down(cx.listener(|s, _, _, _| s.interrupt_restoration()))
             .when(self.find.is_some(), |el| el.key_context("FindOpen"))
             .map(|el| self.bind_find_actions(el, cx))
             .on_action(cx.listener(Self::open_vault_search))
@@ -2215,6 +2221,18 @@ impl Render for Workspace {
                         "Markdown  ·  UTF-8"
                     })),
             )
+            // Capture before the inner table can consume a wheel event,
+            // including the interval before the next editor paints.
+            .child({
+                let owner = cx.weak_entity();
+                canvas(|_, _, _| (), move |_, _, w, _| {
+                    w.on_mouse_event(move |_: &ScrollEvent, phase, _, cx| {
+                        if phase == DispatchPhase::Capture {
+                            let _ = owner.update(cx, |s, _| s.interrupt_restoration());
+                        }
+                    });
+                }).absolute().size(px(0.))
+            })
             .children(menu)
             .children(self.quick_open_panel(window, cx))
     }

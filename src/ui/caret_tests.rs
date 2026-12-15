@@ -578,3 +578,245 @@ fn move_picker_rebinds_only_verified_tab_location_and_history(cx: &mut TestAppCo
         })
         .unwrap();
 }
+
+fn paint_view(view: WindowHandle<Workspace>, cx: &mut TestAppContext) {
+    for _ in 0..8 {
+        cx.update_window(view.into(), |_, w, cx| {
+            w.refresh();
+            w.draw(cx).clear(cx)
+        })
+        .unwrap();
+    }
+}
+
+fn save_view(
+    f: &Fixture,
+    text: &str,
+    offset: usize,
+    y: f32,
+    cx: &mut TestAppContext,
+) -> (ViewAnchor, Pixels) {
+    fs::write(f.dir.path().join("vault/Rows.md"), text).unwrap();
+    f.visible(cx, |s, w, cx| {
+        s.navigate(s.document("Rows.md".into()), w, cx).unwrap();
+        s.navigate(s.live_document(s.active, cx).unwrap().at(offset), w, cx)
+            .unwrap();
+    });
+    f.view
+        .update(cx, |s, _, cx| {
+            let e = s.tabs[s.active].editor().unwrap().read(cx);
+            let top = e.caret_screen_bounds().unwrap().top();
+            let scroll = &s.document_scroll;
+            scroll.set_offset(point(
+                px(0.),
+                scroll.offset().y + scroll.bounds().top() + px(y) - top,
+            ));
+            s.tabs[s.active].caret.scrolled(Instant::now());
+        })
+        .unwrap();
+    paint_view(f.view, cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            let e = s.tabs[s.active].editor().unwrap().read(cx);
+            let top = e.caret_screen_bounds().unwrap().top();
+            let saved = e.view_anchor().expect("eligible top row");
+            assert!(saved.anchor > 0 && saved.anchor < offset);
+            assert!(s.request_close(w, cx));
+            let c = s
+                .publisher
+                .caret(
+                    s.explorer.identity.as_deref().unwrap(),
+                    Path::new("Rows.md"),
+                )
+                .unwrap();
+            assert_eq!(c.view.unwrap().anchor, saved.anchor);
+            (saved, top)
+        })
+        .unwrap()
+}
+
+#[gpui::test]
+fn viewport_independent_placement_partial_rows_and_fallback(cx: &mut TestAppContext) {
+    for text in [
+        "\u{feff}# Intro\r\n".to_string() + &"one e\u{301} 東京 👩‍💻\r\n".repeat(155),
+        "text 한글 über hello ".repeat(600),
+        "مرحبا English כאן\r\n".repeat(140),
+    ] {
+        let offset = text.match_indices(' ').nth(140).unwrap().0;
+        let mut prior = None;
+        for y in [45.25, 141.75] {
+            let f = Fixture::new(cx);
+            let (saved, top) = save_view(&f, &text, offset, y, cx);
+            assert_ne!(prior, Some(saved.anchor));
+            prior = Some(saved.anchor);
+            let view = reopen(&f, cx);
+            paint_view(view, cx);
+            view.update(cx, |s, w, cx| {
+                let editor = s.tabs[0].editor().unwrap().clone();
+                let e = editor.read(cx);
+                assert!(e.has_source_caret_at(offset));
+                assert!(
+                    e.view_matches(saved, w),
+                    "{saved:?} observed {:?}, top {top:?} -> {:?}",
+                    e.view_anchor(),
+                    e.caret_screen_bounds()
+                );
+                assert!((e.caret_screen_bounds().unwrap().top() - top).abs() <= px(1.));
+                assert!(s.navigation.is_none());
+                assert!(!s.history.available(false) && !s.history.available(true));
+                assert_eq!(s.tabs[0].generation, 0);
+                assert!(s.tabs[0].slot.is_none() && s.tabs[0].dirty.is_none());
+                let before = s.document_scroll.offset();
+                for bad in [
+                    ViewAnchor {
+                        geometry: saved.geometry ^ 1,
+                        ..saved
+                    },
+                    ViewAnchor {
+                        anchor: offset + 1,
+                        ..saved
+                    },
+                    ViewAnchor {
+                        clip: -15000,
+                        ..saved
+                    },
+                    ViewAnchor {
+                        clip: 10000,
+                        ..saved
+                    },
+                ] {
+                    assert!(!editor.update(cx, |e, cx| e.refine_view(bad, w, cx)));
+                    assert_eq!(before, s.document_scroll.offset());
+                }
+                s.document_scroll.set_offset(point(px(0.), px(0.)));
+                s.tabs[0].caret.scrolled(Instant::now());
+            })
+            .unwrap();
+            paint_view(view, cx);
+            view.update(cx, |s, _, cx| {
+                assert!(s.capture_all_carets(cx));
+                let c = s
+                    .publisher
+                    .caret(
+                        s.explorer.identity.as_deref().unwrap(),
+                        Path::new("Rows.md"),
+                    )
+                    .unwrap();
+                assert_eq!(c.offset, offset);
+                assert!(c.view.is_none());
+            })
+            .unwrap();
+            assert_eq!(
+                fs::read(f.dir.path().join("vault/Rows.md")).unwrap(),
+                text.as_bytes()
+            );
+        }
+    }
+}
+
+#[gpui::test]
+fn viewport_pending_ownership(cx: &mut TestAppContext) {
+    let text = "line e\u{301} 日本語\r\n".repeat(145);
+    let offset = text.match_indices("e\u{301}").nth(70).unwrap().0;
+    for action in [
+        "wheel",
+        "selection",
+        "replace",
+        "edit",
+        "ime",
+        "tabs",
+        "vault",
+        "find",
+        "grapheme",
+        "crlf",
+        "scale",
+    ] {
+        let f = Fixture::new(cx);
+        let (saved, _) = save_view(&f, &text, offset, 112.5, cx);
+        f.view
+            .update(cx, |s, w, cx| {
+                s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+                assert!(s.request_close(w, cx));
+            })
+            .unwrap();
+        let view = reopen(&f, cx);
+        let receipt = cx
+            .update_window(view.into(), |_, w, cx| {
+                let root = w.root::<Workspace>().flatten().unwrap();
+                let receipt = root.update(cx, |s, cx| {
+                    assert_eq!(s.active, 1);
+                    assert!(s.tabs[0].editor().unwrap().read(cx).has_source_caret_at(0));
+                    s.navigate(s.document("Rows.md".into()), w, cx).unwrap();
+                    let p = s.navigation.as_mut().unwrap();
+                    assert_eq!(p.viewport, Some(saved));
+                    let r = JumpReceipt(p.result.clone());
+                    let e = s.tabs[0].editor().unwrap().clone();
+                    match action {
+                        "selection" => e.update(cx, |e, cx| {
+                            e.set_cursor(0, cx);
+                            e.set_cursor(offset, cx)
+                        }),
+                        "replace" => {
+                            let path = f.dir.path().join("vault/Rows.md");
+                            fs::rename(&path, path.with_extension("before")).unwrap();
+                            fs::write(&path, &text).unwrap();
+                        }
+                        "edit" => e.update(cx, |e, cx| e.replace_range(0..0, "user", cx)),
+                        "ime" => e.update(cx, |e, cx| {
+                            e.replace_and_mark_text_in_range(None, "未", None, w, cx)
+                        }),
+                        "tabs" => {
+                            for path in ["right/A.md", "Rows.md"] {
+                                s.navigate(s.document(path.into()), w, cx).unwrap();
+                            }
+                        }
+                        "vault" => {
+                            s.install_vault(Vault::open(f.dir.path().join("vault")).unwrap(), w, cx)
+                        }
+                        "find" => s.open_find(&OpenFind, w, cx),
+                        "grapheme" => {
+                            p.viewport.as_mut().unwrap().anchor = text.find("e\u{301}").unwrap() + 1
+                        }
+                        "crlf" => p.viewport.as_mut().unwrap().anchor = text.find('\n').unwrap(),
+                        "scale" => p.viewport.as_mut().unwrap().geometry ^= 1,
+                        "wheel" => (),
+                        _ => unreachable!(),
+                    }
+                    r
+                });
+                if action == "wheel" {
+                    assert_eq!(receipt.status(), JumpStatus::AwaitingLayout);
+                    w.dispatch_event(
+                        gpui::PlatformInput::Scroll(ScrollEvent {
+                            position: point(px(435.), px(161.)),
+                            delta: ScrollDelta::Pixels(point(px(0.), px(-60.))),
+                            ..Default::default()
+                        }),
+                        cx,
+                    );
+                }
+                receipt
+            })
+            .unwrap();
+        paint_view(view, cx);
+        view.update(cx, |s, w, cx| {
+            assert!(s.navigation.is_none(), "{action}");
+            if ["replace", "grapheme", "crlf", "scale"].contains(&action) {
+                assert_eq!(receipt.status(), JumpStatus::Visible);
+            } else {
+                assert_eq!(receipt.status(), JumpStatus::Cancelled, "{action}");
+            }
+            if let Some(t) = s.tabs.first() {
+                let e = t.editor().unwrap().read(cx);
+                assert!(!e.view_matches(saved, w), "{action}");
+                if action == "wheel" {
+                    assert!(s.document_scroll.offset().y < px(0.));
+                }
+                if action == "edit" {
+                    assert!(e.committed_text().starts_with("user"));
+                }
+            }
+        })
+        .unwrap();
+    }
+}

@@ -86,7 +86,19 @@ fn present_window<'de, D: serde::Deserializer<'de>>(d: D) -> Result<WindowField,
     Option::<Placement>::deserialize(d).map(Some)
 }
 
-// v3's field is carried verbatim in meaning. Only the parked branch applies it.
+/// Optional presentation data has no document authority of its own.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct View {
+    pub anchor: usize,
+    pub clip: i16,
+    pub geometry: u64,
+}
+
+fn present_view<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<View>, D::Error> {
+    View::deserialize(d).map(Some)
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Caret {
@@ -95,18 +107,30 @@ pub struct Caret {
     pub file: String,
     pub sha256: String,
     pub offset: usize,
+    #[serde(
+        default,
+        deserialize_with = "present_view",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub view: Option<View>,
 }
 
 pub(crate) const MAX_CARETS: usize = 1024;
 pub(crate) const CARET_BYTES: usize = 512 * 1024;
 
-fn validate_carets(values: &[Caret]) -> Result<()> {
+fn validate_carets(values: &[Caret], views: bool) -> Result<()> {
     ensure!(
         values.len() <= MAX_CARETS && serde_json::to_vec(values)?.len() <= CARET_BYTES,
         "Caret metadata exceeds limit"
     );
     let mut keys = BTreeSet::new();
     for c in values {
+        if let Some(view) = c.view {
+            ensure!(
+                views && (-30000..10000).contains(&view.clip) && view.anchor <= c.offset,
+                "Invalid workspace viewport"
+            );
+        }
         let path = c.path.to_str().context("Unsupported note encoding")?;
         ensure!(
             [&c.vault, &c.file, &c.sha256].iter().all(|s| s.len() == 64
@@ -130,12 +154,14 @@ fn validate_carets(values: &[Caret]) -> Result<()> {
 pub(crate) struct Metadata {
     pub window: WindowField,
     pub carets: Option<Vec<Caret>>,
+    pub views: bool,
 }
 impl Metadata {
     pub fn upgraded(&self) -> Self {
         Self {
             window: self.window.clone().or(Some(None)),
-            carets: Some(vec![]),
+            carets: Some(self.carets.clone().unwrap_or_default()),
+            views: true,
         }
     }
 }
@@ -244,7 +270,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>, Met
         ensure!(
             matches!(
                 (s.version, s.window.is_some(), s.carets.is_some()),
-                (2, false, false) | (3, true, false) | (4, true, true)
+                (2, false, false) | (3, true, false) | (4 | 5, true, true)
             ),
             "Unsupported session version or incompatible fields"
         );
@@ -263,12 +289,12 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>, Met
         }
         if let Some(carets) = &s.carets {
             ensure!(
-                shape["carets"]
-                    .as_array()
-                    .is_some_and(|v| v.iter().all(|c| c.is_object())),
+                shape["carets"].as_array().is_some_and(|v| v
+                    .iter()
+                    .all(|c| c.is_object() && c.get("view").is_none_or(|v| v.is_object()))),
                 "Expected named caret fields"
             );
-            validate_carets(carets)?;
+            validate_carets(carets, s.version == 5)?;
         }
         validate_folders(&s.vault.explorer)?;
         (
@@ -284,6 +310,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>, Met
             Metadata {
                 window: s.window,
                 carets: s.carets,
+                views: s.version == 5,
             },
         )
     };
@@ -322,12 +349,14 @@ pub(crate) fn serialize(
     }
     if let Some(values) = &meta.carets {
         ensure!(meta.window.is_some(), "Incomplete caret workspace");
-        validate_carets(values)?;
+        validate_carets(values, meta.views)?;
     }
     let bytes = if let Some(records) = explorer {
         validate_folders(records)?;
         serde_json::to_vec_pretty(&Protected {
-            version: if meta.carets.is_some() {
+            version: if meta.views {
+                5
+            } else if meta.carets.is_some() {
                 4
             } else if meta.window.is_some() {
                 3

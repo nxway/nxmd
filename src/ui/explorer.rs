@@ -119,15 +119,15 @@ impl Workspace {
     }
 
     pub(super) fn enable_folders(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy || self.close_prompt || self.publisher.remembers_carets() {
+        if self.dialog_busy || self.close_prompt || self.publisher.remembers_views() {
             return;
         }
         self.dialog_busy = true;
         let epoch = self.vault_id;
         let question = window.prompt(
             PromptLevel::Warning,
-            "Remember folders and document carets?",
-            Some("Save caret locations in this portable workspace and keep a backup of session.json. Older NXMD versions cannot open the upgraded profile."),
+            "Remember reading positions?",
+            Some("Remember folders, carets and compatible views. Upgrade to workspace v5 and keep a backup of session.json. Older NXMD versions cannot open the upgraded profile."),
             &[
                 PromptButton::cancel("Cancel"),
                 PromptButton::new("Upgrade workspace"),

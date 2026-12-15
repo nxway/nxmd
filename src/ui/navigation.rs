@@ -8,7 +8,7 @@ use std::{
     ops::Range,
     sync::atomic::{AtomicU64, Ordering},
 };
-use zorite_editor::{RevealProgress, RevealResult};
+use zorite_editor::{RevealProgress, RevealResult, ViewAnchor};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct VaultId(u64);
@@ -149,6 +149,7 @@ enum RevealTarget {
 pub(super) struct PendingJump {
     history: Option<history::Step>,
     restored_selection: Option<u64>,
+    viewport: Option<ViewAnchor>,
     target: RevealTarget,
     editor: EntityId,
     revision: u64,
@@ -306,6 +307,9 @@ impl Workspace {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
+        if !matches!(request.intent, Intent::Restore) {
+            self.interrupt_restoration();
+        }
         let previous_tab = self.active;
         let before = self.history_departure(cx);
         let restore = matches!(request.intent, Intent::Restore);
@@ -357,6 +361,11 @@ impl Workspace {
         let Some(live) = self.live_document(i, cx) else {
             return;
         };
+        let viewport = saved.view.map(|v| ViewAnchor {
+            anchor: v.anchor,
+            clip: v.clip,
+            geometry: v.geometry,
+        });
         let request = live.at(saved.offset);
         if self
             .open_destination(request, None, RevealTarget::Caret, w, cx)
@@ -370,6 +379,7 @@ impl Workspace {
                     .read(cx)
                     .selection_generation(),
             );
+            p.viewport = viewport;
             log::info!("workspace caret placed");
         }
     }
@@ -483,6 +493,7 @@ impl Workspace {
             Some(PendingJump {
                 history: None,
                 restored_selection: None,
+                viewport: None,
                 target,
                 editor: editor.entity_id(),
                 revision: live,
@@ -580,7 +591,9 @@ impl Workspace {
     }
 
     pub(super) fn restoring_caret(&self) -> bool {
-        self.navigation.as_ref().is_some_and(|p| p.restored_selection.is_some())
+        self.navigation
+            .as_ref()
+            .is_some_and(|p| p.restored_selection.is_some())
     }
 
     pub(super) fn interrupt_restoration(&mut self) {
@@ -629,6 +642,7 @@ impl Workspace {
         self.navigation = Some(PendingJump {
             history: None,
             restored_selection: None,
+            viewport: None,
             target: RevealTarget::Find(range.clone()),
             editor: live.editor,
             revision: live.revision,
@@ -637,6 +651,23 @@ impl Workspace {
             progress: RevealProgress::default(),
         });
         Some(JumpReceipt(result))
+    }
+
+    // A replacement may arrive between activation and Stage 3 completion.
+    // Revalidate once at proposal time, never at scroll or paint frequency.
+    fn viewport_source_current(&self) -> bool {
+        let tab = &self.tabs[self.active];
+        let (Some(key), Some(vault), TabContent::Markdown { doc, .. }) =
+            (self.explorer.identity.as_deref(), &self.vault, &tab.content)
+        else {
+            return false;
+        };
+        tab.issue.is_none()
+            && tab.dirty.is_none()
+            && vault.explorer_identity().ok().as_deref() == Some(key)
+            && doc
+                .location()
+                .is_some_and(|id| vault.checked_location(doc, true).ok().as_deref() == Some(id))
     }
 
     /// Queue at most one callback from the host render that contains the editor.
@@ -655,7 +686,7 @@ impl Workspace {
                 let Some(mut p) = s.navigation.take() else {
                     return;
                 };
-                let editor = s.tabs[s.active].editor().unwrap();
+                let editor = s.tabs[s.active].editor().unwrap().clone();
                 if editor.read(cx).source_revision() != Some(p.revision) {
                     return;
                 }
@@ -663,7 +694,10 @@ impl Workspace {
                 navigation_tests::acceptance::count_reveal();
                 let find = !matches!(p.target, RevealTarget::Caret);
                 let owns_focus = match &p.target {
-                    RevealTarget::Caret => true,
+                    RevealTarget::Caret => {
+                        p.restored_selection.is_none()
+                            || editor.read(cx).focus_handle(cx).is_focused(w)
+                    }
                     RevealTarget::Find(_) => s.find_field_focused(w, cx),
                     RevealTarget::VaultSearch(_) => s.vault_query_focused(w, cx),
                 };
@@ -677,8 +711,22 @@ impl Workspace {
                         editor.read(cx).selection_generation() != generation
                     })
                 {
-                    p.result.set(JumpStatus::Cancelled);
+                    if p.result.get() == JumpStatus::AwaitingLayout {
+                        p.result.set(JumpStatus::Cancelled);
+                    }
                     cx.notify();
+                    return;
+                }
+                // A completed caret receipt remains historical. This second
+                // phase can observe a new paint, never issue a second scroll.
+                if p.result.get() == JumpStatus::Visible {
+                    if let Some(view) = p.viewport {
+                        if editor.read(cx).view_matches(view, w) {
+                            log::info!("workspace viewport Restored");
+                        } else {
+                            log::info!("workspace viewport Fallback");
+                        }
+                    }
                     return;
                 }
                 match editor.update(cx, |e, cx| match &p.target {
@@ -696,6 +744,16 @@ impl Workspace {
                             s.tabs[s.active]
                                 .caret
                                 .visible(p.restored_selection.is_some());
+                        }
+                        if let Some(view) = p.viewport {
+                            if s.viewport_source_current()
+                                && editor.update(cx, |e, cx| e.refine_view(view, w, cx))
+                            {
+                                s.navigation = Some(p);
+                                cx.notify();
+                                return;
+                            }
+                            log::info!("workspace viewport Fallback");
                         }
                         if let Some(step) = p.history.take() {
                             s.history.commit_visible(step);

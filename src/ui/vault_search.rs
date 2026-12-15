@@ -97,6 +97,7 @@ impl Workspace {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.interrupt_restoration();
         if self.dialog_busy {
             return;
         }

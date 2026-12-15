@@ -166,7 +166,9 @@ impl Publisher {
             ),
             Some(old) => config::decode(&old.bytes)?,
         };
-        this.backup = if metadata.window.is_some() {
+        this.backup = if metadata.carets.is_some() {
+            "session.v4.backup.json"
+        } else if metadata.window.is_some() {
             "session.v3.backup.json"
         } else if folders.is_some() {
             "session.v2.backup.json"
@@ -180,6 +182,10 @@ impl Publisher {
 
     pub fn legacy(&self) -> bool {
         self.folders.is_none()
+    }
+
+    pub fn remembers_views(&self) -> bool {
+        self.metadata.views
     }
 
     pub fn remembers_carets(&self) -> bool {
@@ -242,8 +248,8 @@ impl Publisher {
         initial: Option<(&Path, &str, Vec<std::path::PathBuf>)>,
     ) -> Result<()> {
         ensure!(
-            !self.remembers_carets() && self.saved(),
-            "Upgrade requires a saved v1, v2 or v3 workspace"
+            !self.remembers_views() && self.saved(),
+            "Upgrade requires a saved v1–v4 workspace"
         );
         let records = self.folders.clone().unwrap_or_else(|| {
             initial

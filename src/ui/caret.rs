@@ -44,6 +44,13 @@ impl State {
         }
     }
 
+    pub(super) fn scrolled(&mut self, now: Instant) {
+        self.handled = None;
+        if let Some((_, last, _)) = &mut self.pending {
+            *last = now;
+        }
+    }
+
     fn due(&mut self, now: Instant, generation: u64) -> bool {
         if self.handled == Some(generation) || self.tentative == Some(generation) {
             self.pending = None;
@@ -147,6 +154,26 @@ impl Workspace {
             }
             previous.offset
         };
+        // A dormant editor shares the active document's ScrollHandle. It
+        // cannot supply its own viewport. A Move can transfer an already
+        // verified bookmark even if rebinding image providers retired paint.
+        let view = if let Some(old) = moved {
+            self.publisher
+                .caret(key, old)
+                .filter(|c| {
+                    c.offset == value && c.file == file && c.sha256 == doc.baseline_digest()
+                })
+                .and_then(|c| c.view)
+        } else if i == self.active && self.publisher.remembers_views() && self.navigation.is_none()
+        {
+            e.view_anchor().map(|v| nxmd::config::View {
+                anchor: v.anchor,
+                clip: v.clip,
+                geometry: v.geometry,
+            })
+        } else {
+            None
+        };
         state.handled = Some(generation);
         self.publisher.remember_caret(
             Caret {
@@ -155,6 +182,7 @@ impl Workspace {
                 file: file.to_owned(),
                 sha256: doc.baseline_digest().to_owned(),
                 offset: value,
+                view,
             },
             moved,
         )
@@ -163,8 +191,8 @@ impl Workspace {
 
 #[cfg(test)]
 mod tests {
-    use core::prelude::v1::test;
     use super::*;
+    use core::prelude::v1::test;
     #[test]
     fn quiet_period_and_continuous_input_bound() {
         let start = Instant::now();

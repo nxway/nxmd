@@ -45,6 +45,7 @@ pub(super) struct Panel {
 
 impl Workspace {
     pub(super) fn open_find(&mut self, _: &OpenFind, w: &mut Window, cx: &mut Context<Self>) {
+        self.interrupt_restoration();
         if self.dialog_busy {
             return;
         }
