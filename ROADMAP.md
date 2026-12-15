@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Branch revision 157 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Main revision 158 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**Only [B13](docs/b13-catalog-retirement.md) is ACTIVE.** The owner keeps other implementation paused. This is the single planning authority.
+**[B13](docs/b13-catalog-retirement.md) is CLOSED.** Feature implementation remains paused. This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
@@ -26,10 +26,10 @@ No browser UI, required account, cloud, background service or network loader.
 | Scope | Last accepted state |
 | --- | --- |
 | Main entering consolidation | [748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18](https://github.com/nxway/nxmd/commit/748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18), Explorer closure |
-| Validated product | [e61423f8a260535303d30b469e0a33235d1667a9](docs/explorer-integration-review.md), Windows x64 artifact 16797954438 |
+| Validated product | [6c8ef8b1f9398d6f0d70586bd73d4cd48bbba9e5](docs/b13-catalog-retirement.md), Windows x64 [artifact 16854658646](https://github.com/nxway/nxmd/actions/runs/49490057139/artifacts/16854658646) |
 | Public download | [v0.4.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha) from [e510d16](docs/release04-validation.md), CONDITIONAL PASS |
 
-The public prerelease predates S5.1, the B08 correction and protected Explorer restoration.
+The public prerelease predates S5.1, B08, protected Explorer restoration and B13.
 The [two executable-specific footprint decisions](docs/backlog.md#footprint-exceptions) leave those recordings UNVERIFIED. Neither transfers to another build.
 
 ## Milestones
@@ -49,6 +49,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | S5.1 | DONE · [approved branding, three palettes and status alignment](docs/s5-visual-independent.md) |
 | B08 | CLOSED · [independent main PASS](docs/b08-integration.md), latest workspace publication and explicit close decisions |
 | Per-vault Explorer | CLOSED · [validated migration, tree state, downgrade refusal and independent main PASS](docs/explorer-integration-review.md) |
+| B13 | CLOSED · [responsive catalog retirement](docs/b13-catalog-retirement.md), independent PASS and verified integration |
 | Main window | BLOCKED · physical display evidence outstanding |
 | S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
@@ -65,21 +66,17 @@ Simulated displays and single-monitor hosted results cannot close this gate.
 Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
 A combined build must reconcile with the accepted publisher and retire previews only after final close acceptance.
 
-**3. B13 · ACTIVE.** Correct the confirmed [large-directory switch stall](docs/large-vault-switch.md).
-Owner-authorized from `c3c6067`. Require the [frozen protocol](docs/b13-catalog-retirement.md), independent PASS and verified integration.
-Measure actual input during retirement as well as readiness. Reject stale publications and preserve session, note, recovery, lease and resource invariants.
-
-**4. Committed caret and viewport.** Decide scope and safe format evolution on the accepted workspace base.
+**3. Committed caret and viewport.** Decide scope and safe format evolution on the accepted workspace base.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.
 Require clean restart and vault isolation without changing note bytes, Undo or recovery. Coordinate any pending window format first.
 Selection and Undo persistence are outside this proposal.
 
-**5. Remaining Settings and UX.** Settle the Settings base before expanding typography, spacing or attachment preferences.
+**4. Remaining Settings and UX.** Settle the Settings base before expanding typography, spacing or attachment preferences.
 Keep malformed configuration protected and live edits intact. Scope S6 after S5, covering keyboard access, accessibility,
 file tree, tabs, table affordances, icons and visual feedback within the approved design. Search-and-replace needs separate scope.
 
-**6. Next alpha.** Agree scope, holds, version and release authority separately. Ship only accepted work.
+**5. Next alpha.** Agree scope, holds, version and release authority separately. Ship only accepted work.
 Check the locked build, functional and storage coverage, native runtime, footprint, redistribution notices, upgrade and rollback.
 Authenticate the tested ZIP, EXE, stamp, annotated source tag and published downloads. Preserve prior releases.
 

@@ -11,7 +11,7 @@ Use the roadmap for current status. A verdict in a dated report concerns its own
 | Source and layout | [Architecture](architecture.md), [Live Preview](live-preview.md), [images](images.md) | [Foundation record](../ROADMAP-152.md#execution-order), [stabilization](stabilization.md) |
 | Files and recovery | [Portable storage and upgrade](portable.md), [saving and recovery](reliability.md) | [F2 findings](../ROADMAP-152.md#f2-implementation-findings), [F4 recovery diagnosis](f4-b08-diagnosis.md) |
 | Session publication | [B08 ownership and close](b08-publication.md) | [Independent review](b08-independent.md) → [integrated PASS](b08-integration.md) |
-| Explorer | [Format, consent and lifetime](explorer-restoration.md) | [Integrated PASS](explorer-integration-review.md), [B13 switch measurements](large-vault-switch.md) |
+| Explorer | [Format, consent and lifetime](explorer-restoration.md) | [Integrated PASS](explorer-integration-review.md), [B13 original measurements](large-vault-switch.md) → [retirement and validation](b13-catalog-retirement.md) |
 | Appearance | [C1.1 design and palettes](s5-visual-foundation.md), [brand sources](../assets/brand/README.md) | [Visual validation](s5-visual-validation.md) → [independent acceptance](s5-visual-independent.md) |
 | Windows distribution | [Release procedure](windows-release.md), [licenses](../THIRD_PARTY.md) | [Foundation prerelease](foundation-alpha.md), [v0.4 notes](search-navigation-alpha.md), [v0.4 validation](release04-validation.md) |
 

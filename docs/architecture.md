@@ -73,7 +73,7 @@ The shell uses GPUI primitives from the pinned `gpui-pre` 0.3.12, with tiny embe
 
 Tabs retain their original editor entities and undo histories. All mouse/keyboard close paths save the selected target before removal, refusing a failed save. Context actions capture the clicked path and verify it loaded before invoking an operation. Secondary file actions reuse the existing asynchronous prompts. The reading container and editor theme change presentation without replacing source/projection machinery. Sidebar size and visibility use backward-compatible session fields.
 
-The scheduling tick runs every 100 ms with a 900 ms save debounce; external byte comparisons run every two seconds and before every save. The shell no longer requests a render on every idle tick. There is no filesystem scan in rendering. Leaving a vault joins the old catalog worker synchronously. See [B13](large-vault-switch.md) for the measured input delay. The open editor's own caret and text-layout costs remain.
+The scheduling tick runs every 100 ms with a 900 ms save debounce; external byte comparisons run every two seconds and before every save. The shell no longer requests a render on every idle tick. There is no filesystem scan in rendering. Vault replacement revokes publication under the snapshot lock and queues only the newest destination. Up to two reusable workers own scans and watcher teardown. When both are occupied, the latest catalog waits while the UI stays available. Only final shutdown joins the workers. See [B13](b13-catalog-retirement.md) for cancellation boundaries, OS limits and measurements. The open editor's own caret and text-layout costs remain.
 
 ### Vault-wide Search
 

@@ -29,7 +29,7 @@ watches are removed. Expanded UI rows are rebuilt from cached snapshots without 
 access, preserving expansion and scroll position. Internal operations request an
 immediate queued reconciliation. F5 is a manual recovery action. Queue overflow or
 watcher errors trigger background recovery scans; watcher errors remain visible.
-The watcher and worker stop and release their handles when changing vaults.
+Switching vaults immediately revokes the old publication endpoint. A bounded worker retires the old snapshot and watcher off the UI thread before taking another job. See [catalog ownership](b13-catalog-retirement.md) for shutdown and OS limits.
 
 Image-only `![[image.png]]`, `![[Pictures/image.png]]` and nested-path block embeds
 use Zorite's existing image projection. Moving the caret/selection into a wiki image
