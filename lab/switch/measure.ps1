@@ -165,6 +165,9 @@ Event 'host' @{
     locale=[System.Globalization.CultureInfo]::CurrentCulture.Name
     dpi=[Windows.Forms.Screen]::PrimaryScreen.Bounds.ToString()
 }
+$disk=Get-Volume -DriveLetter $root.Substring(0,1)
+if($disk.FileSystem -ne 'NTFS'){throw 'NTFS required'}
+Event 'volume' ($disk | Select-Object DriveLetter,FileSystem,DriveType)
 Guard
 Fresh-Tree $va
 Fresh-Tree $vb
@@ -173,22 +176,16 @@ for($i=0;$i -lt 86000;$i++){[IO.File]::WriteAllText("$bulk/n$i.md",'')}
 Check-Bulk
 $failures=@()
 $group=Get-Content 'probes.json' -Raw | ConvertFrom-Json
-foreach($role in @('1-B','2-E','3-E','4-B','5-E-diag','6-B-diag')){
-    $variant=$role.Split('-')[1]
-    $diag=$role.EndsWith('-diag')
+foreach($role in $group.order){
+    $variant='E'
+    $build=$role.Split('-')[1]
+    $diag=$false
     $results=(mkdir "$baseResults/$role").FullName
     Guard
     $appDir=(mkdir "$root/$role").FullName
-    $expected=$group.$variant
-    if($diag){
-        $pin=Get-Content "twins/$variant.json" -Raw|ConvertFrom-Json
-        if($pin.source -cne $expected.source -or $pin.driver -cne $env:TWINS_SHA -or !$pin.diagnostic -or (Get-FileHash "twins/$variant.diff").Hash -cne $pin.patch){throw 'wrong diagnostic provenance'}
-        $expectedHash=$pin.sha256
-        $file="twins/$variant.exe"
-    }else{
-        $expectedHash=$expected.exe
-        $file="$variant/nxmd.exe"
-    }
+    $expected=$group.$build
+    $expectedHash=$expected.exe
+    $file="$build/nxmd.exe"
     $exe=(Copy-Item $file "$appDir/nxmd.exe" -PassThru).FullName
     $profile=Join-Path $appDir 'data/profile'
     $session=Join-Path $profile 'session.json'

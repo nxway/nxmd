@@ -1,19 +1,15 @@
 {
-  "B": {
-    "source": "7bc73a77eb8ac85491798231aef0f7963ece6e83",
-    "artifact": 16719693295,
-    "zip": "5b7459d12c26da6a5d4d55d8e1b2df1d47d210685fc274f2ebda7c06dd6a9600",
-    "exe": "140495fe0e38d47f1f73b45aa857fb465407b98a72d2b01c6e31bb5af7030354"
-  },
-  "E": {
-    "source": "a0b0a9e6b902d672546faaeaddd55431db723081",
-    "artifact": 16726132275,
-    "zip": "075e78e66abfabfbbe8db788862f30f041054d2c0340d15f34734f5c0973f45b",
-    "exe": "211675450418a62be1264993c5e4cb20a6d106bd19fb9b065cecae9cdcee50f0"
-  },
-  "twins": {
-    "source": "266a9806359f9a77c457f7838fd802c19aa0055d",
-    "artifact": 16797715156,
-    "zip": "d2c30ea8c339e5a096658762ed971659641d0b2e88ca010c05106e7c5938cd63"
+  "targets": [
+    "M"
+  ],
+  "order": [
+    "1-M"
+  ],
+  "M": {
+    "source": "538d2a47bc2b1eef911a44de1be0587f4cdbf3c7",
+    "artifact": 16807859233,
+    "run": 49391717722,
+    "exe": "789e66308441919b3b4d0b6a183276a31e2176b425dbada6c8fb3d8d5cc9b59c",
+    "zip": "dbdb59f842c1295e19ec3cc3458b7df7f5553b72c8db81a492155ddcc6b7085a"
   }
 }

@@ -1,19 +1,19 @@
-name: Matched archived and instrumented catalog switch measurements
+name: B13 native catalog retirement
 on:
   push:
-    branches: [validation/night-switch]
+    branches: [validation/b13-retirement]
 permissions:
   contents: read
   actions: read
 jobs:
   compare:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Authenticate unchanged shipping targets and diagnostics
+      - name: Authenticate unchanged shipping targets
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -22,8 +22,11 @@ jobs:
           if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $PSVersionTable.PSVersion -lt [version]'7.4'){throw 'Only disposable, binary-clean Windows hosts'}
           mkdir evidence | Out-Null
           $pins=Get-Content lab/switch/pins.json -Raw|ConvertFrom-Json
-          foreach($v in 'B','E','twins'){
+          foreach($v in $pins.targets){
             $pin=$pins.$v
+            $meta=gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)"|ConvertFrom-Json
+            if($LASTEXITCODE -or $meta.expired -or $meta.workflow_run.head_sha -cne $pin.source -or $meta.workflow_run.id -ne $pin.run -or $meta.digest -cne "sha256:$($pin.zip)"){throw 'Workflow identity mismatch'}
+            $meta|ConvertTo-Json -Depth 10|Set-Content "evidence/$v-artifact.json"
             gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)/zip" > "$v.zip"
             if($LASTEXITCODE -or (Get-FileHash "$v.zip").Hash -ne $pin.zip){throw 'Wrong archive'}
             Expand-Archive "$v.zip" $v
@@ -33,20 +36,15 @@ jobs:
               Copy-Item "$v/package.json" "evidence/$v-shipping.json"
             }
           }
-          Copy-Item twins/*.json,twins/*.diff,twins/compiler.txt evidence/
           Copy-Item lab/switch/pins.json evidence/
           Copy-Item lab/switch/pins.json probes.json
-          Copy-Item E package -Recurse
-          foreach($v in 'B','E'){
-            if((Get-FileHash "twins/$v.exe").Hash -eq $pins.$v.exe){throw 'Instrumentation absent'}
-          }
-      - name: Same-host ABBA archived processes followed by one diagnostic pair
+          Copy-Item M package -Recurse
+      - name: Retained native controls
         shell: pwsh
         run: |
           $pins=Get-Content probes.json -Raw|ConvertFrom-Json
-          $env:F4_LC_PACKAGE_SHA=$pins.E.source
-          $env:F4_LC_PACKAGE_HASH=$pins.E.exe
-          $env:TWINS_SHA=$pins.twins.source
+          $env:F4_LC_PACKAGE_SHA=$pins.M.source
+          $env:F4_LC_PACKAGE_HASH=$pins.M.exe
           pwsh -NoLogo -NoProfile -STA -File lab/switch/measure.ps1
           if($LASTEXITCODE){throw 'Incomplete switch controls'}
       - uses: actions/upload-artifact@v4
