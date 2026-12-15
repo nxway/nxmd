@@ -1,0 +1,41 @@
+[
+  {
+    "role": "1-C",
+    "threads": 24,
+    "private": 45232128,
+    "jobs": 1,
+    "handles": 755,
+    "user": 46,
+    "gdi": 78,
+    "idle_ms": 1500,
+    "epoch": 4,
+    "working": 84320256,
+    "cycle": 0
+  },
+  {
+    "role": "1-C",
+    "threads": 24,
+    "private": 44298240,
+    "jobs": 1,
+    "handles": 757,
+    "user": 46,
+    "gdi": 78,
+    "idle_ms": 1500,
+    "epoch": 6,
+    "working": 84914176,
+    "cycle": 1
+  },
+  {
+    "role": "1-C",
+    "threads": 24,
+    "private": 44294144,
+    "jobs": 1,
+    "handles": 758,
+    "user": 46,
+    "gdi": 78,
+    "idle_ms": 6000,
+    "epoch": 6,
+    "working": 84914176,
+    "cycle": 2
+  }
+]

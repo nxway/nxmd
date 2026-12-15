@@ -1,0 +1,236 @@
+--- a/src/ui/navigation_tests.rs
++++ b/src/ui/navigation_tests.rs
+@@ -1518,3 +1518,233 @@
+
+ #[path = "caret_tests.rs"]
+ mod caret_tests;
++
++mod independent_caret {
++use super::*;
++use serde_json::{json,Value};
++
++fn restart(owner: Rc<nxmd::portable::Portable>, cx: &mut TestAppContext) -> WindowHandle<Workspace> {
++    let (session, publisher) = Publisher::load(&owner).unwrap();
++    let v = owner.open_vault(session.vault.as_ref().unwrap()).unwrap();
++    cx.open_window(size(px(780.), px(360.)), |w, cx| {
++        Workspace::start(w, cx, session, Some(v), owner, publisher)
++    })
++}
++
++#[gpui::test]
++fn v3_consent_preserves_metadata_precise_preimage_and_changes_before_upgrade(cx:&mut TestAppContext){
++    let f = Fixture::new(cx);
++    let owner = test_profile(f.dir.path().join("v3"));
++    let root = f.dir.path().join("vault");
++    let key=Vault::open(&root).unwrap().explorer_identity().unwrap();
++    let metadata=json!({"display":"OLD","x":-35,"y":50,"width":710,"height":510,"maximized":true});
++    let disk=json!({"version":3,"window":metadata,"vault":{"current":&root,"explorer":[{"root":&root,"identity":&key,"expanded":["left"]}]},"active":0,"tabs":["left/A.md","right/A.md"],"recent":[&root],"sidebar_width":256,"sidebar_visible":true});
++    let raw=format!(" \r\n{disk}\r\n");
++    let path=owner.session_path();
++    let backup=path.with_file_name("session.v3.backup.json");
++    fs::write(&path,raw.as_bytes()).unwrap();
++    for b in ["session.v1.backup.json","session.v2.backup.json"] { fs::write(path.with_file_name(b),b.as_bytes()).unwrap(); }
++    let view=restart(owner.clone(),cx);
++    view.update(cx,|s,w,cx|s.enable_folders(w,cx)).unwrap();
++    assert!(cx.has_pending_prompt()); cx.simulate_prompt_answer("Cancel"); cx.run_until_parked();
++    assert!(!backup.exists()); assert_eq!(fs::read(&path).unwrap(),raw.as_bytes());
++    view.update(cx,|s,_,cx|{
++        let e=s.tabs[0].editor().unwrap().clone();
++        e.update(cx,|e,cx|e.replace_range(0..0,"Qa",cx));
++    }).unwrap();
++    cx.run_until_parked();
++    view.update(cx, |s,w,cx|{
++        assert!(s.save_tab(0,cx)); assert!(!s.publisher.remembers_carets());
++        let e=s.tabs[0].editor().unwrap().clone();
++        e.update(cx,|e,cx|e.set_cursor(2,cx));
++        s.enable_folders(w,cx);
++    }).unwrap();
++    let before=fs::read(&path).unwrap();
++    cx.simulate_prompt_answer("Upgrade workspace"); cx.run_until_parked();
++    view.update(cx, |s,w,cx|{
++        assert!(s.publisher.remembers_carets()); assert!(s.request_close(w,cx)); assert!(s.publisher.saved());
++    }).unwrap();
++    let data: Value=serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
++    assert_eq!(data["window"],metadata); assert_eq!(data["vault"],disk["vault"]);
++    assert_eq!(data["version"],4); assert_eq!(data["carets"][0]["offset"],2);
++    assert_eq!(data["carets"][0]["path"],"left/A.md");
++    assert_eq!(fs::read(&backup).unwrap(),before);
++    for b in ["session.v1.backup.json","session.v2.backup.json"] { assert_eq!(fs::read(path.with_file_name(b)).unwrap(),b.as_bytes()); }
++    let view2=restart(owner,cx);
++    view2.update(cx, |s,_,cx| {
++        let ed=s.tabs[0].editor().unwrap().read(cx);
++        assert!(ed.has_source_caret_at(2)); assert_eq!(ed.committed_text(),"Qaone\r\n**東京**\ne\u{301} 👩‍💻");
++        assert!(!s.history.available(false) && !s.history.available(true));
++    }).unwrap();
++}
++
++#[gpui::test]
++fn replaced_vault_cannot_reuse_same_filename_same_inode_identical_contents(cx:&mut TestAppContext){
++    let f=Fixture::new(cx);
++    let owner=f.view.update(cx,|s,w,cx|{
++        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
++        s.tabs[0].editor().unwrap().clone().update(cx,|e,cx|e.set_cursor(4,cx));
++        assert!(s.request_close(w,cx));
++        s.portable.clone()
++    }).unwrap();
++    let root=f.dir.path().join("vault");
++    let old=f.dir.path().join("old");
++    let ka=Vault::open(&root).unwrap().explorer_identity().unwrap();
++    fs::rename(&root,&old).unwrap();
++    fs::create_dir_all(root.join("right")).unwrap();
++    fs::hard_link(old.join("right/A.md"),root.join("right/A.md")).unwrap();
++    let kb=Vault::open(&root).unwrap().explorer_identity().unwrap();
++    assert_ne!(ka,kb);
++    let view=restart(owner.clone(),cx);
++    view.update(cx,|s,w,cx|{
++        let ed=s.tabs[0].editor().unwrap().clone();
++        assert!(ed.read(cx).has_source_caret_at(0)); assert!(s.navigation.is_none());
++        ed.update(cx,|e,cx|e.set_cursor(2,cx));
++        assert!(s.request_close(w,cx));
++    }).unwrap();
++    let p=Publisher::load(&owner).unwrap().1;
++    let a=p.caret(&ka,Path::new("right/A.md")).unwrap(); let b=p.caret(&kb,Path::new("right/A.md")).unwrap();
++    assert_eq!((a.offset,b.offset),(4,2));
++    assert_eq!(a.file,b.file); assert_eq!(a.sha256,b.sha256);
++}
++
++#[gpui::test]
++fn replacement_session_with_same_bytes_preserves_foreign_file_until_explicit_discard(cx:&mut TestAppContext){
++    let f=Fixture::new(cx);
++    let (owner,bytes)=f.view.update(cx,|s,w,cx|{
++        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
++        let path=s.portable.session_path();
++        let bytes=fs::read(&path).unwrap();
++        fs::rename(&path,path.with_extension("prior")).unwrap();
++        fs::write(&path,&bytes).unwrap();
++        s.tabs[0].editor().unwrap().clone().update(cx,|e,cx|e.set_cursor(3,cx));
++        assert!(!s.request_close(w,cx)); assert!(!s.publisher.saved());
++        (s.portable.clone(),bytes)
++    }).unwrap();
++    for answer in ["Keep open","Retry","Close without saving workspace"] {
++        assert!(cx.has_pending_prompt()); cx.simulate_prompt_answer(answer); cx.run_until_parked();
++        assert_eq!(fs::read(owner.session_path()).unwrap(),bytes);
++        if !answer.starts_with("Close"){ f.view.update(cx,|s,w,cx|{ assert!(!s.request_close(w,cx)); }).unwrap(); }
++    }
++    assert_eq!(fs::read(f.dir.path().join("vault/right/A.md")).unwrap(),b"second");
++}
++
++#[gpui::test]
++fn restored_jump_cancelled_in_same_dispatch_find_ime_and_move_keep_last_committed(cx:&mut TestAppContext){
++    let f=Fixture::new(cx);
++    let owner=f.view.update(cx,|s,w,cx|{
++        for (path,at) in [("left/A.md",7),("right/A.md",2)] {
++            s.navigate(s.document(path.into()),w,cx).unwrap();
++            s.tabs[s.active].editor().unwrap().clone().update(cx,|e,cx|e.set_cursor(at,cx));
++        }
++        assert!(s.request_close(w,cx)); s.portable.clone()
++    }).unwrap();
++    let view=restart(owner.clone(),cx);
++    view.update(cx,|s,w,cx|{
++        assert!(s.tabs[1].editor().unwrap().read(cx).has_source_caret_at(2));
++        // open_window may already have painted. Make pending activation and its interruption
++        // share a single update. Restore left first, then interrupt it with right and back.
++        s.navigate(s.document("left/A.md".into()).focus_existing(),w,cx).unwrap();
++        s.close_index(1,w,cx);
++        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
++        s.close_index(0,w,cx);
++        let first = JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
++        assert_eq!(first.status(),JumpStatus::AwaitingLayout);
++        let doc = s.document("left/A.md".into());
++        s.navigate(doc,w,cx).unwrap();
++        assert_eq!(first.status(),JumpStatus::Cancelled);
++        let second = JumpReceipt(s.navigation.as_ref().unwrap().result.clone());
++        let target=s.live_document(s.active,cx).unwrap().at(13);
++        let third=s.navigate(target,w,cx).unwrap().jump.unwrap();
++        assert_eq!(second.status(),JumpStatus::Cancelled);
++        let find=s.begin_find_reveal(s.live_document(s.active,cx).unwrap(),0..3,cx).unwrap();
++        assert_eq!(third.status(),JumpStatus::Cancelled);
++        s.cancel_find_jump(); assert_eq!(find.status(),JumpStatus::Cancelled);
++        let ed=s.tabs[1].editor().unwrap().clone();
++        let old_owner=ed.read(cx).caret_owner(); let old_selection=ed.read(cx).selection_generation();
++        ed.update(cx,|e,cx|e.replace_and_mark_text_in_range(None,"日",Some(1..1),w,cx));
++        assert!(ed.read(cx).source_revision().is_none());
++        assert!(!s.capture_all_carets(cx));
++        ed.update(cx,|e,cx|e.unmark_text(w,cx));
++        assert_eq!(ed.read(cx).caret_owner(),old_owner);
++        assert!(ed.read(cx).selection_generation()>old_selection);
++        assert!(!s.capture_all_carets(cx));
++        s.vault.as_ref().unwrap().move_note(Path::new("left/A.md"),Path::new("after.md")).unwrap();
++        s.retarget_moved_note(1, "after.md".into(),w,cx).unwrap();
++        let key = s.explorer.identity.as_deref().unwrap();
++        assert!(s.publisher.caret(key,Path::new("left/A.md")).is_none());
++        assert_eq!(s.publisher.caret(key,Path::new("after.md")).unwrap().offset,7);
++        assert_eq!(s.tabs[1].generation,0); assert!(s.tabs[1].dirty.is_none() && s.tabs[1].slot.is_none());
++        assert!(s.request_close(w,cx));
++    }).unwrap();
++    let view=restart(owner,cx);
++    view.update(cx,|s,_,cx|{
++        assert_eq!(s.tabs[s.active].path,Path::new("after.md"));
++        assert!(s.tabs[s.active].editor().unwrap().read(cx).has_source_caret_at(7));
++        assert!(!s.history.available(false) && !s.history.available(true));
++    }).unwrap();
++    assert_eq!(fs::read(f.dir.path().join("vault/after.md")).unwrap(),"one\r\n**東京**\ne\u{301} 👩‍💻".as_bytes());
++}
++
++#[gpui::test]
++fn stale_discard_answer_cannot_retire_a_newer_caret_or_dirty_draft(cx:&mut TestAppContext) {
++    let f=Fixture::new(cx);
++    let named=f.dir.path().join("vault/right/A.md");
++    let (ed,owner) = f.view.update(cx,|s,w,cx|{
++        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
++        let ed=s.tabs[0].editor().unwrap().clone();
++        ed.update(cx,|e,cx|e.set_cursor(2,cx));
++        fs::write(s.portable.session_path(),b"external").unwrap();
++        assert!(!s.request_close(w,cx));
++        ed.update(cx,|e,cx|e.set_cursor(3,cx));
++        (ed,s.portable.clone())
++    }).unwrap();
++    cx.simulate_prompt_answer("Close without saving workspace"); cx.run_until_parked();
++    f.view.update(cx,|s,w,cx|{
++        let key=s.explorer.identity.as_deref().unwrap();
++        assert_eq!(s.publisher.caret(key,Path::new("right/A.md")).unwrap().offset,3);
++        assert!(!s.publisher.saved()); assert!(!s.request_close(w,cx));
++        ed.update(cx,|e,cx|e.replace_range(0..0,"preserve ",cx));
++    }).unwrap();
++    cx.simulate_prompt_answer("Close without saving workspace"); cx.run_until_parked();
++    fs::write(&named,b"other").unwrap();
++    f.view.update(cx,|s,w,cx|{
++        assert!(s.tabs[0].dirty.is_some()); assert!(!s.request_close(w,cx));
++        assert!(!s.close_prompt); assert!(s.tabs[0].slot.is_some());
++        assert_eq!(ed.read(cx).committed_text(),"preserve second");
++        let key=s.explorer.identity.as_deref().unwrap();
++        assert_eq!(s.publisher.caret(key,Path::new("right/A.md")).unwrap().offset,3);
++    }).unwrap();
++    assert_eq!(fs::read(owner.session_path()).unwrap(),b"external"); assert_eq!(fs::read(named).unwrap(),b"other");
++}
++
++#[gpui::test]
++fn strict_v4_rejects_duplicate_escaped_metadata_oversize_and_wrong_type(cx:&mut TestAppContext) {
++    let f=Fixture::new(cx);
++    let owner=f.view.update(cx,|s,w,cx|{
++        s.navigate(s.document("right/A.md".into()),w,cx).unwrap();
++        s.tabs[0].editor().unwrap().clone().update(cx,|e,cx|e.set_cursor(2,cx));
++        assert!(s.request_close(w,cx)); s.portable.clone()
++    }).unwrap();
++    let path=owner.session_path(); let mut v:Value=serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
++    v["window"]=json!({"display":"OLD","x":-35,"y":50,"width":710,"height":510,"maximized":true});
++    let valid=v.to_string(); fs::write(&path,&valid).unwrap(); assert!(Publisher::load(&owner).is_ok());
++    let mut cases=vec![
++        valid.replace(r#""x":-35"#,r#""x":-35,"\u0078":-35"#),
++        valid.replace(r#""carets":["#,r#""\u0063arets":[],"carets":["#),
++        valid.replace(r#""version":4"#,r#""version":4,"ver\u0073ion":4"#),
++        valid.replace(r#""offset":2"#,r#""offset":18446744073709551616"#),
++        valid.replace(r#""offset":2"#,r#""offset":"2""#),
++    ];
++    let mut long_records=vec![];
++    for i in 0..192 {
++        let mut row=v["carets"][0].clone();
++        row["path"]=json!(format!("{i}/{}A.md","a/".repeat(1500)));
++        long_records.push(row);
++    }
++    v["carets"]=json!(long_records);
++    cases.push(v.to_string());
++    for bytes in cases { assert_ne!(bytes,valid); fs::write(&path,&bytes).unwrap(); assert!(Publisher::load(&owner).is_err()); assert_eq!(fs::read(&path).unwrap(),bytes.as_bytes()); }
++}
++
++}

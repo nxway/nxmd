@@ -1,0 +1,27 @@
+{
+  "window": null,
+  "carets": [
+    {
+      "vault": "2a3b2bf7dca4208048c31502f1dd26087e6d4a882f086898ea43b9c720d1ba61",
+      "path": "Beta.md",
+      "file": "495b31d19de52fd4ba1b854fec0ba80f7b96429eac459eff4b28ff89a76b9f31",
+      "sha256": "d83fa3d10c6690908d6fcd96c5b8d87a0ca7e20e5f21e7b986edf0044aaeb636",
+      "offset": 12
+    }
+  ],
+  "version": 4,
+  "vault": {
+    "current": "D:\\a\\_temp\\f4-754d43bf62ca4845b8f1b2b168eee40e\\a-move",
+    "explorer": []
+  },
+  "recent": [
+    "D:\\a\\_temp\\f4-754d43bf62ca4845b8f1b2b168eee40e\\a-move"
+  ],
+  "tabs": [
+    "Alpha.md",
+    "Moved.md"
+  ],
+  "active": 1,
+  "sidebar_width": 256.0,
+  "sidebar_visible": true
+}

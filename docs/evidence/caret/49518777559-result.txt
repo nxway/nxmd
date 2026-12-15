@@ -1,0 +1,1 @@
+FAIL: Exception calling "ReadAllText" with "1" argument(s): "Could not find file 'C:\Users\runneradmin\AppData\Local\Temp\55d8e50309514289aa020f71d50017dd\vault\Z-copy.md'."

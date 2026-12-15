@@ -1,0 +1,34 @@
+{
+  "csvRows": 32636,
+  "pmlCount": 32636,
+  "targetRows": 6063,
+  "positiveWrites": 74,
+  "registryWrites": 0,
+  "qualified": null,
+  "error": "Raw capture did not establish every required canary write",
+  "writerStart": "2026-12-15T10:17:37.0870522Z",
+  "writerExit": "2026-12-15T10:17:38.3904868Z",
+  "finishUtc": "2026-12-15T10:17:40.0428060Z",
+  "file_writes": [
+    0,
+    0,
+    0
+  ],
+  "operations": {
+    "WriteFile": 19,
+    "RegSetValue": 16,
+    "Process Start": 3,
+    "Process Exit": 1
+  },
+  "saved_sizes": {
+    "qualification/": 0,
+    "qualification/acquisition.json": 204,
+    "qualification/fixture.csv": 5935108,
+    "qualification/fixture.pml": 30385362,
+    "qualification/observer.json": 227,
+    "qualification/receipt.json": 2899,
+    "qualification/system.csv": 255,
+    "qualification/target.csv": 1107435,
+    "qualification/writes.csv": 15608
+  }
+}

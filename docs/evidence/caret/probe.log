@@ -1,0 +1,10 @@
+
+running 6 tests
+test ui::navigation::navigation_tests::independent_caret::replaced_vault_cannot_reuse_same_filename_same_inode_identical_contents ... ok
+test ui::navigation::navigation_tests::independent_caret::replacement_session_with_same_bytes_preserves_foreign_file_until_explicit_discard ... ok
+test ui::navigation::navigation_tests::independent_caret::restored_jump_cancelled_in_same_dispatch_find_ime_and_move_keep_last_committed ... ok
+test ui::navigation::navigation_tests::independent_caret::stale_discard_answer_cannot_retire_a_newer_caret_or_dirty_draft ... ok
+test ui::navigation::navigation_tests::independent_caret::strict_v4_rejects_duplicate_escaped_metadata_oversize_and_wrong_type ... ok
+test ui::navigation::navigation_tests::independent_caret::v3_consent_preserves_metadata_precise_preimage_and_changes_before_upgrade ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 86 filtered out; finished in 1.04s

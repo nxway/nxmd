@@ -6,6 +6,7 @@
 
 | ID | Classification and evidence | Disposition and check |
 | --- | --- | --- |
+| CARET-IA-01 | P1 on candidate 26ff6047. [Windows Move](document-caret.md#caret-ia-01-windows-move) activated an unreadable new name while keeping the old caret key in two processes. Final location and bytes unknown. One matched main success cannot exclude older behavior. | Block integration. Require verified destination identity, exact bytes, no-clobber, session and moved-caret restart before independent retest. No established loss or root cause. |
 | Large EOF | **Two P2 observations.** [2× scale receipt](https://github.com/nxway/nxmd/blob/a406b7b20a8688ea2730d486eb8d80a2aef67a16/docs/perf04-eof.md) failed on snapped adjacent coordinates. At 96 DPI Ctrl+End on a 4 MiB plain fixture could leave the head painted after 17 s until Left. | Keep the strict assertion and [native paint comparison](perf02-exact-row-capacity.md#historical-eof-behavior) separate. Neither is resolved by the allocation changes. Recheck on affected packages before scheduling. |
 | B01 | [Measured debt](f4-resumed-audit-results.md). Up to 256 whole-source Undo snapshots, no total byte cap. Up to 294.1 MiB incremental private on the 1 MiB cell. | Keep source and Undo oracles. Hybrid history is research only. |
 | B02 | [Measured debt](f4-resumed-audit-results.md). Eligible external bytes are reread every two seconds. | Keep conflict protection. Measure against eligible bytes before considering a polling change. |
@@ -45,6 +46,8 @@ Use the pinned desktop kit and original ZIP on two physical displays at unequal 
 | B12 | Temporary reveal of hidden delimiters while stepping through Find | Enhancement only. Accepted source-only behavior remains valid. |
 
 Physical follow-ups include S4.3 query focus, S4.4 discoverability, status prominence and pointer comfort, S4.5 navigation and v0.4 desktop coverage. Preserve hosted results without claiming physical approval. B08 Retry label spacing remains P3.
+
+The [candidate dialog receipts](document-caret.md#consolidated-windows-validation) retain a missing Save as Copy read and a separate unchanged replay PASS. The original file and timing discrepancy is unresolved.
 
 ## Runtime monitoring
 
