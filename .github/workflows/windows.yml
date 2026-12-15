@@ -10,21 +10,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [challenge]
+        test: [migration, positions, move, edges, refusals, denial, dirty, cost, switch]
     env:
       TEST_CASE: ${{ matrix.test }}
     runs-on: windows-latest
-    timeout-minutes: 32
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          path: candidate
-          ref: 250d7ba281ff57190ea2019ad688c30f5381baeb
       - name: Authenticate unchanged shipping targets
         shell: pwsh
         env:
@@ -36,7 +30,7 @@ jobs:
           $pins=Get-Content lab/switch/pins.json -Raw|ConvertFrom-Json
           $which=@('C')
           if($env:TEST_CASE -eq 'migration'){$which+=@('B','M','W')}
-          if($env:TEST_CASE -in @('cost','pair','physical','trace')){$which+='M'}
+          if($env:TEST_CASE -in @('cost','pair')){$which+='M'}
           foreach($v in $which){
             $pin=$pins.$v
             $meta=gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)"|ConvertFrom-Json
@@ -56,22 +50,37 @@ jobs:
           Copy-Item C package -Recurse
           "F4_LC_PACKAGE_SHA=$($pins.C.source)" >> $env:GITHUB_ENV
           "F4_LC_PACKAGE_HASH=$($pins.C.exe)" >> $env:GITHUB_ENV
-      - name: Inject only at deterministic native boundaries in a separate build
+      - name: Protected upgrade and actual old readers
+        if: matrix.test == 'migration'
+        shell: pwsh
+        run: ./lab/caret/upgrade.ps1
+      - name: Authenticated desktop gestures and unseeded restart
+        if: matrix.test != 'switch' && matrix.test != 'migration' && matrix.test != 'edges' && matrix.test != 'refusals'
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -STA -File lab/caret/windows.ps1 -Case $env:TEST_CASE
+      - name: Directory, ID, exact bytes and history across Move
+        if: matrix.test == 'edges' || matrix.test == 'refusals'
+        run: pwsh -NoLogo -NoProfile -STA -File lab/move/accept.ps1
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: matrix.test == 'switch'
+      - name: Build retained read-only F4 census
+        if: matrix.test == 'switch'
+        shell: pwsh
         run: |
-          python lab/move/challenge.py candidate 250d7ba281ff57190ea2019ad688c30f5381baeb
-          if($LASTEXITCODE){throw 'bad source'}
-          git -C candidate diff > evidence/injection.diff
-          Push-Location candidate
-          $env:CARGO_BUILD_JOBS=3
-          cargo build --locked --release
-          if($LASTEXITCODE){throw 'build failed'}
-          Pop-Location
-          mkdir lab-install
-          mkdir lab-install/C
-          Copy-Item candidate/target/release/nxmd.exe lab-install/C/nxmd.exe
-          @{driver=$env:GITHUB_SHA;source=(git -C candidate rev-parse HEAD);sha256=(Get-FileHash lab-install/C/nxmd.exe).Hash;diff=(Get-FileHash evidence/injection.diff).Hash}|ConvertTo-Json > evidence/challenge.json
-      - name: Live handles, complete directory and model witnesses
-        run: pwsh -NoLogo -NoProfile -STA -File lab/move/physical.ps1
+          cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
+          if($LASTEXITCODE){exit $LASTEXITCODE}
+      - name: Retained native controls
+        if: matrix.test == 'switch'
+        shell: pwsh
+        run: |
+          $pins=Get-Content probes.json -Raw|ConvertFrom-Json
+          $env:F4_LC_PACKAGE_SHA=$pins.C.source
+          $env:F4_LC_PACKAGE_HASH=$pins.C.exe
+          pwsh -NoLogo -NoProfile -STA -File lab/switch/measure.ps1
+          if($LASTEXITCODE){throw 'Incomplete switch controls'}
+      - name: Require complete source, command and lifetime witnesses
+        if: matrix.test == 'switch'
+        run: python lab/switch/analyze.py evidence evidence/summary
       - uses: actions/upload-artifact@v4
         if: always()
         with:
