@@ -67,6 +67,17 @@ Launch
 Visible 1
 Key '^{END}'
 Require-Offset 'Alpha.md' ([Text.Encoding]::UTF8.GetByteCount($alpha))
+# Separate the historical EOF observation from the fully visible challenge.
+# Preserve a capture and explicit result even when the last line cannot be seen.
+Frame 'end-observed'
+Start-Sleep -Milliseconds 650
+Frame 'end-settled'
+Event eof @{state=Current;old_backup=(Get-FileHash "$profile/session.v2.backup.json").Hash;initial=$old}
+if((Get-FileHash "$profile/session.v2.backup.json").Hash -ne $old){throw 'backup after Ctrl+End'}
+Key '{UP 10}'
+Key '{HOME}'
+Require-Offset 'Alpha.md' $offset
+Frame 'interior'
 Finish
 Validate-Notes
 if(!(Current).carets[0].view -or (Get-FileHash "$profile/session.v2.backup.json").Hash -ne $old){throw 'missed anchor or old backup'}
