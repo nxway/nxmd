@@ -400,7 +400,9 @@ impl Vault {
             }
             let handle = fs::File::options()
                 .read(true)
-                .share_mode(FILE_SHARE_READ)
+                // The kernel needs to add the new directory entry. Deny
+                // deletion/replacement of the directory, not child creation.
+                .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE)
                 .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
                 .open(&path)?;
             let info = handle.metadata()?;
