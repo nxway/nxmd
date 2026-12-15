@@ -1,0 +1,55 @@
+"""Disposable, source-pinned diagnostic twin only. Never applied to a packaged/accepted tree."""
+from pathlib import Path
+import sys
+import subprocess as sp
+import hashlib
+root=Path(sys.argv[1])
+assert sp.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()==sys.argv[2]
+assert not sp.check_output(['git','-C',str(root),'status','--porcelain'])
+p=root/'src/note_move.rs'
+b=p.read_text()
+assert hashlib.sha256(b.encode()).hexdigest()=='8ccf19eb3f4a4de45fd89f851a20da0b96dce733fd150a7a80aef5e35bb6e31d'
+start=b.index('    let info = buffer.')
+end=b.index('\n    Ok(())',start)
+x=b[start:b.index('        if SetFileInformationByHandle',start)]
+p.write_text(b[:start]+r'''    let original_capacity=buffer.capacity()*size_of::<usize>();
+    let variant=std::env::var("MOVE_CONTROL").unwrap_or_default();
+    if variant!="raw" {
+        // Counted name never changes. Compare valid owned UTF16 suffix storage, never read beyond Vec.
+        let mut guarded=vec![0usize; (size+6).div_ceil(8)];
+        let raw=unsafe{std::slice::from_raw_parts_mut(guarded.as_mut_ptr().cast::<u8>(),guarded.len()*8)};
+        let shift=if variant=="terminated"{2}else{0};
+        raw[size+shift]=b'Q';
+        buffer=guarded;
+    }
+    let len = if variant=="terminated"{len+2}else{len};
+''' + x +r'''        let actual=std::slice::from_raw_parts(info.cast::<u8>(),buffer.len()*8);
+        let receipt=serde_json::json!({"input":name,"supplied":len,"count":(*info).FileNameLength,
+            "original_capacity":original_capacity,"capacity":buffer.capacity()*8,"buffer":actual,
+            "header":offset_of!(FILE_RENAME_INFO,FileName),"experiment":variant,"source":identity(file).unwrap()});
+        log::info!("NATIVE_INPUT {}",receipt);
+        let status=SetFileInformationByHandle(file.as_raw_handle(), FileRenameInfo, info.cast(), len);
+        let error=if status==0{Some(std::io::Error::last_os_error())}else{None};
+        let mut path=[0u16;32768];
+        let n=windows_sys::Win32::Storage::FileSystem::GetFinalPathNameByHandleW(file.as_raw_handle(),path.as_mut_ptr(),32768,0);
+        log::info!("NATIVE_RESULT {}",serde_json::json!({"result":status,"error":error.as_ref().and_then(|e|e.raw_os_error()),"after":identity(file).unwrap(),"path":&path[..n.min(32768) as usize]}));
+        if let Some(e)=error{return Err(e.into())}
+    }''' + b[end:])
+p=root/'src/ui.rs'
+b=p.read_text()
+sample=r'''
+    fn sample_move(&self, phase:&str,cx:&App) {
+        let tabs=self.tabs.iter().map(|t|{
+            let TabContent::Markdown{editor,doc,..}=&t.content else{return serde_json::Value::Null};
+            let e=editor.read(cx);
+            serde_json::json!({"path":t.path,"document":doc.path,"id":format!("{:?}",editor.entity_id()),
+                "offset":e.cursor(),"source":e.committed_text().as_bytes(),"dirty":t.dirty.is_some(),"generation":t.generation,"issue":t.issue})
+        }).collect::<Vec<_>>();
+        log::info!("APP_MOVE {}",serde_json::json!({"phase":phase,"tabs":tabs,"active":self.active,
+           "navigation":self.navigation.is_some(),"back":self.history.available(false),"forward":self.history.available(true),"stored":self.session.tabs}));
+    }
+'''
+assert b.count('    fn move_note(')==1
+b=b.replace('    fn move_note(',sample+'\n    fn move_note(').replace('        self.new_path(NewPath::Move','        self.sample_move("before",cx);\n        self.new_path(NewPath::Move')
+i=b.index('                cx.notify();',b.index('log::error!("dialog operation failed:'))
+p.write_text(b[:i]+'                this.sample_move("callback",cx);\n'+b[i:])

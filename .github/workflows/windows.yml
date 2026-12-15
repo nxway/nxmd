@@ -1,87 +1,58 @@
-name: Document caret archived Windows controls
+name: Private Move diagnostic twins
 on:
   push:
-    branches: [validation/document-caret]
+    branches: [validation/caret-move-safety]
 permissions:
   contents: read
-  actions: read
 jobs:
   compare:
-    strategy:
-      fail-fast: false
-      matrix:
-        test: [positions, move, pair]
-    env:
-      TEST_CASE: ${{ matrix.test }}
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
+    env:
+      CARGO_BUILD_JOBS: 3
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Authenticate unchanged shipping targets
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ErrorActionPreference='Stop'
-          if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $PSVersionTable.PSVersion -lt [version]'7.4'){throw 'Only disposable, binary-clean Windows hosts'}
-          mkdir evidence | Out-Null
-          $pins=Get-Content lab/switch/pins.json -Raw|ConvertFrom-Json
-          $which=@('C')
-          if($env:TEST_CASE -eq 'migration'){$which+=@('B','M','W')}
-          if($env:TEST_CASE -in @('cost','pair')){$which+='M'}
-          foreach($v in $which){
-            $pin=$pins.$v
-            $meta=gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)"|ConvertFrom-Json
-            if($LASTEXITCODE -or $meta.expired -or $meta.workflow_run.head_sha -cne $pin.source -or $meta.workflow_run.id -ne $pin.run -or $meta.digest -cne "sha256:$($pin.zip)"){throw 'Workflow identity mismatch'}
-            $meta|ConvertTo-Json -Depth 10|Set-Content "evidence/$v-artifact.json"
-            gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)/zip" > "$v.zip"
-            if($LASTEXITCODE -or (Get-FileHash "$v.zip").Hash -ne $pin.zip){throw 'Wrong archive'}
-            Expand-Archive "$v.zip" $v
-            if($v -in $which){
-              $metadata=Get-Content "$v/package.json" -Raw|ConvertFrom-Json
-              if($metadata.executable_sha256 -ne $pin.exe -or (Get-FileHash "$v/nxmd.exe").Hash -ne $pin.exe -or (Get-Content "$v/commit.txt") -cne $pin.source -or $metadata.commit -cne $pin.source -or $metadata.target -cne 'x86_64-pc-windows-msvc'){throw 'Shipping mismatch'}
-              Copy-Item "$v/package.json" "evidence/$v-shipping.json"
-            }
-          }
-          Copy-Item lab/switch/pins.json evidence/
-          Copy-Item lab/switch/pins.json probes.json
-          Copy-Item C package -Recurse
-          "F4_LC_PACKAGE_SHA=$($pins.C.source)" >> $env:GITHUB_ENV
-          "F4_LC_PACKAGE_HASH=$($pins.C.exe)" >> $env:GITHUB_ENV
-      - name: Protected upgrade and actual old readers
-        if: matrix.test == 'migration'
-        shell: pwsh
-        run: ./lab/caret/upgrade.ps1
-      - name: Authenticated desktop gestures and unseeded restart
-        if: matrix.test != 'switch' && matrix.test != 'migration'
-        shell: pwsh
-        run: pwsh -NoLogo -NoProfile -STA -File lab/caret/windows.ps1 -Case $env:TEST_CASE
-      - uses: ilammy/msvc-dev-cmd@v1
-        if: matrix.test == 'switch'
-      - name: Build retained read-only F4 census
-        if: matrix.test == 'switch'
-        shell: pwsh
-        run: |
-          cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
-          if($LASTEXITCODE){exit $LASTEXITCODE}
-      - name: Retained native controls
-        if: matrix.test == 'switch'
-        shell: pwsh
-        run: |
-          $pins=Get-Content probes.json -Raw|ConvertFrom-Json
-          $env:F4_LC_PACKAGE_SHA=$pins.C.source
-          $env:F4_LC_PACKAGE_HASH=$pins.C.exe
-          pwsh -NoLogo -NoProfile -STA -File lab/switch/measure.ps1
-          if($LASTEXITCODE){throw 'Incomplete switch controls'}
-      - name: Require complete source, command and lifetime witnesses
-        if: matrix.test == 'switch'
-        run: python lab/switch/analyze.py evidence evidence/summary
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v4
         with:
-          name: caret-${{ matrix.test }}
-          path: evidence/
-          if-no-files-found: error
-          retention-days: 30
+          persist-credentials: false
+          path: candidate
+          ref: 26ff6047db0dfb137a2e5f9d4935acb84322372a
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: baseline
+          ref: d51b2bb42e6d5e7c142ecb58083ae95bffaf204d
+      - name: Pin both originals and add diagnostic traces
+        run: |
+          mkdir twins
+          python lab/move/observe.py candidate 26ff6047db0dfb137a2e5f9d4935acb84322372a
+          if($LASTEXITCODE){throw 'candidate'}
+          python lab/move/observe.py baseline d51b2bb42e6d5e7c142ecb58083ae95bffaf204d
+          if($LASTEXITCODE){throw 'baseline'}
+      - name: Build both versions with the locked release profile
+        run: |
+          $env:CARGO_TARGET_DIR=Join-Path $PWD 'work'
+          rustc -Vv > twins/toolchain.txt
+          foreach($dir in 'candidate','baseline'){
+              git -C $dir diff > twins/$dir.diff
+              Push-Location $dir
+              cargo build --release --locked
+              if($LASTEXITCODE){throw "failed $dir"}
+              Pop-Location
+              Copy-Item work/release/nxmd.exe twins/$dir.exe
+              $source=git -C $dir rev-parse HEAD
+              @{driver=$env:GITHUB_SHA;source=$source;sha256=(Get-FileHash twins/$dir.exe).Hash;diff=(Get-FileHash twins/$dir.diff).Hash}|ConvertTo-Json > twins/$dir.json
+              if($dir -eq 'candidate'){
+                cargo clean --manifest-path candidate/Cargo.toml -p nxmd --release
+                if($LASTEXITCODE){throw 'retirement'}
+              }
+          }
+          if((Get-FileHash twins/baseline.exe).Hash -eq (Get-FileHash twins/candidate.exe).Hash){throw 'stale target'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isolated-diagnostics
+          path: twins/
+          retention-days: 7
