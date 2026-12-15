@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Branch revision 162 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Revision 163 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**[Committed caret restoration](docs/document-caret.md) awaits independent acceptance.** [Windows Move correction](docs/windows-move-safety.md) submitted. Integration remains gated. Other implementation remains paused. This is the single planning authority.
+**[Committed caret restoration](docs/document-caret.md) · MERGED, pending integrated validation.** [Independent PASS on 250d7ba](docs/windows-move-safety.md#independent-correction-review). No closure until main independently passes. Other implementation remains paused. This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
@@ -50,7 +50,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | B08 | CLOSED · [independent main PASS](docs/b08-integration.md), latest workspace publication and explicit close decisions |
 | Per-vault Explorer | CLOSED · [validated migration, tree state, downgrade refusal and independent main PASS](docs/explorer-integration-review.md) |
 | B13 | CLOSED · [responsive catalog retirement](docs/b13-catalog-retirement.md), independent PASS and verified integration |
-| Document caret | BLOCKED pending independent decision · [original CARET-IA-01](docs/document-caret.md#caret-ia-01-windows-move) → [corrected package 250d7ba](docs/windows-move-safety.md) |
+| Document caret | MERGED · [CARET-IA-01](docs/windows-move-safety.md#independent-correction-review) and protected v4 candidate PASS · integrated verification outstanding |
 | Main window | BLOCKED · physical display evidence outstanding |
 | S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
@@ -67,7 +67,7 @@ Simulated displays and single-monitor hosted results cannot close this gate.
 Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
 A combined build must reconcile with the accepted publisher and retire previews only after final close acceptance.
 
-**3. Committed caret · independent retest.** [Original FAIL](docs/evidence/caret/verdict.md). r161 authorized the Windows Move correction and conditional integration. r162 records [both NTFS reproductions, safety changes and package checks](docs/windows-move-safety.md). Accepted main d51b2bb also reproduces. Only the independent reviewer may integrate after unconditional PASS and all gates. Validate integrated main on its own archive before closure.
+**3. Committed caret · MERGED.** Preserve the [original FAIL](docs/evidence/caret/verdict.md), interim failures and [independent acceptance](docs/windows-move-safety.md#independent-correction-review). The owner authorized integration only after all gates. Recheck locked suites, main’s own Windows build, default footprint, standalone dialogs, native Move, migration and restoration before closure. Keep the parked display and Settings holds independent.
 [Measured viewport specification](docs/document-caret.md#future-viewport-specification) is planning only and requires separate authorization.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.
