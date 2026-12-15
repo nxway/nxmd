@@ -1,25 +1,25 @@
-name: Document caret archived Windows controls
+name: Independent Windows document viewport verification
 on:
   push:
-    branches: [validation/caret-move-safety]
+    branches: [validation/document-viewport-review]
 permissions:
   contents: read
   actions: read
 jobs:
-  compare:
+  review:
     strategy:
       fail-fast: false
       matrix:
-        test: [migration, positions, move, edges, refusals, denial, dirty, cost, switch]
-    env:
-      TEST_CASE: ${{ matrix.test }}
+        case: [frame, migration]
     runs-on: windows-latest
-    timeout-minutes: 20
+    env:
+      REVIEW_CASE: ${{ matrix.case }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Authenticate unchanged shipping targets
+      - name: Authenticate candidate and integrated v4 reader
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -27,64 +27,36 @@ jobs:
           $ErrorActionPreference='Stop'
           if($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $PSVersionTable.PSVersion -lt [version]'7.4'){throw 'Only disposable, binary-clean Windows hosts'}
           mkdir evidence | Out-Null
-          $pins=Get-Content lab/switch/pins.json -Raw|ConvertFrom-Json
-          $which=@('C')
-          if($env:TEST_CASE -eq 'migration'){$which+=@('B','M','W')}
-          if($env:TEST_CASE -in @('cost','pair')){$which+='M'}
-          foreach($v in $which){
+          $pins=Get-Content lab/viewport-review/pins.json -Raw|ConvertFrom-Json
+          foreach($v in 'M','C'){
             $pin=$pins.$v
             $meta=gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)"|ConvertFrom-Json
-            if($LASTEXITCODE -or $meta.expired -or $meta.workflow_run.head_sha -cne $pin.source -or $meta.workflow_run.id -ne $pin.run -or $meta.digest -cne "sha256:$($pin.zip)"){throw 'Workflow identity mismatch'}
+            if($LASTEXITCODE -or $meta.expired -or $meta.workflow_run.head_sha -cne $pin.source -or $meta.workflow_run.id -ne $pin.run -or $meta.workflow_run.repository_id -ne 1453714810 -or $meta.digest -cne "sha256:$($pin.zip)"){throw 'Workflow identity mismatch'}
             $meta|ConvertTo-Json -Depth 10|Set-Content "evidence/$v-artifact.json"
             gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)/zip" > "$v.zip"
             if($LASTEXITCODE -or (Get-FileHash "$v.zip").Hash -ne $pin.zip){throw 'Wrong archive'}
             Expand-Archive "$v.zip" $v
-            if($v -in $which){
-              $metadata=Get-Content "$v/package.json" -Raw|ConvertFrom-Json
-              if($metadata.executable_sha256 -ne $pin.exe -or (Get-FileHash "$v/nxmd.exe").Hash -ne $pin.exe -or (Get-Content "$v/commit.txt") -cne $pin.source -or $metadata.commit -cne $pin.source -or $metadata.target -cne 'x86_64-pc-windows-msvc'){throw 'Shipping mismatch'}
-              Copy-Item "$v/package.json" "evidence/$v-shipping.json"
-            }
+            $metadata=Get-Content "$v/package.json" -Raw|ConvertFrom-Json
+            if($metadata.executable_sha256 -ne $pin.exe -or (Get-FileHash "$v/nxmd.exe").Hash -ne $pin.exe -or (Get-Content "$v/commit.txt") -cne $pin.source -or $metadata.commit -cne $pin.source -or $metadata.target -cne 'x86_64-pc-windows-msvc'){throw 'Shipping mismatch'}
+            Copy-Item "$v/package.json" "evidence/$v-shipping.json"
           }
-          Copy-Item lab/switch/pins.json evidence/
-          Copy-Item lab/switch/pins.json probes.json
+          Copy-Item lab/viewport-review/pins.json evidence/
+          Copy-Item lab/viewport-review/pins.json probes.json
           Copy-Item C package -Recurse
-          "F4_LC_PACKAGE_SHA=$($pins.C.source)" >> $env:GITHUB_ENV
-          "F4_LC_PACKAGE_HASH=$($pins.C.exe)" >> $env:GITHUB_ENV
-      - name: Protected upgrade and actual old readers
-        if: matrix.test == 'migration'
-        shell: pwsh
-        run: ./lab/caret/upgrade.ps1
-      - name: Authenticated desktop gestures and unseeded restart
-        if: matrix.test != 'switch' && matrix.test != 'migration' && matrix.test != 'edges' && matrix.test != 'refusals'
-        shell: pwsh
-        run: pwsh -NoLogo -NoProfile -STA -File lab/caret/windows.ps1 -Case $env:TEST_CASE
-      - name: Directory, ID, exact bytes and history across Move
-        if: matrix.test == 'edges' || matrix.test == 'refusals'
-        run: pwsh -NoLogo -NoProfile -STA -File lab/move/accept.ps1
-      - uses: ilammy/msvc-dev-cmd@v1
-        if: matrix.test == 'switch'
-      - name: Build retained read-only F4 census
-        if: matrix.test == 'switch'
+          "F4_LC_PACKAGE_SHA=$($pin.source)" >> $env:GITHUB_ENV
+          "F4_LC_PACKAGE_HASH=$($pin.exe)" >> $env:GITHUB_ENV
+      - name: Challenge exact executable
         shell: pwsh
         run: |
-          cl /nologo /EHsc /std:c++17 scripts/audit/lc02-correction/handle-attribution.cpp /link /out:scripts/audit/lc02-correction/census.exe psapi.lib
-          if($LASTEXITCODE){exit $LASTEXITCODE}
-      - name: Retained native controls
-        if: matrix.test == 'switch'
-        shell: pwsh
-        run: |
-          $pins=Get-Content probes.json -Raw|ConvertFrom-Json
-          $env:F4_LC_PACKAGE_SHA=$pins.C.source
-          $env:F4_LC_PACKAGE_HASH=$pins.C.exe
-          pwsh -NoLogo -NoProfile -STA -File lab/switch/measure.ps1
-          if($LASTEXITCODE){throw 'Incomplete switch controls'}
-      - name: Require complete source, command and lifetime witnesses
-        if: matrix.test == 'switch'
-        run: python lab/switch/analyze.py evidence evidence/summary
+          $ErrorActionPreference='Stop'
+          pwsh -NoLogo -NoProfile -STA -File lab/viewport-review/run.ps1
+          if($LASTEXITCODE){throw 'reviewer challenge failed'}
+          if((Get-Content evidence/events.jsonl -Tail 1|ConvertFrom-Json).kind -cne 'finished'){throw 'incomplete controls'}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: caret-${{ matrix.test }}
-          path: evidence/
+          name: viewport-review-${{ matrix.case }}
+          path: evidence
           if-no-files-found: error
           retention-days: 30
+
