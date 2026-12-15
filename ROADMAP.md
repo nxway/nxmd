@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Main revision 156 · 14 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Branch revision 157 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**Feature implementation is paused by the owner.** This is the single planning authority.
+**Only [B13](docs/b13-catalog-retirement.md) is ACTIVE.** The owner keeps other implementation paused. This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
@@ -54,7 +54,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
 | Remaining workspace / S5 / S6 | PLANNED · sequence below, with no release date or version commitment |
 
-## Decisions and proposed order after the pause
+## Decisions and work order
 
 **1. Main window.** Arrange the [physical mixed-DPI review](docs/backlog.md#main-window) or leave this candidate parked.
 Explorer is closed. The separate branch already includes that checkpoint. Reconcile with then-current main before any integration.
@@ -65,8 +65,8 @@ Simulated displays and single-monitor hosted results cannot close this gate.
 Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
 A combined build must reconcile with the accepted publisher and retire previews only after final close acceptance.
 
-**3. B13.** Prioritize the confirmed [large-directory switch stall](docs/large-vault-switch.md) for a narrow correction.
-This can proceed under separate authorization while display or Shell evidence is unavailable.
+**3. B13 · ACTIVE.** Correct the confirmed [large-directory switch stall](docs/large-vault-switch.md).
+Owner-authorized from `c3c6067`. Require the [frozen protocol](docs/b13-catalog-retirement.md), independent PASS and verified integration.
 Measure actual input during retirement as well as readiness. Reject stale publications and preserve session, note, recovery, lease and resource invariants.
 
 **4. Committed caret and viewport.** Decide scope and safe format evolution on the accepted workspace base.
