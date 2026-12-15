@@ -14,7 +14,7 @@ b=b.replace('    before_rename()?;',"""    before_rename()?;
     if std::env::var("MOVE_CONTROL").as_deref()==Ok("race") {
         std::io::Write::write_all(&mut fs::File::create_new(dest)?, b"other app")?;
     }""")
-b=b.replace('    crate::portable::plain(dest, false)?;',"""    if std::env::var("MOVE_CONTROL").as_deref()==Ok("postcheck") {
+b=b.replace('    crate::portable::plain(dest, false)?;',"""    if matches!(std::env::var("MOVE_CONTROL").as_deref(),Ok("postcheck" | "prior-name")) {
         anyhow::bail!("injected loss of named destination verification after native success");
     }
     crate::portable::plain(dest, false)?;""")

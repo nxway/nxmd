@@ -8,7 +8,7 @@ Guard
 $fixture='d83fa3d10c6690908d6fcd96c5b8d87a0ca7e20e5f21e7b986edf0044aaeb636'
 if($env:TEST_CASE -eq 'challenge'){
   $diag=Get-Content 'evidence/challenge.json' -Raw | ConvertFrom-Json
-  if($diag.source -cne '2cd0955d129ff2531c761603354a1ed9011fdb3c' -or $diag.driver -cne $env:GITHUB_SHA -or (Get-FileHash 'lab-install/C/nxmd.exe').Hash -ne $diag.sha256){throw 'source'}
+  if($diag.source -cne '250d7ba281ff57190ea2019ad688c30f5381baeb' -or $diag.driver -cne $env:GITHUB_SHA -or (Get-FileHash 'lab-install/C/nxmd.exe').Hash -ne $diag.sha256){throw 'source'}
   $packages.C.exe=$diag.sha256
   Event 'diagnostic-only' $diag
   Set-Location lab-install
@@ -86,7 +86,7 @@ function Exercise($build,$idx,$n,$mode){
         Require-Offset 'Moved.md' $betaPos
     }else{
         if($log -notmatch 'dialog operation failed' -or (Current).tabs -contains 'Moved.md'){throw 'stale or disputed destination'}
-        if($mode -eq 'postcheck'){
+        if($mode -in 'postcheck','prior-name'){
           if($log -notmatch 'injected loss' -or $log -notmatch 'NATIVE_RESULT .*"result":1' -or (Test-Path $src) -or !(Test-Path $dest)){throw 'not reached'}
           $draft=@(Get-ChildItem "$profile/recovery-v1" -File -Recurse -Filter draft.json)
           if($draft.Count -ne 1 -or (Get-Content $draft[0].FullName -Raw|ConvertFrom-Json).draft.text -cne $beta){throw 'draft'}
@@ -95,7 +95,28 @@ function Exercise($build,$idx,$n,$mode){
           Key '^s';Key '%{F4}'
           Wait-Until {(Log-Text) -match 'Window close blocked'} 'close veto'
           if($app.HasExited -or (Test-Path $src) -or (Get-FileHash $draft[0].FullName).Hash -cne $dsha){throw 'veto failed'}
-          Copy-Item $draft[0].FullName "$results/draft.json"
+          Copy-Item $draft[0].FullName "$results/$mode-draft.json"
+          if($mode -eq 'prior-name'){
+            # Deliberate external challenge only after the harness has proved the
+            # actual name, identity and bytes independently of the failed observer.
+            $pos=[MoveWatch]::Info($live)
+            if($pos.Final -cne "\\?\$dest" -or $pos.Id -ne $pre.Id -or $pos.Sha -ne $fixture -or (Test-Path $src)){throw 'unsafe challenge preimage'}
+            New-Item -ItemType HardLink -Path $src -Target $dest -ErrorAction Stop | Out-Null
+            $other=[MoveWatch]::Open($src)
+            try{
+                $link=[MoveWatch]::Info($other)
+                if($link.Id -ne $pre.Id -or $link.Sha -ne $fixture){throw 'wrong external actor'}
+                Event 'external-link' $link
+            }finally{$other.Dispose()}
+            Key '{F5}'
+            Wait-Until {(Log-Text) -match 'rows=3.*ready=true|ready=true.*rows=3'} 'both valid names visible'
+            [NativeSmoke]::RightClick($app.MainWindowHandle,80,149)
+            Start-Sleep -Milliseconds 200
+            [NativeSmoke]::Click($app.MainWindowHandle,120,202)
+            Wait-Until {([regex]::Matches([string](Log-Text),'APP_MOVE .*"phase":"before"')).Count -eq 2} 'second user command'
+            Key '^s'
+            if([NativeSmoke]::Dialog($app.Id) -ne 0 -or ([regex]::Matches([string](Log-Text),'NATIVE_INPUT')).Count -ne 1 -or (Get-FileHash $draft[0].FullName).Hash -cne $dsha -or (Current).tabs -contains 'Moved.md'){throw 'ownership restored after uncertainty'}
+          }
         }elseif($mode -eq 'race'){
           if($log -notmatch 'NATIVE_RESULT .*"result":0' -or [IO.File]::ReadAllText($dest) -cne 'other app' -or !(Test-Path $src)){throw 'concurrent destination not preserved'}
         }elseif((Test-Path $dest) -or !(Test-Path $src) -or $log -match 'NATIVE_INPUT'){throw 'stale dispatch'}
@@ -111,7 +132,7 @@ function Exercise($build,$idx,$n,$mode){
 }
 $script:errors=0
 $idx=0
-foreach($mode in 'raw','postcheck','race','stale-editor','stale-vault'){
+foreach($mode in 'raw','postcheck','race','stale-editor','stale-vault','prior-name'){
   $idx++
   Exercise C $idx 62 $mode
 }
