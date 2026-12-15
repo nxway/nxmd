@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Main revision 158 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Branch revision 159 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**[B13](docs/b13-catalog-retirement.md) is CLOSED.** Feature implementation remains paused. This is the single planning authority.
+**[Committed caret restoration](docs/document-caret.md) is ACTIVE.** Other implementation remains paused. This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
@@ -50,6 +50,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | B08 | CLOSED · [independent main PASS](docs/b08-integration.md), latest workspace publication and explicit close decisions |
 | Per-vault Explorer | CLOSED · [validated migration, tree state, downgrade refusal and independent main PASS](docs/explorer-integration-review.md) |
 | B13 | CLOSED · [responsive catalog retirement](docs/b13-catalog-retirement.md), independent PASS and verified integration |
+| Document caret | ACTIVE · [v4 migration and restoration contract](docs/document-caret.md) |
 | Main window | BLOCKED · physical display evidence outstanding |
 | S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
@@ -66,10 +67,10 @@ Simulated displays and single-monitor hosted results cannot close this gate.
 Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
 A combined build must reconcile with the accepted publisher and retire previews only after final close acceptance.
 
-**3. Committed caret and viewport.** Decide scope and safe format evolution on the accepted workspace base.
+**3. Committed caret · ACTIVE.** [Owner scope and acceptance](docs/document-caret.md). Specify viewport restoration only after measurement.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.
-Require clean restart and vault isolation without changing note bytes, Undo or recovery. Coordinate any pending window format first.
+Require clean restart and vault isolation without changing note bytes, Undo or recovery. Reserve the parked v3 contract. Carry window metadata without applying it.
 Selection and Undo persistence are outside this proposal.
 
 **4. Remaining Settings and UX.** Settle the Settings base before expanding typography, spacing or attachment preferences.
