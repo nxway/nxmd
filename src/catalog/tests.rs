@@ -1,0 +1,202 @@
+use super::*;
+use std::fs;
+use std::sync::atomic::AtomicUsize;
+
+const LIMIT: Duration = Duration::from_secs(12);
+
+// Per-job barriers, so parallel tests and real notification callbacks cannot
+// accidentally release the wrong generation. Deadlines are deadlock guards.
+pub(super) struct Gate {
+    stage: &'static str,
+    occurrence: usize,
+    visits: AtomicUsize,
+    entered: mpsc::Sender<()>,
+    resume: Mutex<mpsc::Receiver<()>>,
+}
+impl Gate {
+    pub(super) fn visit(&self, stage: &str) {
+        if stage == self.stage && self.visits.fetch_add(1, Ordering::Relaxed) + 1 == self.occurrence
+        {
+            self.entered.send(()).unwrap();
+            self.resume.lock().unwrap().recv_timeout(LIMIT).unwrap();
+        }
+    }
+}
+
+fn gated(
+    vault: &Vault,
+    id: u64,
+    stage: &'static str,
+    occurrence: usize,
+) -> (Job, mpsc::Receiver<()>, mpsc::Sender<()>) {
+    let (mut output, rx) = Endpoint::new(id);
+    let (entered, at) = mpsc::channel();
+    let (go, resume) = mpsc::channel();
+    Arc::get_mut(&mut output).unwrap().barrier = Some(Gate {
+        stage,
+        occurrence,
+        visits: AtomicUsize::new(0),
+        entered,
+        resume: Mutex::new(resume),
+    });
+    (
+        Job {
+            vault: vault.clone(),
+            output,
+            rx,
+        },
+        at,
+        go,
+    )
+}
+
+fn fixture(file: &str) -> (tempfile::TempDir, Vault) {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join(file), b"exact\r\n").unwrap();
+    let vault = Vault::open(dir.path()).unwrap();
+    (dir, vault)
+}
+
+fn until(mut ready: impl FnMut() -> bool) {
+    let until = Instant::now() + LIMIT;
+    while !ready() {
+        assert!(Instant::now() < until, "catalog ownership deadline");
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
+fn assert_destination(c: &Catalog, file: &str) {
+    until(|| c.snapshot().ready);
+    let s = c.snapshot();
+    assert_eq!(s.directories.len(), 1);
+    let root = &s.directories[Path::new("")];
+    assert_eq!(root.len(), 1);
+    assert_eq!(root[0].path, Path::new(file));
+    assert!(s.images.is_empty() && s.unreadable.is_empty() && s.error.is_none());
+}
+
+#[test]
+fn replacement_can_publish_while_old_scan_is_frozen() {
+    let (_a, a) = fixture("stale.png");
+    let (_b, b) = fixture("current.md");
+    for (stage, n) in [
+        ("enumerate", 2),
+        ("sort", 1),
+        ("images", 1),
+        ("commit", 1),
+        ("commit", 2),
+    ] {
+        let (job, at, go) = gated(&a, 1, stage, n);
+        let mut c = Catalog::start(job);
+        at.recv_timeout(LIMIT).unwrap();
+        let revoked = c.current.clone();
+        let partial = c.snapshot();
+        if stage == "images" || (stage == "commit" && n == 2) {
+            assert_eq!(partial.revision, 1);
+            assert!(!partial.ready);
+        }
+        // Fill the old queue, including refresh. Stop must work even when
+        // its wakeup message cannot be enqueued.
+        c.refresh();
+        for _ in 0..512 {
+            let _ = revoked.tx.try_send(Message::Event(Ok(
+                notify::Event::default().add_path(a.root.join("stale.png"))
+            )));
+        }
+        assert!(matches!(
+            revoked.tx.try_send(Message::Refresh),
+            Err(mpsc::TrySendError::Full(_))
+        ));
+        c.replace(b.clone());
+        assert!(revoked.cancelled());
+        revoked.commit(&Snapshot {
+            revision: 66,
+            ready: true,
+            ..Snapshot::default()
+        });
+        assert!(Arc::ptr_eq(&partial, &revoked.snapshot.lock().unwrap()));
+        assert_destination(&c, "current.md");
+        let winner = c.snapshot();
+        go.send(()).unwrap();
+        until(|| Arc::strong_count(&revoked) == 1);
+        assert!(Arc::ptr_eq(&winner, &c.snapshot()));
+        assert_eq!(Arc::strong_count(&partial), 1);
+        assert_eq!(fs::read(a.root.join("stale.png")).unwrap(), b"exact\r\n");
+    }
+}
+
+#[test]
+fn two_busy_slots_only_retain_latest_and_shutdown_joins() {
+    let (_a, a) = fixture("a.md");
+    let (_b, b) = fixture("b.md");
+    let (first, at_a, go_a) = gated(&a, 1, "resolve", 1);
+    let (second, at_b, go_b) = gated(&b, 2, "images", 1);
+    let mut c = Catalog::start(first);
+    at_a.recv_timeout(LIMIT).unwrap();
+    c.install(second);
+    at_b.recv_timeout(LIMIT).unwrap();
+    for i in 0..101 {
+        let stale = Arc::downgrade(&c.current);
+        c.replace(if i % 2 == 0 { a.clone() } else { b.clone() });
+        c.refresh();
+        if i > 0 {
+            assert!(stale.upgrade().is_none());
+        }
+        assert_eq!(c.workers.len(), 2);
+        let q = c.dispatcher.queue.lock().unwrap();
+        assert!(Arc::ptr_eq(&q.latest.as_ref().unwrap().output, &c.current));
+        assert_eq!(c.snapshot().revision, 0);
+    }
+    go_a.send(()).unwrap();
+    assert_destination(&c, "a.md");
+    let shared = c.dispatcher.clone();
+    let current = Arc::downgrade(&c.current);
+    let shutdown = thread::spawn(move || drop(c));
+    until(|| shared.queue.lock().unwrap().shutdown);
+    assert!(!shutdown.is_finished());
+    go_b.send(()).unwrap();
+    shutdown.join().unwrap();
+    assert!(current.upgrade().is_none());
+    assert_eq!(Arc::strong_count(&shared), 1);
+}
+
+#[test]
+fn background_refresh_can_be_revoked_with_watcher_work_pending() {
+    let (_a, a) = fixture("a.md");
+    let (_b, b) = fixture("b.md");
+    let (job, at, go) = gated(&a, 1, "sort", 2);
+    let mut c = Catalog::start(job);
+    assert_destination(&c, "a.md");
+    fs::write(a.root.join("new.md"), "new").unwrap();
+    c.refresh();
+    at.recv_timeout(LIMIT).unwrap();
+    let old = Arc::downgrade(&c.current);
+    for _ in 0..32 {
+        c.refresh();
+    }
+    c.replace(b);
+    assert_destination(&c, "b.md");
+    go.send(()).unwrap();
+    until(|| old.upgrade().is_none());
+    c.replace(a);
+    until(|| c.snapshot().ready);
+    assert_eq!(c.snapshot().directories[Path::new("")].len(), 2);
+}
+
+#[test]
+fn inaccessible_root_does_not_inherit_the_previous_tree() {
+    let (_a, a) = fixture("visible.md");
+    let (_b, mut b) = fixture("file.md");
+    let mut c = Catalog::new(a.clone());
+    assert_destination(&c, "visible.md");
+    // A non-directory component is inaccessible even as an elevated user.
+    b.root.push("file.md");
+    b.root.push("child");
+    c.replace(b);
+    until(|| c.snapshot().ready);
+    let failed = c.snapshot();
+    assert!(failed.directories.is_empty() && failed.error.is_some());
+    assert!(failed.unreadable.contains(Path::new("")));
+    c.replace(a);
+    assert_destination(&c, "visible.md");
+}

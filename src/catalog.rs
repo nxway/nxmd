@@ -1,4 +1,4 @@
-//! One vault-local watcher, debounced incremental directory snapshots and image index.
+//! Vault-local watchers, debounced incremental directory snapshots and image index.
 //! Filesystem work is isolated from GPUI; snapshots contain names, never image pixels.
 use crate::{
     attachments::ImageIndex,
@@ -10,7 +10,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
     sync::{
-        Arc, Mutex,
+        Arc, Condvar, Mutex,
         atomic::{AtomicBool, Ordering},
         mpsc::{self, SyncSender},
     },
@@ -32,152 +32,329 @@ enum Message {
     Refresh,
     Stop,
 }
-pub struct Catalog {
-    snapshot: Arc<Mutex<Arc<Snapshot>>>,
+// A fresh endpoint per vault lifetime. The watcher callback receives only a
+// sender and an overflow bit, never publication authority or a catalog.
+struct Endpoint {
+    id: u64,
+    snapshot: Mutex<Arc<Snapshot>>,
     tx: SyncSender<Message>,
-    stop: Arc<AtomicBool>,
-    worker: Option<thread::JoinHandle<()>>,
+    stop: AtomicBool,
+    #[cfg(test)]
+    barrier: Option<tests::Gate>,
+}
+impl Endpoint {
+    fn new(id: u64) -> (Arc<Self>, mpsc::Receiver<Message>) {
+        let (tx, rx) = mpsc::sync_channel(512);
+        (
+            Arc::new(Self {
+                id,
+                snapshot: Mutex::default(),
+                tx,
+                stop: AtomicBool::new(false),
+                #[cfg(test)]
+                barrier: None,
+            }),
+            rx,
+        )
+    }
+    fn cancelled(&self) -> bool {
+        self.stop.load(Ordering::Acquire)
+    }
+    fn checkpoint(&self, _stage: &'static str) -> bool {
+        #[cfg(test)]
+        if let Some(gate) = &self.barrier {
+            gate.visit(_stage);
+        }
+        self.cancelled()
+    }
+    fn cancel(&self) {
+        // Serialize revocation only with the pointer swap. No scan, clone,
+        // reclamation, watcher call or filesystem operation under this lock.
+        {
+            let _guard = self.snapshot.lock().unwrap();
+            self.stop.store(true, Ordering::Release);
+        }
+        let _ = self.tx.try_send(Message::Stop);
+    }
+    fn commit(&self, state: &Snapshot) {
+        if self.cancelled() {
+            return;
+        }
+        let mut next = Arc::new(state.clone());
+        #[cfg(test)]
+        self.checkpoint("commit");
+        let mut slot = self.snapshot.lock().unwrap();
+        if !self.cancelled() {
+            std::mem::swap(&mut *slot, &mut next);
+        }
+    }
+}
+
+struct Job {
+    vault: Vault,
+    output: Arc<Endpoint>,
+    rx: mpsc::Receiver<Message>,
+}
+#[derive(Default)]
+struct Queue {
+    latest: Option<Job>,
+    shutdown: bool,
+}
+#[derive(Default)]
+struct Dispatcher {
+    queue: Mutex<Queue>,
+    wake: Condvar,
+}
+impl Dispatcher {
+    fn serve(&self) {
+        loop {
+            let job = {
+                let mut queue = self.queue.lock().unwrap();
+                while queue.latest.is_none() && !queue.shutdown {
+                    queue = self.wake.wait(queue).unwrap();
+                }
+                let Some(job) = queue.latest.take() else {
+                    return;
+                };
+                job
+            };
+            let id = job.output.id;
+            if job.output.cancelled() {
+                continue;
+            }
+            let released = run(job);
+            // notify on Windows and Linux sends a stop request from Drop.
+            // Do not admit another watcher on this slot until the backend
+            // relinquishes the callback (including outstanding read requests).
+            while let Err(mpsc::RecvTimeoutError::Timeout) =
+                released.recv_timeout(Duration::from_secs(2))
+            {
+                if self.queue.lock().unwrap().shutdown {
+                    // notify can leak a request if the OS fails CancelIo.
+                    // Never reuse this slot. Only final shutdown can leave.
+                    log::error!("Catalog watcher release unconfirmed at shutdown");
+                    return;
+                }
+            }
+            log::info!("catalog {id} retired");
+        }
+    }
+}
+
+pub struct Catalog {
+    current: Arc<Endpoint>,
+    dispatcher: Arc<Dispatcher>,
+    workers: Vec<thread::JoinHandle<()>>,
 }
 impl Catalog {
     pub fn new(vault: Vault) -> Self {
-        let snapshot = Arc::new(Mutex::new(Arc::new(Snapshot::default())));
-        let output = snapshot.clone();
-        let (tx, rx) = mpsc::sync_channel(512);
-        let events = tx.clone();
-        let stop = Arc::new(AtomicBool::new(false));
-        let cancelled = stop.clone();
-        let overflow = Arc::new(AtomicBool::new(false));
-        let lost = overflow.clone();
-        let worker = thread::spawn(move || {
-            let mut state = Snapshot::default();
-            let mut watcher = notify::recommended_watcher(move |event| {
-                if events.try_send(Message::Event(event)).is_err() {
-                    lost.store(true, Ordering::Relaxed);
-                }
-            })
-            .map_err(|e| {
-                state.error = Some(format!("File watcher: {e}; using periodic recovery scans"))
-            })
-            .ok();
-            scan(
-                &vault,
-                Path::new(""),
-                &mut state,
-                &mut watcher,
-                &cancelled,
-                Some(&output),
-            );
-            publish(&mut state, &output, true);
-            let mut pending = BTreeSet::new();
-            let mut image_change = false;
-            let mut last_event = Instant::now();
-            let mut fallback = Instant::now();
-            while !cancelled.load(Ordering::Relaxed) {
-                match rx.recv_timeout(Duration::from_millis(100)) {
-                    Ok(Message::Stop) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
-                    Ok(Message::Refresh) => {
-                        pending.insert(PathBuf::new());
-                        pending.extend(state.directories.keys().cloned());
-                        last_event = Instant::now();
-                    }
-                    Ok(Message::Event(Ok(event))) => {
-                        if matches!(event.kind, notify::EventKind::Access(_)) {
-                            continue;
-                        }
-                        for path in event.paths {
-                            let Ok(path) = path.strip_prefix(&vault.root) else {
-                                continue;
-                            };
-                            if path
-                                .components()
-                                .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
-                            {
-                                continue;
-                            }
-                            image_change |=
-                                images::supported(path) || state.directories.contains_key(path);
-                            pending.insert(path.parent().unwrap_or(Path::new("")).to_path_buf());
-                            if state.directories.contains_key(path) {
-                                pending.insert(path.to_path_buf());
-                            }
-                        }
-                        last_event = Instant::now();
-                    }
-                    Ok(Message::Event(Err(e))) => {
-                        state.error = Some(format!("File watcher: {e}; refresh recovery enabled"));
-                        pending.extend(state.directories.keys().cloned());
-                        image_change = true;
-                    }
-                    Err(mpsc::RecvTimeoutError::Timeout) => {}
-                }
-                if overflow.swap(false, Ordering::Relaxed)
-                    || (state.error.is_some() && fallback.elapsed() > Duration::from_secs(5))
-                {
-                    pending.insert(PathBuf::new());
-                    pending.extend(state.directories.keys().cloned());
-                    image_change = true;
-                    fallback = Instant::now();
-                }
-                if !pending.is_empty() && last_event.elapsed() >= Duration::from_millis(150) {
-                    let before = state.directories.clone();
-                    let unreadable = state.unreadable.clone();
-                    for dir in std::mem::take(&mut pending) {
-                        scan(&vault, &dir, &mut state, &mut watcher, &cancelled, None);
-                    }
-                    let changed = state.directories != before;
-                    if changed
-                        || unreadable != state.unreadable
-                        || image_change
-                        || state.error.is_some()
-                    {
-                        publish(&mut state, &output, image_change || changed);
-                    }
-                    image_change = false;
-                }
-            }
-            // Dropping RecommendedWatcher closes its OS handles and internal thread.
-        });
-        Self {
-            snapshot,
-            tx,
-            stop,
-            worker: Some(worker),
+        let (output, rx) = Endpoint::new(1);
+        Self::start(Job { vault, output, rx })
+    }
+    fn start(job: Job) -> Self {
+        let dispatcher = Arc::new(Dispatcher::default());
+        let current = job.output.clone();
+        dispatcher.queue.lock().unwrap().latest = Some(job);
+        let mut catalog = Self {
+            current,
+            dispatcher,
+            workers: Vec::new(),
+        };
+        catalog.add_worker();
+        catalog
+    }
+    fn add_worker(&mut self) {
+        let dispatcher = self.dispatcher.clone();
+        self.workers.push(thread::spawn(move || dispatcher.serve()));
+    }
+    /// At most two running jobs (so a slow OS call need not hold up the
+    /// destination) and one replaceable request, without a watcher or scan.
+    pub fn replace(&mut self, vault: Vault) {
+        let (output, rx) = Endpoint::new(self.current.id + 1);
+        self.install(Job { vault, output, rx });
+    }
+    fn install(&mut self, job: Job) {
+        log::info!("catalog {} cancel", self.current.id);
+        self.current.cancel();
+        self.current = job.output.clone();
+        self.dispatcher.queue.lock().unwrap().latest = Some(job);
+        self.dispatcher.wake.notify_one();
+        if self.workers.len() == 1 {
+            self.add_worker();
         }
     }
     pub fn snapshot(&self) -> Arc<Snapshot> {
-        self.snapshot.lock().unwrap().clone()
+        self.current.snapshot.lock().unwrap().clone()
     }
     pub fn refresh(&self) {
-        let _ = self.tx.try_send(Message::Refresh);
+        let _ = self.current.tx.try_send(Message::Refresh);
     }
 }
 impl Drop for Catalog {
     fn drop(&mut self) {
-        self.stop.store(true, Ordering::Relaxed);
-        let _ = self.tx.try_send(Message::Stop);
-        if let Some(worker) = self.worker.take() {
-            let _ = worker.join();
+        log::info!("catalog {} cancel", self.current.id);
+        self.current.cancel();
+        {
+            let mut queue = self.dispatcher.queue.lock().unwrap();
+            queue.shutdown = true;
+            queue.latest = None;
+        }
+        self.dispatcher.wake.notify_all();
+        for worker in self.workers.drain(..) {
+            if worker.join().is_err() {
+                log::error!("Catalog worker panicked");
+            }
+        }
+        log::info!("catalog shutdown joined");
+    }
+}
+
+fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
+    let (ownership, released) = mpsc::channel();
+    let events = output.tx.clone();
+    let overflow = Arc::new(AtomicBool::new(false));
+    let lost = overflow.clone();
+    let mut state = Snapshot::default();
+    let mut watcher = notify::recommended_watcher(move |event| {
+        let _owned = &ownership;
+        if events.try_send(Message::Event(event)).is_err() {
+            lost.store(true, Ordering::Relaxed);
+        }
+    })
+    .map_err(|e| state.error = Some(format!("File watcher: {e}; using periodic recovery scans")))
+    .ok();
+    log::info!("catalog {} initial", output.id);
+    scan(
+        &vault,
+        Path::new(""),
+        &mut state,
+        &mut watcher,
+        &output,
+        true,
+    );
+    publish(&mut state, &output, true);
+    if !output.cancelled() {
+        log::info!("catalog {} ready", output.id);
+    }
+    let mut pending = BTreeSet::new();
+    let queue_known = |pending: &mut BTreeSet<PathBuf>, state: &Snapshot| {
+        pending.extend(
+            state
+                .directories
+                .keys()
+                .take_while(|_| !output.cancelled())
+                .cloned(),
+        );
+    };
+    let mut image_change = false;
+    let mut last_event = Instant::now();
+    let mut fallback = Instant::now();
+    while !output.cancelled() {
+        match rx.recv_timeout(Duration::from_millis(100)) {
+            Ok(Message::Stop) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            Ok(Message::Refresh) => {
+                pending.insert(PathBuf::new());
+                queue_known(&mut pending, &state);
+                last_event = Instant::now();
+            }
+            Ok(Message::Event(Ok(event))) => {
+                if matches!(event.kind, notify::EventKind::Access(_)) {
+                    continue;
+                }
+                for path in event.paths {
+                    if output.cancelled() {
+                        break;
+                    }
+                    let Ok(path) = path.strip_prefix(&vault.root) else {
+                        continue;
+                    };
+                    if path
+                        .components()
+                        .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
+                    {
+                        continue;
+                    }
+                    image_change |= images::supported(path) || state.directories.contains_key(path);
+                    pending.insert(path.parent().unwrap_or(Path::new("")).to_path_buf());
+                    if state.directories.contains_key(path) {
+                        pending.insert(path.to_path_buf());
+                    }
+                }
+                last_event = Instant::now();
+            }
+            Ok(Message::Event(Err(e))) => {
+                state.error = Some(format!("File watcher: {e}; refresh recovery enabled"));
+                queue_known(&mut pending, &state);
+                image_change = true;
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+        }
+        if overflow.swap(false, Ordering::Relaxed)
+            || (state.error.is_some() && fallback.elapsed() > Duration::from_secs(5))
+        {
+            pending.insert(PathBuf::new());
+            queue_known(&mut pending, &state);
+            image_change = true;
+            fallback = Instant::now();
+        }
+        if !pending.is_empty() && last_event.elapsed() >= Duration::from_millis(150) {
+            log::info!("catalog {} refresh", output.id);
+            let before = state.directories.clone();
+            let unreadable = state.unreadable.clone();
+            for dir in std::mem::take(&mut pending) {
+                if output.cancelled() {
+                    break;
+                }
+                scan(&vault, &dir, &mut state, &mut watcher, &output, false);
+            }
+            if output.cancelled() {
+                break;
+            }
+            let changed = state.directories != before;
+            if changed || unreadable != state.unreadable || image_change || state.error.is_some() {
+                publish(&mut state, &output, image_change || changed);
+            }
+            log::info!("catalog {} refreshed", output.id);
+            image_change = false;
         }
     }
+    log::info!("catalog {} stopping", output.id);
+    // Retire the last publication off the UI thread even if the worker
+    // observes cancellation before the caller drops its endpoint.
+    let empty = Arc::default();
+    let old = std::mem::replace(&mut *output.snapshot.lock().unwrap(), empty);
+    drop(old);
+    released
 }
 fn scan(
     v: &Vault,
     dir: &Path,
     state: &mut Snapshot,
     watcher: &mut Option<RecommendedWatcher>,
-    stop: &AtomicBool,
-    initial_output: Option<&Mutex<Arc<Snapshot>>>,
+    output: &Endpoint,
+    root_partial: bool,
 ) {
-    if stop.load(Ordering::Relaxed) {
+    if output.cancelled() {
         return;
     }
-    let entries = match v.entries(dir) {
-        Ok(entries) => entries,
+    let listing = v.entries_until(dir, |stage| {
+        if output.checkpoint(stage) {
+            log::info!("catalog {} interrupted {stage}", output.id);
+            return true;
+        }
+        false
+    });
+    if output.cancelled() {
+        return;
+    }
+    let entries = match listing {
+        Ok(Some(entries)) => entries,
+        Ok(None) => return,
         Err(e) => {
             if dir.as_os_str().is_empty() {
                 state.error = Some("Vault is unavailable; press F5 to retry".into());
             }
-            remove(v, dir, state, watcher);
+            remove(v, dir, state, watcher, output);
             if e.downcast_ref::<std::io::Error>()
                 .is_none_or(|e| e.kind() != std::io::ErrorKind::NotFound)
             {
@@ -196,9 +373,13 @@ fn scan(
     }
     let children: BTreeSet<_> = entries
         .iter()
+        .take_while(|_| !output.cancelled())
         .filter(|e| e.directory)
         .map(|e| e.path.clone())
         .collect();
+    if output.cancelled() {
+        return;
+    }
     state
         .unreadable
         .retain(|p| p.parent() != Some(dir) || children.contains(p));
@@ -209,23 +390,35 @@ fn scan(
         .cloned()
         .collect();
     for path in stale {
-        remove(v, &path, state, watcher);
+        if output.cancelled() {
+            return;
+        }
+        remove(v, &path, state, watcher, output);
     }
     state
         .directories
         .insert(dir.to_path_buf(), Arc::new(entries));
-    if let Some(out) = initial_output {
+    if root_partial {
         // Root rows become available before the background basename index finishes.
         state.revision += 1;
-        *out.lock().unwrap() = Arc::new(state.clone());
+        output.commit(state);
     }
     for child in children {
+        if output.cancelled() {
+            return;
+        }
         if !state.directories.contains_key(&child) {
-            scan(v, &child, state, watcher, stop, None);
+            scan(v, &child, state, watcher, output, false);
         }
     }
 }
-fn remove(v: &Vault, dir: &Path, state: &mut Snapshot, watcher: &mut Option<RecommendedWatcher>) {
+fn remove(
+    v: &Vault,
+    dir: &Path,
+    state: &mut Snapshot,
+    watcher: &mut Option<RecommendedWatcher>,
+    output: &Endpoint,
+) {
     state.unreadable.retain(|p| !p.starts_with(dir));
     let removed: Vec<_> = state
         .directories
@@ -234,20 +427,32 @@ fn remove(v: &Vault, dir: &Path, state: &mut Snapshot, watcher: &mut Option<Reco
         .cloned()
         .collect();
     for path in removed {
+        if output.cancelled() {
+            return;
+        }
         state.directories.remove(&path);
         if let Some(w) = watcher {
             let _ = w.unwatch(&v.root.join(path));
         }
     }
 }
-fn publish(state: &mut Snapshot, out: &Mutex<Arc<Snapshot>>, images_changed: bool) {
+fn publish(state: &mut Snapshot, output: &Endpoint, images_changed: bool) {
+    if output.cancelled() {
+        return;
+    }
     if images_changed {
         let mut index = ImageIndex::new();
         for entries in state.directories.values() {
-            for e in entries
-                .iter()
-                .filter(|e| !e.directory && images::supported(&e.path))
-            {
+            if output.cancelled() {
+                return;
+            }
+            for e in entries.iter() {
+                if output.checkpoint("images") {
+                    return;
+                }
+                if e.directory || !images::supported(&e.path) {
+                    continue;
+                }
                 index
                     .entry(e.path.file_name().unwrap().to_string_lossy().to_lowercase())
                     .or_default()
@@ -259,5 +464,8 @@ fn publish(state: &mut Snapshot, out: &Mutex<Arc<Snapshot>>, images_changed: boo
     }
     state.ready = true;
     state.revision += 1;
-    *out.lock().unwrap() = Arc::new(state.clone());
+    output.commit(state);
 }
+
+#[cfg(test)]
+mod tests;

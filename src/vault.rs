@@ -121,6 +121,15 @@ impl Vault {
         Ok(path)
     }
     pub fn entries(&self, dir: &Path) -> Result<Vec<Entry>> {
+        self.entries_until(dir, |_| false)?
+            .context("Unexpected cancellation")
+    }
+    // Cancellation is neither a missing directory nor a successful partial scan.
+    pub(crate) fn entries_until(
+        &self,
+        dir: &Path,
+        cancel: impl Fn(&'static str) -> bool,
+    ) -> Result<Option<Vec<Entry>>> {
         let directory_path = self.resolve(dir)?;
         let metadata = fs::symlink_metadata(&directory_path)?;
         if metadata.file_type().is_symlink() {
@@ -134,7 +143,12 @@ impl Vault {
             }
         }
         let mut out = Vec::new();
-        for entry in fs::read_dir(directory_path)? {
+        let mut listing = fs::read_dir(directory_path)?;
+        loop {
+            if cancel("enumerate") {
+                return Ok(None);
+            }
+            let Some(entry) = listing.next() else { break };
             let entry = entry?;
             let name = entry.file_name();
             let kind = match entry.file_type() {
@@ -156,6 +170,9 @@ impl Vault {
                     continue;
                 }
             }
+            if cancel("resolve") {
+                return Ok(None);
+            }
             if self.resolve(&path).is_err() {
                 continue;
             }
@@ -168,15 +185,8 @@ impl Vault {
                 out.push(Entry { path, directory });
             }
         }
-        out.sort_by_cached_key(|e| {
-            (
-                !e.directory,
-                crate::natural::NaturalKey::new(
-                    &e.path.file_name().unwrap_or_default().to_string_lossy(),
-                ),
-            )
-        });
-        Ok(out)
+        drop(listing);
+        Ok(sorted_entries(out, cancel))
     }
     pub fn create(&self, path: &Path, directory: bool) -> Result<()> {
         let path = self.resolve(path)?;
@@ -324,9 +334,120 @@ impl Vault {
     }
 }
 
+// Keep the cached natural key and stable ordering. Bound the indivisible
+// sort to one run, then merge adjacent runs with cancellation between picks.
+// An inconsistent comparator on cancellation would violate sort's contract.
+fn sorted_entries(
+    entries: Vec<Entry>,
+    cancel: impl Fn(&'static str) -> bool,
+) -> Option<Vec<Entry>> {
+    const RUN: usize = 2048;
+    let key = |e: &Entry| {
+        (
+            !e.directory,
+            crate::natural::NaturalKey::new(
+                &e.path.file_name().unwrap_or_default().to_string_lossy(),
+            ),
+        )
+    };
+    if cancel("sort") {
+        return None;
+    }
+    if entries.len() <= RUN {
+        let mut entries = entries;
+        entries.sort_by_cached_key(key);
+        return (!cancel("sorted")).then_some(entries);
+    }
+    let mut runs = Vec::new();
+    let mut input = entries.into_iter();
+    while input.len() > 0 {
+        let mut run: Vec<_> = input.by_ref().take(RUN).map(|e| (key(&e), e)).collect();
+        if cancel("run") {
+            return None;
+        }
+        run.sort_by(|a, b| a.0.cmp(&b.0));
+        runs.push(run);
+    }
+    while runs.len() > 1 {
+        let mut next = Vec::with_capacity(runs.len().div_ceil(2));
+        let mut pairs = runs.into_iter();
+        while let Some(left) = pairs.next() {
+            let Some(right) = pairs.next() else {
+                next.push(left);
+                break;
+            };
+            let mut merged = Vec::with_capacity(left.len() + right.len());
+            let mut a = left.into_iter().peekable();
+            let mut b = right.into_iter().peekable();
+            while let (Some(x), Some(y)) = (a.peek(), b.peek()) {
+                if cancel("merge") {
+                    return None;
+                }
+                merged.push(if x.0 <= y.0 {
+                    a.next().unwrap()
+                } else {
+                    b.next().unwrap()
+                });
+            }
+            merged.extend(a);
+            merged.extend(b);
+            next.push(merged);
+        }
+        runs = next;
+    }
+    let mut sorted = Vec::with_capacity(runs[0].len());
+    for (_, entry) in runs.pop().unwrap() {
+        if cancel("sorted") {
+            return None;
+        }
+        sorted.push(entry);
+    }
+    Some(sorted)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn large_order_matches_cached_keys_and_cancels_inside_sort() {
+        let entries: Vec<_> = (0..10037)
+            .rev()
+            .map(|n| Entry {
+                // Different paths can have equal sort keys. Keep input order for ties.
+                path: format!(
+                    "{n}/第{}a{}.md",
+                    if n % 3 == 0 { "٤" } else { "４" },
+                    n % 701
+                )
+                .into(),
+                directory: n % 5 == 0,
+            })
+            .collect();
+        let mut reference = entries.clone();
+        reference.sort_by_cached_key(|e| {
+            (
+                !e.directory,
+                crate::natural::NaturalKey::new(&e.path.file_name().unwrap().to_string_lossy()),
+            )
+        });
+        assert_eq!(
+            sorted_entries(entries.clone(), |_| false).unwrap(),
+            reference
+        );
+        for when in ["run", "merge", "sorted"] {
+            let count = std::cell::Cell::new(0);
+            let result = sorted_entries(entries.clone(), |stage| {
+                if stage != when {
+                    return false;
+                }
+                count.set(count.get() + 1);
+                count.get() == 3
+            });
+            assert!(result.is_none());
+            assert_eq!(count.get(), 3);
+        }
+    }
+
     #[test]
     fn preserves_markdown_bytes() -> Result<()> {
         let d = tempfile::tempdir()?;

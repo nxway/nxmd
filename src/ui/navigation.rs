@@ -206,7 +206,10 @@ impl Workspace {
         self.quick_open.take();
         self.history = History::default();
         self.vault_id = VaultId::new();
-        self.catalog = Some(nxmd::catalog::Catalog::new(vault.clone()));
+        match &mut self.catalog {
+            Some(catalog) => catalog.replace(vault.clone()),
+            None => self.catalog = Some(nxmd::catalog::Catalog::new(vault.clone())),
+        }
         self.catalog_revision = 0;
         self.image_revision = 0;
         self.images.borrow_mut().invalidate();

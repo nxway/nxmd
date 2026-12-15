@@ -1444,3 +1444,74 @@ fn explorer_unreadable_is_not_missing_and_replacement_has_no_authority(cx: &mut 
         })
         .unwrap();
 }
+
+#[gpui::test]
+fn rapid_catalog_replacement_keeps_returning_tab_and_draft_authoritative(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let a = Vault::open(f.dir.path().join("vault")).unwrap();
+    let b = f.dir.path().join("other");
+    let path = Path::new("left/A.md");
+    let bytes = fs::read(a.root.join(path)).unwrap();
+    fs::create_dir_all(b.join("left")).unwrap();
+    fs::write(b.join(path), b"other").unwrap();
+    let editor = f
+        .view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document(path.into()), w, cx).unwrap();
+            let old = s.tabs[0].editor().unwrap().clone();
+            let stale = s.document(path.into());
+            s.toggle_directory(s.vault_id, Path::new("left"));
+            for _ in 0..5 {
+                for next in [Vault::open(&b).unwrap(), a.clone()] {
+                    s.install_vault(next, w, cx);
+                    s.refresh();
+                    s.persist();
+                    assert!(s.tabs.is_empty());
+                }
+            }
+            assert!(s.navigate(stale, w, cx).is_err());
+            s.navigate(s.document(path.into()), w, cx).unwrap();
+            let editor = s.tabs[0].editor().unwrap().clone();
+            assert_ne!(editor, old);
+            editor.update(cx, |e, cx| e.replace_range(0..0, "local ", cx));
+            editor
+        })
+        .unwrap();
+    f.view
+        .update(cx, |s, _, cx| {
+            s.checkpoint_now(0, cx).unwrap();
+            let slot = fs::read_dir(s.recovery_root())
+                .unwrap()
+                .flatten()
+                .map(|e| e.path())
+                .find(|d| d.join("draft.json").is_file())
+                .unwrap();
+            let before = fs::read(slot.join("draft.json")).unwrap();
+            let deadline = Instant::now() + Duration::from_secs(8);
+            while !s.catalog.as_ref().unwrap().snapshot().ready {
+                assert!(Instant::now() < deadline);
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            s.poll_images(cx);
+            assert!(s.expanded.contains(Path::new("left")));
+            assert_eq!(s.tabs.len(), 1);
+            assert_eq!(s.tabs[s.active].editor(), Some(&editor));
+            assert_eq!(s.tabs[0].generation, 1);
+            assert!(editor.read(cx).text().starts_with("local one"));
+            assert_eq!(fs::read(slot.join("draft.json")).unwrap(), before);
+            assert!(slot.join("lease").is_file());
+            assert!(
+                nxmd::recovery::discover(&s.recovery_root())
+                    .unwrap()
+                    .0
+                    .is_empty()
+            );
+            let published = Session::load(&s.portable.session_path()).unwrap();
+            assert_eq!(published.vault, Some(a.root.clone()));
+            assert_eq!(published.tabs, [path]);
+            assert_eq!(published.active, 0);
+            assert_eq!(fs::read(a.root.join(path)).unwrap(), bytes);
+            assert_eq!(fs::read(b.join(path)).unwrap(), b"other");
+        })
+        .unwrap();
+}
