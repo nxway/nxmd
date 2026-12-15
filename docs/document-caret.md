@@ -1,5 +1,7 @@
 # Committed caret restoration
 
+The original submission and disposition below cover r159–160. See [Windows Move safety and retest](windows-move-safety.md) for subsequent evidence and [the roadmap](../ROADMAP.md) for current status.
+
 ## Scope and gates · r159
 
 Owner authorization lifts the implementation pause only for this milestone. Start from `d51b2bb42e6d5e7c142ecb58083ae95bffaf204d` on `feature/document-caret-restoration`. [Research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md) is reference material. [Window v3](https://github.com/nxway/nxmd/blob/f1d660cecc7c179d2eb7c1466e293e903a865ac4/docs/window-restoration.md) stays parked.

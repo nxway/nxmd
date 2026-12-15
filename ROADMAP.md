@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Branch revision 161 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Branch revision 162 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**[Committed caret restoration](docs/document-caret.md) is BLOCKED.** CARET-IA-01 correction is active. Integration remains gated. Other implementation remains paused. This is the single planning authority.
+**[Committed caret restoration](docs/document-caret.md) awaits independent acceptance.** [Windows Move correction](docs/windows-move-safety.md) submitted. Integration remains gated. Other implementation remains paused. This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
@@ -50,7 +50,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | B08 | CLOSED · [independent main PASS](docs/b08-integration.md), latest workspace publication and explicit close decisions |
 | Per-vault Explorer | CLOSED · [validated migration, tree state, downgrade refusal and independent main PASS](docs/explorer-integration-review.md) |
 | B13 | CLOSED · [responsive catalog retirement](docs/b13-catalog-retirement.md), independent PASS and verified integration |
-| Document caret | BLOCKED · [CARET-IA-01](docs/document-caret.md#caret-ia-01-windows-move) · candidate 26ff6047 failed native Move |
+| Document caret | BLOCKED pending independent decision · [original CARET-IA-01](docs/document-caret.md#caret-ia-01-windows-move) → [corrected package 250d7ba](docs/windows-move-safety.md) |
 | Main window | BLOCKED · physical display evidence outstanding |
 | S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
@@ -67,7 +67,7 @@ Simulated displays and single-monitor hosted results cannot close this gate.
 Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
 A combined build must reconcile with the accepted publisher and retire previews only after final close acceptance.
 
-**3. Committed caret · BLOCKED.** [Independent FAIL](docs/evidence/caret/verdict.md). Main remains at d51b2bb. Owner authorizes [bounded Move diagnosis and correction](docs/windows-move-safety.md) only. Require physical NTFS evidence, identity and byte verification before retargeting, explicit safe handling of uncertainty, and fresh caret acceptance. Only an independent reviewer may integrate after unconditional PASS and all gates. Validate integrated main on its own archive before closure.
+**3. Committed caret · independent retest.** [Original FAIL](docs/evidence/caret/verdict.md). r161 authorized the Windows Move correction and conditional integration. r162 records [both NTFS reproductions, safety changes and package checks](docs/windows-move-safety.md). Accepted main d51b2bb also reproduces. Only the independent reviewer may integrate after unconditional PASS and all gates. Validate integrated main on its own archive before closure.
 [Measured viewport specification](docs/document-caret.md#future-viewport-specification) is planning only and requires separate authorization.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.

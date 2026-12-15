@@ -1,0 +1,37 @@
+2026-12-15T11:21:52.7855781Z test note_move::tests::competing_replace_during_validation_and_sharing_retry ... FAILED
+2026-12-15T11:21:52.7861454Z test note_move::tests::intervening_publication_preserves_versions ... FAILED
+2026-12-15T11:21:55.9317224Z ---- note_move::tests::competing_replace_during_validation_and_sharing_retry stdout ----
+2026-12-15T11:21:55.9318682Z     Unexpected final path \\?\C:\Users\runneradmin\AppData\Local\Temp\.tmpO4c58G\moved.md
+2026-12-15T11:21:55.9319148Z ---- note_move::tests::intervening_publication_preserves_versions stdout ----
+2026-12-15T11:21:55.9320463Z     Unexpected final path \\?\C:\Users\runneradmin\AppData\Local\Temp\.tmpi8sCxH\retry.md
+2026-12-15T11:21:55.9324177Z test result: FAILED. 44 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.17s
+
+2026-12-15T11:28:59.4626044Z test safe_move_and_recoverable_delete ... FAILED
+2026-12-15T11:28:59.4626826Z test move_uses_the_file_selected_before_the_dialog ... FAILED
+2026-12-15T11:28:59.7177483Z ---- safe_move_and_recoverable_delete stdout ----
+2026-12-15T11:28:59.7177894Z Error: Cannot move note without replacing destination
+2026-12-15T11:28:59.7178702Z     The process cannot access the file because it is being used by another process. (os error 32)
+2026-12-15T11:28:59.7179101Z ---- move_uses_the_file_selected_before_the_dialog stdout ----
+2026-12-15T11:28:59.7179426Z Error: Cannot move note without replacing destination
+2026-12-15T11:28:59.7179942Z     The process cannot access the file because it is being used by another process. (os error 32)
+2026-12-15T11:28:59.7181139Z test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+2026-12-15T11:29:46.7532882Z test ui::navigation::navigation_tests::cancel_pending_on_edit_switch_close_move_or_vault_change ... FAILED
+2026-12-15T11:29:47.0381122Z test ui::navigation::navigation_tests::caret_tests::move_picker_rebinds_only_verified_tab_location_and_history ... FAILED
+2026-12-15T11:29:48.3023474Z test ui::navigation::navigation_tests::caret_tests::saved_before_upgrade_then_move_and_reopen ... FAILED
+2026-12-15T11:29:48.5439446Z test ui::navigation::navigation_tests::desktop_move_protects_note_adjacent_image_identity ... FAILED
+2026-12-15T11:29:49.7196878Z test ui::navigation::navigation_tests::move_via_parent_alias_retains_one_editor ... FAILED
+2026-12-15T11:29:56.6383364Z ---- ui::navigation::navigation_tests::cancel_pending_on_edit_switch_close_move_or_vault_change stdout ----
+2026-12-15T11:29:56.6385097Z called `Result::unwrap()` on an `Err` value: Cannot move note without replacing destination
+2026-12-15T11:29:56.6385698Z     The process cannot access the file because it is being used by another process. (os error 32)
+2026-12-15T11:29:56.6387138Z ---- ui::navigation::navigation_tests::caret_tests::move_picker_rebinds_only_verified_tab_location_and_history stdout ----
+2026-12-15T11:29:56.6388460Z assertion `left == right` failed: Cannot move note without replacing destination
+2026-12-15T11:29:56.6389567Z ---- ui::navigation::navigation_tests::caret_tests::saved_before_upgrade_then_move_and_reopen stdout ----
+2026-12-15T11:29:56.6390736Z called `Result::unwrap()` on an `Err` value: Cannot move note without replacing destination
+2026-12-15T11:29:56.6391319Z     The process cannot access the file because it is being used by another process. (os error 32)
+2026-12-15T11:29:56.6391801Z ---- ui::navigation::navigation_tests::desktop_move_protects_note_adjacent_image_identity stdout ----
+2026-12-15T11:29:56.6393562Z ---- ui::navigation::navigation_tests::move_via_parent_alias_retains_one_editor stdout ----
+2026-12-15T11:29:56.6394563Z Cannot move note without replacing destination
+2026-12-15T11:29:56.6398132Z test result: FAILED. 78 passed; 5 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.78s
+
+2026-12-15T11:45:56.7908024Z FAIL: Move did not detect replacement during picker

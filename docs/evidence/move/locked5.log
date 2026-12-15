@@ -1,0 +1,564 @@
+250d7ba281ff57190ea2019ad688c30f5381baeb
+cargo 1.99.1 (5f94df478 2026-08-27)
+cargo test --locked --offline --no-default-features
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/caret/work/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/caret/work/Cargo.toml
+   Compiling nxmd v0.4.0-alpha (/tmp/caret/work)
+    Finished `test` profile [unoptimized] target(s) in 3.02s
+     Running unittests src/lib.rs (/workspace/nxmd/target/debug/deps/nxmd-d4049078a2a62928)
+
+running 44 tests
+test attachments::tests::resolves_nested_and_rejects_escape ... ok
+test catalog::tests::inaccessible_root_does_not_inherit_the_previous_tree ... ok
+test catalog::tests::replacement_can_publish_while_old_scan_is_frozen ... ok
+test catalog::tests::two_busy_slots_only_retain_latest_and_shutdown_joins ... ok
+test config::tests::old_sessions_keep_sidebar_defaults ... ok
+test natural::tests::numeric_and_unicode ... ok
+test natural::tests::total_order_ties ... ok
+test note_move::tests::intervening_publication_preserves_versions ... ok
+test note_move::tests::move_at_native_allocation_edges_preserves_identity_and_bytes ... ok
+test note_move::tests::move_postcheck_refuses_wrong_name_identity_and_contents ... ok
+test note_move::tests::replacement_with_identical_bytes_is_a_different_note ... ok
+test catalog::tests::background_refresh_can_be_revoked_with_watcher_work_pending ... ok
+test portable::publication::caret_tests::explicit_v2_and_v3_upgrade_preserves_every_field_and_independent_backups ... ok
+test portable::publication::caret_tests::malformed_locations_are_never_rewritten ... ok
+test portable::publication::explorer_tests::backup_hardlink_cannot_authorize_migration_even_with_matching_bytes ... ok
+test portable::publication::explorer_tests::legacy_upgrade_exact_preimage_preserves_core_and_no_clobber ... ok
+test portable::publication::caret_tests::bounded_caret_eviction_keeps_latest_and_retry_episode ... ok
+test portable::publication::explorer_tests::migration_checks_original_and_backup_across_both_barriers ... ok
+test portable::publication::explorer_tests::metadata_ceiling_cannot_shorten_or_evict_saved_state ... ok
+test portable::publication::explorer_tests::protected_newest_intent_survives_migration_and_supersession ... ok
+
+running 1 test
+
+running 1 test
+
+running 1 test
+test portable::publication::explorer_tests::strict_format_preserves_bad_inputs_and_unusual_valid_lists ... ok
+
+running 1 test
+test portable::publication::explorer_tests::terminate_at_migration_barriers_and_resume_safely ... ok
+test portable::publication::tests::absent_baseline_never_overwrites_appeared_or_unsupported_file ... ok
+test portable::publication::tests::faults_do_not_remove_foreign_stage_or_ack_ambiguous_success ... ok
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+test portable::publication::tests::at_every_depth_newest_snapshot_survives_both_publication_boundaries ... ok
+test portable::publication::tests::kill_at_file_barriers_and_reacquire ... ok
+test portable::publication::tests::offers_and_close_cannot_extend_deadline_or_refill_budget ... ok
+test portable::publication::tests::no_rebase_on_external_bytes_absence_hardlink_or_replacement ... ok
+test portable::tests::concurrent_empty_destination_is_not_replaced ... ok
+test portable::tests::exclusive_owner_blocks_second_editor_and_releases_on_drop ... ok
+test portable::publication::tests::redirected_root_profile_and_stage_are_never_followed_for_cleanup ... ok
+
+running 1 test
+test portable::tests::import_preserves_original_and_active_lease_then_retirement_is_independent ... ok
+test portable::tests::linked_state_is_rejected_without_writing_to_target ... ok
+test portable::tests::interrupted_import_has_one_publication_point ... ok
+test recovery::corrupt_record_does_not_hide_a_valid_draft ... ok
+test recovery::failed_checkpoint_preserves_the_last_durable_generation ... ok
+test portable::tests::malformed_draft_blocks_entire_import_without_overwriting_either_profile ... ok
+test recovery::tests::repeated_crash_restore_and_stale_completion ... ok
+test tabs::tests::close_target_keeps_selection ... ok
+test vault::tests::boundary_and_collision ... ok
+test vault::tests::conflict_preserves_both_versions ... ok
+test recovery::interrupted_preflight_cannot_present_a_draft_or_displace_user_data ... ok
+test vault::tests::preserves_markdown_bytes ... ok
+test vault::tests::large_order_matches_cached_keys_and_cancels_inside_sort ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.10s
+
+     Running tests/editor_projection.rs (/workspace/nxmd/target/debug/deps/editor_projection-21b1dff30323e881)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/images.rs (/workspace/nxmd/target/debug/deps/images-f77f212a1d0c5250)
+
+running 11 tests
+test bounded_decode_fit_and_unchanged_bytes ... ok
+test all_formats_file_drop_read_and_first_frame_decode ... ok
+test explorer_images_unicode_natural_order_and_metadata ... ok
+test image_embed::tests::image_embeds_preserve_borrowed_source ... ok
+test import_collision_nested_reference_and_failure_are_atomic ... ok
+test explicit_paths_unique_basename_and_ambiguity ... ok
+test malicious_image_references_never_leave_vault ... ok
+test native_bitmap_clipboard_converts_to_png_without_resizing ... ok
+test linked_images_and_directories_cannot_escape ... ok
+test watcher_switch_does_not_retain_old_vault_or_metadata ... ok
+test watcher_tracks_import_create_rename_delete_and_content_changes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+     Running tests/storage.rs (/workspace/nxmd/target/debug/deps/storage-b92867adf26471bc)
+
+running 10 tests
+test failed_reads_and_copy_collisions_preserve_original_bytes ... ok
+test explorer_folders_first_and_natural_names ... ok
+test move_uses_the_file_selected_before_the_dialog ... ok
+test image_import_does_not_overwrite ... ok
+test safe_move_and_recoverable_delete ... ok
+test symlink_escape_rejected ... ok
+test sprint2_save_reopen_preserves_source_and_unrelated_bytes ... ok
+test symlink_into_obsidian_is_rejected ... ok
+test windows_aliases_are_rejected ... ok
+test unchanged_save_retains_identity_and_rechecks_baseline ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests nxmd
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo test --locked --offline --features navigation-tests --bin nxmd
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/caret/work/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/caret/work/Cargo.toml
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6230:14
+     |
+6230 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+warning: `zorite-editor` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized] target(s) in 0.55s
+     Running unittests src/main.rs (/workspace/nxmd/target/debug/deps/nxmd-3e1211139f76dff2)
+
+running 89 tests
+test diagnostics::tests::invalid_directory_leaves_other_data_untouched ... ok
+test diagnostics::tests::retention_only_removes_recognized_inactive_logs ... ok
+test image_store::tests::cache_is_bounded_and_evicts_inactive_owners ... ok
+test diagnostics::tests::routine_records_cannot_exhaust_crash_reserve ... ok
+test image_store::tests::canonical_aliases_share_decoded_pixels ... ok
+test theme::tests::text_contrast_and_default ... ok
+test theme::tests::windows_icon_contains_every_target_size ... ok
+test ui::caret::tests::quiet_period_and_continuous_input_bound ... ok
+test image_store::tests::closed_inflight_request_does_not_retain_pixels ... ok
+test ui::find::tests::conflicted_find_uses_live_bytes_and_preserves_the_checkpoint ... ok
+test ui::find::tests::find_projection_status_follows_caret_without_an_edit ... ok
+test ui::find::tests::find_returns_from_the_far_edge_in_a_narrow_window ... ok
+test ui::find::tests::hidden_match_and_dirty_revisions ... ok
+test ui::find::tests::ia_horizontal_readability ... ok
+test ui::find::tests::literal_projection_navigation_and_close ... ok
+test ui::find::tests::mouse_controls_and_move_preserve_live_bytes ... ok
+test ui::find::tests::oversized_and_wrapped_find_hits_settle ... ok
+test ui::find::tests::preset_paint_preserves_live_source_geometry_and_undo ... ok
+test ui::find::tests::query_preedit_cancel_reload_and_image_tab ... ok
+test ui::find::tests::wrapped_and_overflow_anchors_share_the_painted_geometry ... ok
+test ui::navigation::history::tests::history_bound_and_consecutive_duplicate_suppression ... ok
+test ui::navigation::navigation_tests::acceptance::acceptance_decode_then_revisit_same_position ... ok
+test ui::navigation::navigation_tests::acceptance::acceptance_file_snapshot_alias_target_changed ... ok
+test ui::navigation::navigation_tests::acceptance::acceptance_tall_decoded_image_terminates ... ok
+test ui::navigation::navigation_tests::acceptance::cancelled_jump_leaves_history_and_durable_generation_alone ... ok
+test ui::navigation::navigation_tests::acceptance::file_snapshot_uses_exact_committed_bytes ... ok
+test ui::navigation::navigation_tests::cancel_pending_on_edit_switch_close_move_or_vault_change ... ok
+test ui::navigation::navigation_tests::caret_tests::active_then_lazy_committed_only ... ok
+test ui::navigation::navigation_tests::caret_tests::deliberate_input_owns_caret_and_reveal ... ok
+test ui::navigation::navigation_tests::caret_tests::jump_cancel_preedit_and_unavailable_never_publish ... ok
+test ui::navigation::navigation_tests::caret_tests::move_picker_rebinds_only_verified_tab_location_and_history ... ok
+test ui::navigation::navigation_tests::caret_tests::move_refuses_identical_replacement_before_save_and_in_picker ... ok
+test ui::navigation::navigation_tests::caret_tests::move_unverified_preserves_editor_draft_and_vetoes_writes ... ok
+test ui::navigation::navigation_tests::caret_tests::rejected_external_and_invalid_locations ... ok
+test ui::navigation::navigation_tests::caret_tests::repeated_activations_and_same_names_across_vaults ... ok
+test ui::navigation::navigation_tests::caret_tests::restored_source_geometry_keeps_exact_bytes_and_no_history ... ok
+test ui::navigation::navigation_tests::caret_tests::saved_before_upgrade_then_move_and_reopen ... ok
+test ui::navigation::navigation_tests::deferred_locations_follow_the_latest_request_and_reject_preedit ... ok
+test ui::navigation::navigation_tests::desktop_disallowed_vault_displays_reason ... ok
+test ui::navigation::navigation_tests::desktop_edits_follow_caret_and_leave_manual_scroll_alone ... ok
+test ui::navigation::navigation_tests::desktop_file_drop_import_persists_beside_nested_note ... ok
+test ui::navigation::navigation_tests::desktop_move_protects_note_adjacent_image_identity ... ok
+test ui::navigation::navigation_tests::desktop_repeated_enter_and_up_keep_active_caret_visible ... ok
+test ui::navigation::navigation_tests::engineering_same_note_fragment_is_bound_to_origin ... ok
+test ui::navigation::navigation_tests::explorer_intent_is_bound_to_catalog_mount_and_user_toggles ... ok
+test ui::navigation::navigation_tests::explorer_unreadable_is_not_missing_and_replacement_has_no_authority ... ok
+test ui::navigation::navigation_tests::history_missing_and_redirected_entries_preserve_current_tab ... ok
+test ui::navigation::navigation_tests::history_reopen_move_edit_and_vault_lifetime ... ok
+test ui::navigation::navigation_tests::history_replays_valid_source_locations_and_discards_forward_branch ... ok
+test ui::navigation::navigation_tests::ia_cancelled_heading_keeps_forward_branch ... ok
+test ui::navigation::navigation_tests::ia_superseded_heading_is_not_a_back_destination ... ok
+test ui::navigation::navigation_tests::independent_end_home_gestures_after_cancel ... ok
+test ui::find::tests::find_lifetimes_and_supersession ... ok
+test ui::navigation::navigation_tests::independent_manual_home_owns_departure_after_cancel ... ok
+test ui::navigation::navigation_tests::internal_alias_reuses_local_tab_and_outside_link_is_rejected ... ok
+test ui::navigation::navigation_tests::local_link_requests_preserve_identity_bytes_and_dirty_history ... ok
+test ui::navigation::navigation_tests::move_via_parent_alias_retains_one_editor ... ok
+test ui::navigation::navigation_tests::offscreen_table_and_resize_before_publication ... ok
+test ui::navigation::navigation_tests::open_identity_errors_and_dirty_history ... ok
+test ui::navigation::navigation_tests::rapid_catalog_replacement_keeps_returning_tab_and_draft_authoritative ... ok
+test ui::navigation::navigation_tests::restore_skips_missing_paths_without_activating_an_unrelated_index ... ok
+test ui::navigation::navigation_tests::returning_before_paint_revokes_only_the_superseded_placement ... ok
+test ui::navigation::navigation_tests::revisit_offscreen_wrapped_paragraph ... ok
+test ui::navigation::navigation_tests::source_versions_boundaries_and_reopen ... ok
+test ui::navigation::navigation_tests::traversal_stacks_change_only_for_the_visible_owner ... ok
+test ui::navigation::navigation_tests::workspace_close_decisions_are_single_use_and_never_waive_note_protection ... ok
+test ui::quick_open::measurements::catalog_query_timings ... ignored, explicit release-mode catalog measurement
+test ui::quick_open::quick_open_tests::catalog_updates_missing_targets_and_stale_vault_clicks ... ok
+test ui::quick_open::quick_open_tests::composition_commit_and_unreadable_note_leave_source_intact ... ok
+test ui::quick_open::quick_open_tests::folds_expanded_and_contextual_unicode_forms ... ok
+test ui::quick_open::quick_open_tests::keyboard_clipboard_preedit_and_dirty_editor_identity ... ok
+test ui::quick_open::quick_open_tests::ranking_is_bounded_and_independent_of_entry_order ... ok
+test ui::vault_search::measure::vault_search_cache_matrix ... ignored, creates up to 10,000 disposable Markdown files
+test ui::vault_search::tests::activation::ia_newer_result_activation_while_first_disk_read_pending ... ok
+test ui::vault_search::tests::activation::vault_search_keyboard_selection_requires_activation ... ok
+test ui::vault_search::tests::activation::vault_search_live_and_disk_replacements_share_navigation_ownership ... ok
+test ui::vault_search::tests::activation::vault_search_replacement_cannot_outlive_its_context ... ok
+test ui::vault_search::tests::activation::vault_search_replaces_intermediate_intents_and_retires_reads ... ok
+test ui::vault_search::tests::activation::vault_search_stale_latest_target_never_falls_back ... ok
+test ui::vault_search::tests::focus::query_editing_after_activation_preserves_dirty_note_history_and_checkpoint ... ok
+test ui::navigation::navigation_tests::independent_travel_bound_and_visible_once ... ok
+test ui::vault_search::tests::redirected_catalog_aliases_cannot_supply_bytes ... ok
+test ui::vault_search::tests::focus::result_activation_keeps_input_and_respects_later_focus ... ok
+test ui::vault_search::tests::vault_search_access_denied_is_an_incomplete_result ... ok
+test ui::vault_search::tests::vault_search_missing_dirty_authority_and_composition ... ok
+test ui::vault_search::tests::vault_search_catalog_matching_caps_and_projected_navigation ... ok
+test ui::vault_search::tests::vault_search_rejects_stale_disk_and_superseded_publications ... ok
+test ui::vault_search::tests::vault_search_reveal_retires_if_the_user_moves_before_paint ... ok
+test ui::vault_search::tests::vault_search_revisions_conflicts_and_durable_draft ... ok
+
+test result: ok. 87 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 19.29s
+
+cargo test --locked --offline -p zorite-editor --lib
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/caret/work/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/caret/work/Cargo.toml
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6230:14
+     |
+6230 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+warning: unused variable: `w`
+   --> vendor/zorite-editor/src/layout_tests.rs:444:24
+    |
+444 |     view.update(cx, |e,w,cx| {
+    |                        ^ help: if this is intentional, prefix it with an underscore: `_w`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zorite-editor` (lib test) generated 3 warnings (run `cargo fix --lib -p zorite-editor --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 0.72s
+     Running unittests src/lib.rs (/workspace/nxmd/target/debug/deps/zorite_editor-420495bb02a0b4d8)
+
+running 141 tests
+test gesture_tests::acceptance_column_final_sample ... ok
+test gesture_tests::acceptance_block_drop_at_original_row_while_image_reflows ... ok
+test gesture_tests::acceptance_image_final_sample ... ok
+test gesture_tests::captured_responsive_widths_keep_crlf ... ok
+test gesture_tests::desktop_price_cell_stays_inside_grid_during_live_resize ... ok
+test gesture_tests::captured_responsive_widths_match_preview_and_commit ... ok
+test gesture_tests::responsive_column_grip_preserves_selection_and_emits_one_commit ... ok
+test gesture_tests::resize_cancellation_and_release_without_last_move ... ok
+test gesture_tests::thumb_and_selection_use_final_release ... ok
+test image_embed::tests::image_embeds_preserve_borrowed_source ... ok
+test layout_tests::before_paint_vertical_fallback_lands_on_whole_grapheme ... ok
+test gesture_tests::returning_to_grip_preserves_an_image_smaller_than_drag_minimum ... ok
+test layout_tests::desktop_blank_lines_color_and_insert_table ... ok
+test layout_tests::focused_reveal_and_preedit_withdraw_previous_mapping ... ok
+test layout_tests::fresh_bidi_geometry_drives_visual_arrows ... ok
+test layout_tests::image_readiness_repositions_pointer_and_selection_without_edit ... ok
+test layout_tests::inherited_metrics_wrap_width_resize_and_scroll_republish ... ok
+test layout_tests::pointer_and_extended_selection_reclaim_the_same_byte_before_paint ... ok
+test layout_tests::native_hit_test_waits_for_painted_source ... ok
+test layout_tests::rapid_drag_tracks_the_projection_still_on_screen ... ok
+test layout_tests::table_alignment_after_a_rewrite_uses_current_cell_ranges ... ok
+test line_edit::tests::hard_break_on_blank_row_does_not_create_selectable_spaces ... ok
+test line_edit::tests::hard_break_only_marks_inline_content_before_the_selection ... ok
+test line_edit::tests::loose_nested_item_resumes_its_owning_list ... ok
+test line_edit::tests::source_breaks ... ok
+test literal_find::tests::find_latency_matrix ... ignored, explicit optimized matcher measurement
+test literal_find::tests::folds_map_to_nonoverlapping_graphemes_and_source_breaks ... ok
+test markdown_syntax::tests::adjacent_tables_split_into_two_regions ... ok
+test markdown_syntax::tests::alert_fold_regions_span_the_quote_block ... ok
+test layout_tests::scrolled_wrapped_table_uses_painted_cell_for_native_input ... ok
+test markdown_syntax::tests::alert_kinds_detected ... ok
+test markdown_syntax::tests::backslash_escapes_stay_literal ... ok
+test markdown_syntax::tests::blockquote_prefix_and_hidden ... ok
+test markdown_syntax::tests::backtick_runs_match_commonmark ... ok
+test markdown_syntax::tests::cells_split_and_trim ... ok
+test markdown_syntax::tests::copies_preserve_source_positions ... ok
+test markdown_syntax::tests::css_hex_in_an_html_tag_is_not_a_tag ... ok
+test markdown_syntax::tests::colored_mark_and_span_tags_style_their_body ... ok
+test markdown_syntax::tests::detects_a_gfm_table ... ok
+test markdown_syntax::tests::double_equals_highlight_hides_markers_and_tints_the_body ... ok
+test markdown_syntax::tests::escape_backslash_hides_like_the_reader ... ok
+test markdown_syntax::tests::escaped_pipes_are_cell_content ... ok
+test markdown_syntax::tests::escaped_underscores_stay_literal ... ok
+test markdown_syntax::tests::fmt_marker_pairs_stay_per_construct ... ok
+test markdown_syntax::tests::footnote_def_and_html_block ... ok
+test markdown_syntax::tests::forgiving_math_forms ... ok
+test markdown_syntax::tests::formatting_markers_reveal_on_caret ... ok
+test markdown_syntax::tests::heading_and_image_line ... ok
+test markdown_syntax::tests::heading_nested_in_list_item ... ok
+test markdown_syntax::tests::hidden_runs_image_link_hides_the_bang_too ... ok
+test markdown_syntax::tests::heading_fold_regions_span_their_section ... ok
+test markdown_syntax::tests::hidden_runs_removes_markers_and_maps_back ... ok
+test markdown_syntax::tests::hidden_runs_reveals_only_caret_construct ... ok
+test markdown_syntax::tests::inline_display_math_double_dollar ... ok
+test markdown_syntax::tests::inline_math_basic ... ok
+test markdown_syntax::tests::hidden_runs_squiggle_diagnostics ... ok
+test markdown_syntax::tests::inline_math_escapes_and_later_close ... ok
+test markdown_syntax::tests::inline_math_multibyte_safe ... ok
+test markdown_syntax::tests::inline_math_rejects_money_and_empties ... ok
+test markdown_syntax::tests::link_at_hits_every_linkable_construct ... ok
+test markdown_syntax::tests::list_prefix_detection ... ok
+test markdown_syntax::tests::mermaid_block_extraction ... ok
+test markdown_syntax::tests::nested_inline_styles_layer ... ok
+test markdown_syntax::tests::one_line_math_regions ... ok
+test markdown_syntax::tests::ordered_numbers_markdown_starts ... ok
+test markdown_syntax::tests::property_regions_group_and_skip_code ... ok
+test markdown_syntax::tests::scan_line_survives_multibyte_text ... ok
+test markdown_syntax::tests::selection_reveal_shows_inline_but_not_prefix ... ok
+test markdown_syntax::tests::separator_required_and_alignment ... ok
+test markdown_syntax::tests::splice_no_formulas_is_identity ... ok
+test markdown_syntax::tests::splice_one_formula ... ok
+test markdown_syntax::tests::splice_two_formulas_and_leading ... ok
+test markdown_syntax::tests::sprint2_caret_reveals_only_relevant_formatting ... ok
+test markdown_syntax::tests::sprint2_combined_adjacent_inline_and_literal_code ... ok
+test markdown_syntax::tests::sprint2_copy_preserves_markers_bom_and_crlf ... ok
+test markdown_syntax::tests::sprint2_numbered_lists_keep_source_start_and_nested_start ... ok
+test markdown_syntax::tests::sprint2_table_inline_projection_and_source_ranges ... ok
+test markdown_syntax::tests::table_style_marker_and_region ... ok
+test markdown_syntax::tests::task_prefix_detection ... ok
+test markdown_syntax::tests::thematic_break_detection ... ok
+test markdown_syntax::tests::toggle_task_checkbox_flips ... ok
+test markdown_syntax::tests::underline_tags_hide_and_style_the_body ... ok
+test markdown_syntax::tests::underscore_emphasis_at_word_boundaries ... ok
+test markdown_syntax::tests::underscores_inside_words_stay_plain ... ok
+test remediation_tests::arrows_without_structural_editors ... ok
+test remediation_tests::automatic_replacement_records_only_changed_bytes ... ok
+test remediation_tests::block_conversion_preserves_internal_terminators ... ok
+test remediation_tests::changing_code_language_leaves_caret_on_body ... ok
+test remediation_tests::committed_replacements_notify_once_and_skip_noops ... ok
+test remediation_tests::committing_original_ime_bytes_only_ends_preedit ... ok
+test remediation_tests::composition_is_one_committed_edit ... ok
+test remediation_tests::durable_text_excludes_preedit_across_host_edits ... ok
+test remediation_tests::editable_line_ends ... ok
+test remediation_tests::exercise_table_layout ... ok
+test remediation_tests::expanded_lowercase_maps_to_complete_source_scalars ... ok
+test remediation_tests::find_window_tracks_source_edits_and_undo ... ok
+test remediation_tests::forming_a_crlf_does_not_leave_caret_between_its_bytes ... ok
+test remediation_tests::multiline_paste_preserves_source_endings ... ok
+test remediation_tests::navigate_before_table_repaint ... ok
+test remediation_tests::oversized_table_scroll_clamps_after_resize ... ok
+test remediation_tests::repeating_table_format_preserves_history_and_generation ... ok
+test remediation_tests::row_deletion_is_one_independent_commit ... ok
+test remediation_tests::scrolled_highlights_align_with_source_after_edit ... ok
+test remediation_tests::table_reflow_keeps_hits_selection_and_source ... ok
+test remediation_tests::unicode_table_actions ... ok
+test responsive_span_tests::desktop_short_cyrillic_table_uses_only_three_content_columns ... ok
+test responsive_span_tests::grid_glyphs_follow_actual_runs_and_retire_with_publication ... ok
+test markdown_syntax::tests::long_line_marker_ids_and_last_caret_do_not_wrap ... ok
+test responsive_span_tests::presentation_refresh_preserves_intrinsic_widths_and_retires_grid ... ok
+test responsive_span_tests::ragged_spanning_last_cell_fits ... ok
+test responsive_span_tests::nested_spans_keep_wrapped_hits_and_authored_width ... ok
+test responsive_span_tests::rtl_divider_tracks_release ... ok
+test responsive_span_tests::rtl_grid_grip_uses_header_divider_when_last_row_spans ... ok
+test responsive_span_tests::rtl_preview_inward_outward_and_floor ... ok
+test responsive_span_tests::separate_regions_keep_markers_projections_and_current_intrinsics ... ok
+test responsive_span_tests::shared_grid_source_keeps_real_glyphs_and_distinct_cell_geometry ... ok
+test responsive_span_tests::reused_blocks_match_eager_publication_through_structural_context_changes ... ok
+test responsive_span_tests::unchanged_grids_survive_offset_shifts_and_release_superseded_owners ... ok
+test source_navigation::tests::reveal_precision_and_progress_follow_device_scale ... ok
+test table_layout::tests::caret_at_wrap_start_matches_hit_test_visual_row ... ok
+test table_layout::tests::narrow_tables_overflow_and_wide_windows_keep_intrinsic_sizes ... ok
+test table_layout::tests::uses_available_space_without_crushing_words ... ok
+test tables::span_allocation_tests::nested_minimums_charge_one_pair_of_insets_and_respect_fixed_widths ... ok
+test tests::a_caret_offset_lands_on_the_row_that_holds_it ... ok
+test tests::a_wide_table_scrolls_to_its_own_far_edge_either_way ... ok
+test tests::an_rtl_table_hugs_the_right_edge_with_the_gutter_mirrored ... ok
+test tests::caret_off_marker_line_cases ... ok
+test tests::display_col_leftmost_for_inline_math_spacer ... ok
+test tests::find_in_source_cases ... ok
+test tests::image_width_splice ... ok
+test tests::ime_composition_caret_is_relative_to_the_composed_text ... ok
+test tests::rtl_markers_mirror_to_the_right_edge ... ok
+test tests::rtl_mirrors_the_column_order ... ok
+test tests::rtl_shift_mirrors_the_row_inset ... ok
+test tests::strip_block_prefix_cases ... ok
+test tests::the_visible_band_is_the_column_less_its_gutter ... ok
+test tests::undo_drops_stale_diagnostics ... ok
+test tests::utf16_to_byte_counts_within_the_text ... ok
+test tests::windows_word_and_document_keys ... ok
+test tests::word_boundaries_offer_auto_replace_but_colon_never_does ... ok
+test responsive_span_tests::unicode_mixed_reflow_keyboard_hit_and_undo ... ok
+
+test result: ok. 140 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+cargo test --locked --offline --bin nxmd
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/caret/work/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/caret/work/Cargo.toml
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6230:14
+     |
+6230 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+warning: `zorite-editor` (lib) generated 2 warnings
+   Compiling nxmd v0.4.0-alpha (/tmp/caret/work)
+warning: associated function `from_session` is never used
+   --> src/ui.rs:167:19
+    |
+165 | impl Workspace {
+    | -------------- associated function in this implementation
+166 |     #[cfg(test)]
+167 |     pub(crate) fn from_session(
+    |                   ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nxmd` (bin "nxmd" test) generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 4.92s
+     Running unittests src/main.rs (/workspace/nxmd/target/debug/deps/nxmd-f33ec14ae466e564)
+
+running 11 tests
+test diagnostics::tests::invalid_directory_leaves_other_data_untouched ... ok
+test diagnostics::tests::retention_only_removes_recognized_inactive_logs ... ok
+test image_store::tests::cache_is_bounded_and_evicts_inactive_owners ... ok
+test diagnostics::tests::routine_records_cannot_exhaust_crash_reserve ... ok
+test image_store::tests::canonical_aliases_share_decoded_pixels ... ok
+test theme::tests::text_contrast_and_default ... ok
+test theme::tests::windows_icon_contains_every_target_size ... ok
+test ui::caret::tests::quiet_period_and_continuous_input_bound ... ok
+test ui::navigation::history::tests::history_bound_and_consecutive_duplicate_suppression ... ok
+test ui::quick_open::measurements::catalog_query_timings ... ignored, explicit release-mode catalog measurement
+test image_store::tests::closed_inflight_request_does_not_retain_pixels ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cargo test --locked --offline --test editor_projection
+warning: resolver for the non root package will be ignored, specify resolver at the workspace root:
+package:   /tmp/caret/work/vendor/zorite-editor/Cargo.toml
+workspace: /tmp/caret/work/Cargo.toml
+warning: use of deprecated type alias `gpui::ScrollWheelEvent`: renamed to `ScrollEvent`
+   --> vendor/zorite-editor/src/tables.rs:126:23
+    |
+126 |         event: &gpui::ScrollWheelEvent,
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `gpui::InteractiveElement::on_scroll_wheel`: renamed to `on_scroll`
+    --> vendor/zorite-editor/src/lib.rs:6230:14
+     |
+6230 |             .on_scroll_wheel(cx.listener(Self::on_scroll_wheel))
+     |              ^^^^^^^^^^^^^^^
+
+warning: `zorite-editor` (lib) generated 2 warnings
+   Compiling nxmd v0.4.0-alpha (/tmp/caret/work)
+warning: unused import: `links`
+    --> tests/../vendor/zorite-editor/src/markdown_syntax.rs:1377:60
+     |
+1377 | pub(crate) use zorite_markdown::syntax::{LinkHit, link_at, links};
+     |                                                            ^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nxmd` (test "editor_projection") generated 1 warning (run `cargo fix --test "editor_projection" -p nxmd` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 4.47s
+     Running tests/editor_projection.rs (/workspace/nxmd/target/debug/deps/editor_projection-4780cdda93a95e52)
+
+running 66 tests
+test image_embed::tests::image_embeds_preserve_borrowed_source ... ok
+test line_edit::tests::hard_break_on_blank_row_does_not_create_selectable_spaces ... ok
+test line_edit::tests::hard_break_only_marks_inline_content_before_the_selection ... ok
+test line_edit::tests::loose_nested_item_resumes_its_owning_list ... ok
+test line_edit::tests::source_breaks ... ok
+test markdown_syntax::tests::adjacent_tables_split_into_two_regions ... ok
+test markdown_syntax::tests::alert_fold_regions_span_the_quote_block ... ok
+test markdown_syntax::tests::alert_kinds_detected ... ok
+test markdown_syntax::tests::backtick_runs_match_commonmark ... ok
+test markdown_syntax::tests::backslash_escapes_stay_literal ... ok
+test markdown_syntax::tests::blockquote_prefix_and_hidden ... ok
+test markdown_syntax::tests::cells_split_and_trim ... ok
+test markdown_syntax::tests::copies_preserve_source_positions ... ok
+test markdown_syntax::tests::colored_mark_and_span_tags_style_their_body ... ok
+test markdown_syntax::tests::css_hex_in_an_html_tag_is_not_a_tag ... ok
+test markdown_syntax::tests::detects_a_gfm_table ... ok
+test markdown_syntax::tests::double_equals_highlight_hides_markers_and_tints_the_body ... ok
+test markdown_syntax::tests::escaped_pipes_are_cell_content ... ok
+test markdown_syntax::tests::escape_backslash_hides_like_the_reader ... ok
+test markdown_syntax::tests::escaped_underscores_stay_literal ... ok
+test markdown_syntax::tests::footnote_def_and_html_block ... ok
+test markdown_syntax::tests::fmt_marker_pairs_stay_per_construct ... ok
+test markdown_syntax::tests::forgiving_math_forms ... ok
+test markdown_syntax::tests::heading_and_image_line ... ok
+test markdown_syntax::tests::formatting_markers_reveal_on_caret ... ok
+test markdown_syntax::tests::heading_fold_regions_span_their_section ... ok
+test markdown_syntax::tests::heading_nested_in_list_item ... ok
+test markdown_syntax::tests::hidden_runs_image_link_hides_the_bang_too ... ok
+test markdown_syntax::tests::hidden_runs_removes_markers_and_maps_back ... ok
+test markdown_syntax::tests::hidden_runs_reveals_only_caret_construct ... ok
+test markdown_syntax::tests::hidden_runs_squiggle_diagnostics ... ok
+test markdown_syntax::tests::inline_display_math_double_dollar ... ok
+test markdown_syntax::tests::inline_math_basic ... ok
+test markdown_syntax::tests::inline_math_escapes_and_later_close ... ok
+test markdown_syntax::tests::inline_math_multibyte_safe ... ok
+test markdown_syntax::tests::inline_math_rejects_money_and_empties ... ok
+test markdown_syntax::tests::list_prefix_detection ... ok
+test markdown_syntax::tests::link_at_hits_every_linkable_construct ... ok
+test markdown_syntax::tests::mermaid_block_extraction ... ok
+test markdown_syntax::tests::nested_inline_styles_layer ... ok
+test markdown_syntax::tests::one_line_math_regions ... ok
+test markdown_syntax::tests::ordered_numbers_markdown_starts ... ok
+test markdown_syntax::tests::property_regions_group_and_skip_code ... ok
+test markdown_syntax::tests::scan_line_survives_multibyte_text ... ok
+test markdown_syntax::tests::selection_reveal_shows_inline_but_not_prefix ... ok
+test markdown_syntax::tests::separator_required_and_alignment ... ok
+test markdown_syntax::tests::splice_no_formulas_is_identity ... ok
+test markdown_syntax::tests::splice_one_formula ... ok
+test markdown_syntax::tests::splice_two_formulas_and_leading ... ok
+test markdown_syntax::tests::sprint2_caret_reveals_only_relevant_formatting ... ok
+test markdown_syntax::tests::sprint2_combined_adjacent_inline_and_literal_code ... ok
+test markdown_syntax::tests::sprint2_copy_preserves_markers_bom_and_crlf ... ok
+test markdown_syntax::tests::sprint2_numbered_lists_keep_source_start_and_nested_start ... ok
+test markdown_syntax::tests::sprint2_table_inline_projection_and_source_ranges ... ok
+test markdown_syntax::tests::table_style_marker_and_region ... ok
+test markdown_syntax::tests::task_prefix_detection ... ok
+test markdown_syntax::tests::thematic_break_detection ... ok
+test markdown_syntax::tests::toggle_task_checkbox_flips ... ok
+test markdown_syntax::tests::underline_tags_hide_and_style_the_body ... ok
+test markdown_syntax::tests::underscore_emphasis_at_word_boundaries ... ok
+test markdown_syntax::tests::underscores_inside_words_stay_plain ... ok
+test outer_list_resumes_after_nested_continuation ... ok
+test table_layout::tests::caret_at_wrap_start_matches_hit_test_visual_row ... ok
+test table_layout::tests::narrow_tables_overflow_and_wide_windows_keep_intrinsic_sizes ... ok
+test table_layout::tests::uses_available_space_without_crushing_words ... ok
+test markdown_syntax::tests::long_line_marker_ids_and_last_caret_do_not_wrap ... ok
+
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+## feature/document-caret-restoration

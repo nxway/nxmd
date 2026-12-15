@@ -1,0 +1,517 @@
+{
+  "dirty": [
+    {
+      "run": "49531609385",
+      "job": 152497091898,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16874795248,
+      "archive_sha256": "3d1f8984d2fce09bf915ef97c550734bed50be247af3b2c355f6969539569976",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "input": 1,
+        "restart": 1,
+        "lock": 2,
+        "hold": 1,
+        "dirty-veto": 1,
+        "protected-veto": 1,
+        "converged-draft": 1,
+        "terminate": 1,
+        "release": 1,
+        "pass": 1
+      },
+      "passes": [
+        "dirty"
+      ],
+      "copied": []
+    }
+  ],
+  "edges": [
+    {
+      "run": "49531609385",
+      "job": 152497091568,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16874237132,
+      "archive_sha256": "d5879fc27bbc1975d43541d4a5496833f74b3a9ea7fe5a4cdf856bd82687eca6",
+      "status": "success",
+      "events": {
+        "environment": 2,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 4,
+        "restart": 8,
+        "open-row": 4,
+        "offset": 14,
+        "witness": 24,
+        "copied": 10,
+        "exit": 8,
+        "visible": 4,
+        "unseeded": 4,
+        "pass": 4
+      },
+      "passes": [
+        "C-1-61-raw",
+        "C-2-62-raw",
+        "C-3-63-raw",
+        "C-4-62-cross"
+      ],
+      "copied": [
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "restarts": [
+        "C-1-61-raw",
+        "C-2-62-raw",
+        "C-3-63-raw",
+        "C-4-62-cross"
+      ]
+    }
+  ],
+  "move": [
+    {
+      "run": "49531609385",
+      "job": 152497091438,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16874172185,
+      "archive_sha256": "aa55e7f8029bded22b59892cfcc2cca4eefc0bd6268c3b0ae8f3105e08600f4c",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 1,
+        "seeded-file": 1,
+        "restart": 2,
+        "open-row": 1,
+        "offset": 2,
+        "pre-move": 1,
+        "before-confirmation": 1,
+        "after-move": 1,
+        "exit": 2,
+        "visible": 1,
+        "copied": 1,
+        "confirmed": 1,
+        "after-finally": 1,
+        "moved": 1,
+        "pass": 1
+      },
+      "passes": [
+        "move"
+      ],
+      "copied": [
+        "X"
+      ]
+    }
+  ],
+  "migration": [
+    {
+      "run": "49531609385",
+      "job": 152497091505,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16873712226,
+      "archive_sha256": "000e3ca1a0b48b8796cf88346f4333627343da21bebea866514f210bd8d156f4",
+      "status": "success",
+      "actions": {
+        "ok": 9,
+        "old-reader": 30,
+        "reject": 15,
+        "kill": 3
+      },
+      "cases": 24
+    }
+  ],
+  "switch": [
+    {
+      "run": "49531609385",
+      "job": 152497091728,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16873587721,
+      "archive_sha256": "369440a49db2c4467f41b1e8b15e2799c7da8a25aa21a201d4cdfac125160d03",
+      "status": "success",
+      "controls": [
+        {
+          "role": "1-C",
+          "label": "after-ready",
+          "pid": 508,
+          "instrumented": false,
+          "callback_ft": 134418084696150773,
+          "session_ms": 18.8882,
+          "visible_model_ms": 87.6602,
+          "complete_model_ms": 87.6602,
+          "input_after_ms": 137.0885,
+          "input_to_rename_ms": 3.6815,
+          "input_to_hidden_ms": 77.8858,
+          "idle_to_rename_ms": 1.9116,
+          "idle_to_visible_ms": 95.2038,
+          "ping_ok": 3,
+          "ping_timeout": 0,
+          "ping_last_error": [],
+          "max_ok_ms": 0.085,
+          "timedout_run_ms": null,
+          "depart_phase": "refresh",
+          "interrupted": "enumerate",
+          "cancel_ms": 0.1528,
+          "stop_ms": 0.7279,
+          "retire_ms": 2.4828,
+          "cancel_seen_ms": 0.0902,
+          "destination_worker_ms": 1.6596
+        },
+        {
+          "role": "1-C",
+          "label": "pending",
+          "pid": 508,
+          "instrumented": false,
+          "callback_ft": 134418084734453907,
+          "session_ms": 2.0282,
+          "visible_model_ms": 45.0425,
+          "complete_model_ms": 45.0425,
+          "input_after_ms": 92.2982,
+          "input_to_rename_ms": 1.9449,
+          "input_to_hidden_ms": 64.8737,
+          "idle_to_rename_ms": 1.9182,
+          "idle_to_visible_ms": 80.3769,
+          "ping_ok": 2,
+          "ping_timeout": 0,
+          "ping_last_error": [],
+          "max_ok_ms": 0.2085,
+          "timedout_run_ms": null,
+          "depart_phase": "initial",
+          "interrupted": "enumerate",
+          "cancel_ms": 0.1281,
+          "stop_ms": 0.6512,
+          "retire_ms": 0.7884,
+          "cancel_seen_ms": 0.0649,
+          "destination_worker_ms": 1.6139
+        },
+        {
+          "role": "1-C",
+          "label": "pending-1",
+          "pid": 508,
+          "instrumented": false,
+          "callback_ft": 134418084789124411,
+          "session_ms": 9.8955,
+          "visible_model_ms": 11.2558,
+          "complete_model_ms": 11.2558,
+          "input_after_ms": 104.7125,
+          "input_to_rename_ms": 4.3718,
+          "input_to_hidden_ms": 65.2116,
+          "idle_to_rename_ms": 1.9219,
+          "idle_to_visible_ms": 80.2203,
+          "ping_ok": 2,
+          "ping_timeout": 0,
+          "ping_last_error": [],
+          "max_ok_ms": 0.0853,
+          "timedout_run_ms": null,
+          "depart_phase": "initial",
+          "interrupted": "enumerate",
+          "cancel_ms": 0.1674,
+          "stop_ms": 9.6754,
+          "retire_ms": 9.879,
+          "cancel_seen_ms": 9.1283,
+          "destination_worker_ms": 1.4687
+        }
+      ],
+      "resources": [
+        {
+          "role": "1-C",
+          "cycle": 0,
+          "handles": 759,
+          "jobs": 1,
+          "private": 45338624,
+          "working": 85168128,
+          "idle_ms": 1500,
+          "epoch": 4,
+          "threads": 24,
+          "gdi": 78,
+          "user": 46
+        },
+        {
+          "role": "1-C",
+          "cycle": 1,
+          "handles": 768,
+          "jobs": 1,
+          "private": 44535808,
+          "working": 85348352,
+          "idle_ms": 1500,
+          "epoch": 6,
+          "threads": 25,
+          "gdi": 78,
+          "user": 46
+        },
+        {
+          "role": "1-C",
+          "cycle": 2,
+          "handles": 768,
+          "jobs": 1,
+          "private": 44535808,
+          "working": 85352448,
+          "idle_ms": 6000,
+          "epoch": 6,
+          "threads": 25,
+          "gdi": 78,
+          "user": 46
+        }
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "run": "49531609385",
+      "job": 152497091295,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16873558836,
+      "archive_sha256": "973390a6d46ea376c7d48c3a1a4f9a4d3182ca503f629615a6f3c60ddefada5c",
+      "status": "success",
+      "events": {
+        "environment": 2,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 5,
+        "restart": 5,
+        "open-row": 5,
+        "offset": 5,
+        "witness": 25,
+        "copied": 5,
+        "exit": 5,
+        "pass": 5
+      },
+      "passes": [
+        "C-1-62-identical",
+        "C-2-62-edit",
+        "C-3-62-sharing",
+        "C-4-62-exists",
+        "C-5-62-cancel"
+      ],
+      "copied": [
+        "X",
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "restarts": []
+    }
+  ],
+  "cost": [
+    {
+      "run": "49531609385",
+      "job": 152497091695,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16873138171,
+      "archive_sha256": "7a6239fbea80c29d124749c5e3f3ccfac6d95bf9645d5a8177793cb1e8823730",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 4,
+        "restart": 4,
+        "open-row": 16,
+        "exit": 8,
+        "copied": 12,
+        "measurement": 4,
+        "exact": 12,
+        "visible": 4,
+        "offset": 2,
+        "pass": 1
+      },
+      "passes": [
+        "cost"
+      ],
+      "copied": [
+        "a",
+        "Q",
+        "u",
+        "e",
+        "X",
+        "u",
+        "e",
+        "X",
+        "u",
+        "a",
+        "Q",
+        "u"
+      ],
+      "actions": [
+        {
+          "threads": 15,
+          "bytes": 327,
+          "private": 39780352,
+          "end_to_publication_observed_ms": null,
+          "tab_ready_ms": 4.398,
+          "burst_ms": 1476.9426,
+          "writes": 0,
+          "pid": 3484,
+          "handles": 367,
+          "lost": false,
+          "tab_published_ms": 4.3743,
+          "tab_copy_ms": 161.6027,
+          "window_ms": 135.0623,
+          "catalog_ms": 289.5072,
+          "ready_ms": 289.529,
+          "role": "1-M",
+          "startup_copy_ms": 431.6011
+        },
+        {
+          "threads": 14,
+          "bytes": 975,
+          "private": 39833600,
+          "end_to_publication_observed_ms": 294.7703999999999,
+          "tab_ready_ms": 65.1078,
+          "burst_ms": 1485.64,
+          "writes": 1,
+          "pid": 4224,
+          "handles": 363,
+          "lost": false,
+          "tab_published_ms": 4.8527,
+          "tab_copy_ms": 157.1991,
+          "window_ms": 157.4702,
+          "catalog_ms": 264.147,
+          "ready_ms": 270.7475,
+          "role": "2-C",
+          "startup_copy_ms": 388.8108
+        },
+        {
+          "threads": 15,
+          "bytes": 975,
+          "private": 39845888,
+          "end_to_publication_observed_ms": 292.8877000000002,
+          "tab_ready_ms": 48.8934,
+          "burst_ms": 1635.6499,
+          "writes": 1,
+          "pid": 5072,
+          "handles": 365,
+          "lost": false,
+          "tab_published_ms": 5.6901,
+          "tab_copy_ms": 160.5475,
+          "window_ms": 176.0767,
+          "catalog_ms": 262.5568,
+          "ready_ms": 263.3254,
+          "role": "3-C",
+          "startup_copy_ms": 387.8297
+        },
+        {
+          "threads": 14,
+          "bytes": 327,
+          "private": 39677952,
+          "end_to_publication_observed_ms": null,
+          "tab_ready_ms": 4.0256,
+          "burst_ms": 1699.8349,
+          "writes": 0,
+          "pid": 3316,
+          "handles": 362,
+          "lost": false,
+          "tab_published_ms": 4.0152,
+          "tab_copy_ms": 123.9849,
+          "window_ms": 123.5009,
+          "catalog_ms": 264.5446,
+          "ready_ms": 264.557,
+          "role": "4-M",
+          "startup_copy_ms": 376.3573
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "run": "49531609385",
+      "job": 152497091616,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16872888879,
+      "archive_sha256": "a31539009db8bafc62ba596a9dcca520c4063329b083535518b78d396d0c10bd",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 1,
+        "restart": 7,
+        "offset": 5,
+        "open-row": 6,
+        "exit": 7,
+        "exact": 12,
+        "visible": 5,
+        "copied": 8,
+        "vault-dialog": 2,
+        "painted": 2,
+        "pass": 1
+      },
+      "passes": [
+        "positions"
+      ],
+      "copied": [
+        "e",
+        "X",
+        "a",
+        "e",
+        "e",
+        "l",
+        "a",
+        "Z"
+      ]
+    }
+  ],
+  "denial": [
+    {
+      "run": "49531609385",
+      "job": 152497091391,
+      "driver": "5806e4c057190a79c77a56a862f82aa9881101c3",
+      "artifact": 16872154710,
+      "archive_sha256": "5acd404dfa7ac6a31174a830f009fe4eb13c5339d37f211d557454634591fef5",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 1,
+        "restart": 4,
+        "offset": 2,
+        "hold": 3,
+        "release": 3,
+        "exit": 4,
+        "exact": 9,
+        "visible": 3,
+        "copied": 3,
+        "decision": 4,
+        "closed": 2,
+        "pass": 1
+      },
+      "passes": [
+        "denial"
+      ],
+      "copied": [
+        "i",
+        "k",
+        "k"
+      ],
+      "decisions": [
+        [
+          "Keep open",
+          6
+        ],
+        [
+          "Retry",
+          6
+        ],
+        [
+          "Keep open",
+          6
+        ],
+        [
+          "Close without saving workspace",
+          6
+        ]
+      ]
+    }
+  ]
+}

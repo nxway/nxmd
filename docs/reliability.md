@@ -8,6 +8,10 @@ An external change pauses autosave for that tab. Inspect the disk text, save the
 
 Windows saves compare the actual disk bytes to the loaded baseline and skip replacement when all three versions match. A changed save flushes a temporary file and calls ReplaceFileW with a displaced-file backup. It checks both the displaced contents and the installed contents before acknowledging success. A detected race or ambiguous OS result leaves a transaction directory beside the note. Its target.json identifies the intended destination, editor is the staged version if still present, and displaced is the original if Windows moved it. The error identifies the directory. Preserve these files, the note, and the profile draft before resolving the conflict. The app blocks further saves through that target while the transaction is present. Independent programs can change a file again after a completed verification.
 
+## Moving a note on Windows
+
+The [Move correction](windows-move-safety.md) requires the requested path, original file identity and exact saved bytes to agree after the operation. If NXMD reports that a move may have completed but could not be verified, keep the editor open. Check both directories, including unexpected names. Preserve all copies and the profile draft. Save a separate copy under a fresh name before resolving the conflict. Do not retry the move based on the tab name alone. An earlier refusal because the original file changed is a different case. Resolve the file identity and contents first.
+
 ## Session restoration on main and in v0.4.0-alpha
 
 NXMD remembers the vault, recent vaults, tabs, active tab, sidebar width and sidebar visibility in `data/profile/session.json`. On main, new or [explicitly upgraded](portable.md#remembering-explorer-folders) workspaces also remember expanded folders per verified vault in that file. A workspace discard can restore an older folder selection on restart. This file is separate from note saves and recovery drafts. Only the last successfully published workspace is available after restart. The published v0.4.0-alpha can reopen older tabs or an older vault after a single denial.

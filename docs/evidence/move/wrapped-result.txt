@@ -1,0 +1,1 @@
+FAIL: The first row did not return to its hover-free bounds
