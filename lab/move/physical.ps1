@@ -6,6 +6,19 @@ if($parts.Count -ne 2){throw 'helper boundary'}
 Add-Type -Path "$PSScriptRoot/Watch.cs"
 Guard
 $fixture='d83fa3d10c6690908d6fcd96c5b8d87a0ca7e20e5f21e7b986edf0044aaeb636'
+if($env:TEST_CASE -eq 'trace'){
+  foreach($v in 'C','M'){
+    $type=if($v -eq 'C'){'candidate'}else{'baseline'}
+    $expected=if($v -eq 'C'){$packages.C.source}else{'d51b2bb42e6d5e7c142ecb58083ae95bffaf204d'}
+    $t=Get-Content "diagnostic/$type.json" -Raw|ConvertFrom-Json
+    if($t.driver -cne '79fd65c6fc8e9d3c5023e6def2ddcc020368b379' -or $t.source -cne $expected -or (Get-FileHash "diagnostic/$type.diff").Hash -ne $t.diff -or (Get-FileHash "diagnostic/$type.exe").Hash -ne $t.sha256){throw 'bad trace identity'}
+    New-Item -ItemType Directory "lab-install/$v" -Force | Out-Null
+    Copy-Item "diagnostic/$type.exe" "lab-install/$v/nxmd.exe"
+    $packages.$v.exe=$t.sha256
+    Event 'instrumented-only' $t
+  }
+  Set-Location lab-install
+}
 function Snap($tag){
    $held=[MoveWatch]::Info($live)
    $files=[MoveWatch]::Tree($va)

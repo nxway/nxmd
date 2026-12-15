@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [physical]
+        test: [trace]
     env:
       TEST_CASE: ${{ matrix.test }}
     runs-on: windows-latest
@@ -50,6 +50,11 @@ jobs:
           Copy-Item C package -Recurse
           "F4_LC_PACKAGE_SHA=$($pins.C.source)" >> $env:GITHUB_ENV
           "F4_LC_PACKAGE_HASH=$($pins.C.exe)" >> $env:GITHUB_ENV
+          gh api "repos/nxway/nxmd/actions/artifacts/16872765876/zip" > diagnostic.zip
+          if($LASTEXITCODE -or (Get-FileHash diagnostic.zip).Hash -ne '920f7caa99aff301b563cc6b90ac27a2c828b44eecdcf3694c401f8a2dff0831'){throw 'twins identity'}
+          Expand-Archive diagnostic.zip diagnostic
+          Copy-Item diagnostic/*.json evidence/
+          Copy-Item diagnostic/*.diff evidence/
       - name: Live handles, complete directory and model witnesses
         run: pwsh -NoLogo -NoProfile -STA -File lab/move/physical.ps1
       - uses: actions/upload-artifact@v4
