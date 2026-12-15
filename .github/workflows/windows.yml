@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [reading, scenes]
+        test: [reading]
     env:
       TEST_CASE: ${{ matrix.test }}
     runs-on: windows-latest

@@ -169,7 +169,22 @@ if($Case -eq 'reading'){
             if((Current).active -ne 1 -or (Log-Text) -match 'workspace viewport Restored'){throw 'eager activation'}
             Open-Tab 0; Visible 1
             Away; Bounds-Reading
+            # A layout receipt can precede the presented frame. Apply the same
+            # 3-comparison stabilization predicate as at startup before scoring.
+            $samples=@()
+            $settle=[Diagnostics.Stopwatch]::StartNew()
+            $last=-1;$stable=0
+            do{
+                $row=Marker
+                $samples+=@{ms=$settle.Elapsed.TotalMilliseconds;y=$row}
+                if($row -eq $last -and $row -ge 0){$stable++}else{$stable=0}
+                $last=$row
+                Start-Sleep -Milliseconds 35
+            }until($stable -ge 3 -or $settle.Elapsed.TotalSeconds -gt 15)
+            Event 'lazy-present' @{label=$label;frames=$samples}
+            if($stable -lt 3){throw 'lazy presentation failed to stabilize'}
             $actual=Check-Viewport "$label-lazy-restored"
+            if($actual -ne $last){throw 'lazy post-settle drift'}
             Event 'lazy-restart' @{label=$label;offset=$pos;first=$reference;second=$second;restart=$actual;record=(Current).carets}
             if([math]::Abs($actual-$second) -gt 2 -or (Log-Text) -notmatch 'workspace viewport Restored'){throw 'lazy restoration missed'}
             Word 'Q'
