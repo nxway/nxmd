@@ -72,7 +72,7 @@ fn run() -> Result<()> {
         publisher.upgrade(&owner, &session, None)?;
         anyhow::ensure!(
             publisher.saved(),
-            "Upgrade failed. Check session.json and session.v1.backup.json before retrying."
+            "Upgrade failed. Check session.json and the matching session.vN.backup.json before retrying."
         );
         return Ok(());
     }

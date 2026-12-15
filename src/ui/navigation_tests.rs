@@ -1515,3 +1515,6 @@ fn rapid_catalog_replacement_keeps_returning_tab_and_draft_authoritative(cx: &mu
         })
         .unwrap();
 }
+
+#[path = "caret_tests.rs"]
+mod caret_tests;

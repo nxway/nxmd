@@ -1,3 +1,4 @@
+mod caret;
 mod explorer;
 mod find;
 mod navigation;
@@ -80,6 +81,7 @@ enum TabContent {
     Image,
 }
 struct Tab {
+    caret: caret::State,
     path: PathBuf,
     content: TabContent,
     dirty: Option<Instant>,
@@ -246,8 +248,9 @@ impl Workspace {
             }
         }
         app.focus_active(window, cx);
+        app.restore_caret(window, cx);
         // Preserve the original migration preimage on an unchanged legacy launch.
-        if app.vault.is_some() && (!app.publisher.legacy() || !app.current_session()) {
+        if app.vault.is_some() && (app.publisher.remembers_carets() || !app.current_session()) {
             app.persist();
         }
         app
@@ -342,7 +345,12 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Tab {
-        let content = if let Some(doc) = document {
+        let mut caret = caret::State::default();
+        let content = if let Some(mut doc) = document {
+            if doc.location().is_none()
+                && let Some(v) = &self.vault {
+                v.bind_location(&mut doc);
+            }
             let editor = cx.new(|cx| {
                 let mut e = EditorState::new(window, cx)
                     .with_source_navigation()
@@ -353,6 +361,7 @@ impl Workspace {
                 self.bind_note_images(&mut e, &path);
                 e
             });
+            caret = caret::State::new(editor.read(cx));
             let subscription =
                 cx.subscribe_in(&editor, window, |this, ed, event: &EditorEvent, w, cx| {
                     if let EditorEvent::FollowLocalLink { target, wiki } = event {
@@ -387,6 +396,7 @@ impl Workspace {
             TabContent::Image
         };
         Tab {
+            caret,
             path,
             content,
             dirty: None,
@@ -544,6 +554,12 @@ impl Workspace {
         doc.text = editor.read(cx).committed_text().to_owned();
         match v.save(doc) {
             Ok(()) => {
+                if t.dirty.is_some() {
+                    if doc.location().is_none() {
+                        v.bind_location(doc);
+                    }
+                    t.caret.saved_edit(editor.read(cx));
+                }
                 t.dirty = None;
                 t.issue = None;
                 if let Some(slot) = &t.slot {
@@ -565,6 +581,9 @@ impl Workspace {
         }
     }
     fn tick(&mut self, cx: &mut Context<Self>) {
+        if !self.close_prompt {
+            self.tick_caret(Instant::now(), cx);
+        }
         if !self.close_prompt && self.publisher.tick(&self.portable, Instant::now()) {
             cx.notify();
         }
@@ -595,7 +614,9 @@ impl Workspace {
                 .is_some_and(|t| t.elapsed() >= Duration::from_millis(900))
                 && self.tabs[i].issue.is_none()
             {
-                self.save_tab(i, cx);
+                if self.save_tab(i, cx) && i != self.active && self.capture_caret(i, None, cx) {
+                    self.persist();
+                }
                 cx.notify();
             }
         }
@@ -903,12 +924,14 @@ impl Workspace {
             cx.notify();
             return;
         }
+        self.capture_caret(index, None, cx);
         self.active = nxmd::tabs::active_after_close(self.active, index, self.tabs.len());
         self.history.closing(&self.tabs[index], cx);
         let closed = self.tabs.remove(index);
         self.cancel_inactive_jump();
         self.images.borrow_mut().close(&closed.path);
         self.focus_active(window, cx);
+        self.restore_caret(window, cx);
         self.menu = None;
         self.persist();
         cx.notify();
@@ -984,6 +1007,8 @@ impl Workspace {
                         e.focus(w, cx);
                     });
                     *old = doc;
+                    t.caret = caret::State::new(editor.read(cx));
+                    t.caret.pristine = None;
                 }
                 t.slot = None;
                 t.dirty = None;
@@ -1210,7 +1235,7 @@ impl Workspace {
         );
         cx.spawn_in(window, async move |this, cx| {
             let result = result.await;
-            let _ = this.update_in(cx, |this, _, cx| {
+            let _ = this.update_in(cx, |this, w, cx| {
                 this.dialog_busy = false;
                 log::info!("dialog trash completed");
                 if matches!(result, Ok(0))
@@ -1226,6 +1251,7 @@ impl Workspace {
                                 this.tabs.remove(i);
                                 this.active = this.active.min(this.tabs.len().saturating_sub(1));
                                 this.cancel_inactive_jump();
+                                this.restore_caret(w, cx);
                                 this.refresh();
                                 this.persist();
                             }
@@ -1655,13 +1681,13 @@ impl Render for Workspace {
                     .border_color(rgb(colors.border))
                     .font_weight(FontWeight::SEMIBOLD)
                     .map(|footer| {
-                        if self.publisher.legacy() {
+                        if !self.publisher.remembers_carets() {
                             footer.child(
                                 div()
                                     .id("upgrade-workspace")
                                     .cursor_pointer()
                                     .text_color(rgb(colors.text))
-                                    .child("Remember folders…")
+                                    .child("Remember carets…")
                                     .on_click(cx.listener(|s, _, w, cx| s.enable_folders(w, cx))),
                             )
                         } else {
@@ -1723,6 +1749,11 @@ impl Render for Workspace {
             div()
                 .id("document")
                 .track_scroll(&self.document_scroll)
+                .when(self.restoring_caret(), |view| {
+                    view.capture_any_mouse_down(cx.listener(|s, _, _, _| s.interrupt_restoration()))
+                        .capture_key_down(cx.listener(|s, _, _, _| s.interrupt_restoration()))
+                        .on_scroll(cx.listener(|s, _, _, _| s.interrupt_restoration()))
+                })
                 .flex_1()
                 .min_h_0()
                 .overflow_y_scroll()
@@ -2078,6 +2109,7 @@ impl Render for Workspace {
                                 .child(format!("{warning}  ·  Retry"))
                                 .on_click(cx.listener(|s, _, _, cx| {
                                     if !s.close_prompt {
+                                        s.capture_all_carets(cx);
                                         s.publisher.retry(&s.portable, &s.session);
                                         cx.notify();
                                     }

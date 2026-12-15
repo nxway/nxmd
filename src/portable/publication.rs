@@ -126,6 +126,8 @@ pub struct Publisher {
     profile: File,
     baseline: Option<Snapshot>,
     folders: Option<Vec<Folders>>,
+    metadata: config::Metadata,
+    backup: &'static str,
     upgrading: bool,
     desired: Option<Vec<u8>>,
     generation: u64,
@@ -143,6 +145,8 @@ impl Publisher {
             profile: open(path.parent().unwrap(), true, false)?,
             baseline: None,
             folders: None,
+            metadata: Default::default(),
+            backup: "session.v1.backup.json",
             upgrading: false,
             desired: None,
             generation: 0,
@@ -154,16 +158,71 @@ impl Publisher {
         this.check_owner(owner)?;
         this.baseline = snapshot(&path)?;
         this.check_owner(owner)?;
-        let (session, folders) = match &this.baseline {
-            None => (Session::default(), Some(Vec::new())),
+        let (session, folders, metadata) = match &this.baseline {
+            None => (
+                Session::default(),
+                Some(Vec::new()),
+                config::Metadata::default().upgraded(),
+            ),
             Some(old) => config::decode(&old.bytes)?,
         };
+        this.backup = if metadata.window.is_some() {
+            "session.v3.backup.json"
+        } else if folders.is_some() {
+            "session.v2.backup.json"
+        } else {
+            "session.v1.backup.json"
+        };
+        this.metadata = metadata;
         this.folders = folders;
         Ok((session, this))
     }
 
     pub fn legacy(&self) -> bool {
         self.folders.is_none()
+    }
+
+    pub fn remembers_carets(&self) -> bool {
+        self.metadata.carets.is_some()
+    }
+
+    pub fn caret(&self, vault: &str, path: &Path) -> Option<&config::Caret> {
+        self.metadata
+            .carets
+            .as_ref()?
+            .iter()
+            .find(|c| c.vault == vault && c.path == path)
+    }
+
+    /// Called only at a coalesced or synchronous workspace publication boundary.
+    /// Evict oldest optional locations only. Never trim core or Explorer state.
+    pub fn remember_caret(&mut self, value: config::Caret, moved_from: Option<&Path>) -> bool {
+        let Some(values) = self.metadata.carets.as_mut() else {
+            return false;
+        };
+        if moved_from.is_none() && values.iter().any(|c| c == &value) {
+            return false;
+        }
+        let Ok(cost) = serde_json::to_vec(&value) else {
+            return false;
+        };
+        if cost.len() + 2 > config::CARET_BYTES {
+            return false;
+        }
+        values.retain(|c| {
+            c.vault != value.vault || (c.path != value.path && Some(c.path.as_path()) != moved_from)
+        });
+        values.push(value);
+        let mut size = serde_json::to_vec(values)
+            .expect("validated session paths")
+            .len();
+        let mut n = 0;
+        while values.len() - n > config::MAX_CARETS || size > config::CARET_BYTES {
+            size -= serde_json::to_vec(&values[n]).unwrap().len() + 1;
+            n += 1;
+        }
+        values.drain(..n);
+        true
     }
 
     /// The caller obtained explicit consent. The backup must still be verified
@@ -175,19 +234,23 @@ impl Publisher {
         initial: Option<(&Path, &str, Vec<std::path::PathBuf>)>,
     ) -> Result<()> {
         ensure!(
-            self.legacy() && self.saved(),
-            "Upgrade requires a saved legacy workspace"
+            !self.remembers_carets() && self.saved(),
+            "Upgrade requires a saved v1, v2 or v3 workspace"
         );
-        let records = initial
-            .into_iter()
-            .map(|(root, key, expanded)| Folders {
-                root: root.to_owned(),
-                identity: key.to_owned(),
-                expanded,
-            })
-            .collect::<Vec<_>>();
-        config::encode(session, Some(&records))?;
+        let records = self.folders.clone().unwrap_or_else(|| {
+            initial
+                .into_iter()
+                .map(|(root, key, expanded)| Folders {
+                    root: root.to_owned(),
+                    identity: key.to_owned(),
+                    expanded,
+                })
+                .collect::<Vec<_>>()
+        });
+        let next = self.metadata.upgraded();
+        config::serialize(session, Some(&records), &next)?;
         self.check(owner)?;
+        self.metadata = next;
         self.upgrading = true;
         self.folders = Some(records);
         self.change(owner, session);
@@ -218,7 +281,7 @@ impl Publisher {
             identity: identity.to_owned(),
             expanded: paths,
         });
-        config::encode(session, Some(&next))?;
+        config::serialize(session, Some(&next), &self.metadata)?;
         self.folders = Some(next);
         Ok(())
     }
@@ -278,7 +341,7 @@ impl Publisher {
         if self.state == State::Discarded {
             return;
         }
-        let bytes = config::encode(session, self.folders.as_deref());
+        let bytes = config::serialize(session, self.folders.as_deref(), &self.metadata);
         // Repeated close requests for the same pending intent are not edits.
         if let Ok(ref raw) = bytes
             && self.desired.as_ref() == Some(raw)
@@ -305,6 +368,10 @@ impl Publisher {
         if self.state == State::Ready {
             self.run(owner, Instant::now(), |_, _| Ok(()));
         }
+    }
+
+    pub fn retry_due(&self, now: Instant) -> bool {
+        matches!(self.state, State::Waiting(due) if now >= due)
     }
 
     pub fn tick(&mut self, owner: &Portable, now: Instant) -> bool {
@@ -405,7 +472,7 @@ impl Publisher {
     ) -> Result<Option<Snapshot>> {
         self.check(owner)?;
         let path = owner.session_path();
-        let backup = path.with_file_name("session.v1.backup.json");
+        let backup = path.with_file_name(self.backup);
         let evidence = if self.upgrading {
             let old = self.baseline.as_ref().context("Missing legacy session")?;
             let original = old.bytes.clone();
@@ -480,7 +547,7 @@ impl Publisher {
                 "Session stage changed"
             );
             if let Some(expected) = evidence {
-                let current = snapshot(&path.with_file_name("session.v1.backup.json"))?
+                let current = snapshot(&path.with_file_name(self.backup))?
                     .context("Missing session backup")?;
                 ensure!(
                     expected.id == current.id && expected.bytes == current.bytes,
@@ -541,3 +608,6 @@ mod tests;
 
 #[cfg(test)]
 mod explorer_tests;
+
+#[cfg(test)]
+mod caret_tests;

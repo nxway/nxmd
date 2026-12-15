@@ -148,6 +148,7 @@ enum RevealTarget {
 
 pub(super) struct PendingJump {
     history: Option<history::Step>,
+    restored_selection: Option<u64>,
     target: RevealTarget,
     editor: EntityId,
     revision: u64,
@@ -159,6 +160,9 @@ impl Drop for PendingJump {
     fn drop(&mut self) {
         if self.result.get() == JumpStatus::AwaitingLayout {
             self.result.set(JumpStatus::Cancelled);
+        }
+        if self.restored_selection.is_some() {
+            log::info!("workspace caret reveal {:?}", self.result.get());
         }
     }
 }
@@ -200,6 +204,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.capture_all_carets(cx);
         self.navigation.take();
         self.retire_find(cx);
         self.dismiss_vault_search(cx);
@@ -308,7 +313,65 @@ impl Workspace {
         if !restore && (opened.jump.is_some() || !opened.reused || opened.tab != previous_tab) {
             self.stage_history(history::Step::Visit, before, cx);
         }
+        if !restore && opened.jump.is_none() {
+            self.restore_caret(w, cx);
+        }
         Ok(opened)
+    }
+
+    /// Synchronously claim only an untouched, already active tab. The normal
+    /// live Stage 3 request validates and places before returning to input.
+    /// Only reveal spans frames. Do not visit history or open a second tab.
+    pub(super) fn restore_caret(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        let i = self.active;
+        let Some((revision, generation)) =
+            self.tabs.get_mut(i).and_then(|t| t.caret.pristine.take())
+        else {
+            return;
+        };
+        let tab = &self.tabs[i];
+        let (Some(key), Some(vault), TabContent::Markdown { doc, editor, .. }) =
+            (self.explorer.identity.as_deref(), &self.vault, &tab.content)
+        else {
+            return;
+        };
+        let Some(saved) = self.publisher.caret(key, &tab.path) else {
+            return;
+        };
+        let state = editor.read(cx);
+        if self.navigation.is_some()
+            || tab.dirty.is_some()
+            || tab.issue.is_some()
+            || state.source_revision() != Some(revision)
+            || state.selection_generation() != generation
+            || !state.has_source_caret_at(state.cursor())
+            || !state.accepts_source_offset(saved.offset)
+            || doc.location() != Some(saved.file.as_str())
+            || doc.baseline_digest() != saved.sha256
+            || state.committed_text().as_bytes() != doc.baseline()
+            || vault.explorer_identity().ok().as_deref() != Some(key)
+            || vault.checked_location(doc, true).ok().as_deref() != Some(saved.file.as_str())
+        {
+            return;
+        }
+        let Some(live) = self.live_document(i, cx) else {
+            return;
+        };
+        let request = live.at(saved.offset);
+        if self
+            .open_destination(request, None, RevealTarget::Caret, w, cx)
+            .is_ok()
+            && let Some(p) = self.navigation.as_mut()
+        {
+            p.restored_selection = Some(
+                self.tabs[i]
+                    .editor()
+                    .unwrap()
+                    .read(cx)
+                    .selection_generation(),
+            );
+            log::info!("workspace caret placed");
+        }
     }
 
     fn open_destination(
@@ -358,7 +421,8 @@ impl Workspace {
                 .strip_prefix(&vault.root)
                 .map_err(|e| InvalidPath(e.into()))?
                 .into();
-            if (file_jump || matches!(request.intent, Intent::HistoryOpen)) && path != resolved_path {
+            if (file_jump || matches!(request.intent, Intent::HistoryOpen)) && path != resolved_path
+            {
                 return Err(Stale);
             }
             path = resolved_path;
@@ -418,6 +482,7 @@ impl Workspace {
             }
             Some(PendingJump {
                 history: None,
+                restored_selection: None,
                 target,
                 editor: editor.entity_id(),
                 revision: live,
@@ -436,8 +501,10 @@ impl Workspace {
             if let Some(search) = &mut self.vault_search {
                 search.cancel_activation();
             }
-            self.navigation = pending;
             let changed = self.active != index || existing.is_none();
+            let captured =
+                (changed || pending.is_some()) && self.capture_caret(self.active, None, cx);
+            self.navigation = pending;
             self.active = index;
             self.menu = None;
             if let Some(PendingJump {
@@ -454,12 +521,15 @@ impl Workspace {
                 self.focus_active(w, cx);
             }
             if let Some(p) = &self.navigation {
-                self.tabs[index]
-                    .editor()
-                    .unwrap()
-                    .update(cx, |e, cx| e.place_source_caret(p.offset, cx));
+                let generation = self.tabs[index].editor().unwrap().update(cx, |e, cx| {
+                    e.place_source_caret(p.offset, cx);
+                    e.caret_owner()
+                });
+                self.tabs[index].caret.placed(generation);
+            } else if matches!(request.intent, Intent::HistoryOpen) {
+                self.tabs[index].caret.pristine = None;
             }
-            if changed {
+            if changed || captured {
                 self.persist()
             }
             cx.notify();
@@ -486,6 +556,7 @@ impl Workspace {
             return Err(NavigationError::Unsupported);
         };
         self.images.borrow_mut().close(&tab.path);
+        let old_path = tab.path.clone();
         self.history.moved(&tab.path, &path);
         doc.path = path.clone();
         tab.path = path.clone();
@@ -495,12 +566,23 @@ impl Workspace {
             self.bind_note_images(e, &path);
             e.refresh_images(cx);
         });
+        self.capture_caret(index, Some(&old_path), cx);
         let was_active = self.active == index;
         let opened = self.navigate(self.document(path), w, cx)?;
         if was_active {
             self.persist();
         }
         Ok(opened)
+    }
+
+    pub(super) fn restoring_caret(&self) -> bool {
+        self.navigation.as_ref().is_some_and(|p| p.restored_selection.is_some())
+    }
+
+    pub(super) fn interrupt_restoration(&mut self) {
+        if self.restoring_caret() {
+            self.navigation.take();
+        }
     }
 
     pub(super) fn cancel_inactive_jump(&mut self) {
@@ -542,6 +624,7 @@ impl Workspace {
         let result = Rc::new(Cell::new(JumpStatus::AwaitingLayout));
         self.navigation = Some(PendingJump {
             history: None,
+            restored_selection: None,
             target: RevealTarget::Find(range.clone()),
             editor: live.editor,
             revision: live.revision,
@@ -581,8 +664,15 @@ impl Workspace {
                     RevealTarget::VaultSearch(_) => s.vault_query_focused(w, cx),
                 };
                 let selection_reclaimed = p.history.is_some()
-                    && !s.history.owns_selection(editor.read(cx).selection_generation());
-                if !owns_focus || selection_reclaimed {
+                    && !s
+                        .history
+                        .owns_selection(editor.read(cx).selection_generation());
+                if !owns_focus
+                    || selection_reclaimed
+                    || p.restored_selection.is_some_and(|generation| {
+                        editor.read(cx).selection_generation() != generation
+                    })
+                {
                     p.result.set(JumpStatus::Cancelled);
                     cx.notify();
                     return;
@@ -598,6 +688,11 @@ impl Workspace {
                 }) {
                     RevealResult::Visible => {
                         p.result.set(JumpStatus::Visible);
+                        if !matches!(p.target, RevealTarget::Find(_)) {
+                            s.tabs[s.active]
+                                .caret
+                                .visible(p.restored_selection.is_some());
+                        }
                         if let Some(step) = p.history.take() {
                             s.history.commit_visible(step);
                         }
@@ -629,6 +724,6 @@ impl Workspace {
 #[path = "navigation_tests.rs"]
 mod navigation_tests;
 
-mod local_links;
 mod history;
+mod local_links;
 pub(super) use history::History;

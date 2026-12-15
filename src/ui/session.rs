@@ -46,6 +46,7 @@ impl Workspace {
         if self.close_prompt || !self.protect_notes(cx) {
             return false;
         }
+        self.capture_all_carets(cx);
         self.persist();
         if self.publisher.saved() {
             self.accept_close();
@@ -74,7 +75,7 @@ impl Workspace {
                 this.close_prompt = false;
                 cx.notify();
                 let Ok(choice @ (1 | 2)) = answer else { return };
-                if !this.current_session() {
+                if this.capture_all_carets(cx) || !this.current_session() {
                     this.persist();
                     return;
                 }

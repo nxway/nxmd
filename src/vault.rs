@@ -20,6 +20,8 @@ pub struct Document {
     pub text: String,
     baseline: Vec<u8>,
     digest: std::sync::OnceLock<String>,
+    // Optional presentation identity. Never grants authority to save or open.
+    location: Option<String>,
 }
 impl Document {
     pub fn from_bytes(path: PathBuf, baseline: Vec<u8>) -> Result<Self> {
@@ -29,7 +31,11 @@ impl Document {
             text,
             baseline,
             digest: Default::default(),
+            location: None,
         })
+    }
+    pub fn location(&self) -> Option<&str> {
+        self.location.as_deref()
     }
     pub fn baseline_digest(&self) -> &str {
         self.digest
@@ -202,7 +208,42 @@ impl Vault {
         Ok(())
     }
     pub fn load(&self, path: &Path) -> Result<Document> {
-        Document::from_bytes(path.into(), fs::read(self.resolve(path)?)?)
+        let mut file = fs::File::open(self.resolve(path)?)?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        let mut doc = Document::from_bytes(path.into(), bytes)?;
+        doc.location = presentation_id(&file).ok();
+        Ok(doc)
+    }
+
+    /// Prepared navigation snapshots and newly replaced files have no reusable
+    /// read handle. Bind one time against the exact saved bytes.
+    pub fn bind_location(&self, doc: &mut Document) {
+        doc.location = self.checked_location(doc, true).ok();
+    }
+
+    pub fn checked_location(&self, doc: &Document, verify_bytes: bool) -> Result<String> {
+        let path = self.resolve(&doc.path)?;
+        let mut component = self.root.clone();
+        for part in doc.path.iter() {
+            component.push(part);
+            crate::portable::plain(&component, component != path)?;
+        }
+        anyhow::ensure!(dunce::canonicalize(&path)? == path, "Indirect note path");
+        let mut file = fs::File::open(&path)?;
+        let key = presentation_id(&file)?;
+        if verify_bytes {
+            let mut data = Vec::new();
+            (&mut file)
+                .take(doc.baseline.len() as u64 + 1)
+                .read_to_end(&mut data)?;
+            anyhow::ensure!(data == doc.baseline, "Note changed");
+            anyhow::ensure!(
+                key == presentation_id(&fs::File::open(path)?)?,
+                "Note replaced"
+            );
+        }
+        Ok(key)
     }
 
     /// Read through the resolved pathname, keeping the read handle live until
@@ -281,6 +322,7 @@ impl Vault {
         temp.persist(&path).map_err(|e| e.error)?;
         doc.baseline = doc.text.as_bytes().to_vec();
         doc.digest.take();
+        doc.location = None;
         Ok(())
     }
     /// Move into a newly allocated recovery directory; no destructive deletion.
@@ -518,17 +560,7 @@ impl Vault {
                 "Vault is a reparse point"
             );
         }
-        let (volume, id) = crate::note_move::identity(&file)?;
-        #[cfg(unix)]
-        let id = id.to_le_bytes();
-        let birth = metadata
-            .created()?
-            .duration_since(std::time::UNIX_EPOCH)?
-            .as_nanos();
-        let mut bytes = volume.to_le_bytes().to_vec();
-        bytes.extend(id);
-        bytes.extend(birth.to_le_bytes());
-        Ok(crate::recovery::fingerprint(&bytes))
+        presentation_id(&file)
     }
 
     /// A filtered or inaccessible path is not a deletion. Never walk through
@@ -546,4 +578,20 @@ impl Vault {
         }
         false
     }
+}
+
+// Volume, OS file ID and creation instant. Missing evidence disables reuse.
+fn presentation_id(file: &fs::File) -> Result<String> {
+    let metadata = file.metadata()?;
+    let (volume, id) = crate::note_move::identity(file)?;
+    #[cfg(unix)]
+    let id = id.to_le_bytes();
+    let birth = metadata
+        .created()?
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_nanos();
+    let mut bytes = volume.to_le_bytes().to_vec();
+    bytes.extend(id);
+    bytes.extend(birth.to_le_bytes());
+    Ok(crate::recovery::fingerprint(&bytes))
 }

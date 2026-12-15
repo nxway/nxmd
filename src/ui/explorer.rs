@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 #[derive(Default)]
 pub(super) struct Restore {
-    identity: Option<String>,
+    pub(super) identity: Option<String>,
     pending: BTreeSet<PathBuf>,
 }
 
@@ -119,15 +119,15 @@ impl Workspace {
     }
 
     pub(super) fn enable_folders(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy || self.close_prompt || !self.publisher.legacy() {
+        if self.dialog_busy || self.close_prompt || self.publisher.remembers_carets() {
             return;
         }
         self.dialog_busy = true;
         let epoch = self.vault_id;
         let question = window.prompt(
             PromptLevel::Warning,
-            "Remember expanded folders?",
-            Some("Upgrade this portable workspace and keep a backup of session.json. Older NXMD versions cannot open the upgraded profile."),
+            "Remember folders and document carets?",
+            Some("Save caret locations in this portable workspace and keep a backup of session.json. Older NXMD versions cannot open the upgraded profile."),
             &[
                 PromptButton::cancel("Cancel"),
                 PromptButton::new("Upgrade workspace"),

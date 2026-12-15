@@ -315,6 +315,7 @@ struct Snapshot {
 }
 
 struct Composition {
+    caret_owner: u64,
     before: Snapshot,
     replaced: Range<usize>,
 }
@@ -823,6 +824,7 @@ pub struct EditorState {
     /// Selection as a byte range; the caret is one end (see [`Self::cursor_offset`]).
     selected_range: Range<usize>,
     selection_generation: u64,
+    caret_owner: u64,
     selection_reversed: bool,
     /// IME composition range, if any.
     marked_range: Option<Range<usize>>,
@@ -1280,6 +1282,7 @@ impl EditorState {
             placeholder: SharedString::default(),
             selected_range: 0..0,
             selection_generation: 0,
+            caret_owner: 0,
             selection_reversed: false,
             marked_range: None,
             composition: None,
@@ -1459,6 +1462,7 @@ impl EditorState {
     fn cancel_composition(&mut self) -> bool {
         if let Some(c) = self.composition.take() {
             self.restore(c.before);
+            self.caret_owner = c.caret_owner;
             self.last_edit = EditKind::Other;
             true
         } else {
@@ -5047,9 +5051,17 @@ impl EditorState {
         self.selection_generation
     }
 
+    /// Identifies the committed selection that produced this caret. A cancelled
+    /// composition restores its prior owner. The monotonic selection generation
+    /// still invalidates outstanding layout and navigation requests.
+    pub fn caret_owner(&self) -> u64 {
+        self.caret_owner
+    }
+
     fn set_selected_range(&mut self, range: Range<usize>) {
         self.selected_range = range;
         self.selection_generation += 1;
+        self.caret_owner = self.selection_generation;
     }
 
     fn move_to(&mut self, offset: usize, cx: &mut Context<Self>) {
@@ -6027,6 +6039,7 @@ impl EntityInputHandler for EditorState {
             c.replaced = source.clone();
         } else {
             self.composition = Some(Composition {
+                caret_owner: self.caret_owner,
                 before: self.selection_snapshot(),
                 replaced: source.clone(),
             });

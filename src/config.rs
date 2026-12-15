@@ -52,9 +52,113 @@ struct Vaults {
     current: Option<PathBuf>,
     explorer: Vec<Folders>,
 }
+/// The normal outer rectangle in logical pixels relative to the work area.
+/// A minimized window has no persisted state of its own.
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Placement {
+    pub display: String,
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
+    pub maximized: bool,
+}
+
+impl Placement {
+    fn validate(&self) -> Result<()> {
+        ensure!(
+            !self.display.is_empty()
+                && self.display.len() <= 64
+                && !self.display.contains(char::is_control)
+                && self.width > 0
+                && self.height > 0,
+            "Invalid normal window geometry or display"
+        );
+        Ok(())
+    }
+}
+
+// Missing belongs to v2 only. v3 must contain either null or a complete object.
+pub(crate) type WindowField = Option<Option<Placement>>;
+
+fn present_window<'de, D: serde::Deserializer<'de>>(d: D) -> Result<WindowField, D::Error> {
+    Option::<Placement>::deserialize(d).map(Some)
+}
+
+// v3's field is carried verbatim in meaning. Only the parked branch applies it.
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Caret {
+    pub vault: String,
+    pub path: PathBuf,
+    pub file: String,
+    pub sha256: String,
+    pub offset: usize,
+}
+
+pub(crate) const MAX_CARETS: usize = 1024;
+pub(crate) const CARET_BYTES: usize = 512 * 1024;
+
+fn validate_carets(values: &[Caret]) -> Result<()> {
+    ensure!(
+        values.len() <= MAX_CARETS && serde_json::to_vec(values)?.len() <= CARET_BYTES,
+        "Caret metadata exceeds limit"
+    );
+    let mut keys = BTreeSet::new();
+    for c in values {
+        let path = c.path.to_str().context("Unsupported note encoding")?;
+        ensure!(
+            [&c.vault, &c.file, &c.sha256].iter().all(|s| s.len() == 64
+                && s.bytes()
+                    .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()))
+                && path
+                    .split(['/', '\\'])
+                    .all(|x| !x.is_empty() && x != "." && x != ".." && !x.contains('\0'))
+                && c.path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("md"))
+                && keys.insert((&c.vault, &c.path)),
+            "Invalid or duplicate document location"
+        );
+        crate::vault::validate_relative(&c.path)?;
+    }
+    Ok(())
+}
+
+#[derive(Default, Clone)]
+pub(crate) struct Metadata {
+    pub window: WindowField,
+    pub carets: Option<Vec<Caret>>,
+}
+impl Metadata {
+    pub fn upgraded(&self) -> Self {
+        Self {
+            window: self.window.clone().or(Some(None)),
+            carets: Some(vec![]),
+        }
+    }
+}
+
+fn present_carets<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Vec<Caret>>, D::Error> {
+    Vec::deserialize(d).map(Some)
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Protected {
+    #[serde(
+        default,
+        deserialize_with = "present_window",
+        skip_serializing_if = "Option::is_none"
+    )]
+    window: WindowField,
+    #[serde(
+        default,
+        deserialize_with = "present_carets",
+        skip_serializing_if = "Option::is_none"
+    )]
+    carets: Option<Vec<Caret>>,
     version: u32,
     vault: Vaults,
     recent: Vec<PathBuf>,
@@ -77,7 +181,9 @@ pub(crate) fn read_limited(file: &std::fs::File) -> Result<Vec<u8>> {
 
 fn valid_root(path: &Path) -> bool {
     path.is_absolute()
-        && !path.components().any(|c| matches!(c, std::path::Component::ParentDir))
+        && !path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
         && path.to_str().is_some_and(|s| !s.contains('\0'))
 }
 
@@ -123,7 +229,7 @@ pub(crate) fn validate_folders(records: &[Folders]) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
+pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>, Metadata)> {
     ensure!(
         bytes.len() <= MAX_SESSION
             && bytes.iter().find(|c| !c.is_ascii_whitespace()) == Some(&b'{'),
@@ -131,11 +237,17 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
     );
     // Parse the original bytes with typed structs. Parsing via a Value first
     // would silently drop duplicate keys, including escaped equivalents.
-    let (session, records) = if let Ok(s) = serde_json::from_slice::<Session>(bytes) {
-        (s, None)
+    let (session, records, meta) = if let Ok(s) = serde_json::from_slice::<Session>(bytes) {
+        (s, None, Metadata::default())
     } else {
         let s: Protected = serde_json::from_slice(bytes).context("Unrecognized session format")?;
-        ensure!(s.version == 2, "Unsupported session version");
+        ensure!(
+            matches!(
+                (s.version, s.window.is_some(), s.carets.is_some()),
+                (2, false, false) | (3, true, false) | (4, true, true)
+            ),
+            "Unsupported session version or incompatible fields"
+        );
         // serde also permits positional arrays for structs. Require objects.
         let shape: serde_json::Value = serde_json::from_slice(bytes)?;
         ensure!(
@@ -145,6 +257,19 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
                     .is_some_and(|v| v.iter().all(|entry| entry.is_object())),
             "Expected named vault fields"
         );
+        if let Some(Some(window)) = &s.window {
+            ensure!(shape["window"].is_object(), "Expected named window fields");
+            window.validate()?;
+        }
+        if let Some(carets) = &s.carets {
+            ensure!(
+                shape["carets"]
+                    .as_array()
+                    .is_some_and(|v| v.iter().all(|c| c.is_object())),
+                "Expected named caret fields"
+            );
+            validate_carets(carets)?;
+        }
         validate_folders(&s.vault.explorer)?;
         (
             Session {
@@ -156,6 +281,10 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
                 sidebar_visible: s.sidebar_visible,
             },
             Some(s.vault.explorer),
+            Metadata {
+                window: s.window,
+                carets: s.carets,
+            },
         )
     };
     ensure!(
@@ -171,14 +300,42 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<(Session, Option<Vec<Folders>>)> {
         ensure!(!tab.as_os_str().is_empty(), "Empty tab path");
         crate::vault::validate_relative(tab)?;
     }
-    Ok((session, records))
+    Ok((session, records, meta))
 }
 
+#[cfg(test)]
 pub(crate) fn encode(s: &Session, explorer: Option<&[Folders]>) -> Result<Vec<u8>> {
+    serialize(s, explorer, &Metadata::default())
+}
+
+pub(crate) fn serialize(
+    s: &Session,
+    explorer: Option<&[Folders]>,
+    meta: &Metadata,
+) -> Result<Vec<u8>> {
+    ensure!(
+        meta.window.is_none() || explorer.is_some(),
+        "Unprotected window data"
+    );
+    if let Some(Some(value)) = &meta.window {
+        value.validate()?;
+    }
+    if let Some(values) = &meta.carets {
+        ensure!(meta.window.is_some(), "Incomplete caret workspace");
+        validate_carets(values)?;
+    }
     let bytes = if let Some(records) = explorer {
         validate_folders(records)?;
         serde_json::to_vec_pretty(&Protected {
-            version: 2,
+            version: if meta.carets.is_some() {
+                4
+            } else if meta.window.is_some() {
+                3
+            } else {
+                2
+            },
+            window: meta.window.clone(),
+            carets: meta.carets.clone(),
             vault: Vaults {
                 current: s.vault.clone(),
                 explorer: records.to_vec(),
