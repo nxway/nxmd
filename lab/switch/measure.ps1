@@ -74,7 +74,7 @@ function Ink([int]$row, [int]$from, [int]$width){
 function Expected([string]$path,[string[]]$recent,[bool]$visible){
     $state=[ordered]@{vault=$path;recent=@($recent);tabs=@();active=0;sidebar_width=256.0;sidebar_visible=$visible}
     if($variant -eq 'E'){
-        $state.version=4;$state.window=$null;$state.carets=@()
+        $state.version=5;$state.window=$null;$state.carets=@()
         $folders=@()
         if($identity){$folders+=@{root=$va;identity=$identity;expanded=@('Parent','Parent\Child')}}
         $state.vault=@{current=$path;explorer=$folders}

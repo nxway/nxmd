@@ -177,9 +177,10 @@ function Seed([string]$build,[string]$label){
     [IO.File]::WriteAllText($session,($state|ConvertTo-Json -Depth 6))
     $initial=(Get-FileHash $session).Hash
     if((Get-FileHash $exe).Hash -ne $env:F4_LC_PACKAGE_HASH){throw 'bad install'}
-    if($build -eq 'C'){
+    if($build -in 'C','V'){
+        $want=if($build -eq 'C'){5}else{4}
         $up=Start-Process $exe -ArgumentList '--upgrade-session' -PassThru -WorkingDirectory $root
-        if(!$up.WaitForExit(15000) -or $up.ExitCode -ne 0 -or (Current).version -ne 4 -or (Get-FileHash "$profile/session.v2.backup.json").Hash -ne $initial){throw 'upgrade'}
+        if(!$up.WaitForExit(15000) -or $up.ExitCode -ne 0 -or (Current).version -ne $want -or (Get-FileHash "$profile/session.v2.backup.json").Hash -ne $initial){throw 'upgrade'}
     }
     Event 'seed' @{label=$label;build=$build;exe=$env:F4_LC_PACKAGE_HASH;bytes=(Get-Item $session).Length;state=(Current)}
 }
@@ -283,7 +284,7 @@ $workspace=[ordered]@{version=2;vault=[ordered]@{current=$v;explorer=@()};recent
 [IO.File]::WriteAllText($session,($workspace|ConvertTo-Json -Depth 6))
 $orig=(Get-FileHash $session).Hash
 $up=Start-Process $exe -ArgumentList '--upgrade-session' -PassThru -WorkingDirectory $root
-if(!$up.WaitForExit(15000) -or $up.ExitCode -ne 0 -or (Current).version -ne 4 -or (Get-FileHash "$profile/session.v2.backup.json").Hash -ne $orig){throw 'upgrade'}
+if(!$up.WaitForExit(15000) -or $up.ExitCode -ne 0 -or (Current).version -ne 5 -or (Get-FileHash "$profile/session.v2.backup.json").Hash -ne $orig){throw 'upgrade'}
 Launch
 Copy-All 'second note.'
 Check-Lease $slot
@@ -511,29 +512,30 @@ Capture-Lab
     }
     Launch;Visible 1;Word ([string]$alpha[$last]);Finish
  }
+ if($Case -in 'reading','scenes'){. "$PSScriptRoot/reading.ps1"}
  if($Case -eq 'cost'){
-    foreach($label in '1-M','2-C','3-C','4-M'){
+    foreach($label in '1-V','2-C','3-C','4-V'){
         $build=$label.Split('-')[1]
         Seed $build $label
         Launch
         Set-Offset 4; Open-Tab 1; Set-Offset 5; Open-Tab 0;Finish
-        if($build -eq 'C' -and (!(At-Offset 'Alpha.md' 4) -or !(At-Offset 'Beta.md' $betaPos))){throw 'prerequisite publication'}
+        if($build -in @('V','C') -and (!(At-Offset 'Alpha.md' 4) -or !(At-Offset 'Beta.md' $betaPos))){throw 'prerequisite publication'}
         $bytes=(Get-Item $session).Length
         $cost=[Diagnostics.Stopwatch]::StartNew()
         Restart
         $hwnd=$cost.Elapsed.TotalMilliseconds
         Wait-Until {(Log-Text) -match 'Explorer catalog .*ready=true'} 'catalog readiness'
         $ready=$cost.Elapsed.TotalMilliseconds
-        if($build -eq 'C'){Visible 1}
+        if($build -in @('V','C')){Visible 1}
         $caret=$cost.Elapsed.TotalMilliseconds
-        if($build -eq 'C'){Word 'e'}else{Word 'a'}
+        if($build -in @('V','C')){Word 'e'}else{Word 'a'}
         $usable=$cost.Elapsed.TotalMilliseconds
         $cost.Restart()
         Open-Tab 1
         $activated=$cost.Elapsed.TotalMilliseconds
-        if($build -eq 'C'){Visible 2}
+        if($build -in @('V','C')){Visible 2}
         $second=$cost.Elapsed.TotalMilliseconds
-        if($build -eq 'C'){Word 'X'}else{Word 'Q'}
+        if($build -in @('V','C')){Word 'X'}else{Word 'Q'}
         $copy=$cost.Elapsed.TotalMilliseconds
         Open-Tab 0
         Start-Sleep -Milliseconds 900
@@ -543,13 +545,13 @@ Capture-Lab
             Key '^{HOME}'
             for($i=0;$i -lt 20;$i++){Key '{RIGHT}';Start-Sleep -Milliseconds 45}
             $burst=$cost.Elapsed.TotalMilliseconds
-            if($build -eq 'C'){Require-Offset 'Alpha.md' 20}
+            if($build -in @('V','C')){Require-Offset 'Alpha.md' 20}
             $publish=$cost.Elapsed.TotalMilliseconds
             Start-Sleep -Milliseconds 750
             $count=$meter.Count
             $app.Refresh()
-            Event 'measurement' @{role=$label;pid=$app.Id;bytes=$bytes;window_ms=$hwnd;catalog_ms=$ready;ready_ms=$caret;startup_copy_ms=$usable;tab_published_ms=$activated;tab_ready_ms=$second;tab_copy_ms=$copy;burst_ms=$burst;end_to_publication_observed_ms=if($build -eq 'C'){$publish-$burst}else{$null};writes=$count;lost=$meter.Lost;handles=$app.HandleCount;threads=$app.Threads.Count;private=$app.PrivateMemorySize64;state=(Current)}
-            if($meter.Lost -or ($build -eq 'C' -and $count -ne 1) -or ($build -eq 'M' -and $count)){throw 'coalescing failed'}
+            Event 'measurement' @{role=$label;pid=$app.Id;bytes=$bytes;window_ms=$hwnd;catalog_ms=$ready;ready_ms=$caret;startup_copy_ms=$usable;tab_published_ms=$activated;tab_ready_ms=$second;tab_copy_ms=$copy;burst_ms=$burst;end_to_publication_observed_ms=if($build -in @('V','C')){$publish-$burst}else{$null};writes=$count;lost=$meter.Lost;handles=$app.HandleCount;threads=$app.Threads.Count;private=$app.PrivateMemorySize64;state=(Current)}
+            if($meter.Lost -or ($build -in @('V','C') -and $count -ne 1) -or ($build -eq 'M' -and $count)){throw 'coalescing failed'}
         }finally{$meter.Dispose()}
         Word 'u'
         Finish;Validate-Notes

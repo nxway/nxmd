@@ -45,7 +45,7 @@ function Run-Reader($version,$mode){
     @{test=$case;mode=$mode;binary=$version;sha=$hash;pid=$child.Id;message=$msg;exit=$child.ExitCode}|ConvertTo-Json -Compress|Tee-Object -Append "$result/actions.jsonl"
   }finally{if(!$child.HasExited){$child.Kill();$child.WaitForExit()};$child.Dispose()}
 }
-foreach($generation in 1,2,3){
+foreach($generation in 1,2,3,4){
  foreach($variant in @('populated','empty','duplicate','unsupported','malformed','oversized','collision','interrupted')){
   $case="v$generation-$variant"
 
@@ -72,7 +72,11 @@ foreach($generation in 1,2,3){
     $body.vault=@{current=$rootPath;explorer=$records}
     [IO.File]::WriteAllText("$p/session.v1.backup.json",'legacy evidence')
   }
-  if($generation -eq 3){$placement=@{display='OLD';x=-35;y=50;width=710;height=510;maximized=$true};$body.window=$placement}
+  if($generation -ge 3){$placement=@{display='OLD';x=-35;y=50;width=710;height=510;maximized=$true};$body.window=$placement}
+  if($generation -eq 4){
+    $body.carets=@()
+    if($rootPath){$body.carets+=@{vault='b'*64;path='Note.md';file='c'*64;sha256=(Get-FileHash $note).Hash.ToLowerInvariant();offset=2}}
+  }
   $bytes=($body|ConvertTo-Json -Depth 8)+[Environment]::NewLine
   switch($variant){
     'duplicate' {$bytes='{"tabs":[],"t\u0061bs":[]}'}
@@ -98,14 +102,14 @@ foreach($generation in 1,2,3){
     if([IO.File]::ReadAllText($backup) -cne $bytes -or (Get-FileHash $backup).Hash -ne (Get-FileHash "$result/$case-original.json").Hash){throw 'backup differs'}
     if($variant -eq 'interrupted' -and (Stamp @($backup)) -cne $bak){throw 'clobbered recovery evidence'}
     $s=Get-Content $session -Raw|ConvertFrom-Json
-    $body.version=4
+    $body.version=5
     $body.vault=@{current=$rootPath;explorer=$records}
     $body.window=$placement
-    $body.carets=@()
+    if($generation -ne 4){$body.carets=@()}
     if(![Text.Json.Nodes.JsonNode]::DeepEquals([Text.Json.Nodes.JsonNode]::Parse(($body|ConvertTo-Json -Depth 9)),[Text.Json.Nodes.JsonNode]::Parse([IO.File]::ReadAllText($session)))){throw "wrong upgraded contents $case $s"}
     Copy-Item $session "$result/$case-published.json"
     $stamp=Stamp @($session,$backup)
-    $readers=if($variant -ne 'interrupted'){@('old','B','M','W')}else{@('M','W')}
+    $readers=if($variant -ne 'interrupted'){@('old','B','M','W','V')}else{@('M','W','V')}
     foreach($reader in $readers){
       Run-Reader $reader reject
       if((Stamp @($session,$backup)) -cne $stamp -or (Stamp $rest) -cne $source){throw 'downgrade mutation'}

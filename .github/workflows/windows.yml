@@ -1,7 +1,7 @@
-name: Document caret archived Windows controls
+name: Verified viewport and retained controls
 on:
   push:
-    branches: [validation/caret-move-safety]
+    branches: [validation/document-viewport]
 permissions:
   contents: read
   actions: read
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [migration, positions, move, edges, refusals, denial, dirty, cost, switch]
+        test: [migration, positions, move, edges, refusals, denial, dirty, cost, switch, reading, scenes, plain, formatted]
     env:
       TEST_CASE: ${{ matrix.test }}
     runs-on: windows-latest
@@ -29,8 +29,8 @@ jobs:
           mkdir evidence | Out-Null
           $pins=Get-Content lab/switch/pins.json -Raw|ConvertFrom-Json
           $which=@('C')
-          if($env:TEST_CASE -eq 'migration'){$which+=@('B','M','W')}
-          if($env:TEST_CASE -in @('cost','pair')){$which+='M'}
+          if($env:TEST_CASE -eq 'migration'){$which+=@('B','M','W','V')}
+          if($env:TEST_CASE -in @('cost','reading')){$which+='V'}
           foreach($v in $which){
             $pin=$pins.$v
             $meta=gh api "repos/nxway/nxmd/actions/artifacts/$($pin.artifact)"|ConvertFrom-Json
@@ -55,9 +55,18 @@ jobs:
         shell: pwsh
         run: ./lab/caret/upgrade.ps1
       - name: Authenticated desktop gestures and unseeded restart
-        if: matrix.test != 'switch' && matrix.test != 'migration' && matrix.test != 'edges' && matrix.test != 'refusals'
+        if: matrix.test != 'switch' && matrix.test != 'migration' && matrix.test != 'edges' && matrix.test != 'refusals' && matrix.test != 'plain' && matrix.test != 'formatted'
         shell: pwsh
         run: pwsh -NoLogo -NoProfile -STA -File lab/caret/windows.ps1 -Case $env:TEST_CASE
+      - name: Historical 4 MiB EOF control with original assertions
+        if: matrix.test == 'plain' || matrix.test == 'formatted'
+        shell: pwsh
+        run: |
+          python scripts/perf04/native_setup.py
+          if($LASTEXITCODE){throw 'Fixture or probe setup failed'}
+          $env:NXMD_EOF_FIXTURE=(Resolve-Path "$env:TEST_CASE.md").Path
+          $env:NXMD_EOF_KEYBOARD_OBSERVER="1"
+          ./scripts/perf04-smoke.ps1 -Executable (Resolve-Path package/nxmd.exe).Path -ResultDirectory evidence
       - name: Directory, ID, exact bytes and history across Move
         if: matrix.test == 'edges' || matrix.test == 'refusals'
         run: pwsh -NoLogo -NoProfile -STA -File lab/move/accept.ps1
