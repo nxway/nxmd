@@ -10,15 +10,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [trace]
+        test: [challenge]
     env:
       TEST_CASE: ${{ matrix.test }}
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: candidate
+          ref: 54e1aaba21b3323cd12d8f37474facce98787d06
       - name: Authenticate unchanged shipping targets
         shell: pwsh
         env:
@@ -50,11 +56,20 @@ jobs:
           Copy-Item C package -Recurse
           "F4_LC_PACKAGE_SHA=$($pins.C.source)" >> $env:GITHUB_ENV
           "F4_LC_PACKAGE_HASH=$($pins.C.exe)" >> $env:GITHUB_ENV
-          gh api "repos/nxway/nxmd/actions/artifacts/16872765876/zip" > diagnostic.zip
-          if($LASTEXITCODE -or (Get-FileHash diagnostic.zip).Hash -ne '920f7caa99aff301b563cc6b90ac27a2c828b44eecdcf3694c401f8a2dff0831'){throw 'twins identity'}
-          Expand-Archive diagnostic.zip diagnostic
-          Copy-Item diagnostic/*.json evidence/
-          Copy-Item diagnostic/*.diff evidence/
+      - name: Inject only at deterministic native boundaries in a separate build
+        run: |
+          python lab/move/challenge.py candidate 54e1aaba21b3323cd12d8f37474facce98787d06
+          if($LASTEXITCODE){throw 'bad source'}
+          git -C candidate diff > evidence/injection.diff
+          Push-Location candidate
+          $env:CARGO_BUILD_JOBS=3
+          cargo build --locked --release
+          if($LASTEXITCODE){throw 'build failed'}
+          Pop-Location
+          mkdir lab-install
+          mkdir lab-install/C
+          Copy-Item candidate/target/release/nxmd.exe lab-install/C/nxmd.exe
+          @{driver=$env:GITHUB_SHA;source=(git -C candidate rev-parse HEAD);sha256=(Get-FileHash lab-install/C/nxmd.exe).Hash;diff=(Get-FileHash evidence/injection.diff).Hash}|ConvertTo-Json > evidence/challenge.json
       - name: Live handles, complete directory and model witnesses
         run: pwsh -NoLogo -NoProfile -STA -File lab/move/physical.ps1
       - uses: actions/upload-artifact@v4
