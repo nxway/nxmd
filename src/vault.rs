@@ -343,6 +343,8 @@ impl Vault {
         Ok(dest)
     }
     pub fn move_note(&self, from: &Path, to: &Path) -> Result<()> {
+        #[cfg(windows)]
+        let _parents = self.pin_move_parents(to)?;
         crate::note_move::move_note(&self.resolve(from)?, &self.resolve(to)?, None)
     }
 
@@ -382,6 +384,35 @@ impl Vault {
             .join(dest.file_name().context("Missing destination filename")?))
     }
 
+    // Hold each directory against replacement during the source read, the
+    // kernel rename and the identity check. Never follow a redirected parent.
+    #[cfg(windows)]
+    fn pin_move_parents(&self, to: &Path) -> Result<Vec<fs::File>> {
+        use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+        use windows_sys::Win32::Storage::FileSystem::*;
+        validate_relative(to)?;
+        let mut path = self.root.clone();
+        let mut pins = Vec::new();
+        let parent = to.parent().context("Missing Move parent")?;
+        for component in std::iter::once(None).chain(parent.iter().map(Some)) {
+            if let Some(name) = component {
+                path.push(name);
+            }
+            let handle = fs::File::options()
+                .read(true)
+                .share_mode(FILE_SHARE_READ)
+                .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+                .open(&path)?;
+            let info = handle.metadata()?;
+            anyhow::ensure!(
+                info.is_dir() && info.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0,
+                "Unexpected Move directory or reparse point"
+            );
+            pins.push(handle);
+        }
+        Ok(pins)
+    }
+
     /// Move the saved version the tab expects. Revalidate on the rename handle.
     pub fn move_document(&self, doc: &Document, original: &fs::File, to: &Path) -> Result<()> {
         anyhow::ensure!(
@@ -393,10 +424,16 @@ impl Vault {
             self.move_destination(to)? == to,
             "Destination parent changed"
         );
-        crate::note_move::move_note(
+        #[cfg(windows)]
+        let _parents = self.pin_move_parents(to)?;
+        crate::note_move::transact(
             &self.resolve(&doc.path)?,
             &self.resolve(to)?,
             Some((original, doc.baseline())),
+            || {
+                anyhow::ensure!(self.move_destination(to)? == to, "Move parent redirected");
+                Ok(())
+            },
         )
     }
     pub fn verify(&self, doc: &Document) -> Result<()> {
@@ -529,6 +566,23 @@ mod tests {
             assert!(result.is_none());
             assert_eq!(count.get(), 3);
         }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn move_parent_stays_pinned_only_during_the_operation() -> Result<()> {
+        let d = tempfile::tempdir()?;
+        let vault = Vault::open(d.path())?;
+        let original = vault.root.join("nested");
+        let alternate = vault.root.join("retired");
+        fs::create_dir_all(original.join("leaf"))?;
+        let pins = vault.pin_move_parents(Path::new("nested/leaf/Moved.md"))?;
+        assert_eq!(pins.len(), 3);
+        assert!(fs::rename(&original, &alternate).is_err());
+        assert!(fs::rename(original.join("leaf"), vault.root.join("other")).is_err());
+        drop(pins);
+        fs::rename(original, alternate)?;
+        Ok(())
     }
 
     #[test]

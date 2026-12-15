@@ -21,7 +21,7 @@ pub(crate) fn move_note(
     transact(source, dest, expected, || Ok(()))
 }
 
-fn transact(
+pub(crate) fn transact(
     source: &Path,
     dest: &Path,
     expected: Option<(&fs::File, &[u8])>,
