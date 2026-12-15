@@ -41,6 +41,19 @@ function Expected([string]$name){
     if($name -cne 'Beta.md' -and @($r.carets|Where-Object {$_.path -ceq 'Beta.md'}).Count){throw 'Old caret key survived'}
     if($mark[0].file -cne @($old.session.carets|Where-Object {$_.path -ceq 'Beta.md'})[0].file){throw 'Caret identity changed'}
 }
+function Require-Selection([string]$why) {
+    # The earlier observer attempted to open a shared clipboard as soon as
+    # SendWait returned. Gate that read on the sequence before reading content.
+    [Windows.Forms.Clipboard]::SetText('sentinel')
+    $prior=[EditWitness]::GetClipboardSequenceNumber()
+    Key '^a'
+    Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $dlg -and [EditWitness]::Inspect($dlg,$target)} 'native filename Edit selection exact'
+    $field=[EditWitness]::Inspect($dlg,$target)
+    if(!$field){throw 'filename state changed'}
+    Key '^c'
+    Wait-Until {[EditWitness]::GetClipboardSequenceNumber() -ne $prior -and (Test-ClipboardText $target)} $why
+    Event 'edit-witness' @{field=$field;before=$prior;after=[EditWitness]::GetClipboardSequenceNumber();copy=[Windows.Forms.Clipboard]::GetText()}
+}
 # Same requested destination, equal-sized name and public API input length.
 # The ONLY changed byte in each pair is a bounded first code unit after the counted name.
 if($env:REVIEW_BUILD -eq 'mechanism'){
@@ -77,7 +90,7 @@ foreach($plusTwo in $false,$true){
 # then independent, unseeded restart. Test failure modes in separate profiles.
 $role=$env:REVIEW_BUILD
 if($role -notin 'C','R'){throw 'role'}
-$tests=if($role -eq 'R'){@('move','cross','cancel','replace','share')}else{@('move')}
+$tests=if($role -eq 'R'){@('cross','cancel','replace','share')}else{@('move')}
 foreach($test in $tests){
     $label=$test.Substring(0,4)
     if($test -eq 'move'){$label='move'}
@@ -117,10 +130,7 @@ foreach($test in $tests){
        if($test -eq 'cross'){[Windows.Forms.Clipboard]::SetText($target);Key '^v'}
        else{Key $target}
        Start-Sleep -Milliseconds 150
-       Key '^a'
-       [Windows.Forms.Clipboard]::SetText('sentinel')
-       Key '^c'
-       Wait-Until {Test-ClipboardText $target} 'exact typed Move path'
+       Require-Selection 'exact typed Move path'
        $pre=Observe 'before-picker-completion'
        RequireIdentity $old.handle $pre.handle
        if(Test-Path -LiteralPath $target){throw 'destination already exists'}
@@ -179,10 +189,7 @@ foreach($test in $tests){
                Start-Sleep -Milliseconds 300
                Key '%n';Key '^a';Key $target
                Start-Sleep -Milliseconds 150
-               Key '^a'
-               [Windows.Forms.Clipboard]::SetText('sentinel')
-               Key '^c'
-               Wait-Until {Test-ClipboardText $target} 'exact typed Move path on a deliberate retry'
+               Require-Selection 'exact typed Move path on a deliberate retry'
                if(Test-Path -LiteralPath $target){throw 'destination already exists on retry'}
                $button=[NativeSmoke]::GetDlgItem($dlg,1)
                if([B08Text]::Caption($button).Replace('&','') -cne 'Save'){throw 'wrong dialog on retry'}
@@ -222,6 +229,7 @@ foreach($test in $tests){
        Event 'accepted-control' $test
     }catch{
        Event 'failure' ($_|Out-String)
+       try{Event 'observer-error' @{value=[Windows.Forms.Clipboard]::GetText();seq=[EditWitness]::GetClipboardSequenceNumber();selection=[EditWitness]::Inspect($dlg,$target)}}catch{}
        Frame "$test-failed"
        throw
     }finally{
