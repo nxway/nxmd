@@ -9,7 +9,7 @@ assert sp.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).stri
 assert not sp.check_output(['git','-C',str(root),'status','--porcelain'])
 p=root/'src/note_move.rs'
 b=p.read_text(encoding="utf-8")
-assert hashlib.sha256(b.encode()).hexdigest()=='d9969e46ba28642f9a2b4617dc164e2f2e973eef3a1bd4b8455d28c77ae02bdf'
+assert hashlib.sha256(b.encode()).hexdigest()=='82c93cea4b584979d3662a2d51917065b025f37300e2625d4219d93ac8af7206'
 b=b.replace('    before_rename()?;',"""    before_rename()?;
     if std::env::var("MOVE_CONTROL").as_deref()==Ok("race") {
         std::io::Write::write_all(&mut fs::File::create_new(dest)?, b"other app")?;

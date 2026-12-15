@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
           path: candidate
-          ref: 54e1aaba21b3323cd12d8f37474facce98787d06
+          ref: 2cd0955d129ff2531c761603354a1ed9011fdb3c
       - name: Authenticate unchanged shipping targets
         shell: pwsh
         env:
@@ -58,7 +58,7 @@ jobs:
           "F4_LC_PACKAGE_HASH=$($pins.C.exe)" >> $env:GITHUB_ENV
       - name: Inject only at deterministic native boundaries in a separate build
         run: |
-          python lab/move/challenge.py candidate 54e1aaba21b3323cd12d8f37474facce98787d06
+          python lab/move/challenge.py candidate 2cd0955d129ff2531c761603354a1ed9011fdb3c
           if($LASTEXITCODE){throw 'bad source'}
           git -C candidate diff > evidence/injection.diff
           Push-Location candidate

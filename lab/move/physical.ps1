@@ -8,7 +8,7 @@ Guard
 $fixture='d83fa3d10c6690908d6fcd96c5b8d87a0ca7e20e5f21e7b986edf0044aaeb636'
 if($env:TEST_CASE -eq 'challenge'){
   $diag=Get-Content 'evidence/challenge.json' -Raw | ConvertFrom-Json
-  if($diag.source -cne '54e1aaba21b3323cd12d8f37474facce98787d06' -or $diag.driver -cne $env:GITHUB_SHA -or (Get-FileHash 'lab-install/C/nxmd.exe').Hash -ne $diag.sha256){throw 'source'}
+  if($diag.source -cne '2cd0955d129ff2531c761603354a1ed9011fdb3c' -or $diag.driver -cne $env:GITHUB_SHA -or (Get-FileHash 'lab-install/C/nxmd.exe').Hash -ne $diag.sha256){throw 'source'}
   $packages.C.exe=$diag.sha256
   Event 'diagnostic-only' $diag
   Set-Location lab-install
