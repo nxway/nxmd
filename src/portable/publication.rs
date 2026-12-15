@@ -194,6 +194,14 @@ impl Publisher {
             .find(|c| c.vault == vault && c.path == path)
     }
 
+    /// A verified move with no transferable committed offset invalidates
+    /// both the old name and any unrelated previous occupant of the new one.
+    pub fn forget_moved_carets(&mut self, vault: &str, old: &Path, new: &Path) {
+        if let Some(values) = &mut self.metadata.carets {
+            values.retain(|c| c.vault != vault || (c.path != old && c.path != new));
+        }
+    }
+
     /// Called only at a coalesced or synchronous workspace publication boundary.
     /// Evict oldest optional locations only. Never trim core or Explorer state.
     pub fn remember_caret(&mut self, value: config::Caret, moved_from: Option<&Path>) -> bool {

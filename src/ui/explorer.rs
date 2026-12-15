@@ -24,7 +24,7 @@ impl Workspace {
         }
     }
 
-    fn verified_explorer(&mut self) -> bool {
+    pub(super) fn verified_explorer(&mut self) -> bool {
         let Some(key) = self.explorer.identity.as_ref() else {
             return false;
         };

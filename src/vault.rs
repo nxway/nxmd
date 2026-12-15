@@ -1,5 +1,6 @@
 //! Vault boundaries and optimistic, atomic persistence. No Markdown reserialization.
 use anyhow::{Context, Result, bail};
+pub use crate::note_move::UnverifiedMove;
 use std::{
     fs,
     io::{Read, Write},
@@ -350,8 +351,48 @@ impl Vault {
         Ok(fs::File::open(self.resolve(path)?)?)
     }
 
+    /// The picker handle must represent the editor's file, even if a
+    /// replacement has identical contents. Check before any dirty save too.
+    pub fn checked_move_source(&self, doc: &Document) -> Result<fs::File> {
+        let handle = self.open_move_source(&doc.path)?;
+        let key = doc.location().context("Missing source identity")?;
+        anyhow::ensure!(
+            key == presentation_id(&handle)? && key == self.checked_location(doc, false)?,
+            "Source replaced or redirected"
+        );
+        Ok(handle)
+    }
+
+    /// Keep the validated parent stable as the tab's canonical spelling.
+    pub fn move_destination(&self, relative: &Path) -> Result<PathBuf> {
+        let dest = self.resolve(relative)?;
+        let parent = dest.parent().context("Missing destination parent")?;
+        #[cfg(windows)]
+        {
+            let mut dir = self.root.clone();
+            for component in parent.strip_prefix(&self.root)? {
+                dir.push(component);
+                crate::portable::plain(&dir, true)?;
+            }
+        }
+        let parent = dunce::canonicalize(parent)?;
+        Ok(parent
+            .strip_prefix(&self.root)
+            .context("Canonical destination parent is outside the vault")?
+            .join(dest.file_name().context("Missing destination filename")?))
+    }
+
     /// Move the saved version the tab expects. Revalidate on the rename handle.
     pub fn move_document(&self, doc: &Document, original: &fs::File, to: &Path) -> Result<()> {
+        anyhow::ensure!(
+            doc.location() == Some(presentation_id(original)?.as_str())
+                && doc.location() == Some(self.checked_location(doc, false)?.as_str()),
+            "Source replaced while choosing the destination"
+        );
+        anyhow::ensure!(
+            self.move_destination(to)? == to,
+            "Destination parent changed"
+        );
         crate::note_move::move_note(
             &self.resolve(&doc.path)?,
             &self.resolve(to)?,

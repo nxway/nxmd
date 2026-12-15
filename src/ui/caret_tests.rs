@@ -343,3 +343,203 @@ fn repeated_activations_and_same_names_across_vaults(cx: &mut TestAppContext) {
         })
         .unwrap();
 }
+
+#[gpui::test]
+fn move_refuses_identical_replacement_before_save_and_in_picker(cx: &mut TestAppContext) {
+    for timing in [
+        "before-dirty",
+        "during",
+        "external-edit",
+        "stale-editor",
+        "cancel",
+        "vault",
+    ] {
+        let f = Fixture::new(cx);
+        let root = f.dir.path().join("vault");
+        let src = root.join("right/A.md");
+        let dest = root.join("Moved.md");
+        let original = root.join("original.md");
+        let editor = f
+            .view
+            .update(cx, |s, w, cx| {
+                s.navigate(s.document("right/A.md".into()), w, cx).unwrap();
+                let editor = s.tabs[0].editor().unwrap().clone();
+                if timing == "before-dirty" {
+                    editor.update(cx, |e, cx| e.replace_range(0..0, "dirty", cx));
+                } else {
+                    s.move_note(w, cx);
+                    assert!(s.dialog_busy);
+                }
+                editor
+            })
+            .unwrap();
+        cx.run_until_parked();
+        match timing {
+            "during" | "before-dirty" => {
+                fs::rename(&src, &original).unwrap();
+                fs::write(&src, "second").unwrap();
+            }
+            "external-edit" => fs::write(&src, "third").unwrap(),
+            "stale-editor" => f
+                .view
+                .update(cx, |_, _, cx| {
+                    editor.update(cx, |e, cx| e.replace_range(0..0, "dirty", cx));
+                })
+                .unwrap(),
+            "vault" => f
+                .view
+                .update(cx, |s, w, cx| {
+                    s.install_vault(Vault::open(&root).unwrap(), w, cx);
+                })
+                .unwrap(),
+            _ => {}
+        }
+        if timing == "before-dirty" {
+            f.view
+                .update(cx, |s, w, cx| {
+                    s.move_note(w, cx);
+                    assert!(!s.dialog_busy);
+                    assert!(!s.request_close(w, cx));
+                    assert!(s.tabs[0].slot.is_some());
+                })
+                .unwrap();
+        } else {
+            cx.simulate_new_path_selection(|_| (timing != "cancel").then(|| dest.clone()));
+            cx.run_until_parked();
+        }
+        f.view
+            .update(cx, |s, _, cx| {
+                assert!(!s.dialog_busy);
+                assert!(!dest.exists(), "{timing}");
+                assert_eq!(
+                    fs::read_to_string(&src).unwrap(),
+                    if timing == "external-edit" {
+                        "third"
+                    } else {
+                        "second"
+                    }
+                );
+                if timing == "before-dirty" || timing == "during" {
+                    assert_eq!(fs::read(&original).unwrap(), b"second");
+                    assert!(s.tabs[0].move_block == Some(MoveBlock::Source));
+                }
+                if timing != "vault" {
+                    assert_eq!(s.tabs[0].path, Path::new("right/A.md"));
+                    assert_eq!(s.tabs[0].editor(), Some(&editor));
+                    assert_eq!(
+                        editor.read(cx).committed_text(),
+                        if matches!(timing, "before-dirty" | "stale-editor") {
+                            "dirtysecond"
+                        } else {
+                            "second"
+                        }
+                    );
+                }
+                assert!(!s.session.tabs.contains(&PathBuf::from("Moved.md")));
+            })
+            .unwrap();
+    }
+}
+
+#[gpui::test]
+fn move_unverified_preserves_editor_draft_and_vetoes_writes(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let root = f.dir.path().join("vault");
+    let path = Path::new("right/A.md");
+    f.view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document(path.into()), w, cx).unwrap();
+            let editor = s.tabs[0].editor().unwrap().clone();
+            editor.update(cx, |e, cx| e.set_cursor(2, cx));
+            fs::rename(root.join(path), root.join("Moved.mdQ")).unwrap();
+            s.protect_unverified_move(0, cx);
+            assert!(s.tabs[0].slot.is_some());
+            assert_eq!(s.tabs[0].checkpoint, s.tabs[0].generation);
+            assert_eq!(s.tabs[0].path, path);
+            assert!(editor.read(cx).has_source_caret_at(2));
+            assert!(!s.save_tab(0, cx));
+            assert!(!root.join(path).exists());
+            fs::write(root.join(path), "second").unwrap();
+            editor.update(cx, |e, cx| e.replace_range(0..0, "new ", cx));
+        })
+        .unwrap();
+    cx.run_until_parked();
+    f.view
+        .update(cx, |s, w, cx| {
+            assert!(!s.request_close(w, cx));
+            s.reload_disk(w, cx);
+            assert_eq!(
+                s.tabs[0].editor().unwrap().read(cx).committed_text(),
+                "new second"
+            );
+            assert_eq!(s.session.tabs, vec![path.to_owned()]);
+            assert!(!s.history.available(false));
+            assert!(
+                nxmd::recovery::discover(&s.recovery_root())
+                    .unwrap()
+                    .0
+                    .is_empty()
+            );
+            s.keep_close(w, cx);
+            assert!(s.tabs.is_empty());
+            assert_eq!(fs::read(root.join(path)).unwrap(), b"second");
+            assert_eq!(fs::read(root.join("Moved.mdQ")).unwrap(), b"second");
+            assert!(!root.join("Moved.md").exists());
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn move_picker_rebinds_only_verified_tab_location_and_history(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let root = f.dir.path().join("vault");
+    let src = Path::new("Beta.md");
+    let path = Path::new("right/筆記📚.md");
+    let text = "Qe\u{301}α東京Xyz\r\n\r\n**שלום**\r\n\r\n| one | two |\r\n| --- | --- |\r\n| foo | bar |\r\n";
+    fs::write(root.join(src), text).unwrap();
+    let (editor, selection, original) = f
+        .view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document("left/A.md".into()), w, cx).unwrap();
+            s.navigate(s.document(src.into()), w, cx).unwrap();
+            let editor = s.tabs[1].editor().unwrap().clone();
+            editor.update(cx, |e, cx| e.set_cursor(12, cx));
+            assert!(s.capture_caret(1, None, cx));
+            s.persist();
+            let key = s.explorer.identity.as_deref().unwrap();
+            let old = s.publisher.caret(key, src).unwrap().clone();
+            s.move_note(w, cx);
+            let selection = editor.read(cx).selection_generation();
+            (editor, selection, old)
+        })
+        .unwrap();
+    cx.simulate_new_path_selection(|_| Some(root.join(path)));
+    cx.run_until_parked();
+    f.view
+        .update(cx, |s, _, cx| {
+            assert_eq!(s.session.tabs[1], path, "{}", s.status);
+            assert_eq!(s.active, 1);
+            assert_eq!(s.tabs[1].editor(), Some(&editor));
+            assert!(editor.read(cx).has_source_caret_at(12));
+            assert_eq!(editor.read(cx).selection_generation(), selection);
+            let key = s.explorer.identity.as_deref().unwrap();
+            assert!(s.publisher.caret(key, src).is_none());
+            let new = s.publisher.caret(key, path).unwrap();
+            assert_eq!(new.file, original.file);
+            assert_eq!(new.sha256, original.sha256);
+            assert_eq!(new.offset, 12);
+            assert_eq!(fs::read(root.join(path)).unwrap(), text.as_bytes());
+            assert!(!root.join(src).exists());
+            assert!(s.tabs[1].dirty.is_none() && s.tabs[1].slot.is_none());
+        })
+        .unwrap();
+    f.visible(cx, |s, w, cx| s.travel_history(false, w, cx));
+    f.visible(cx, |s, w, cx| s.travel_history(true, w, cx));
+    f.view
+        .update(cx, |s, _, cx| {
+            assert_eq!(s.tabs.len(), 2);
+            assert_eq!(s.tabs[s.active].editor(), Some(&editor));
+            assert!(editor.read(cx).has_source_caret_at(12));
+        })
+        .unwrap();
+}

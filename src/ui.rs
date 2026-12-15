@@ -80,12 +80,27 @@ enum TabContent {
     },
     Image,
 }
+#[derive(Clone, Copy, PartialEq)]
+enum MoveBlock {
+    Source,
+    Unverified,
+}
+impl MoveBlock {
+    fn message(self) -> String {
+        match self {
+            Self::Source => "Move refused. Source identity changed or unavailable. Save a separate copy and inspect the vault.".into(),
+            Self::Unverified => nxmd::vault::UnverifiedMove.to_string(),
+        }
+    }
+}
+
 struct Tab {
     caret: caret::State,
     path: PathBuf,
     content: TabContent,
     dirty: Option<Instant>,
     issue: Option<String>,
+    move_block: Option<MoveBlock>,
     generation: u64,
     checkpoint: u64,
     next_checkpoint: Instant,
@@ -401,6 +416,7 @@ impl Workspace {
             content,
             dirty: None,
             issue: None,
+            move_block: None,
             generation: 0,
             checkpoint: 0,
             next_checkpoint: Instant::now(),
@@ -541,6 +557,11 @@ impl Workspace {
     fn save_tab(&mut self, i: usize, cx: &mut Context<Self>) -> bool {
         if let Err(e) = self.checkpoint_now(i, cx) {
             self.status = format!("Save paused: cannot protect editor draft: {e}");
+            self.tabs[i].issue = Some(self.status.clone());
+            return false;
+        }
+        if let Some(block) = self.tabs[i].move_block {
+            self.status = block.message();
             self.tabs[i].issue = Some(self.status.clone());
             return false;
         }
@@ -989,6 +1010,11 @@ impl Workspace {
             return;
         }
         let i = self.active;
+        if self.tabs[i].move_block == Some(MoveBlock::Unverified) {
+            self.status = nxmd::vault::UnverifiedMove.to_string();
+            cx.notify();
+            return;
+        }
         let path = self.tabs[i].path.clone();
         match self.vault.as_ref().unwrap().load(&path) {
             Ok(doc) => {
@@ -1010,6 +1036,7 @@ impl Workspace {
                     t.caret = caret::State::new(editor.read(cx));
                     t.caret.pristine = None;
                 }
+                t.move_block = None;
                 t.slot = None;
                 t.dirty = None;
                 t.issue = None;
@@ -1043,6 +1070,28 @@ impl Workspace {
     fn save_copy(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.new_path(NewPath::Copy, window, cx);
     }
+    fn refuse_move_source(&mut self, i: usize) {
+        let block = *self.tabs[i].move_block.get_or_insert(MoveBlock::Source);
+        self.status = block.message();
+        self.tabs[i].issue = Some(self.status.clone());
+    }
+
+    // A positive rename followed by failed verification is not a save
+    // conflict that can be cleared by retrying against the old pathname.
+    fn protect_unverified_move(&mut self, i: usize, cx: &App) {
+        let tab = &mut self.tabs[i];
+        tab.move_block = Some(MoveBlock::Unverified);
+        tab.dirty = Some(Instant::now());
+        tab.generation += 1;
+        tab.issue = Some(nxmd::vault::UnverifiedMove.to_string());
+        if let Err(e) = self.checkpoint_now(i, cx) {
+            self.tabs[i].issue = Some(format!(
+                "{} Draft write failed: {e}",
+                nxmd::vault::UnverifiedMove
+            ));
+        }
+    }
+
     fn move_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.new_path(NewPath::Move, window, cx);
     }
@@ -1053,16 +1102,36 @@ impl Workspace {
         if self.dialog_busy {
             return;
         }
-        if matches!(kind, NewPath::Move)
-            && (self.tabs.is_empty() || !self.save_tab(self.active, cx))
-        {
-            return;
-        }
         let Some(vault) = self.vault.clone() else {
             self.status = "Open a vault first (Ctrl+O)".into();
             cx.notify();
             return;
         };
+        if matches!(kind, NewPath::Move) {
+            let Some(tab) = self.tabs.get(self.active) else {
+                return;
+            };
+            let TabContent::Markdown { doc, editor, .. } = &tab.content else {
+                return;
+            };
+            if editor.read(cx).source_revision().is_none() {
+                self.status = "Finish input before moving the note.".into();
+                cx.notify();
+                return;
+            }
+            if tab.move_block.is_some()
+                || vault.checked_move_source(doc).is_err()
+                || !self.verified_explorer()
+            {
+                self.refuse_move_source(self.active);
+                cx.notify();
+                return;
+            }
+            if !self.save_tab(self.active, cx) {
+                cx.notify();
+                return;
+            }
+        }
         let tab = self.tabs.get(self.active);
         if matches!(kind, NewPath::Move | NewPath::Copy) && tab.and_then(Tab::editor).is_none() {
             return;
@@ -1070,10 +1139,14 @@ impl Workspace {
         let old = tab.map(|t| t.path.clone());
         let vault_id = self.vault_id;
         let original = if let (NewPath::Move, Some(tab)) = (kind, tab) {
-            match vault.open_move_source(&tab.path) {
+            let TabContent::Markdown { doc, .. } = &tab.content else {
+                return;
+            };
+            match vault.checked_move_source(doc) {
                 Ok(file) => Some((file, tab.editor().unwrap().clone(), tab.generation)),
                 Err(error) => {
-                    self.status = format!("Cannot open source for move: {error}");
+                    log::warn!("Cannot open source for Move: {error:#}");
+                    self.refuse_move_source(self.active);
                     cx.notify();
                     return;
                 }
@@ -1149,6 +1222,14 @@ impl Workspace {
                             this.navigate(this.document(rel), window, cx)?;
                         }
                         NewPath::Copy => {
+                            if this.tabs.iter().any(|tab| tab.move_block.is_some()) {
+                                let target = vault.move_destination(&rel)?;
+                                anyhow::ensure!(
+                                    !this.tabs.iter().any(|tab| tab.move_block.is_some()
+                                        && tab.path.as_os_str().eq_ignore_ascii_case(target.as_os_str())),
+                                    "Choose a separate copy name outside the disputed Move path"
+                                );
+                            }
                             vault.save_copy(&rel, &text)?;
                             this.navigate(this.document(rel), window, cx)?;
                         }
@@ -1160,6 +1241,10 @@ impl Workspace {
                                 .iter()
                                 .position(|t| t.editor() == Some(original_editor))
                                 .context("Source tab closed")?;
+                            anyhow::ensure!(
+                                i == this.active && this.verified_explorer(),
+                                "Active tab or vault changed while choosing the destination"
+                            );
                             let tab = &this.tabs[i];
                             let TabContent::Markdown { doc, editor, .. } = &tab.content else {
                                 anyhow::bail!("Source tab is no longer a note");
@@ -1168,20 +1253,14 @@ impl Workspace {
                             // save again over a file replaced during the picker.
                             anyhow::ensure!(
                                 tab.generation == *generation
+                                    && editor.read(cx).source_revision().is_some()
                                     && editor.read(cx).text().as_bytes() == doc.baseline(),
                                 "Note changed while choosing the destination. Retry Move."
                             );
                             // A new filename cannot be canonicalized yet. Resolve its
                             // parent before moving so the live tab has the same
                             // identity that reopening the destination will produce.
-                            let dest = vault.resolve(&rel)?;
-                            let parent = dunce::canonicalize(
-                                dest.parent().context("Missing destination parent")?,
-                            )?;
-                            let rel = parent
-                                .strip_prefix(&vault.root)
-                                .context("Canonical destination parent is outside the vault")?
-                                .join(dest.file_name().context("Missing destination filename")?);
+                            let rel = vault.move_destination(&rel)?;
                             anyhow::ensure!(
                                 !this.tabs.iter().any(|t| t.path == rel),
                                 "Destination already has an open tab"
@@ -1199,7 +1278,16 @@ impl Workspace {
                                     }
                                 }
                             }
-                            vault.move_document(doc, file, &rel)?;
+                            if let Err(error) = vault.move_document(doc, file, &rel) {
+                                if error.is::<nxmd::vault::UnverifiedMove>() {
+                                    log::error!("Unverified Move: {error:#}");
+                                    this.protect_unverified_move(i, cx);
+                                    this.refresh();
+                                } else if vault.checked_move_source(doc).is_err() {
+                                    this.refuse_move_source(i);
+                                }
+                                return Err(error);
+                            }
                             this.retarget_moved_note(i, rel, window, cx)?;
                         }
                     }

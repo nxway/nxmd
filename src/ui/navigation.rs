@@ -566,7 +566,11 @@ impl Workspace {
             self.bind_note_images(e, &path);
             e.refresh_images(cx);
         });
-        self.capture_caret(index, Some(&old_path), cx);
+        if !self.capture_caret(index, Some(&old_path), cx)
+            && let Some(key) = self.explorer.identity.as_deref()
+        {
+            self.publisher.forget_moved_carets(key, &old_path, &path);
+        }
         let was_active = self.active == index;
         let opened = self.navigate(self.document(path), w, cx)?;
         if was_active {
