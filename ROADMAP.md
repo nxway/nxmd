@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Branch revision 160 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Branch revision 161 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**[Committed caret restoration](docs/document-caret.md) is BLOCKED.** Independent acceptance failed the Windows Move gate. Other implementation remains paused. This is the single planning authority.
+**[Committed caret restoration](docs/document-caret.md) is BLOCKED.** CARET-IA-01 correction is active. Integration remains gated. Other implementation remains paused. This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
@@ -67,7 +67,7 @@ Simulated displays and single-monitor hosted results cannot close this gate.
 Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
 A combined build must reconcile with the accepted publisher and retire previews only after final close acceptance.
 
-**3. Committed caret · BLOCKED.** [Independent FAIL](docs/evidence/caret/verdict.md). Main remains at d51b2bb. Decide a scoped Windows Move safety correction before fresh independent acceptance. No integration.
+**3. Committed caret · BLOCKED.** [Independent FAIL](docs/evidence/caret/verdict.md). Main remains at d51b2bb. Owner authorizes [bounded Move diagnosis and correction](docs/windows-move-safety.md) only. Require physical NTFS evidence, identity and byte verification before retargeting, explicit safe handling of uncertainty, and fresh caret acceptance. Only an independent reviewer may integrate after unconditional PASS and all gates. Validate integrated main on its own archive before closure.
 [Measured viewport specification](docs/document-caret.md#future-viewport-specification) is planning only and requires separate authorization.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.
