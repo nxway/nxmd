@@ -160,6 +160,45 @@ foreach($test in $tests){
                if($now.Count -ne 1 -or $now[0].Id -cne $alternate[0].Id -or $now[0].BytesHex -cne $fixtureHex){throw 'replacement changed'}
            }else{RequireName $out $source}
            Expected 'Beta.md'
+           if($test -eq 'replace'){
+               # Only after a definite refusal. Preserve both originals throughout.
+               if(!(Log-Text).Contains('Source file was replaced while choosing the destination')){throw 'Wrong refusal reason'}
+               [IO.File]::Move($source,"$va\other.version")
+               [IO.File]::Move("$va\original.version",$source)
+               $back=Observe 'before-retry'
+               RequireIdentity $old.handle $back.handle
+               RequireName $back $source
+               Expected 'Beta.md'
+               [NativeSmoke]::RightClick($app.MainWindowHandle,80,149)
+               Start-Sleep -Milliseconds 200
+               [NativeSmoke]::Click($app.MainWindowHandle,120,202)
+               Wait-Until {[NativeSmoke]::Dialog($app.Id) -ne 0} 'fresh Move dialog'
+               $dlg=[NativeSmoke]::Dialog($app.Id)
+               [void][NativeSmoke]::SetForegroundWindow($dlg)
+               Wait-Until {[NativeSmoke]::GetForegroundWindow() -eq $dlg -and [NativeSmoke]::GetDlgItem($dlg,1) -ne 0} 'interactive picker after restoration'
+               Start-Sleep -Milliseconds 300
+               Key '%n';Key '^a';Key $target
+               Start-Sleep -Milliseconds 150
+               Key '^a'
+               [Windows.Forms.Clipboard]::SetText('sentinel')
+               Key '^c'
+               Wait-Until {Test-ClipboardText $target} 'exact typed Move path on a deliberate retry'
+               if(Test-Path -LiteralPath $target){throw 'destination already exists on retry'}
+               $button=[NativeSmoke]::GetDlgItem($dlg,1)
+               if([B08Text]::Caption($button).Replace('&','') -cne 'Save'){throw 'wrong dialog on retry'}
+               [void][NativeSmoke]::SendMessage($button,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)
+               Wait-Until {[NativeSmoke]::Dialog($app.Id) -eq 0 -and [regex]::Matches((Log-Text),'dialog Move completed').Count -eq 2 -and (Current).tabs[1] -ceq $dest} 'deliberate retry after restoration'
+               $verified=Observe 'after-retry'
+               RequireIdentity $old.handle $verified.handle
+               RequireName $verified $target
+               Require-Offset $dest 12
+               Expected $dest
+               $preserved=@($verified.tree|Where-Object {$_.Name -ceq "$va\other.version"})
+               if($preserved.Count -ne 1 -or (Test-Path -LiteralPath $source)){throw 'competing version retention'}
+               RequireIdentity $alternate[0] $preserved[0]
+               Frame 'retry'
+               Event 'deliberate-retry' $dest
+           }
            Finish
        }else{
            if($failed -or (Test-Path -LiteralPath $source)){throw 'Move failed'}

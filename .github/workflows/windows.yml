@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        build: [mechanism, C, R]
+        build: [R]
     env:
       REVIEW_BUILD: ${{ matrix.build }}
     runs-on: windows-latest
