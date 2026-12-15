@@ -1,0 +1,129 @@
+{
+  "gate": "VIEWPORT-VAL-01",
+  "conclusion": "failure",
+  "target": {
+    "run": "49559950229",
+    "source": "770f35aeaa06ed91183f47f980325ebcde69db28",
+    "artifact": 16893180036,
+    "members": 18,
+    "ZIP_SHA256": "16be67778de75be6fc141cc4e4dfd0eed690a02f155378086f3dcdf9fc8ef1bc",
+    "EXE_SHA256": "b1b16d51421e2f6c43d51c23e9b748fa6b59bf0b4adb1eb1c926c5b3fee66fa4",
+    "stamp": "MATCH",
+    "CRC": "verified",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "job": "https://github.com/nxway/nxmd/actions/runs/49559950229/job/152606805184",
+  "log": "2026-12-15T14:31:04.6598460Z FAIL: Missing QA table borders after scrolling at width 850",
+  "steps": {
+    "Set up job": "success",
+    "Run actions/checkout@v4": "success",
+    "Authenticate release ZIP and executable": "success",
+    "Exercise the portable production executable": "success",
+    "Exercise recovery startup under split NTFS permissions": "success",
+    "Exercise responsive table layouts in native Windows windows": "success",
+    "Exercise packaged Quick Open and measure presented results": "success",
+    "Follow local links with the packaged editor": "success",
+    "Verify live fragment navigation after an NTFS junction redirect": "success",
+    "Native window smoke test": "failure",
+    "Verify multiline mouse selection and clipboard on Windows": "skipped",
+    "Download comparison baseline": "skipped",
+    "Compare native process metrics": "skipped",
+    "Install Japanese basic typing on the disposable Windows runner": "skipped",
+    "Activate the Japanese input profile for the probe": "skipped",
+    "Observe native IME composition when the runner has Japanese input": "skipped",
+    "Check native receipts": "skipped",
+    "Record comparison applicability": "success",
+    "Upload smoke-test results": "success",
+    "Post Run actions/checkout@v4": "success",
+    "Complete job": "success"
+  },
+  "workflow": {
+    "build": "success",
+    "editor-tests": "success",
+    "functional": "failure",
+    "vault-search-native (250)": "success",
+    "footprint": "success",
+    "find-native (4096)": "success",
+    "find-native (100)": "success",
+    "find-native (1024)": "success",
+    "find-native (10)": "success",
+    "vault-search-native (10000)": "success",
+    "vault-search-native (1000)": "success",
+    "decoration-controls": "skipped",
+    "release-gates": "failure"
+  },
+  "predicate": "scripts/windows-selection-smoke.ps1:111-121,218-230",
+  "origin_from_client_edges": [
+    8,
+    31
+  ],
+  "minimum": 4,
+  "captures": [
+    {
+      "run": "49559950229",
+      "artifact": 16892232262,
+      "zip_sha256": "69184dbb65ec57d095e7b6f502b0a32c2df2030e1335c998e506c290b6deec20",
+      "png": "qa-grid-850-1.png",
+      "sha256": "a6435773124e95db0b32dbdb3f7eb2d153894ba3aeba3425ee2027d4c1aaebd8",
+      "zip_timestamp": [
+        2026,
+        12,
+        15,
+        14,
+        31,
+        4
+      ],
+      "screen_rows": [
+        539
+      ],
+      "white_pixels_8_31_to_842_538": 422838
+    },
+    {
+      "run": "49559950229",
+      "artifact": 16892232262,
+      "zip_sha256": "69184dbb65ec57d095e7b6f502b0a32c2df2030e1335c998e506c290b6deec20",
+      "png": "failure.png",
+      "sha256": "0b477b5bf40432dee56f604cd48a793c5a70f1a12722d42afd68334a4b42cca4",
+      "zip_timestamp": [
+        2026,
+        12,
+        15,
+        14,
+        31,
+        4
+      ],
+      "screen_rows": [
+        360,
+        398,
+        437,
+        475,
+        539
+      ],
+      "white_pixels_8_31_to_842_538": 47
+    },
+    {
+      "run": "49555169828",
+      "artifact": 16887837851,
+      "zip_sha256": "121b1dac68dea2c6f6b2bf30abfd878c9fe566ab9d831e6f59925cc2e8c08cba",
+      "png": "qa-grid-850-1.png",
+      "sha256": "653b7ff501275ffc85e99f7b3d53625e33a09edf47bf9fb4deced0f5b46a1ec6",
+      "zip_timestamp": [
+        2026,
+        12,
+        15,
+        14,
+        3,
+        24
+      ],
+      "screen_rows": [
+        360,
+        398,
+        437,
+        475,
+        539
+      ],
+      "white_pixels_8_31_to_842_538": 47
+    }
+  ],
+  "exception_vs_candidate_changed_pixels_8_31_to_842_720": 0
+}

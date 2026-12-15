@@ -1,0 +1,11 @@
+{
+  "run": "49559950229",
+  "source": "770f35aeaa06ed91183f47f980325ebcde69db28",
+  "artifact": 16893180036,
+  "members": 18,
+  "ZIP_SHA256": "16be67778de75be6fc141cc4e4dfd0eed690a02f155378086f3dcdf9fc8ef1bc",
+  "EXE_SHA256": "b1b16d51421e2f6c43d51c23e9b748fa6b59bf0b4adb1eb1c926c5b3fee66fa4",
+  "stamp": "MATCH",
+  "CRC": "verified",
+  "target": "x86_64-pc-windows-msvc"
+}

@@ -92,6 +92,8 @@ The [r156 CI checks](repository.md#r156-verification) passed the default gate. R
 
 For a new issue record ID, observed behavior, severity, affected SHA and milestone, reproduction or uncertainty, impact, decision and acceptance test. Verify current behavior before scheduling. Preserve evidence and return to interrupted work only after blocker acceptance.
 
+- **VIEWPORT-VAL-01 · BLOCKED** · Mandatory post-integration validation failure on [770f35a](document-viewport.md#post-integration-hold). Product severity undetermined. The first 850 px table screenshot shows one qualifying border and a white upper client. The subsequent exception capture shows five. Cause and duration unknown. Hold closure and dependent integration pending owner disposition, independent assessment of the original sample, outstanding native checks, aggregate and standalone dialogs. Keep the existing white-client observations separate.
+
 - **P0** Data loss, corruption or serious containment/security failure. Stop affected work immediately, notify owner and require correction and retest.
 - **P1** Reproducible crash, broken essential workflow, serious unbounded growth or milestone-contract breach. Block the affected milestone or release and prioritize a narrow regression-backed correction.
 - **P2** Localized defect, measurable noncritical degradation or maintainability problem. Schedule separately unless required for the current gate.
