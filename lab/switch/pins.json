@@ -6,7 +6,7 @@
     "exe": "789e66308441919b3b4d0b6a183276a31e2176b425dbada6c8fb3d8d5cc9b59c",
     "zip": "dbdb59f842c1295e19ec3cc3458b7df7f5553b72c8db81a492155ddcc6b7085a"
   },
-  "C": {
+  "R": {
     "source": "6c8ef8b1f9398d6f0d70586bd73d4cd48bbba9e5",
     "artifact": 16854020626,
     "run": 49484642226,
@@ -15,13 +15,11 @@
   },
   "targets": [
     "M",
-    "C"
+    "R"
   ],
   "order": [
-    "1-M",
-    "2-C",
-    "3-C",
-    "4-M"
+    "1-R",
+    "2-M"
   ],
-  "repeat": 4
+  "repeat": 1
 }
