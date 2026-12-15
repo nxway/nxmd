@@ -1,0 +1,517 @@
+{
+  "move": [
+    {
+      "run": "49540814108",
+      "job": 152529190991,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16880620207,
+      "archive_sha256": "f15b42c72b7c6099edfb13834fae718779bac4d03f916a6615b29328147315bb",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 1,
+        "seeded-file": 1,
+        "restart": 2,
+        "open-row": 1,
+        "offset": 2,
+        "pre-move": 1,
+        "before-confirmation": 1,
+        "after-move": 1,
+        "exit": 2,
+        "visible": 1,
+        "copied": 1,
+        "confirmed": 1,
+        "after-finally": 1,
+        "moved": 1,
+        "pass": 1
+      },
+      "passes": [
+        "move"
+      ],
+      "copied": [
+        "X"
+      ]
+    }
+  ],
+  "cost": [
+    {
+      "run": "49540814108",
+      "job": 152529190973,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16880600352,
+      "archive_sha256": "860066484e097cdf363bec22fd9f79937b39cd3f70fd3a144837e43876ca1a44",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 4,
+        "restart": 4,
+        "open-row": 16,
+        "exit": 8,
+        "copied": 12,
+        "measurement": 4,
+        "exact": 12,
+        "visible": 4,
+        "offset": 2,
+        "pass": 1
+      },
+      "passes": [
+        "cost"
+      ],
+      "copied": [
+        "a",
+        "Q",
+        "u",
+        "e",
+        "X",
+        "u",
+        "e",
+        "X",
+        "u",
+        "a",
+        "Q",
+        "u"
+      ],
+      "actions": [
+        {
+          "role": "1-M",
+          "catalog_ms": 314.0766,
+          "tab_copy_ms": 126.1707,
+          "tab_published_ms": 4.8849,
+          "private": 38768640,
+          "bytes": 327,
+          "tab_ready_ms": 4.9124,
+          "burst_ms": 1518.5106,
+          "threads": 14,
+          "handles": 362,
+          "writes": 0,
+          "end_to_publication_observed_ms": null,
+          "pid": 2116,
+          "startup_copy_ms": 478.9469,
+          "ready_ms": 314.1049,
+          "lost": false,
+          "window_ms": 170.3315
+        },
+        {
+          "role": "2-C",
+          "catalog_ms": 294.7387,
+          "tab_copy_ms": 238.829,
+          "tab_published_ms": 9.1396,
+          "private": 37736448,
+          "bytes": 975,
+          "tab_ready_ms": 124.1866,
+          "burst_ms": 1683.5591,
+          "threads": 14,
+          "handles": 359,
+          "writes": 1,
+          "end_to_publication_observed_ms": 353.6622,
+          "pid": 5712,
+          "startup_copy_ms": 435.937,
+          "ready_ms": 301.6475,
+          "lost": false,
+          "window_ms": 183.8783
+        },
+        {
+          "role": "3-C",
+          "catalog_ms": 325.9713,
+          "tab_copy_ms": 174.3066,
+          "tab_published_ms": 9.2361,
+          "private": 38772736,
+          "bytes": 975,
+          "tab_ready_ms": 58.5126,
+          "burst_ms": 1502.2577,
+          "threads": 16,
+          "handles": 366,
+          "writes": 1,
+          "end_to_publication_observed_ms": 282.85079999999994,
+          "pid": 8296,
+          "startup_copy_ms": 452.6538,
+          "ready_ms": 327.0229,
+          "lost": false,
+          "window_ms": 166.5122
+        },
+        {
+          "role": "4-M",
+          "catalog_ms": 329.9312,
+          "tab_copy_ms": 126.6995,
+          "tab_published_ms": 4.7317,
+          "private": 38785024,
+          "bytes": 327,
+          "tab_ready_ms": 4.7412,
+          "burst_ms": 1628.6702,
+          "threads": 16,
+          "handles": 366,
+          "writes": 0,
+          "end_to_publication_observed_ms": null,
+          "pid": 6968,
+          "startup_copy_ms": 426.4302,
+          "ready_ms": 329.944,
+          "lost": false,
+          "window_ms": 170.5884
+        }
+      ]
+    }
+  ],
+  "dirty": [
+    {
+      "run": "49540814108",
+      "job": 152529191389,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16879418234,
+      "archive_sha256": "b18fb796aa41f8a893b4cee1326eb311a194475492f8f378139b9874f4fea47c",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "input": 1,
+        "restart": 1,
+        "lock": 2,
+        "hold": 1,
+        "dirty-veto": 1,
+        "protected-veto": 1,
+        "converged-draft": 1,
+        "terminate": 1,
+        "release": 1,
+        "pass": 1
+      },
+      "passes": [
+        "dirty"
+      ],
+      "copied": []
+    }
+  ],
+  "refusals": [
+    {
+      "run": "49540814108",
+      "job": 152529191049,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16879174585,
+      "archive_sha256": "14aa9c4d863a005823171ff272fdbb11261981e85f80cc215430403fe887b929",
+      "status": "success",
+      "events": {
+        "environment": 2,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 5,
+        "restart": 5,
+        "open-row": 5,
+        "offset": 5,
+        "witness": 25,
+        "copied": 5,
+        "exit": 5,
+        "pass": 5
+      },
+      "passes": [
+        "C-1-62-identical",
+        "C-2-62-edit",
+        "C-3-62-sharing",
+        "C-4-62-exists",
+        "C-5-62-cancel"
+      ],
+      "copied": [
+        "X",
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "restarts": []
+    }
+  ],
+  "denial": [
+    {
+      "run": "49540814108",
+      "job": 152529190341,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16879164719,
+      "archive_sha256": "a5ee646af08b1502181691c563ea9bfc77ab618d8771c2f52096ba90d0547e87",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 1,
+        "restart": 4,
+        "offset": 2,
+        "hold": 3,
+        "release": 3,
+        "exit": 4,
+        "exact": 9,
+        "visible": 3,
+        "copied": 3,
+        "decision": 4,
+        "closed": 2,
+        "pass": 1
+      },
+      "passes": [
+        "denial"
+      ],
+      "copied": [
+        "i",
+        "k",
+        "k"
+      ],
+      "decisions": [
+        [
+          "Keep open",
+          6
+        ],
+        [
+          "Retry",
+          6
+        ],
+        [
+          "Keep open",
+          6
+        ],
+        [
+          "Close without saving workspace",
+          6
+        ]
+      ]
+    }
+  ],
+  "switch": [
+    {
+      "run": "49540814108",
+      "job": 152529191093,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16879094937,
+      "archive_sha256": "d1db35a3a9b27ebeb7b6d5575b249b03ed07811612548e09632f7188373d2b62",
+      "status": "success",
+      "controls": [
+        {
+          "role": "1-C",
+          "label": "after-ready",
+          "pid": 9564,
+          "instrumented": false,
+          "callback_ft": 134418116325040790,
+          "session_ms": 2.1471,
+          "visible_model_ms": 5.6778,
+          "complete_model_ms": 5.6778,
+          "input_after_ms": 115.959,
+          "input_to_rename_ms": 3.297,
+          "input_to_hidden_ms": 64.5195,
+          "idle_to_rename_ms": 1.8729,
+          "idle_to_visible_ms": 95.4782,
+          "ping_ok": 3,
+          "ping_timeout": 0,
+          "ping_last_error": [],
+          "max_ok_ms": 0.136,
+          "timedout_run_ms": null,
+          "depart_phase": "refresh",
+          "interrupted": "enumerate",
+          "cancel_ms": 0.1218,
+          "stop_ms": 0.4586,
+          "retire_ms": 1.7775,
+          "cancel_seen_ms": 0.021,
+          "destination_worker_ms": 1.2959
+        },
+        {
+          "role": "1-C",
+          "label": "pending",
+          "pid": 9564,
+          "instrumented": false,
+          "callback_ft": 134418116362166766,
+          "session_ms": 4.9935,
+          "visible_model_ms": 37.3523,
+          "complete_model_ms": 37.3523,
+          "input_after_ms": 115.1778,
+          "input_to_rename_ms": 1.9584,
+          "input_to_hidden_ms": 65.319,
+          "idle_to_rename_ms": 2.0814,
+          "idle_to_visible_ms": 94.8786,
+          "ping_ok": 3,
+          "ping_timeout": 0,
+          "ping_last_error": [],
+          "max_ok_ms": 0.1405,
+          "timedout_run_ms": null,
+          "depart_phase": "initial",
+          "interrupted": "enumerate",
+          "cancel_ms": 0.0912,
+          "stop_ms": 0.5498,
+          "retire_ms": 4.4256,
+          "cancel_seen_ms": 0.0237,
+          "destination_worker_ms": 2.5953
+        },
+        {
+          "role": "1-C",
+          "label": "pending-1",
+          "pid": 9564,
+          "instrumented": false,
+          "callback_ft": 134418116415850223,
+          "session_ms": 1.5525,
+          "visible_model_ms": 52.5639,
+          "complete_model_ms": 52.5639,
+          "input_after_ms": 146.4975,
+          "input_to_rename_ms": 1.8028,
+          "input_to_hidden_ms": 80.132,
+          "idle_to_rename_ms": 1.9651,
+          "idle_to_visible_ms": 80.3059,
+          "ping_ok": 4,
+          "ping_timeout": 0,
+          "ping_last_error": [],
+          "max_ok_ms": 0.074,
+          "timedout_run_ms": null,
+          "depart_phase": "initial",
+          "interrupted": "enumerate",
+          "cancel_ms": 0.1032,
+          "stop_ms": 0.5009,
+          "retire_ms": 0.6022,
+          "cancel_seen_ms": 0.0247,
+          "destination_worker_ms": 1.1146
+        }
+      ],
+      "resources": [
+        {
+          "role": "1-C",
+          "handles": 760,
+          "user": 46,
+          "idle_ms": 1500,
+          "epoch": 4,
+          "gdi": 78,
+          "working": 85733376,
+          "jobs": 1,
+          "threads": 24,
+          "cycle": 0,
+          "private": 45477888
+        },
+        {
+          "role": "1-C",
+          "handles": 767,
+          "user": 46,
+          "idle_ms": 1500,
+          "epoch": 6,
+          "gdi": 78,
+          "working": 86368256,
+          "jobs": 1,
+          "threads": 24,
+          "cycle": 1,
+          "private": 45502464
+        },
+        {
+          "role": "1-C",
+          "handles": 767,
+          "user": 46,
+          "idle_ms": 6000,
+          "epoch": 6,
+          "gdi": 78,
+          "working": 86372352,
+          "jobs": 1,
+          "threads": 24,
+          "cycle": 2,
+          "private": 45502464
+        }
+      ]
+    }
+  ],
+  "migration": [
+    {
+      "run": "49540814108",
+      "job": 152529191056,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16879018632,
+      "archive_sha256": "c24af7c533b17e9a966c0f24e5e3863a15b4af90ac93165c6aeb70159fde5b16",
+      "status": "success",
+      "actions": {
+        "ok": 9,
+        "old-reader": 30,
+        "reject": 15,
+        "kill": 3
+      },
+      "cases": 24
+    }
+  ],
+  "edges": [
+    {
+      "run": "49540814108",
+      "job": 152529190897,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16878929909,
+      "archive_sha256": "65b6c60ab502f77f15747681b06fab8d1f69439e3448f704cf3db95f94b02f31",
+      "status": "success",
+      "events": {
+        "environment": 2,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 4,
+        "restart": 8,
+        "open-row": 4,
+        "offset": 14,
+        "witness": 24,
+        "copied": 10,
+        "exit": 8,
+        "visible": 4,
+        "unseeded": 4,
+        "pass": 4
+      },
+      "passes": [
+        "C-1-61-raw",
+        "C-2-62-raw",
+        "C-3-63-raw",
+        "C-4-62-cross"
+      ],
+      "copied": [
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "restarts": [
+        "C-1-61-raw",
+        "C-2-62-raw",
+        "C-3-63-raw",
+        "C-4-62-cross"
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "run": "49540814108",
+      "job": 152529190950,
+      "driver": "143847565c5a099bcd7f01decae94be94ae408f6",
+      "artifact": 16878524945,
+      "archive_sha256": "a99c34b0865f92d6dbd61ba2696c323378e2cee0f694255a7c61e261b4266306",
+      "status": "success",
+      "events": {
+        "environment": 1,
+        "tools-and-host": 1,
+        "system": 1,
+        "seed": 1,
+        "restart": 7,
+        "offset": 5,
+        "open-row": 6,
+        "exit": 7,
+        "exact": 12,
+        "visible": 5,
+        "copied": 8,
+        "vault-dialog": 2,
+        "painted": 2,
+        "pass": 1
+      },
+      "passes": [
+        "positions"
+      ],
+      "copied": [
+        "e",
+        "X",
+        "a",
+        "e",
+        "e",
+        "l",
+        "a",
+        "Z"
+      ]
+    }
+  ]
+}

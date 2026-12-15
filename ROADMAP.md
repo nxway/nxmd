@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Revision 163 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Revision 164 · 15 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**[Committed caret restoration](docs/document-caret.md) · MERGED, pending integrated validation.** [Independent PASS on 250d7ba](docs/windows-move-safety.md#independent-correction-review). No closure until main independently passes. Other implementation remains paused. This is the single planning authority.
+**[Committed caret restoration](docs/document-caret.md) · DONE. [CARET-IA-01](docs/windows-move-safety.md#integrated-main) · CLOSED.** Independent candidate and integrated checks passed. Further implementation remains paused. This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
@@ -26,10 +26,10 @@ No browser UI, required account, cloud, background service or network loader.
 | Scope | Last accepted state |
 | --- | --- |
 | Main entering consolidation | [748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18](https://github.com/nxway/nxmd/commit/748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18), Explorer closure |
-| Validated product | [6c8ef8b1f9398d6f0d70586bd73d4cd48bbba9e5](docs/b13-catalog-retirement.md), Windows x64 [artifact 16854658646](https://github.com/nxway/nxmd/actions/runs/49490057139/artifacts/16854658646) |
+| Validated product | [0239c2301da831cd9a5a9533caf7d5610f9ae757](docs/windows-move-safety.md#integrated-main), Windows x64 [test artifact 16880470113](https://github.com/nxway/nxmd/actions/runs/49539334830/artifacts/16880470113) |
 | Public download | [v0.4.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha) from [e510d16](docs/release04-validation.md), CONDITIONAL PASS |
 
-The public prerelease predates S5.1, B08, protected Explorer restoration and B13.
+The public prerelease predates S5.1, B08, protected Explorer restoration, B13, persistent carets and the Windows Move correction.
 The [two executable-specific footprint decisions](docs/backlog.md#footprint-exceptions) leave those recordings UNVERIFIED. Neither transfers to another build.
 
 ## Milestones
@@ -50,7 +50,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | B08 | CLOSED · [independent main PASS](docs/b08-integration.md), latest workspace publication and explicit close decisions |
 | Per-vault Explorer | CLOSED · [validated migration, tree state, downgrade refusal and independent main PASS](docs/explorer-integration-review.md) |
 | B13 | CLOSED · [responsive catalog retirement](docs/b13-catalog-retirement.md), independent PASS and verified integration |
-| Document caret | MERGED · [CARET-IA-01](docs/windows-move-safety.md#independent-correction-review) and protected v4 candidate PASS · integrated verification outstanding |
+| Document caret | DONE · [protected session v4](docs/document-caret.md), [Windows Move correction and integrated PASS](docs/windows-move-safety.md#integrated-main) |
 | Main window | BLOCKED · physical display evidence outstanding |
 | S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
@@ -59,7 +59,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 ## Decisions and work order
 
 **1. Main window.** Arrange the [physical mixed-DPI review](docs/backlog.md#main-window) or leave this candidate parked.
-Explorer is closed. The separate branch already includes that checkpoint. Reconcile with then-current main before any integration.
+Explorer and committed caret restoration are closed. Before any window integration reconcile the parked v3 candidate with main’s protected v4 session.
 Require real display crossings, topology and work-area changes, unseeded restart and independent clearance.
 Simulated displays and single-monitor hosted results cannot close this gate.
 
@@ -67,7 +67,7 @@ Simulated displays and single-monitor hosted results cannot close this gate.
 Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
 A combined build must reconcile with the accepted publisher and retire previews only after final close acceptance.
 
-**3. Committed caret · MERGED.** Preserve the [original FAIL](docs/evidence/caret/verdict.md), interim failures and [independent acceptance](docs/windows-move-safety.md#independent-correction-review). The owner authorized integration only after all gates. Recheck locked suites, main’s own Windows build, default footprint, standalone dialogs, native Move, migration and restoration before closure. Keep the parked display and Settings holds independent.
+**3. Viewport restoration · PLANNED.** Committed caret restoration is complete. Preserve the [original Move failure](docs/evidence/caret/verdict.md), interim failures and [independent acceptance](docs/windows-move-safety.md#independent-correction-review).
 [Measured viewport specification](docs/document-caret.md#future-viewport-specification) is planning only and requires separate authorization.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.

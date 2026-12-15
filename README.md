@@ -53,7 +53,7 @@ Back up the vault and portable folder before upgrading. Large notes with deep Un
 
 ## Building from main
 
-Main includes changes after v0.4.0-alpha. Graphite is the default. Launch `nxmd.exe --theme=dark` or `nxmd.exe --theme=bright` to change the palette for one process. Main also retries [workspace publication](docs/reliability.md) and can [remember Explorer folders per vault](docs/portable.md#remembering-explorer-folders). **Back up before opting in. Older builds cannot read the upgraded workspace.** Settings and automatic window placement are absent from main.
+Main includes changes after v0.4.0-alpha. Graphite is the default. Launch `nxmd.exe --theme=dark` or `nxmd.exe --theme=bright` to change the palette for one process. Main also retries [workspace publication](docs/reliability.md) and can [remember Explorer folders and saved-note carets](docs/portable.md#remembering-explorer-folders). These builds verify a moved note before updating its tab. See [Windows Move safety](docs/reliability.md#moving-a-note-on-windows). **Back up before opting in. Older builds cannot read the upgraded workspace.** Settings and automatic window placement are absent from main.
 
 Install Rust stable with the `x86_64-pc-windows-msvc` toolchain, Visual Studio 2022 C++ Build Tools and Windows SDK. From this directory:
 

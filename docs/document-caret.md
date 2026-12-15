@@ -1,6 +1,6 @@
 # Committed caret restoration
 
-The original submission and disposition below cover r159–160. See [Windows Move safety and retest](windows-move-safety.md) for subsequent evidence and [the roadmap](../ROADMAP.md) for current status.
+**DONE · [Integrated main and independent PASS](windows-move-safety.md#integrated-main).** The original submission and disposition below cover r159–160. See [Windows Move safety and retest](windows-move-safety.md) for subsequent evidence and [the roadmap](../ROADMAP.md) for current status.
 
 ## Scope and gates · r159
 

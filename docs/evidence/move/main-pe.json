@@ -1,0 +1,74 @@
+{
+  "candidate": {
+    "commit": "250d7ba281ff57190ea2019ad688c30f5381baeb",
+    "zip_sha256": "37bf28d716df76a0478de4ba8daf5cb39b0e218ddd9a73d384bc0b0e4cfe39b4",
+    "exe_sha256": "c48798613bc66146f453e3d8fb6f11431aec85a32f50dc366004daf152a3d873",
+    "bytes": 18121216,
+    "stamp": 1797335829,
+    "GUID": "dd7ff59f-300e-4710-af23-1a8ada4a45f1"
+  },
+  "main": {
+    "commit": "0239c2301da831cd9a5a9533caf7d5610f9ae757",
+    "zip_sha256": "0c0c0855499328e7eca4771da6b369100d41e6849d88a76090633d76908753fe",
+    "exe_sha256": "e77dc64c46280a976ff67f0be4792e387664a3ad1ebf9be54aa87e9129b399cd",
+    "bytes": 18121216,
+    "stamp": 1797337875,
+    "GUID": "833db3f7-904a-4db4-a3a8-ea33056d0d9d"
+  },
+  "changed_members": [
+    "commit.txt",
+    "nxmd.exe",
+    "package.json",
+    "pe-headers.txt",
+    "SHA256.txt"
+  ],
+  "fields_offset_size": {
+    "COFF timestamp": [
+      272,
+      4
+    ],
+    "debug timestamp type 2": [
+      15445172,
+      4
+    ],
+    "RSDS GUID": [
+      15445560,
+      16
+    ],
+    "debug timestamp type 12": [
+      15445200,
+      4
+    ],
+    "debug timestamp type 13": [
+      15445228,
+      4
+    ]
+  },
+  "changed_byte_offsets": [
+    272,
+    273,
+    15445172,
+    15445173,
+    15445200,
+    15445201,
+    15445228,
+    15445229,
+    15445560,
+    15445561,
+    15445562,
+    15445563,
+    15445564,
+    15445565,
+    15445566,
+    15445567,
+    15445568,
+    15445569,
+    15445570,
+    15445571,
+    15445572,
+    15445573,
+    15445574,
+    15445575
+  ],
+  "outside_fields": []
+}

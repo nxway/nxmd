@@ -1,0 +1,25 @@
+{
+  "run": "49539334830",
+  "qualification_rows": 50257,
+  "canary_writes": [
+    2,
+    2,
+    2
+  ],
+  "registry_writes": 1,
+  "CMS": "private verification in memory, raw CRCs OK",
+  "exact_bytes": true,
+  "boundaries": {
+    "registry handle tag": 3,
+    "unsuccessful": 32,
+    "portable data": 40,
+    "NTFS metadata": 20,
+    "fixture vault": 32
+  },
+  "payload_writes": {
+    "portable data": 15,
+    "NTFS metadata": 20,
+    "fixture vault": 22
+  },
+  "unclassified": []
+}

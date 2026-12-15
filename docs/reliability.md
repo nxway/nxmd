@@ -14,7 +14,7 @@ The [Move correction](windows-move-safety.md) requires the requested path, origi
 
 ## Session restoration on main and in v0.4.0-alpha
 
-NXMD remembers the vault, recent vaults, tabs, active tab, sidebar width and sidebar visibility in `data/profile/session.json`. On main, new or [explicitly upgraded](portable.md#remembering-explorer-folders) workspaces also remember expanded folders per verified vault in that file. A workspace discard can restore an older folder selection on restart. This file is separate from note saves and recovery drafts. Only the last successfully published workspace is available after restart. The published v0.4.0-alpha can reopen older tabs or an older vault after a single denial.
+NXMD remembers the vault, recent vaults, tabs, active tab, sidebar width and sidebar visibility in `data/profile/session.json`. Main remembers expanded folders per vault starting with v2. New and [explicitly upgraded](portable.md#remembering-explorer-folders) v4 workspaces also remember eligible committed carets. A workspace discard can restore earlier folders and caret locations on restart. This file is separate from note saves and recovery drafts. Only the last successfully published workspace is available after restart. The published v0.4.0-alpha can reopen older tabs or an older vault after a single denial.
 
 Main includes the [B08 correction](b08-publication.md). An unsaved workspace warning remains visible even when a note saves. NXMD retries temporary access failures up to five times while keeping the latest workspace. Click **Retry** after releasing a file lock or restoring permissions. A changed, removed or redirected destination needs investigation. Retry does not grant permission to overwrite a conflicting session.
 
