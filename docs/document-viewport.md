@@ -1,6 +1,6 @@
 # Saved document viewports
 
-**r168 · Integrated, closure BLOCKED.** The [independent candidate PASS](#independent-acceptance) stands. The [post-integration failure](#post-integration-hold) requires owner disposition. Use disposable profiles only.
+**r169 · Integrated, closure BLOCKED.** The [independent candidate PASS](#independent-acceptance) stands. Preserve the [original post-integration failure](#post-integration-hold) and [bounded continuation](#bounded-continuation) separately. Use disposable profiles only.
 
 ## Reviewed contract · r165
 
@@ -129,3 +129,22 @@ Both integrated PNGs share a coarse archive timestamp. Duration, capture timing 
 | Standalone native dialogs | Not run on main. The [authenticator](../.github/ci/package.py) requires a successful same-commit release run. The separate candidate dialog result applies only to its own executable. |
 
 **Decision requested.** Authorize one bounded validation-only investigation using the archived 770f35a executable. Preserve the first-sample assertion and add independently timestamped presentation evidence around that same gesture. Complete outstanding functional checks with their original applicability rules and require an authenticated path to standalone dialogs, aggregate verification and independent review. An unchanged passing retry alone cannot close the issue. No risk waiver or rendering change is proposed.
+
+## Bounded continuation
+
+**16 December 2026 · Independent verdict BLOCKED.** The owner authorized one unchanged failed-job continuation, one external presentation observation and focused follow-up of the +8 handles. The remaining mandatory Windows checks passed on the original package. A separate resource observation prevents closure. See the [independent review](evidence/viewport/val01-review.md) and [artifact hashes, frame measurements, censuses and job outcomes](evidence/viewport/val01.json).
+
+| Evidence | Disposition |
+|---|---|
+| [Attempt 1](https://github.com/nxway/nxmd/actions/runs/49559950229/attempts/1) | FAIL preserved. Before continuation, verified all 11 original artifacts and saved attempt logs. The archived ZIP passed the original extraction checks, including AMD64 PE, CRCs, source and manifest. |
+| [Attempt 2](https://github.com/nxway/nxmd/actions/runs/49559950229/attempts/2) | [Functional](https://github.com/nxway/nxmd/actions/runs/49559950229/job/153224623029) and [aggregate](https://github.com/nxway/nxmd/actions/runs/49559950229/job/153228846771) PASS. Both functional attempts used hosted image 20261207.335.1. Same package and original upstream results. |
+| [Functional receipts](https://github.com/nxway/nxmd/actions/runs/49559950229/artifacts/16972113147) | PASS. All table cycles, tall fixtures, sources, gestures, recovery, callbacks, shutdown and log checks. Eight selection and clipboard cases, 12 process samples with the actual historical baseline, Japanese composition, cancel, commit, Undo, query isolation and recovery. |
+| [Standalone dialogs](https://github.com/nxway/nxmd/actions/runs/49740955606/artifacts/16971498364) | PASS. The validation/viewport-val-01-dialogs branch pins the original source for the same-commit authenticator. The [incidental push workflow](https://github.com/nxway/nxmd/actions/runs/49740932280) was cancelled. Dialogs used successful source run 49559950229 and its original artifact 16893180036. |
+| [Observation plan](https://github.com/nxway/nxmd/blob/c8cc96863fc231653e0d7dc7357c68815fc78be6/val01/plan.md) | [Setup failed](https://github.com/nxway/nxmd/actions/runs/49740087733/job/153226436189) when Python decoded the smoke script as cp1252 before launching the application. [Driver correction](https://github.com/nxway/nxmd/commit/78f55b84e4d43c8192a85b2080a479e6271f2ac9) selected UTF-8 explicitly, checked the corresponding ancestor and omitted the completed switch series. |
+| [Single instrumented execution](https://github.com/nxway/nxmd/actions/runs/49740279444/artifacts/16971643943) | PASS. All three new smoke executions scored 5/5/5 and 6/6/6. On the instrumented runner, the second requested width of 1100 produced an actual outer width of 1044. |
+
+**VIEWPORT-VAL-01.** The legacy profile had no saved views. The table itself belonged to a new disposable vault. All 423,113 differing pixels were white in the first image. No differences occurred below row 538. The white region crossed unrelated shell and editor surfaces. Missing table strokes alone cannot explain it. There is no independent presentation recording from that original gesture.
+
+On the instrumented host (20261213.340.1), Desktop Duplication recorded five borders immediately around the first 29.981 ms capture. Of 59 observations, 21 accumulated multiple frames. Recounting all 16 retained raw crops yielded at most 47 pure white pixels in the corresponding upper area. The window DC method was unusable. The fresh evidence supports correct presentation during the observed cycles. Capture consistency, visible transience and automation effects in the original sample remain unresolved. No renderer or scorer change is supported.
+
+**VIEWPORT-VAL-02.** The [one matched switch series](https://github.com/nxway/nxmd/actions/runs/49740087733/artifacts/16972300992) extended the retained repeat count from one to five. Gross handles settled at 769. GDI increased by ten at every pair from 93 through 143, exceeding the F4 +4 threshold. The count remained elevated at six seconds idle. The earlier series recorded 78 throughout on a different host image. No sampled session had an open tab. Neither the owning component nor indefinite growth is established. Hold closure pending owner disposition on the [focused attribution proposal](evidence/viewport/val01-review.md#focused-f4-review). No production change or risk waiver.

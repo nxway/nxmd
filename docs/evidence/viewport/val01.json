@@ -1,0 +1,640 @@
+{
+  "original": {
+    "changed_white": 423113,
+    "first": [
+      539
+    ],
+    "later": [
+      360,
+      398,
+      437,
+      475,
+      539
+    ]
+  },
+  "screens": {
+    "16972113147-850": [
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ]
+    ],
+    "16972113147-1100": [
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ]
+    ],
+    "16971643943-850": [
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ]
+    ],
+    "16971643943-1100": [
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ]
+    ],
+    "16971498364-850": [
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        539
+      ]
+    ],
+    "16971498364-1100": [
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ],
+      [
+        360,
+        398,
+        437,
+        475,
+        513,
+        602
+      ]
+    ]
+  },
+  "ime": "PASS",
+  "process": {
+    "baseline-short": 3,
+    "candidate-short": 3,
+    "baseline-formatted": 3,
+    "candidate-formatted": 3
+  },
+  "presentation": {
+    "state_count": 171,
+    "outer_widths": [
+      850,
+      1044
+    ],
+    "dup_frames": 59,
+    "multiple": 21,
+    "near_copy_ms_white_lower_bound_and_rails": [
+      [
+        -52.643,
+        47,
+        5
+      ],
+      [
+        -36.645,
+        47,
+        5
+      ],
+      [
+        -5.26,
+        47,
+        5
+      ],
+      [
+        28.845,
+        47,
+        5
+      ],
+      [
+        58.171,
+        47,
+        5
+      ]
+    ],
+    "copy_duration_ms": 29.981,
+    "raw_count": 16,
+    "raw_max_white": 47,
+    "matched_crops": [
+      4,
+      4
+    ]
+  },
+  "16893015514": [
+    {
+      "role": "1-C",
+      "cycle": 0,
+      "idle_ms": 1500,
+      "working": 84140032,
+      "handles": 753,
+      "epoch": 4,
+      "threads": 25,
+      "private": 46346240,
+      "gdi": 78,
+      "user": 46,
+      "jobs": 1,
+      "added": {},
+      "removed": {},
+      "type55": 249
+    },
+    {
+      "role": "1-C",
+      "cycle": 1,
+      "idle_ms": 1500,
+      "working": 84385792,
+      "handles": 761,
+      "epoch": 6,
+      "threads": 25,
+      "private": 44625920,
+      "gdi": 78,
+      "user": 47,
+      "jobs": 1,
+      "added": {
+        "Event": 2,
+        "IoCompletion": 1,
+        "55": 2,
+        "File": 1,
+        "Section": 1,
+        "Thread": 1
+      },
+      "removed": {},
+      "type55": 251
+    },
+    {
+      "role": "1-C",
+      "cycle": 2,
+      "idle_ms": 6000,
+      "working": 84389888,
+      "handles": 761,
+      "epoch": 6,
+      "threads": 25,
+      "private": 44625920,
+      "gdi": 78,
+      "user": 47,
+      "jobs": 1,
+      "added": {},
+      "removed": {},
+      "type55": 251
+    }
+  ],
+  "16972300992": [
+    {
+      "role": "1-C",
+      "jobs": 1,
+      "handles": 757,
+      "user": 46,
+      "cycle": 0,
+      "epoch": 4,
+      "idle_ms": 1500,
+      "gdi": 93,
+      "threads": 24,
+      "working": 85635072,
+      "private": 45404160,
+      "added": {},
+      "removed": {},
+      "type55": 252
+    },
+    {
+      "role": "1-C",
+      "jobs": 1,
+      "handles": 767,
+      "user": 46,
+      "cycle": 1,
+      "epoch": 6,
+      "idle_ms": 1500,
+      "gdi": 103,
+      "threads": 24,
+      "working": 85651456,
+      "private": 45404160,
+      "added": {
+        "Event": 1,
+        "Key": 6,
+        "Thread": 3
+      },
+      "removed": {},
+      "type55": 252
+    },
+    {
+      "role": "1-C",
+      "jobs": 1,
+      "handles": 769,
+      "user": 46,
+      "cycle": 2,
+      "epoch": 8,
+      "idle_ms": 1500,
+      "gdi": 113,
+      "threads": 24,
+      "working": 84631552,
+      "private": 43560960,
+      "added": {
+        "Thread": 2
+      },
+      "removed": {},
+      "type55": 252
+    },
+    {
+      "role": "1-C",
+      "jobs": 1,
+      "handles": 769,
+      "user": 46,
+      "cycle": 3,
+      "epoch": 10,
+      "idle_ms": 1500,
+      "gdi": 123,
+      "threads": 24,
+      "working": 84942848,
+      "private": 45481984,
+      "added": {},
+      "removed": {},
+      "type55": 252
+    },
+    {
+      "role": "1-C",
+      "jobs": 1,
+      "handles": 769,
+      "user": 46,
+      "cycle": 4,
+      "epoch": 12,
+      "idle_ms": 1500,
+      "gdi": 133,
+      "threads": 24,
+      "working": 84606976,
+      "private": 44539904,
+      "added": {},
+      "removed": {},
+      "type55": 252
+    },
+    {
+      "role": "1-C",
+      "jobs": 1,
+      "handles": 769,
+      "user": 46,
+      "cycle": 5,
+      "epoch": 14,
+      "idle_ms": 1500,
+      "gdi": 143,
+      "threads": 24,
+      "working": 84590592,
+      "private": 44515328,
+      "added": {},
+      "removed": {},
+      "type55": 252
+    },
+    {
+      "role": "1-C",
+      "jobs": 1,
+      "handles": 769,
+      "user": 46,
+      "cycle": 6,
+      "epoch": 14,
+      "idle_ms": 6000,
+      "gdi": 143,
+      "threads": 24,
+      "working": 84590592,
+      "private": 44515328,
+      "added": {},
+      "removed": {},
+      "type55": 252
+    }
+  ],
+  "artifacts": {
+    "16892232262": {
+      "run": 49559950229,
+      "name": "nxmd-windows-validation-770f35aeaa06ed91183f47f980325ebcde69db28",
+      "sha256": "69184dbb65ec57d095e7b6f502b0a32c2df2030e1335c998e506c290b6deec20"
+    },
+    "16893015514": {
+      "run": 49562196450,
+      "name": "caret-switch",
+      "sha256": "8f70832ed7b10b7fe4a42d4611e290d5f55e03cf16594848f0e2c856028f23ec"
+    },
+    "16972113147": {
+      "run": 49559950229,
+      "name": "nxmd-windows-validation-770f35aeaa06ed91183f47f980325ebcde69db28",
+      "sha256": "da89da1dbc6b2ede0914c0812c35d6c542fdf5a8abc73321dd5c2b56956255d6"
+    },
+    "16972300992": {
+      "run": 49740087733,
+      "name": "matched-f4",
+      "sha256": "d3c9eea128e4ed326cc15be06a85a438972de28aa50ba51418297014ece3f109"
+    },
+    "16971643943": {
+      "run": 49740279444,
+      "name": "presentation",
+      "sha256": "f5b282fc64b2d339e48349e40b4aa10b8eb0833afa775eb8cd163b3a69f2204c"
+    },
+    "dialogs": 16971498364,
+    "16971498364": {
+      "run": 49740955606,
+      "name": "windows-dialog-regression-49740955606",
+      "sha256": "5e560da4671c5d7cd53160b76b6dd333b558aa450df7c36e32c539df7be6d9c6"
+    }
+  },
+  "product": {
+    "run": "49559950229",
+    "source": "770f35aeaa06ed91183f47f980325ebcde69db28",
+    "artifact": 16893180036,
+    "members": 18,
+    "ZIP_SHA256": "16be67778de75be6fc141cc4e4dfd0eed690a02f155378086f3dcdf9fc8ef1bc",
+    "EXE_SHA256": "b1b16d51421e2f6c43d51c23e9b748fa6b59bf0b4adb1eb1c926c5b3fee66fa4",
+    "stamp": "MATCH",
+    "CRC": "verified",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "49559950229-1": {
+    "id": 49559950229,
+    "head_sha": "770f35aeaa06ed91183f47f980325ebcde69db28",
+    "event": "push",
+    "head_branch": "main",
+    "run_attempt": 1,
+    "conclusion": "failure",
+    "html_url": "https://github.com/nxway/nxmd/actions/runs/49559950229",
+    "jobs": [
+      {
+        "job": 152606805184,
+        "name": "functional",
+        "conclusion": "failure",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@v4": "success",
+          "Authenticate release ZIP and executable": "success",
+          "Exercise the portable production executable": "success",
+          "Exercise recovery startup under split NTFS permissions": "success",
+          "Exercise responsive table layouts in native Windows windows": "success",
+          "Exercise packaged Quick Open and measure presented results": "success",
+          "Follow local links with the packaged editor": "success",
+          "Verify live fragment navigation after an NTFS junction redirect": "success",
+          "Native window smoke test": "failure",
+          "Verify multiline mouse selection and clipboard on Windows": "skipped",
+          "Download comparison baseline": "skipped",
+          "Compare native process metrics": "skipped",
+          "Install Japanese basic typing on the disposable Windows runner": "skipped",
+          "Activate the Japanese input profile for the probe": "skipped",
+          "Observe native IME composition when the runner has Japanese input": "skipped",
+          "Check native receipts": "skipped",
+          "Record comparison applicability": "success",
+          "Upload smoke-test results": "success",
+          "Post Run actions/checkout@v4": "success",
+          "Complete job": "success"
+        }
+      },
+      {
+        "job": 152610521397,
+        "name": "release-gates",
+        "conclusion": "failure",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@v4": "success",
+          "Report all required outcomes including failures and skips": "failure",
+          "Post Run actions/checkout@v4": "success",
+          "Complete job": "success"
+        }
+      }
+    ],
+    "logs_zip_sha256": "c0c2d3ec5c8698ac1770638043a19a4cebcc14c73826b8ea0a2e5b4f4f73258a"
+  },
+  "49559950229-2": {
+    "id": 49559950229,
+    "head_sha": "770f35aeaa06ed91183f47f980325ebcde69db28",
+    "event": "push",
+    "head_branch": "main",
+    "run_attempt": 2,
+    "conclusion": "success",
+    "html_url": "https://github.com/nxway/nxmd/actions/runs/49559950229",
+    "jobs": [
+      {
+        "job": 153224623029,
+        "name": "functional",
+        "conclusion": "success",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@v4": "success",
+          "Authenticate release ZIP and executable": "success",
+          "Exercise the portable production executable": "success",
+          "Exercise recovery startup under split NTFS permissions": "success",
+          "Exercise responsive table layouts in native Windows windows": "success",
+          "Exercise packaged Quick Open and measure presented results": "success",
+          "Follow local links with the packaged editor": "success",
+          "Verify live fragment navigation after an NTFS junction redirect": "success",
+          "Native window smoke test": "success",
+          "Verify multiline mouse selection and clipboard on Windows": "success",
+          "Download comparison baseline": "success",
+          "Compare native process metrics": "success",
+          "Install Japanese basic typing on the disposable Windows runner": "success",
+          "Activate the Japanese input profile for the probe": "success",
+          "Observe native IME composition when the runner has Japanese input": "success",
+          "Check native receipts": "success",
+          "Record comparison applicability": "success",
+          "Upload smoke-test results": "success",
+          "Post Run actions/checkout@v4": "success",
+          "Complete job": "success"
+        }
+      },
+      {
+        "job": 153228846771,
+        "name": "release-gates",
+        "conclusion": "success",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@v4": "success",
+          "Report all required outcomes including failures and skips": "success",
+          "Post Run actions/checkout@v4": "success",
+          "Complete job": "success"
+        }
+      }
+    ],
+    "logs_zip_sha256": "5e08fdfe1a7238dbe1b7b9323015370ae3b74bcb4b770c471526fdd723479a13"
+  },
+  "49740087733-1": {
+    "id": 49740087733,
+    "head_sha": "c8cc96863fc231653e0d7dc7357c68815fc78be6",
+    "event": "push",
+    "head_branch": "validation/viewport-val-01",
+    "run_attempt": 1,
+    "conclusion": "failure",
+    "html_url": "https://github.com/nxway/nxmd/actions/runs/49740087733",
+    "jobs": [
+      {
+        "job": 153226435723,
+        "name": "compare (switch)",
+        "conclusion": "success",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@v4": "success",
+          "Authenticate unchanged shipping targets": "success",
+          "Run ilammy/msvc-dev-cmd@v1": "success",
+          "Build retained read-only F4 census": "success",
+          "Retained native controls": "success",
+          "Require complete source, command and lifetime witnesses": "success",
+          "Run actions/upload-artifact@v4": "success",
+          "Post Run actions/checkout@v4": "success",
+          "Complete job": "success"
+        }
+      },
+      {
+        "job": 153226436189,
+        "name": "presentation",
+        "conclusion": "failure",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@v4": "success",
+          "Run ilammy/msvc-dev-cmd@v1": "success",
+          "Build external observer": "success",
+          "Authenticate archive and insert diagnostic timestamps": "failure",
+          "Native window smoke test": "skipped",
+          "Run actions/upload-artifact@v4": "success",
+          "Post Run actions/checkout@v4": "success",
+          "Complete job": "success"
+        }
+      }
+    ],
+    "logs_zip_sha256": "04564a45b0a9a380853b72fb636261632b23191a07f60c7291ec72847079263a"
+  },
+  "49740279444-1": {
+    "id": 49740279444,
+    "head_sha": "78f55b84e4d43c8192a85b2080a479e6271f2ac9",
+    "event": "push",
+    "head_branch": "validation/viewport-val-01",
+    "run_attempt": 1,
+    "conclusion": "success",
+    "html_url": "https://github.com/nxway/nxmd/actions/runs/49740279444",
+    "jobs": [
+      {
+        "job": 153227061675,
+        "name": "presentation",
+        "conclusion": "success",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@v4": "success",
+          "Run ilammy/msvc-dev-cmd@v1": "success",
+          "Build external observer": "success",
+          "Authenticate archive and insert diagnostic timestamps": "success",
+          "Native window smoke test": "success",
+          "Run actions/upload-artifact@v4": "success",
+          "Post Run actions/checkout@v4": "success",
+          "Complete job": "success"
+        }
+      }
+    ],
+    "logs_zip_sha256": "777cac9dd84ed23210c69941add2858b135ebbb0828a50cd09c1e4de3b273fb6"
+  },
+  "49740955606-1": {
+    "id": 49740955606,
+    "head_sha": "770f35aeaa06ed91183f47f980325ebcde69db28",
+    "event": "workflow_dispatch",
+    "head_branch": "validation/viewport-val-01-dialogs",
+    "run_attempt": 1,
+    "conclusion": "success",
+    "html_url": "https://github.com/nxway/nxmd/actions/runs/49740955606",
+    "jobs": [
+      {
+        "job": 153229262160,
+        "name": "dialogs",
+        "conclusion": "success",
+        "steps": {
+          "Set up job": "success",
+          "Run actions/checkout@v4": "success",
+          "Authenticate the successful release and original package": "success",
+          "Verify executable matches checked-out commit": "success",
+          "Launch the fresh extracted package from an unrelated directory": "success",
+          "Exercise native dialogs": "success",
+          "Run actions/upload-artifact@v4": "success",
+          "Post Run actions/checkout@v4": "success",
+          "Complete job": "success"
+        }
+      }
+    ],
+    "logs_zip_sha256": "a041419f34b2249f1622e53f321146c6cc001209a40459c8bfc1df2292408696"
+  }
+}
