@@ -1,0 +1,25 @@
+{
+  "targets": [
+    "V",
+    "C"
+  ],
+  "order": [
+    "1-V",
+    "2-C"
+  ],
+  "repeat": 5,
+  "V": {
+    "source": "0239c2301da831cd9a5a9533caf7d5610f9ae757",
+    "artifact": 16880470113,
+    "run": 49539334830,
+    "zip": "0c0c0855499328e7eca4771da6b369100d41e6849d88a76090633d76908753fe",
+    "exe": "e77dc64c46280a976ff67f0be4792e387664a3ad1ebf9be54aa87e9129b399cd"
+  },
+  "C": {
+    "source": "770f35aeaa06ed91183f47f980325ebcde69db28",
+    "artifact": 16893180036,
+    "run": 49559950229,
+    "exe": "b1b16d51421e2f6c43d51c23e9b748fa6b59bf0b4adb1eb1c926c5b3fee66fa4",
+    "zip": "16be67778de75be6fc141cc4e4dfd0eed690a02f155378086f3dcdf9fc8ef1bc"
+  }
+}
