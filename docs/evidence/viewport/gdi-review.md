@@ -1,0 +1,66 @@
+# Independent VIEWPORT-VAL-02 review
+
+Scope was diagnostics on unmodified archived artifacts. No changes were made to production, UI, picker behavior or acceptance policy.
+
+## Authentication and original record
+
+I fetched Actions metadata for 16880470113 (v4), 16893180036 (v5), 16972300992 (original switch diagnosis) and 16893015514 (earlier integrated series). The archived ZIPs match the reported size, SHA-256 and CRCs. The PE headers, executable hashes and package stamps agree with the production commits 0239c2301da831cd9a5a9533caf7d5610f9ae757 and 770f35aeaa06ed91183f47f980325ebcde69db28. The archived driver c8cc96863fc231653e0d7dc7357c68815fc78be6 matches both Actions and the launched-process event.
+
+I compared product log callback FILETIME values with each UTC settled checkpoint independently of the test counters. On image 20261213.340.1 the original observations were 93, 103, 113, 123, 133, 143 and 143 after 3, 5, 7, 9, 11, 13 and 13 completed dialogs. The arithmetic projection 78 + 5n fits. There was no true zero-dialog checkpoint. Earlier integrated v5 on image 20261207.335.1 recorded 78, 78 and 78 after 3, 5 and 5 callbacks. This is a material observation across hosts, with no build-level causal isolation.
+
+## Independent acquisition
+
+My [frozen protocol](https://github.com/nxway/nxmd/blob/09842830cba7677eb52f094ab5b12b5aed76a642/review/plan.md) used fresh portable installations and small independent unseeded vaults. Immediate cancellation had no clipboard or navigation. Navigation controls independently checked the path in both address and Folder fields. The script verified the complete expected v4 or v5 session, catalog generation, callback, notes, draft and lease records. Kernel object census, screenshots, sidebar controls and polling for changes to session filenames were excluded from the steady-state loop. Counters came from GetGuiResources on two process handles at each matched checkpoint. Those readings cross-check process attribution, though they share a Windows API. The timings for callback, publication and catalog are observation times, not precise operation durations.
+
+[Attempt one](https://github.com/nxway/nxmd/actions/runs/49746472179/artifacts/16974677976), driver 0984283, failed on a 15 s timeout after Escape in the navigated Folder edit. The screenshot still shows the Select Folder dialog and the selected destination. The third callback never arrived. On image 20261213.340.1 the first v5 process had GDI 52 → 74 → 77 after its first two immediate Escape cancellations. Keep the interrupted series separate. The [single correction](https://github.com/nxway/nxmd/commit/c0591256de7cc606dd5975341742d242ce44f25a) targeted the verified Cancel button after navigation. It left both immediate Escapes, all state oracles and timeouts unchanged.
+
+The [single corrective acquisition](https://github.com/nxway/nxmd/actions/runs/49746812132/artifacts/16974009355) completed on image 20261207.335.1 (Windows 26100.33828). All 24 callbacks, 36 session oracles and 16 catalog retirements checked. Each settled GDI value was identical on both process handles. The independent PowerShell observer remained at three. The two action blocks were two immediate cancellations plus one navigated cancellation, and a same-vault confirmation plus two alternating confirmations respectively.
+
+| Process | First block | Settled pre-dialog | Each action, in order | 15 s quiet | Kernel handles, initial to quiet |
+|---|---|---:|---|---:|---|
+| v5 10000 | Cancel | 52 | 74, 78, 78, 78, 78, 78 | 78 | 353 → 760 |
+| v4 8684 | Cancel | 52 | 77, 77, 78, 78, 78, 78 | 78 | 349 → 740 |
+| v4 3628 | Confirm | 52 | 78, 78, 78, 78, 78, 78 | 78 | 349 → 748 |
+| v5 2868 | Confirm | 52 | 78, 78, 78, 78, 78, 78 | 78 | 353 → 751 |
+
+Here the first-use GDI step occurs without a vault callback installing a new catalog on cancellation. Confirmations reinstalled even the currently open root. The +5 slope did not recur in the complete reviewer acquisition. Gross first-use deltas for handles, threads, USER and GDI all trigger F4 investigation. The first v5 process also stepped from 751 to 759 handles on the first different-vault confirmation and 760 after the second. Its final 15 s quiet count remained 760. GDI did not step with these kernel-handle changes. This is limited-duration evidence and cannot establish indefinite safety or identify the earlier kernel objects.
+
+The corrected and interrupted runs had the same virtual display size but distinct machines, Windows builds, image IDs and CPUs. ExplorerFrame.dll differed between them. The interrupted run lacks completed confirmations. It cannot isolate the effect of any particular update or demonstrate a plateau on the newer image.
+
+| Driver | Independent evidence SHA-256 |
+|---|---|
+| 09842830cba7677eb52f094ab5b12b5aed76a642 | 720d25b334b2106c65ef6c509e0129e83df85c127c80e029db38a9b63d703924 |
+| c0591256de7cc606dd5975341742d242ce44f25a | af3a265dcb134a7a8c8186ee18b51ceef93c1a69a02283f7fa05f11e294c1dcb |
+
+## Independent review of the primary acquisition
+
+I compared the paired 86,000-file driver against c8cc968. The role pins the expected session version and preserves the exact nested session assertions. The same-vault condition includes a new catalog lifetime. Cancellation bypasses that replacement. The class probe is diagnostic only. It reads a session-local x64 GDI table layout that may change without notice. I require both process counts, the unique sampled IDs, the enumerated count and calibration against known objects to agree for class attribution. A matching handle beyond release can support retention, subject to identifier reuse. A process total or slot code cannot identify a creation stack. The standalone STA executes the same dialog class, options, label and owner arrangement as GPUI with a simplified message pump. It omits GPUI's cancellation machinery and application state, allowing a test of sufficiency.
+
+The [primary archive](https://github.com/nxway/nxmd/actions/runs/49747020674/artifacts/16975637065) from d82ba3bbab0cc255534444648085b4c979f86fd2 passed SHA-256 (c3aa96eef47ceedfb5cd402405046da3709f8d4835a034004c4fd3fa60aef605), CRC and pin checks. Its Windows image 20261207.335.1 matched my completed independent acquisition. I rechecked the following against raw per-operation and session records.
+
+- Both 86,000-file processes started at 52 before opening a dialog, recorded 78 after the first confirmation, and held 78 at all seven paired and idle checkpoints. Kernel handle counts at those checkpoints were 756, 765, 769, 770, 771, 771, 771 for v4 and 756, 756, 757, 761, 761, 762, 762 for v5. The v4 +9 exceeds the F4 handle trigger. The different pre-dialog and quiet catalog sizes make the initial-to-final private commit deltas unsuitable as a measure of per-dialog cost.
+- Across four small processes, baseline, idle, repeated monitoring, clipboard, capture and sidebar controls all settled at 52 GDI. With cancellation first, v4 recorded 74, 78, 78, 78 and v5 74, 74, 78, 78 for their four cancellations. The confirmation-first pair both immediately reached 78. Every later checkpoint including 30 s quiet was 78. The observer stayed at three at matched checkpoints. All 16 cancellations had zero publication observations. All 24 confirmations had one each, including the eight same-root installations. Each of the six processes provided 23 matching full session comparisons.
+- Four setup-only dialog controls settled at 11 GDI in the standalone process. Its eight Show/cancel calls each settled at 71 including after release, and 71 remained at the final idle. This confirms substantial first-use cost without NXMD on this image.
+- All seven calibration handles had the expected types and disappeared by identity when removed. However, **none of 703 primary external class scans** satisfied the full process-count and ID reconciliation rule. Typical settled scans located 61 of 78 in NXMD and 60 of 71 in the standalone. Even the direct calibration saw 13 of 16. The captured typed subset cannot account for all retained resources. Gross public counter results remain usable independently. I reject whole-process class attribution from these scans.
+
+Disposition for this acquisition alone is **inconclusive for the historical slope**. Two same-image acquisitions establish a first-use plateau over the observed conditions. Neither tests repeated confirmations on the original image 20261213.340.1. The predeclared targeted-host condition is satisfied.
+
+### Kernel census, separate from GDI
+
+Recounting the original integrated +8 yielded two events, one I/O completion, one thread handle, a UIAutomationCore.dll.mui file, a Windows cversions cache section and two unknowns in boot-local type 55. The next integrated series rose 757 → 767 → 769, then held. Its first +10 was six Shell Bags keys, one Event and three Thread handles. Two Thread handles followed. Unknown type 55 stayed at 252 on that host.
+
+In the fresh large comparison, v4's first +9 comprised six Shell Bags key handles (two each at Bags 3 Shell and 3 ComDlg, and one each at Bags 4 and 5 ComDlg), one Event and two Thread handles. At final quiet the net +15 comprised the six keys, four Events and five Thread handles. Net v5 +6 comprised two Events and four Thread handles. Counts for unknown local type 55 remained 252 and 253 respectively. No growth in the count of File handles appeared in either fresh series. The live thread counts were flat at 24 and 23 with one identity exchanged in each. The creation queries returned c000000d and give no stacks. Numeric slots cannot prove object continuity and do not resolve prior unknown owners. Key handles alone establish no registry mutation. These are threshold investigations with limited quiet windows. The current GDI question cannot be resolved from kernel object counts.
+
+### Sampling cross-check
+
+In seven primary small-vault operations, the first point after dialog disappearance still exceeded the eventual settled count. Every callback observation matched the corresponding 1.5 s sample. All 7,738 pulses in the four approximately 30 s windows after the tenth settled observation were 78. The large v4 and v5 idle windows recorded 391 and 392 pulses respectively at 78. In the standalone control all 452 pulses in the external extra idle period recorded 71, matching the final internal observation after joining the worker. Dialog disappearance alone would have overstated some retained counts.
+
+## Final host and verdict
+
+The [predeclared last small and standalone comparison](https://github.com/nxway/nxmd/actions/runs/49748439942/artifacts/16975409556), f93f9d5dfd1a3c91f6573e31b6b164287e248b71, used unchanged stimulus, oracles and measurement logic. ZIP SHA-256 6bba1f02b5a40a033b020b3d4fe81afd70cf6aa04ffbfbd91d5dcac04a9a8c36 and CRCs checked. The CPU changed to EPYC 9V74, but Windows remained 26100.33828 on 20261207.335.1.
+
+All four small processes settled at 52 before dialog actions. The cancellation-first v4 recorded 74, 74, 78 and then held at 78. The other three reached 78 at first use and held. All 7,783 additional quiet pulses read 78. Twenty of 40 immediate disappearance readings exceeded the settled count. Again all callback readings matched their 1.5 s checkpoints. The 92 exact session comparisons and all cancellation and confirmation write counts agreed. Standalone remained at 11 through setup and 71 after each Show, including the final quiet period. None of the additional 529 shared-table scans reconciled. This completes the bounded allocations.
+
+**Independent verdict · VIEWPORT-VAL-02 BLOCKED.** The primary, additional and independent acquisitions all show a first-use step and then a finite plateau on the December 7 image. They do not reproduce the original progressive +10 per pair on either archived executable there. Standalone cancellation is sufficient for a first-use increase. On the December 13 image the independently interrupted control covers two v5 immediate cancellations only. The original v5 observations on that image establish a finite progressive series through the sampled idle, with no individual operation, v4 or standalone comparison there. The inferred +5 is a pair average. It remains unknown whether the slope requires actual vault replacement or even occurs after each individual dialog. The matched controls establish no contribution from viewport logic. These empty-tab sessions cannot characterize an active reader's rendering cost. Neither permanent boundedness nor an indefinite leak is established.
+
+No application correction, platform attribution, severity assignment or new risk exception is justified from this evidence. Retain the F4 trigger, prior findings and the historical VIEWPORT-VAL-01 disposition. Keep closure on hold. The decisive additional evidence, if separately authorized, is a controlled comparison on a provisioned matching 20261213.340.1 image with the same per-operation split, both binaries, independent standalone and reliable GDI class or stack coverage where supported. Another unpinned runner draw is unnecessary. An alternative is continued deferral until such a host is available. Any closure despite the unresolved attribution would require separate explicit owner risk disposition.

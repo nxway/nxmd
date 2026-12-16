@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Main revision 169 · 16 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Main revision 170 · 16 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**[Document viewport](docs/document-viewport.md#bounded-continuation) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. Independent review identified progressive GDI growth during vault switching. Hold closure and dependent integration.
+**[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
 **[Committed caret restoration](docs/document-caret.md) · DONE. [CARET-IA-01](docs/windows-move-safety.md#integrated-main) · CLOSED.** Independent candidate and integrated checks passed. The owner lifted the pause only for [document viewports](docs/document-viewport.md). This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
@@ -53,7 +53,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | Per-vault Explorer | CLOSED · [validated migration, tree state, downgrade refusal and independent main PASS](docs/explorer-integration-review.md) |
 | B13 | CLOSED · [responsive catalog retirement](docs/b13-catalog-retirement.md), independent PASS and verified integration |
 | Document caret | DONE · [protected session v4](docs/document-caret.md), [Windows Move correction and integrated PASS](docs/windows-move-safety.md#integrated-main) |
-| Document viewport | BLOCKED after integration · [candidate PASS](docs/document-viewport.md#independent-acceptance) · [original failure](docs/document-viewport.md#post-integration-hold) · [continuation PASS, GDI hold](docs/document-viewport.md#bounded-continuation) |
+| Document viewport | BLOCKED after integration · [candidate PASS](docs/document-viewport.md#independent-acceptance) · [original failure](docs/document-viewport.md#post-integration-hold) · [continuation PASS](docs/document-viewport.md#bounded-continuation) · [GDI hold](docs/viewport-gdi.md#disposition) |
 | Main window | BLOCKED · physical display evidence outstanding |
 | S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
@@ -74,7 +74,8 @@ A combined build must reconcile with the accepted publisher and retire previews 
 r165 authorizes the [viewport package](docs/document-viewport.md) on 93c19da. Require independent pre-implementation design review, strict v5 consent and downgrade proof, compatible row placement with caret priority, native frame comparisons, locked suites, exact-package default footprint, dialogs and independent acceptance. Only the reviewer may integrate on unconditional PASS. Validate the integrated package before closure.
 r166 submits [ba7e6f6](docs/document-viewport.md#candidate-and-scope) with [validation receipts](docs/document-viewport.md#validation-receipts). r167 records [independent candidate PASS](docs/document-viewport.md#independent-acceptance) and integration. Keep closure on hold until the new main package passes its own locked tests, Windows controls, default footprint, dialogs and independent verification.
 r168 holds [770f35a](docs/document-viewport.md#integrated-main) after [VIEWPORT-VAL-01](docs/document-viewport.md#post-integration-hold). The 13 dedicated controls and default footprint passed. The first 850 px table frame lacked required borders. Request owner disposition on bounded same-package diagnosis, outstanding checks and standalone dialogs. Preserve the first failure and require independent verification before closure.
-r169 records the owner-authorized [bounded continuation](docs/document-viewport.md#bounded-continuation). The first white frame remains unexplained. All outstanding Windows gates passed. [Independent verdict BLOCKED](docs/evidence/viewport/val01-review.md) on +10 GDI per matched pair. Owner decision pending on focused same-host attribution. No correction, waiver or expanded work authorized.
+r169 records the owner-authorized [bounded continuation](docs/document-viewport.md#bounded-continuation). The first white frame remains unexplained. All outstanding Windows gates passed. [Independent verdict BLOCKED](docs/evidence/viewport/val01-review.md) on +10 GDI per matched pair. The owner subsequently authorized bounded attribution only.
+r170 records [VIEWPORT-VAL-02](docs/viewport-gdi.md). Both builds plateaued at 78 on 26100.33828. No complete comparison on the original image, no reliable class census and no justified product correction. [Owner decision](docs/viewport-gdi.md#disposition) · defer or provide a pinned matching environment for a separately authorized comparison. No waiver.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.
 Require clean restart and vault isolation without changing note bytes, Undo or recovery. Reserve the parked v3 contract. Carry window metadata without applying it.
