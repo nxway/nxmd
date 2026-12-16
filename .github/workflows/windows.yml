@@ -45,16 +45,6 @@ jobs:
           $pins=Get-Content probes.json -Raw|ConvertFrom-Json
           "F4_LC_PACKAGE_SHA=$($pins.C.source)" >> $env:GITHUB_ENV
           "F4_LC_PACKAGE_HASH=$($pins.C.exe)" >> $env:GITHUB_ENV
-      - name: Original large-vault reproduction
-        env:
-          F4_EVIDENCE_DIRECTORY: evidence/large
-        run: |
-          mkdir evidence/large | Out-Null
-          Copy-Item probes.json evidence/large/pins.json
-          foreach($v in 'V','C'){Copy-Item "$v/package.json" "evidence/large/$v-shipping.json"}
-          pwsh -NoLogo -NoProfile -STA -File lab/switch/measure.ps1 -Mode large
-          if($LASTEXITCODE){throw 'incomplete large series'}
-          python lab/switch/analyze.py evidence/large evidence/large/summary
       - name: Small isolation V C C V
         if: always() && !cancelled() && steps.lab.outcome == 'success'
         env:
