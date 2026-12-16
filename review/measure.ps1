@@ -131,7 +131,15 @@ for($n=0;$n -lt 4;$n++){
         Set-DialogLocation $dlg $path
         Get-ProbePoint 'navigated'
       }
-      if($cancel){Key '{ESC}'}
+      if($op -eq 'nav-cancel'){
+        # Escape while editing Folder did not dismiss this dialog in 49746472179.
+        $cancelButton=[NativeSmoke]::GetDlgItem($dlg,2)
+        $label=[Text.StringBuilder]::new(256)
+        [void][NativeSmoke]::GetWindowText($cancelButton,$label,256)
+        if(!$cancelButton -or $label.ToString().Replace('&','') -cne 'Cancel'){throw 'unexpected Cancel control'}
+        if(![F4Window]::PostMessage($cancelButton,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)){throw 'cancel failed'}
+      }
+      elseif($cancel){Key '{ESC}'}
       else{
         $btn=[NativeSmoke]::GetDlgItem($dlg,1)
         if(![F4Window]::PostMessage($btn,0xF5,[IntPtr]::Zero,[IntPtr]::Zero)){throw 'confirmation failed'}
