@@ -13,20 +13,20 @@ assert a['name']=='nxmd-windows-x64-v0.4.0-alpha-'+target and not a['expired'] a
 digest,exe=pkg['extract'](pkg['api']('artifacts/16893180036/zip'),a,Path('artifacts'),target,'0.4.0-alpha')
 assert digest=='16be67778de75be6fc141cc4e4dfd0eed690a02f155378086f3dcdf9fc8ef1bc'
 assert exe=='b1b16d51421e2f6c43d51c23e9b748fa6b59bf0b4adb1eb1c926c5b3fee66fa4'
-assert subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()==target
+assert subprocess.check_output(['git','rev-parse','HEAD^^'],text=True).strip()==target
 subprocess.run(['git','diff','--exit-code',target,'--','scripts','tests','.github/ci'],check=True)
 (trace/'identity.json').write_text(json.dumps(dict(run=49559950229,artifact=a['id'],driver=os.environ['GITHUB_SHA'],product=target,zip=digest,executable=exe)))
 # Add timestamp markers only. Original observations and scores execute in place.
 ps=Path('scripts/windows-smoke.ps1')
 qa=Path('scripts/windows-selection-smoke.ps1')
 def patch(path,changes):
- src=path.read_text()
+ src=path.read_text(encoding='utf-8')
  out=src
  for anchor,before,after in changes:
   assert out.count(anchor)==1,anchor
   out=out.replace(anchor,before+anchor+after)
  assert [x for x in unified_diff(src.splitlines(),out.splitlines()) if x.startswith('-') and not x.startswith('---')]==[]
- path.write_text(out)
+ path.write_text(out, encoding='utf-8')
 mark=lambda n:f'[ValObserve]::Mark({n})\n'
 bind="""Add-Type -TypeDefinition @'
 using System;
