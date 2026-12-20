@@ -1,8 +1,8 @@
 {
-  "role": "candidate",
-  "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
-  "run": 50627279635,
-  "artifact": 17366414618,
-  "zip": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
-  "exe": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13"
+  "role": "integrated",
+  "source": "c002deb1a03f4d222c798b349e4846d4a01871cd",
+  "run": 50630096172,
+  "artifact": 17368107514,
+  "zip": "7049db2be537ee6bec6e9243f65ed39f2469ab5ccbf0c10ba052c51703c6e3f5",
+  "exe": "28860b37807d43c0139a75f136deaf53c65daeda9b0a2bc93193925083d01c42"
 }
