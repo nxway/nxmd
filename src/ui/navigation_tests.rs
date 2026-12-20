@@ -1518,3 +1518,6 @@ fn rapid_catalog_replacement_keeps_returning_tab_and_draft_authoritative(cx: &mu
 
 #[path = "caret_tests.rs"]
 mod caret_tests;
+
+#[path = "retirement_tests.rs"]
+mod retirement_tests;

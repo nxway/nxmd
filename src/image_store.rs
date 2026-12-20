@@ -59,6 +59,11 @@ impl ImageStore {
         self.entries.get_mut(&key)?.0 = State::Loading;
         Some(key)
     }
+    // The workspace starts only one decode at a time. A reopened key is
+    // Queued until the old task returns, even if its path is identical.
+    pub fn owns_load(&self, generation: u64, key: &Key) -> bool {
+        self.generation == generation && matches!(self.entries.get(key), Some((State::Loading, _)))
+    }
     fn evict(&mut self) -> bool {
         let key = self
             .entries
@@ -173,6 +178,9 @@ impl ImageStore {
         self.generation += 1;
     }
     pub fn close(&mut self, note: &std::path::Path) {
+        if self.active == note {
+            self.active.clear();
+        }
         self.retired.extend(
             self.entries
                 .iter()

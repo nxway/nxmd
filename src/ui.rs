@@ -818,7 +818,7 @@ impl Workspace {
             let result = job.await;
             let _ = this.update(cx, |this, cx| {
                 this.image_task = None;
-                if this.images.borrow().generation != generation {
+                if !this.images.borrow().owns_load(generation, &key) {
                     return;
                 }
                 if let Ok((_, Some(d))) = &result {
@@ -946,16 +946,22 @@ impl Workspace {
             return;
         }
         self.capture_caret(index, None, cx);
-        self.active = nxmd::tabs::active_after_close(self.active, index, self.tabs.len());
         self.history.closing(&self.tabs[index], cx);
+        self.remove_tab(index, window, cx);
+        self.persist();
+        cx.notify();
+    }
+
+    // Close and Trash decide saving and history separately. Only hand off
+    // presentation once removal has succeeded, before publishing the session.
+    fn remove_tab(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.active = nxmd::tabs::active_after_close(self.active, index, self.tabs.len());
         let closed = self.tabs.remove(index);
         self.cancel_inactive_jump();
         self.images.borrow_mut().close(&closed.path);
         self.focus_active(window, cx);
         self.restore_caret(window, cx);
         self.menu = None;
-        self.persist();
-        cx.notify();
     }
     fn dismiss_menu(&mut self, _: &DismissMenu, _: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
@@ -1344,10 +1350,7 @@ impl Workspace {
                         match vault.trash(&path) {
                             Ok(_) => {
                                 this.history.forget(&path);
-                                this.tabs.remove(i);
-                                this.active = this.active.min(this.tabs.len().saturating_sub(1));
-                                this.cancel_inactive_jump();
-                                this.restore_caret(w, cx);
+                                this.remove_tab(i, w, cx);
                                 this.refresh();
                                 this.persist();
                             }
