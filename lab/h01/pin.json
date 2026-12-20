@@ -1,8 +1,8 @@
 {
-  "role": "baseline",
-  "source": "770f35aeaa06ed91183f47f980325ebcde69db28",
-  "run": 49559950229,
-  "artifact": 16893180036,
-  "zip": "16be67778de75be6fc141cc4e4dfd0eed690a02f155378086f3dcdf9fc8ef1bc",
-  "exe": "b1b16d51421e2f6c43d51c23e9b748fa6b59bf0b4adb1eb1c926c5b3fee66fa4"
+  "role": "candidate",
+  "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+  "run": 50627279635,
+  "artifact": 17366414618,
+  "zip": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+  "exe": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13"
 }
