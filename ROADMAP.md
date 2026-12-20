@@ -1,6 +1,6 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 172 · 20 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 173 · 20 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
@@ -54,6 +54,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | B13 | CLOSED · [responsive catalog retirement](docs/b13-catalog-retirement.md), independent PASS and verified integration |
 | Document caret | DONE · [protected session v4](docs/document-caret.md), [Windows Move correction and integrated PASS](docs/windows-move-safety.md#integrated-main) |
 | Document viewport | BLOCKED after integration · [candidate PASS](docs/document-viewport.md#independent-acceptance) · [original failure](docs/document-viewport.md#post-integration-hold) · [continuation PASS](docs/document-viewport.md#bounded-continuation) · [GDI hold](docs/viewport-gdi.md#disposition) |
+| H01 and H02 | BLOCKED after integration · [Trash image activation and Windows development guides](docs/h01-h02.md) |
 | Main window | BLOCKED · physical display evidence outstanding |
 | S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
@@ -61,7 +62,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 
 ## Decisions and work order
 
-**[H01 and H02](docs/h01-h02.md) · independent candidate PASS.** [r171 scope](https://github.com/nxway/nxmd/commit/4821d53ffbc6b62f0caee3412cbe917a3b71aecd) covers only the Trash image handoff and development ZIP guides on integrated v5. The [independent review](docs/evidence/maintenance/independent.md) permits reviewer-only integration of `99a2326` and this evidence. Closure requires validation and authentication of the resulting main package. The viewport closure and dependent integration holds remain in force.
+**[H01 and H02](docs/h01-h02.md#integrated-package) · INTEGRATED, closure BLOCKED.** The independent reviewer accepted `99a2326` and fast-forwarded main to `c002deb`. General and focused native controls passed. Main footprint qualification failed before the traced launch. Aggregate failed and standalone dialogs remain ineligible. [Owner disposition required](docs/backlog.md#held-decisions). No waiver, retry or dependent integration. The separate viewport hold remains.
 
 **1. Main window.** Arrange the [physical mixed-DPI review](docs/backlog.md#main-window) or leave this candidate parked.
 Explorer and committed caret restoration are closed. Before any window integration reconcile the parked v3 candidate with main’s protected v5 session.

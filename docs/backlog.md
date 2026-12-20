@@ -14,7 +14,7 @@
 
 ## Held decisions
 
-**[H01 and H02](h01-h02.md) · P2 each.** On integrated v5 the surviving tab could be selected with images still queued after Trash. The development archive also carried obsolete pre-B08 advice and another binary’s footprint disposition. Independent candidate PASS on `99a2326`. Hold closure until the resulting main package passes its own checks.
+**[H01 and H02](h01-h02.md) · P2 each, integrated, closure BLOCKED.** The stranded image and obsolete guidance reproduced on `770f35a`. Independent PASS on `99a2326`. Focused checks passed on integrated `c002deb`. [Main observer qualification failed](h01-h02.md#integrated-package) with all three file witnesses and the registry witness missing before the measured product launch. Product footprint UNVERIFIED. Aggregate failed. Standalone dialogs ineligible. Hold closure and dependent integration pending separate owner disposition, qualified exact-package evidence, successful aggregate, dialogs and independent review. No inheritance or waiver.
 
 ### Main window
 
