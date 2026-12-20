@@ -1,6 +1,6 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 171 · 20 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 172 · 20 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
@@ -61,7 +61,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 
 ## Decisions and work order
 
-**H01 and H02 · ACTIVE.** Owner authorized only the Trash successor image handoff and development ZIP documentation on `maintenance/h01-h02` from `247a523512712beb998e35721693619284218b16`. Keep integrated v5, separate the fixes, reproduce before changing behavior and prove recovery, focus, history, restart, image presentation and package guidance. Require locked suites, exact Windows controls, current recipient and default footprint, separate dialogs and independent unconditional PASS. Only the independent reviewer may integrate the exact passing maintenance change after verifying independence. Revalidate integrated main and its own package before closure. No release, general refactor, policy or certificate change. Further VIEWPORT-VAL-02 attribution is deferred until a matching environment is available. The independent BLOCKED verdict, closure and dependent integration holds, F4 conditions and other parked work stand. No waiver.
+**[H01 and H02](docs/h01-h02.md) · independent candidate PASS.** [r171 scope](https://github.com/nxway/nxmd/commit/4821d53ffbc6b62f0caee3412cbe917a3b71aecd) covers only the Trash image handoff and development ZIP guides on integrated v5. The [independent review](docs/evidence/maintenance/independent.md) permits reviewer-only integration of `99a2326` and this evidence. Closure requires validation and authentication of the resulting main package. The viewport closure and dependent integration holds remain in force.
 
 **1. Main window.** Arrange the [physical mixed-DPI review](docs/backlog.md#main-window) or leave this candidate parked.
 Explorer and committed caret restoration are closed. Before any window integration reconcile the parked v3 candidate with main’s protected v5 session.
@@ -77,7 +77,7 @@ r165 authorizes the [viewport package](docs/document-viewport.md) on 93c19da. Re
 r166 submits [ba7e6f6](docs/document-viewport.md#candidate-and-scope) with [validation receipts](docs/document-viewport.md#validation-receipts). r167 records [independent candidate PASS](docs/document-viewport.md#independent-acceptance) and integration. Keep closure on hold until the new main package passes its own locked tests, Windows controls, default footprint, dialogs and independent verification.
 r168 holds [770f35a](docs/document-viewport.md#integrated-main) after [VIEWPORT-VAL-01](docs/document-viewport.md#post-integration-hold). The 13 dedicated controls and default footprint passed. The first 850 px table frame lacked required borders. Request owner disposition on bounded same-package diagnosis, outstanding checks and standalone dialogs. Preserve the first failure and require independent verification before closure.
 r169 records the owner-authorized [bounded continuation](docs/document-viewport.md#bounded-continuation). The first white frame remains unexplained. All outstanding Windows gates passed. [Independent verdict BLOCKED](docs/evidence/viewport/val01-review.md) on +10 GDI per matched pair. The owner subsequently authorized bounded attribution only.
-r170 records [VIEWPORT-VAL-02](docs/viewport-gdi.md). Both builds plateaued at 78 on 26100.33828. No complete comparison on the original image, no reliable class census and no justified product correction. [Owner decision](docs/viewport-gdi.md#disposition) · defer or provide a pinned matching environment for a separately authorized comparison. No waiver.
+r170 records [VIEWPORT-VAL-02](docs/viewport-gdi.md). Both builds plateaued at 78 on 26100.33828. No complete comparison on the original image, no reliable class census and no justified product correction. [Owner decision](docs/viewport-gdi.md#disposition) · further attribution deferred pending a matching environment and separate authorization. No waiver.
 Use [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md#caret-and-viewport-restoration) as input. Validate document identity and revision before applying offsets. Wait for compatible geometry and let explicit input win.
 Preserve existing tabs, recents, sidebar and folder state, handle stale paths and old sessions, and measure startup impact.
 Require clean restart and vault isolation without changing note bytes, Undo or recovery. Reserve the parked v3 contract. Carry window metadata without applying it.

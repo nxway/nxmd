@@ -15,6 +15,7 @@ Use the roadmap for current status. A verdict in a dated report concerns its own
 | Committed caret | [Protected v4 and measured viewport proposal](document-caret.md) | [Original independent FAIL](evidence/caret/verdict.md) → [Windows Move safety and integrated PASS](windows-move-safety.md#integrated-main) |
 | Explorer | [Format, consent and lifetime](explorer-restoration.md) | [Integrated PASS](explorer-integration-review.md), [B13 original measurements](large-vault-switch.md) → [retirement and validation](b13-catalog-retirement.md) |
 | Appearance | [C1.1 design and palettes](s5-visual-foundation.md), [brand sources](../assets/brand/README.md) | [Visual validation](s5-visual-validation.md) → [independent acceptance](s5-visual-independent.md) |
+| H01 and H02 | [Trash and development package checks](h01-h02.md) | [Independent evidence](evidence/maintenance/independent.md) |
 | Windows distribution | [Release procedure](windows-release.md), [licenses](../THIRD_PARTY.md) | [Foundation prerelease](foundation-alpha.md), [v0.4 notes](search-navigation-alpha.md), [v0.4 validation](release04-validation.md) |
 
 For current footprint requirements use the [validation inventory](repository.md#validation-inventory). The historical supplemental trace example in the portable distribution guide predates the mandatory gate.

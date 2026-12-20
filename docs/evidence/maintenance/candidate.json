@@ -1,0 +1,400 @@
+{
+  "package": {
+    "run": "50627279635",
+    "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+    "artifact": 17366414618,
+    "members": 18,
+    "ZIP_SHA256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+    "EXE_SHA256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+    "stamp": "MATCH",
+    "CRC": "verified",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "release": {
+    "url": "https://github.com/nxway/nxmd/actions/runs/50627279635",
+    "attempt": 1,
+    "artifacts": [
+      {
+        "id": 17367885547,
+        "name": "nxmd-windows-validation-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:44f9525671934e4a4a24a78ed2c2471686909668c9161fc860a8303cea06b5ff",
+        "size_in_bytes": 6804561
+      },
+      {
+        "id": 17367585114,
+        "name": "vault-search-1000-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:43b98d65c43ffd9ab831b2375ade56e06cd462685e82b46d50222873b6961cf8",
+        "size_in_bytes": 557106
+      },
+      {
+        "id": 17367400413,
+        "name": "vault-search-250-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:6a51a9b8bd2e25d77c0416dd766de8ed98ee647ba6e3cd90a69674540af96f7f",
+        "size_in_bytes": 868126
+      },
+      {
+        "id": 17367345953,
+        "name": "find-native-1024-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:4e326944dfebb8ddf52afd90db5e11250f2e813ec2589f05e15948c1d328c492",
+        "size_in_bytes": 463755
+      },
+      {
+        "id": 17367306395,
+        "name": "find-native-100-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:083717b4fe4cb2296ae10f6e60ae50dedec1d60634256c0485448cf70da0324b",
+        "size_in_bytes": 463218
+      },
+      {
+        "id": 17367301289,
+        "name": "find-native-4096-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:2c269f472ea50c1b4996ac6a100c196eee042a6213c26624a282617755d77802",
+        "size_in_bytes": 463590
+      },
+      {
+        "id": 17367116310,
+        "name": "nxmd-windows-footprint-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:f564efe805f9726db46e6bc4d8dbcceabd122e5aa5a149af5a331ec31193b555",
+        "size_in_bytes": 86666
+      },
+      {
+        "id": 17367012700,
+        "name": "vault-search-10000-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:4abf93075dc751030b09d18893c4a07d0f260c2339cf5870b46b3a35b35ac989",
+        "size_in_bytes": 559780
+      },
+      {
+        "id": 17366414618,
+        "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+        "size_in_bytes": 7230347
+      },
+      {
+        "id": 17366328846,
+        "name": "find-native-10-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:71a729ef1c97bd2cf7e71b06fe4b9b3c6a5bb12a573d98cb1da7a4610a0b7fa5",
+        "size_in_bytes": 1419531
+      },
+      {
+        "id": 17366144368,
+        "name": "footprint-originals-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+        "digest": "sha256:21c72129808c5d9d663fd36fcfbbb1763ecb49376d380be3b1d77f2d4684c007",
+        "size_in_bytes": 13273843
+      }
+    ],
+    "jobs": {
+      "build": {
+        "id": 156217938427,
+        "result": "success",
+        "steps_with_exceptions": {}
+      },
+      "editor-tests": {
+        "id": 156217938648,
+        "result": "success",
+        "steps_with_exceptions": {}
+      },
+      "functional": {
+        "id": 156222084804,
+        "result": "success",
+        "steps_with_exceptions": {}
+      },
+      "vault-search-native (10000)": {
+        "id": 156222084805,
+        "result": "success",
+        "steps_with_exceptions": {
+          "Replay overlapping and sequential result activations": "skipped"
+        }
+      },
+      "vault-search-native (1000)": {
+        "id": 156222084847,
+        "result": "success",
+        "steps_with_exceptions": {
+          "Replay overlapping and sequential result activations": "skipped"
+        }
+      },
+      "footprint": {
+        "id": 156222084856,
+        "result": "success",
+        "steps_with_exceptions": {}
+      },
+      "find-native (10)": {
+        "id": 156222084862,
+        "result": "success",
+        "steps_with_exceptions": {}
+      },
+      "find-native (100)": {
+        "id": 156222084865,
+        "result": "success",
+        "steps_with_exceptions": {
+          "Compare Find range and projection frames": "skipped"
+        }
+      },
+      "find-native (4096)": {
+        "id": 156222084901,
+        "result": "success",
+        "steps_with_exceptions": {
+          "Compare Find range and projection frames": "skipped"
+        }
+      },
+      "find-native (1024)": {
+        "id": 156222084933,
+        "result": "success",
+        "steps_with_exceptions": {
+          "Compare Find range and projection frames": "skipped"
+        }
+      },
+      "vault-search-native (250)": {
+        "id": 156222084936,
+        "result": "success",
+        "steps_with_exceptions": {}
+      },
+      "decoration-controls": {
+        "id": 156222086655,
+        "result": "skipped",
+        "steps_with_exceptions": {}
+      },
+      "release-gates": {
+        "id": 156224871740,
+        "result": "success",
+        "steps_with_exceptions": {}
+      }
+    }
+  },
+  "packaged_dialogs": {
+    "url": "https://github.com/nxway/nxmd/actions/runs/50629573601",
+    "attempt": 1,
+    "artifacts": [
+      {
+        "id": 17367995820,
+        "name": "windows-dialog-regression-50629573601",
+        "digest": "sha256:04f9072c8cd8057dcf33bb320011df1ce2672d7d632464da81492b7aced892df",
+        "size_in_bytes": 1181559
+      }
+    ],
+    "jobs": {
+      "dialogs": {
+        "id": 156225075762,
+        "result": "success",
+        "steps_with_exceptions": {}
+      }
+    }
+  },
+  "image_control": {
+    "run": "50628373813",
+    "artifact": "17366987441",
+    "sha256": "270038e298e9a5513e297e5bc8f84c4179f35bd0c521065d3aa8f0ad8f5a234f"
+  },
+  "windows_test_results_passed_failed_ignored": {
+    "build": [
+      [
+        49,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        11,
+        0,
+        0
+      ],
+      [
+        13,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        11,
+        0,
+        1
+      ],
+      [
+        66,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "editor-tests": [
+      [
+        140,
+        0,
+        1
+      ],
+      [
+        92,
+        0,
+        1
+      ]
+    ]
+  },
+  "authentications": [
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "functional",
+      "job": 156222084804,
+      "conclusion": "success",
+      "exact": true
+    },
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "vault-search-native (10000)",
+      "job": 156222084805,
+      "conclusion": "success",
+      "exact": true
+    },
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "vault-search-native (1000)",
+      "job": 156222084847,
+      "conclusion": "success",
+      "exact": true
+    },
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "footprint",
+      "job": 156222084856,
+      "conclusion": "success",
+      "exact": true
+    },
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "find-native (10)",
+      "job": 156222084862,
+      "conclusion": "success",
+      "exact": true
+    },
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "find-native (100)",
+      "job": 156222084865,
+      "conclusion": "success",
+      "exact": true
+    },
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "find-native (4096)",
+      "job": 156222084901,
+      "conclusion": "success",
+      "exact": true
+    },
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "find-native (1024)",
+      "job": 156222084933,
+      "conclusion": "success",
+      "exact": true
+    },
+    {
+      "repository": "nxway/nxmd",
+      "source": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "driver": "99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "run": "50627279635",
+      "artifact": "17366414618",
+      "name": "nxmd-windows-x64-v0.4.0-alpha-99a23266ffcf6edd2f97f542d8c697059eb1b0ee",
+      "zip_sha256": "7e07542b43f7626f2ad3661a2c2a2bcc5155d96942474fedbac43eff446fddd8",
+      "exe_sha256": "7f3d6d0fda960367f9b6a5d0542111385c635050c11c4e18f07458393a920b13",
+      "lane": "vault-search-native (250)",
+      "job": 156222084936,
+      "conclusion": "success",
+      "exact": true
+    }
+  ],
+  "observer": {
+    "run": "50627279635",
+    "qualification_rows": 56001,
+    "canary_writes": [
+      2,
+      2,
+      2
+    ],
+    "registry_writes": 1,
+    "CMS": "private verification in memory, raw CRCs OK",
+    "exact_bytes": true,
+    "boundaries": {
+      "registry handle tag": 3,
+      "unsuccessful": 32,
+      "portable data": 47,
+      "NTFS metadata": 23,
+      "fixture vault": 32
+    },
+    "payload_writes": {
+      "portable data": 17,
+      "NTFS metadata": 23,
+      "fixture vault": 22
+    },
+    "unclassified": []
+  }
+}
