@@ -6,6 +6,8 @@ $meta = Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
 $hash = (Get-FileHash $exe).Hash
 if ($meta.commit -cne (git rev-parse HEAD).Trim() -or $meta.executable_sha256 -ne $hash) { throw 'Extracted executable provenance mismatch' }
 if (Test-Path (Join-Path $root 'data')) { throw 'Expected a fresh extraction' }
+python scripts/windows-package-docs.py $root --check
+if ($LASTEXITCODE -ne 0) { throw 'Extracted package documentation failed' }
 
 $scratch = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
 $cwd = (New-Item -ItemType Directory -Path (Join-Path $scratch 'unrelated cwd')).FullName

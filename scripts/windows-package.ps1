@@ -21,10 +21,7 @@ if ((($imports + $tree) -join "`n") -match $forbidden) { throw "Unexpected brows
 Copy-Item $exe artifacts/nxmd.exe
 Copy-Item LICENSE artifacts/LICENSE.txt
 Copy-Item THIRD_PARTY.md artifacts/THIRD_PARTY.md
-Copy-Item docs/windows-release.md artifacts/README-WINDOWS.md
-Copy-Item docs/portable.md artifacts/PORTABLE.md
 Copy-Item licenses/embedded-notices.txt artifacts/EMBEDDED-NOTICES.txt
-Copy-Item docs/search-navigation-alpha.md artifacts/RELEASE-NOTES.md
 python scripts/windows-notices.py artifacts
 if ($LASTEXITCODE -ne 0) { throw 'Windows dependency notices could not be collected' }
 
@@ -45,6 +42,8 @@ if ($signature -ne 'NotSigned') { throw "Unexpected Authenticode status for this
     executable_sha256 = (Get-FileHash artifacts/nxmd.exe).Hash.ToLowerInvariant()
     authenticode = $signature
 } | ConvertTo-Json | Set-Content artifacts/package.json
+python scripts/windows-package-docs.py artifacts
+if ($LASTEXITCODE -ne 0) { throw 'Development package documentation failed' }
 if ($env:GITHUB_OUTPUT) { "version=$version" >> $env:GITHUB_OUTPUT }
 Get-FileHash artifacts/nxmd.exe -Algorithm SHA256 | Format-List | Out-String | Set-Content artifacts/SHA256.txt
 $report = @(

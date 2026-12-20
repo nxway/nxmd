@@ -2,6 +2,8 @@
 
 Development builds include the C1.1 icon and Graphite, Dark and Bright palettes. Run `nxmd.exe` for Graphite, or pass `--theme=dark` or `--theme=bright` before an optional vault path. No setting is written. Keep the executable name and portable folder structure unchanged. These changes are newer than the v0.4.0-alpha release. Verify the commit and executable digest in `package.json` for the exact build.
 
+Development archives include [build notes](windows-development.md) with the exact source and executable hash, [installation instructions](windows-install.md) and [portable guidance](portable.md). Keep historical release notes tied to their own public archive.
+
 ## Windows release validation
 
 Download the `nxmd-windows-x64-v0.4.0-alpha-<commit>` artifact from a completed **Windows release** GitHub Actions run, extract the ZIP, and run `nxmd.exe`. Use a copy of your vault for initial testing. This unsigned pre-release application may trigger a Windows SmartScreen reputation warning. Check the trusted download source and compare the published archive hash and executable hash before deciding whether to run it. Follow local security policy.
@@ -34,7 +36,7 @@ cargo test --locked --release --bin nxmd
 
 The smoke test uses a temporary vault and a disposable portable executable directory. It checks native window creation, responsiveness, typing and selection undo/redo, targeted context actions, mouse/middle tab closing, external-conflict close protection, unchanged note bytes and graceful exit. It also exercises native bitmap clipboard import, automatic image discovery, image tabs and restart, corrupt-image errors, standard/Obsidian image painting, source preservation and a large image directory. It does not certify IME, Windows shell drag-and-drop or exhaustive editing correctness. No personal vault is used.
 
-`artifacts/` contains the executable, its SHA-256 digest, commit, compiler/runner details, native import report and Windows Rust dependency tree. Workflow logs contain compilation and test output. The package includes the application license, modified-fork and embedded-component notices, the transitive Windows license index and the Rust standard-library copyright file. The packaging check records Authenticode status and release identity in package.json. The application version comes from Cargo and appears in its startup log. See RELEASE-NOTES.md in the ZIP for the desktop checklist.
+`artifacts/` contains the executable, its SHA-256 digest, commit, compiler/runner details, native import report and Windows Rust dependency tree. Workflow logs contain compilation and test output. The package includes the application license, modified-fork and embedded-component notices, the transitive Windows license index and the Rust standard-library copyright file. The packaging check records Authenticode status and release identity in package.json. The application version comes from Cargo and appears in its startup log. See RELEASE-NOTES.md in the ZIP for development scope and limitations.
 
 ## Dialog crash fix and diagnostics
 
