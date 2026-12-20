@@ -1,10 +1,10 @@
 # NXMD · Product and engineering roadmap
 
-Main revision 170 · 16 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 171 · 20 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
-**[Committed caret restoration](docs/document-caret.md) · DONE. [CARET-IA-01](docs/windows-move-safety.md#integrated-main) · CLOSED.** Independent candidate and integrated checks passed. The owner lifted the pause only for [document viewports](docs/document-viewport.md). This is the single planning authority.
+**[Committed caret restoration](docs/document-caret.md) · DONE. [CARET-IA-01](docs/windows-move-safety.md#integrated-main) · CLOSED.** Independent candidate and integrated checks passed. The viewport hold survives independent maintenance. This is the single planning authority.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
@@ -60,6 +60,8 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | Remaining workspace / S5 / S6 | PLANNED · sequence below, with no release date or version commitment |
 
 ## Decisions and work order
+
+**H01 and H02 · ACTIVE.** Owner authorized only the Trash successor image handoff and development ZIP documentation on `maintenance/h01-h02` from `247a523512712beb998e35721693619284218b16`. Keep integrated v5, separate the fixes, reproduce before changing behavior and prove recovery, focus, history, restart, image presentation and package guidance. Require locked suites, exact Windows controls, current recipient and default footprint, separate dialogs and independent unconditional PASS. Only the independent reviewer may integrate the exact passing maintenance change after verifying independence. Revalidate integrated main and its own package before closure. No release, general refactor, policy or certificate change. Further VIEWPORT-VAL-02 attribution is deferred until a matching environment is available. The independent BLOCKED verdict, closure and dependent integration holds, F4 conditions and other parked work stand. No waiver.
 
 **1. Main window.** Arrange the [physical mixed-DPI review](docs/backlog.md#main-window) or leave this candidate parked.
 Explorer and committed caret restoration are closed. Before any window integration reconcile the parked v3 candidate with main’s protected v5 session.
