@@ -1952,7 +1952,7 @@ impl EditorState {
         // keystroke; the per-line rescan grew with the document).
         let (row, _) = self.row_col(boundary);
         if *self.scan_data().fence_odd.get(row).unwrap_or(&false)
-            || line.trim_start().starts_with("```")
+            || line_edit::fence_marker(line).is_some()
         {
             return;
         }
@@ -2309,12 +2309,10 @@ impl EditorState {
         }
         let lines: Vec<&str> = self.content.split('\n').collect();
         let mut fence_odd = Vec::with_capacity(lines.len());
-        let mut odd = false;
+        let mut open = None;
         for l in &lines {
-            fence_odd.push(odd);
-            if l.trim_start().starts_with("```") {
-                odd = !odd;
-            }
+            fence_odd.push(open.is_some());
+            open = line_edit::advance_fence(open, l);
         }
         let data = std::rc::Rc::new(ScanData {
             generation: self.content_gen,
@@ -4710,7 +4708,7 @@ impl EditorState {
 
     /// The fenced code block containing `row`: its opening fence row plus the
     /// closing fence row (`None` when the block runs unclosed to the end).
-    /// The single source for turn-into, block drag, and drop snapping.
+    /// Resolve the same delimiters for block conversion and language controls.
     fn fence_block_rows(&self, row: usize) -> (usize, Option<usize>) {
         let scan = self.scan_data();
         let starts = self.line_starts();
@@ -4719,12 +4717,14 @@ impl EditorState {
             .rev()
             .find(|&r| !scan.fence_odd.get(r).copied().unwrap_or(false))
             .unwrap_or(0);
-        let close = ((open + 1)..=last_row).find(|&r| {
-            self.content[starts[r]..self.line_end(r)]
-                .trim_start()
-                .starts_with("```")
-        });
+        let close = self.closing_fence(open, last_row);
         (open, close)
+    }
+
+    fn closing_fence(&self, first: usize, last: usize) -> Option<usize> {
+        let open = line_edit::advance_fence(None, self.line_str(first))?;
+        ((first + 1)..=last)
+            .find(|&row| line_edit::advance_fence(Some(open), self.line_str(row)).is_none())
     }
 
     /// The contiguous blockquote run containing `row` (first row..=last row),
@@ -4760,7 +4760,7 @@ impl EditorState {
         // The renderer's own recognizers (task/list/heading/quote/alert), so
         // the checked kind always agrees with what WYSIWYG actually renders.
         let line = &self.content[start..self.line_end(row)];
-        if scan.fence_odd.get(row).copied().unwrap_or(false) || line.trim_start().starts_with("```")
+        if scan.fence_odd.get(row).copied().unwrap_or(false) || line_edit::fence_marker(line).is_some()
         {
             return TurnKind::Code;
         }
@@ -5449,20 +5449,11 @@ impl EditorState {
         let starts = self.line_starts();
         let &start = starts.get(fence_row)?;
         let fence_line = &self.content[start..self.line_end(fence_row)];
-        let trimmed = fence_line.trim_start();
-        let lang = trimmed.strip_prefix("```")?.trim_start_matches('`')
-            .split_whitespace().next().unwrap_or("").to_string();
+        let (_, _, suffix) = line_edit::fence_marker(fence_line)?;
+        let lang = suffix.split_whitespace().next().unwrap_or("").to_string();
         let body_start = self.after_line(fence_row);
-        let mut body_end = self.content.len();
-        for (row, &row_start) in starts.iter().enumerate().skip(fence_row + 1) {
-            if self.content[row_start..self.line_end(row)]
-                .trim_start()
-                .starts_with("```")
-            {
-                body_end = self.line_end(row - 1).max(body_start);
-                break;
-            }
-        }
+        let body_end = self.closing_fence(fence_row, starts.len() - 1)
+            .map_or(self.content.len(), |row| self.line_end(row - 1).max(body_start));
         Some((lang, body_start..body_end))
     }
 
@@ -5489,12 +5480,11 @@ impl EditorState {
         };
         let end = self.line_end(fence_row);
         let line = &self.content[start..end];
-        let trimmed = line.trim_start();
-        if !trimmed.starts_with("```") {
+        let Some((_, _, suffix)) = line_edit::fence_marker(line) else {
             return;
-        }
+        };
         // Preserve the delimiter width, indent, metadata and original line ending.
-        let info = trimmed.trim_start_matches('`').trim_start();
+        let info = suffix.trim_start();
         let token = info.split_whitespace().next().unwrap_or("");
         let from = end - info.len();
         let next = if lang == "text" && info.trim_end()==token {""} else {lang};
@@ -5812,7 +5802,7 @@ impl EditorState {
         let line = &self.content[line_start..line_end];
         // Inside a fenced code block the text is verbatim — no markers there.
         if *self.scan_data().fence_odd.get(row).unwrap_or(&false)
-            || line.trim_start().starts_with("```")
+            || line_edit::fence_marker(line).is_some()
         {
             return None;
         }
@@ -7061,8 +7051,7 @@ pub(crate) struct ScanData {
     math: Vec<markdown_syntax::MathRegion>,
     props: Vec<Range<usize>>,
     alert_folds: Vec<(Range<usize>, bool)>,
-    /// Whether each line STARTS inside a fenced code block (odd count of ```
-    /// fences above it).
+    /// Whether the line starts inside an open fence, accounting for its width.
     fence_odd: Vec<bool>,
 }
 

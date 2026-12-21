@@ -1529,7 +1529,12 @@ fn explicit_browser_handoff_uses_test_platform(cx: &mut TestAppContext) {
         super::super::bind_workspace_keys(cx);
     });
     let f = Fixture::new(cx);
-    let note = "`https://no.test` [bad](file:///C:/test.md)\r\n[open](https://example.test/東京_(1))\r\nSee http://reader.test/guide.";
+    let note = concat!(
+        "`https://no.test` [bad](file:///C:/test.md)\r\n",
+        "~~~md\r\nhttps://tilde.test\r\n~~~\r\n",
+        "````md\r\n```\r\nhttps://nested.test\r\n````\r\n",
+        "[open](https://example.test/東京_(1))\r\nSee http://reader.test/guide."
+    );
     let p = f.dir.path().join("vault/one.md");
     fs::write(&p, note).unwrap();
     let editor = f.view.update(cx, |s,w,cx| {
@@ -1542,8 +1547,8 @@ fn explicit_browser_handoff_uses_test_platform(cx: &mut TestAppContext) {
             w.draw(cx).clear(cx);
         }).unwrap();
     };
-    for word in ["no.test", "bad", "open"] {
-        assert!(cx.opened_url().is_none());
+    for word in ["no.test", "bad", "tilde.test", "nested.test", "open"] {
+        assert!(cx.opened_url().is_none(), "{:?}", cx.opened_url());
         f.view.update(cx, |_,_,cx| {
             editor.update(cx, |e,cx| e.set_cursor(note.find(word).unwrap(), cx));
         }).unwrap();

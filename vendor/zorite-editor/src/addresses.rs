@@ -124,7 +124,7 @@ impl EditorState {
         }
         let row = self.row_col(offset).0;
         let line = self.line_str(row);
-        if self.scan_data().fence_odd[row] || line.trim_start().starts_with("```") {
+        if self.scan_data().fence_odd[row] || line_edit::fence_marker(line).is_some() {
             return None;
         }
         let col = offset - self.line_starts()[row];

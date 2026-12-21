@@ -726,6 +726,7 @@ impl Element for EditorElement {
         let mut link_rects: Vec<(Bounds<Pixels>, zorite_markdown::syntax::LinkHit)> = Vec::new();
         let mut inline_image_grips = Vec::new();
         if editor.markdown_style.is_some() && !editor.content.is_empty() {
+            let link_scan = editor.explicit_links.then(|| editor.scan_data());
             let starts = editor.line_starts();
             for (i, line_shaped) in wrapped
                 .iter()
@@ -743,6 +744,11 @@ impl Element for EditorElement {
                     continue;
                 };
                 let line = &editor.content[start..editor.line_end(i)];
+                if let Some(scan) = &link_scan
+                    && (scan.fence_odd[i] || line_edit::fence_marker(line).is_some())
+                {
+                    continue;
+                }
                 let inset = row_x(i);
                 // The reference-count badge over a hidden ` ^id` anchor is
                 // clickable too (skipped on the caret's line, where the raw

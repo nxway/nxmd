@@ -207,23 +207,23 @@ pub(crate) fn indentation_point(line: &str) -> usize {
 }
 
 pub(crate) fn fenced(previous: &str, current: &str) -> bool {
-    let mut open = None;
-    for line in previous.lines() {
-        let Some((ch, len, suffix)) = fence_marker(line) else {
-            continue;
-        };
-        match open {
-            Some((mark, width)) if mark == ch && len >= width && suffix.trim().is_empty() => {
-                open = None
-            }
-            None => open = Some((ch, len)),
-            _ => {}
-        }
-    }
-    open.is_some() || fence_marker(current).is_some()
+    previous.lines().fold(None, advance_fence).is_some() || fence_marker(current).is_some()
 }
 
-fn fence_marker(line: &str) -> Option<(u8, usize, &str)> {
+/// An example containing three backticks cannot close a longer Markdown
+/// fence. Share this rule with the editor's cached per-line scan.
+pub(super) fn advance_fence(open: Option<(u8, usize)>, line: &str) -> Option<(u8, usize)> {
+    let Some((ch, len, suffix)) = fence_marker(line) else {
+        return open;
+    };
+    match open {
+        Some((mark, width)) if mark == ch && len >= width && suffix.trim().is_empty() => None,
+        None => Some((ch, len)),
+        _ => open,
+    }
+}
+
+pub(super) fn fence_marker(line: &str) -> Option<(u8, usize, &str)> {
     let trimmed = line.trim_start_matches([' ', '\t']);
     let ch = *trimmed.as_bytes().first()?;
     if !matches!(ch, 96 | 126) {
