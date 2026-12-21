@@ -1689,6 +1689,14 @@ impl EditorState {
         self.refresh_layout(cx);
     }
 
+    /// A focused host committed new metrics while its caret was on screen.
+    /// Reuse normal bounded following on the next compatible paint without
+    /// writing the selection, moving the cursor, or starting a navigation.
+    pub fn follow_after_reflow(&mut self, cx: &mut Context<Self>) {
+        self.follow_caret = Some(RevealProgress::default());
+        cx.notify();
+    }
+
     /// Update overlay paint without retiring document geometry or table metrics.
     pub fn set_menu_colors(&mut self, style: &SyntaxStyle, cx: &mut Context<Self>) {
         if let Some(st) = &mut self.markdown_style {

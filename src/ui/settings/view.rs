@@ -16,6 +16,86 @@ const CHOICES: [(Choice, &str); 4] = [
     (Choice::Custom, "Custom"),
 ];
 
+// Keep focus attached to the same named control across palette changes,
+// wrapped rows and a trip into the picker. The list and picker own separate
+// viewports. Reveal the measured target on Tab without moving a pointer scroll.
+#[derive(Default)]
+pub(super) struct ColorControls {
+    items: RefCell<std::collections::HashMap<ElementId, (FocusHandle, ScrollHandle)>>,
+}
+
+impl ColorControls {
+    pub(super) fn track(
+        &self,
+        d: Stateful<Div>,
+        field: Option<FocusHandle>,
+        cx: &App,
+    ) -> Stateful<Div> {
+        let id = Element::id(&d).expect("color control ID");
+        let mut items = self.items.borrow_mut();
+        let (focus, bounds) = items.entry(id).or_insert_with(|| {
+            let focus = field
+                .clone()
+                .unwrap_or_else(|| cx.focus_handle().tab_stop(true));
+            (focus, ScrollHandle::new())
+        });
+        let d = d.track_scroll(bounds);
+        match field {
+            Some(handle) => field_frame(d, handle),
+            None => d.track_focus(focus),
+        }
+    }
+
+    pub(super) fn button(
+        &self,
+        d: Stateful<Div>,
+        label: impl Into<SharedString>,
+        c: Palette,
+        cx: &App,
+    ) -> Stateful<Div> {
+        self.track(d, None, cx)
+            .role(Role::Button)
+            .aria_label(label)
+            .focus_visible(move |d| {
+                d.underline()
+                    .bg(rgb(c.hover))
+                    .text_color(rgb(c.text))
+                    .border_color(rgb(c.focus))
+            })
+    }
+
+    fn reveal(&self, scroll: &ScrollHandle, w: &Window) {
+        let items = self.items.borrow();
+        let Some((_, target)) = items.values().find(|(f, _)| f.is_focused(w)) else {
+            return;
+        };
+        let row = target.bounds();
+        let view = scroll.bounds();
+        let dy = (view.top() - row.top()).max(px(0.)) + (view.bottom() - row.bottom()).min(px(0.));
+        scroll.set_offset(scroll.offset() + point(px(0.), dy));
+    }
+}
+
+impl Panel {
+    pub(super) fn restore_color(&self, id: impl Into<ElementId>, w: &mut Window, cx: &mut App) {
+        let items = self.colors.items.borrow();
+        w.focus(items.get(&id.into()).map_or(&self.focus, |(f, _)| f), cx);
+        if w.last_input_was_keyboard() {
+            self.colors.reveal(&self.scroll, w);
+        }
+    }
+}
+
+// The labeled frame and the nested Zorite view share one focus ID. GPUI
+// snapshots the tab-stop flag when each element tracks it. Only the inner
+// editor belongs in the order, otherwise Shift+Tab returns to the same field.
+pub(super) fn field_frame(d: Stateful<Div>, handle: FocusHandle) -> Stateful<Div> {
+    let handle = handle.tab_stop(false);
+    let frame = d.track_focus(&handle);
+    handle.tab_stop(true);
+    frame
+}
+
 pub(super) fn action(
     c: Palette,
     id: impl Into<ElementId>,
@@ -189,6 +269,8 @@ fn appearance(p: &Panel, c: Palette, compact: bool, cx: &mut Context<Workspace>)
                     let colors = p.draft.colors(choice);
                     div()
                         .id(("theme", choice as usize))
+                        .map(|d| p.colors.button(d, label, c, cx))
+                        .aria_toggled(selected.into())
                         .flex_1()
                         .min_w(px(71.))
                         .h(px(80.))
@@ -216,29 +298,28 @@ fn appearance(p: &Panel, c: Palette, compact: bool, cx: &mut Context<Workspace>)
                 })),
         );
     if let Some(base) = p.draft.theme.preset() {
+        let label = format!("Start Custom from {base:?}");
         return body.child(sample(p.draft.colors(p.draft.theme))).child(
             row()
                 .flex_wrap()
                 .child(
-                    action(c, "seed-custom", format!("Start Custom from {base:?}")).on_click(
-                        cx.listener(move |s, _, _, cx| {
+                    action(c, "seed-custom", label.clone())
+                        .map(|d| p.colors.button(d, label, c, cx))
+                        .on_click(cx.listener(move |s, _, w, cx| {
                             if let Some(p) = &mut s.settings {
                                 p.seed(base);
+                                p.restore_color(("theme", Choice::Custom as usize), w, cx);
                                 s.preview(cx);
                             }
-                        }),
-                    ),
+                        })),
                 )
                 .child(small(c, "Replaces the Custom preview until you save.")),
         );
     }
 
     let launch = |id: &'static str, label: &'static str, kind| {
-        action(c, id, label)
-            .role(Role::Button)
-            .aria_label(label)
-            .tab_index(0)
-            .focus_visible(move |d| d.border_color(rgb(c.focus)))
+        p.colors
+            .button(action(c, id, label), label, c, cx)
             .on_click(cx.listener(move |s, _, w, cx| s.open_transfer(kind, w, cx)))
     };
     body = body.child(
@@ -249,12 +330,14 @@ fn appearance(p: &Panel, c: Palette, compact: bool, cx: &mut Context<Workspace>)
             .child(launch("theme-import", "Import JSON", TransferKind::Import))
             .child(launch("theme-export", "Export JSON", TransferKind::Export))
             .child(
-                action(c, "reset-all", "Reset all").on_click(cx.listener(|s, _, _, cx| {
-                    if let Some(p) = &mut s.settings {
-                        p.draft.reset(|_| true);
-                        s.preview(cx);
-                    }
-                })),
+                action(c, "reset-all", "Reset all")
+                    .map(|d| p.colors.button(d, "Reset all colors", c, cx))
+                    .on_click(cx.listener(|s, _, _, cx| {
+                        if let Some(p) = &mut s.settings {
+                            p.draft.reset(|_| true);
+                            s.preview(cx);
+                        }
+                    })),
             ),
     );
     for (index, tokens) in TOKENS.chunk_by(|a, b| a.group == b.group).enumerate() {
@@ -271,14 +354,14 @@ fn appearance(p: &Panel, c: Palette, compact: bool, cx: &mut Context<Workspace>)
                         .child(group),
                 )
                 .child(
-                    action(c, ("reset-group", index), "Reset group").on_click(cx.listener(
-                        move |s, _, _, cx| {
+                    action(c, ("reset-group", index), "Reset group")
+                        .map(|d| p.colors.button(d, format!("Reset {group} colors"), c, cx))
+                        .on_click(cx.listener(move |s, _, _, cx| {
                             if let Some(p) = &mut s.settings {
                                 p.draft.reset(|t| t.group == group);
                                 s.preview(cx);
                             }
-                        },
-                    )),
+                        })),
                 ),
         );
         let mut list = div().flex().flex_col().gap_1().flex_shrink_0();
@@ -289,6 +372,11 @@ fn appearance(p: &Panel, c: Palette, compact: bool, cx: &mut Context<Workspace>)
                 let swatch = if t.alpha() { rgba(value) } else { rgb(value) };
                 let control = div()
                     .id(t.name)
+                    .map(|d| {
+                        p.colors
+                            .button(d, format!("Edit {group} · {}", t.label), c, cx)
+                    })
+                    .aria_value(theme::hex(value, t.alpha()))
                     .flex_1()
                     .min_w_0()
                     .h(px(30.))
@@ -320,6 +408,10 @@ fn appearance(p: &Panel, c: Palette, compact: bool, cx: &mut Context<Workspace>)
                     row().flex_1().min_w_0().gap_1().child(control).child(
                         div()
                             .id(SharedString::from(format!("reset-{}", t.name)))
+                            .map(|d| {
+                                p.colors
+                                    .button(d, format!("Reset {group} · {}", t.label), c, cx)
+                            })
                             .flex()
                             .size(px(28.))
                             .items_center()
@@ -363,6 +455,8 @@ fn shortcuts(c: Palette) -> Div {
                     "Next / previous Settings section",
                     "Ctrl+Tab / Ctrl+Shift+Tab",
                 ),
+                ("Next / previous Settings control", "Tab / Shift+Tab"),
+                ("Activate focused button", "Enter / Space"),
                 ("Save settings or note", "Ctrl+S"),
                 ("Dismiss", "Esc"),
                 ("Quick Open", "Ctrl+P"),
@@ -422,7 +516,14 @@ impl Workspace {
     fn settings_key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = &mut self.settings else { return };
         let key = &event.keystroke;
-        if key.modifiers.alt || key.modifiers.platform || p.composing(cx) {
+        if key.modifiers.alt || key.modifiers.platform {
+            return;
+        }
+        if p.composing(cx) {
+            if key.key == "tab" {
+                w.prevent_default();
+                cx.stop_propagation();
+            }
             return;
         }
         if p.transfer.is_some() && (key.key != "tab" || key.modifiers.control) {
@@ -442,7 +543,14 @@ impl Workspace {
                 };
                 p.show_section(SECTIONS[next % n].0, w, cx);
             }
-            "tab" if p.picker.is_none() => p.focus_control(key.modifiers.shift, w, cx),
+            "tab" => {
+                p.focus_control(key.modifiers.shift, w, cx);
+                if let Some(pick) = &p.picker {
+                    pick.controls.reveal(&pick.scroll, w);
+                } else if p.section == Section::Appearance {
+                    p.colors.reveal(&p.scroll, w);
+                }
+            }
             "pageup" | "pagedown" if !key.modifiers.modified() && p.picker.is_none() => {
                 let page = p.scroll.bounds().size.height * 0.8;
                 let dy = if key.key == "pageup" { page } else { -page };
@@ -540,6 +648,7 @@ impl Workspace {
                 .min_h_0()
                 .overflow_y_scroll()
                 .when(!subpage, |el| el.track_scroll(&p.scroll))
+                .when_some(p.picker.as_ref(), |el, pick| el.track_scroll(&pick.scroll))
                 .child(body.p(px(if compact { 12. } else { 22. })))
         };
         let content = match p.section {

@@ -1,6 +1,6 @@
 # Settings in the Windows development build
 
-Open **Settings** with **Ctrl+,** or the gear next to the history arrows. The gear remains available when Explorer is hidden. Select a section on the left. Use **Ctrl+Tab** and **Ctrl+Shift+Tab** to change sections. **Ctrl+S** saves preferences while Settings owns focus. **Cancel** or **Escape** discards the preview. If a font list or transfer field is open, Escape dismisses it first. Commit or cancel a composition before leaving its field.
+Open **Settings** with **Ctrl+,** or the gear next to the history arrows. The gear remains available when Explorer is hidden. Select a section on the left. Use **Tab** and **Shift+Tab** to move between controls, then Enter or Space to activate a focused button. Use **Ctrl+Tab** and **Ctrl+Shift+Tab** to change sections. **Ctrl+S** saves preferences while Settings owns focus. **Cancel** or **Escape** discards the preview. If a font list or transfer field is open, Escape dismisses it first. Commit or cancel a composition before leaving its field.
 
 ## Appearance
 
@@ -29,7 +29,7 @@ Select a locally installed font or the default. If a font is unavailable on anot
 | Content width | 480–1400 px | 760 |
 | Horizontal padding | 0–96 px | 40 |
 
-These are logical display units. Available width still depends on window and sidebar size. A change can rewrap text. It invalidates incompatible layout and viewport geometry. Saved-note caret restoration keeps its existing priority. Selection and Undo are live editor state and do not persist across restart.
+These are logical display units. Available width still depends on window and sidebar size. In narrow windows custom padding shrinks to leave typing room. Widening the document restores the requested margin. A change can rewrap text. It invalidates incompatible layout and viewport geometry. Saved-note caret restoration keeps its existing priority. Selection and Undo are live editor state and do not persist across restart.
 
 ## Files & attachments
 

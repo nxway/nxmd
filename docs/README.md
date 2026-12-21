@@ -6,7 +6,7 @@ Use the roadmap for current status. A verdict in a dated report concerns its own
 
 ## Contracts on main
 
-[Settings and customization](s5-settings.md) covers the portable preferences file, application palette, editor appearance and image destinations.
+[Settings and customization](s5-settings.md) covers the portable preferences file, application palette, editor appearance and image destinations. See the [S5 engineering record](s5-completion.md) for acceptance and outstanding limits.
 
 | Area | Start here | Related evidence |
 | --- | --- | --- |

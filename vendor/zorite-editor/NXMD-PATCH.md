@@ -48,6 +48,8 @@ The host sets the maximum width and horizontal padding on the document wrapper.
 The editor inherits the default font and size and retains its original 1.45
 line-height multiplier. Overrides apply to the existing editor entity. A
 change retires stale geometry without editing the source or requesting a scroll.
+After Save, the host may request bounded following for a caret that was
+already visible and still owns focus. Cancel restores the prior offset.
 
 Paragraph and heading spacing add logical pixels after a nonempty prose line
 or top-level heading when another source line follows. Soft wraps, blank

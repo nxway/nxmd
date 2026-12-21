@@ -350,6 +350,279 @@ pub(super) mod window {
     }
 
     #[gpui::test]
+    fn background_save_veto_returns_typing_to_the_conflicting_note(cx: &mut TestAppContext) {
+        for (quit, expected) in [("escape", theme::GRAPHITE), ("ctrl-s", theme::BRIGHT)] {
+            let f = AppFixture::open(cx);
+            f.keys(cx, "ctrl-end x");
+            let file = f.dir.path().join("vault/note.md");
+            std::fs::write(&file, "external").unwrap();
+            f.view
+                .update(cx, |s, w, cx| {
+                    assert!(s.tabs[s.active].dirty.is_some());
+                    s.navigate(s.document("other.md".into()), w, cx).unwrap();
+                    assert_eq!(s.tabs[s.active].path, Path::new("other.md"));
+                })
+                .unwrap();
+            f.keys(cx, "ctrl-,");
+            f.view
+                .update(cx, |s, w, cx| {
+                    s.settings.as_mut().unwrap().choose(Choice::Bright);
+                    s.preview(cx);
+                    assert!(!s.request_close(w, cx));
+                    assert_eq!(s.tabs[s.active].path, Path::new("note.md"));
+                    assert!(s.tabs[s.active].issue.is_some());
+                    assert!(s.settings.is_some());
+                    assert_eq!(theme::palette(cx), theme::BRIGHT);
+                })
+                .unwrap();
+            f.keys(cx, quit);
+            f.view
+                .update(cx, |s, w, cx| {
+                    assert!(s.settings.is_none());
+                    assert_eq!(theme::palette(cx), expected);
+                    let active = s.tabs[s.active].editor().unwrap().read(cx);
+                    assert!(active.focus_handle(cx).is_focused(w));
+                })
+                .unwrap();
+            f.keys(cx, "z");
+            f.view
+                .update(cx, |s, _, cx| {
+                    let active = s.tabs[s.active].editor().unwrap().read(cx).committed_text();
+                    let dormant = s.tabs[1 - s.active]
+                        .editor()
+                        .unwrap()
+                        .read(cx)
+                        .committed_text();
+                    assert_eq!(dormant, "second");
+                    assert!(active.ends_with("xz"));
+                })
+                .unwrap();
+            assert_eq!(std::fs::read(&file).unwrap(), b"external");
+            assert_eq!(f.path().exists(), quit == "ctrl-s");
+        }
+    }
+
+    #[gpui::test]
+    fn keyboard_custom_scroll_channels_and_return(cx: &mut TestAppContext) {
+        let f = AppFixture::open(cx);
+        f.keys(cx, "ctrl-shift-l");
+        cx.simulate_window_resize(f.view.into(), size(px(488.), px(345.)));
+        cx.simulate_window_scale_factor_change(f.view.into(), 1.25);
+        f.draw(cx);
+        let note = f.state(cx);
+        // GPUI activates focused buttons on release. The standard test helper
+        // sends keydown only, so exercise the matching keyup as well.
+        let activate = |cx: &mut TestAppContext, key| {
+            f.keys(cx, key);
+            VisualTestContext::from_window(f.view.into(), cx).simulate_event(KeyUpEvent {
+                keystroke: Keystroke::parse(key).unwrap(),
+            });
+            f.draw(cx);
+        };
+        f.keys(cx, "ctrl-,");
+        f.keys(cx, "tab tab");
+        activate(cx, "space"); // Dark
+        f.keys(cx, "tab tab tab");
+        activate(cx, "enter"); // Start Custom from Dark
+        f.keys(cx, "tab tab tab tab tab"); // transfers, reset all/group, Canvas
+        let canvas = f
+            .view
+            .update(cx, |s, w, cx| {
+                let p = s.settings.as_ref().unwrap();
+                assert_eq!(p.draft.theme, Choice::Custom);
+                assert_eq!(p.draft.base, Preset::Dark);
+                assert!(p.scroll.offset().y < px(0.));
+                w.focused(cx).unwrap()
+            })
+            .unwrap();
+        activate(cx, "enter");
+        f.keys(cx, "tab tab tab"); // back, reset, HEX
+        let (field, hex_focus) = f
+            .view
+            .update(cx, |s, w, cx| {
+                let picker = s.settings.as_ref().unwrap().picker.as_ref().unwrap();
+                assert_eq!(picker.token.name, "canvas");
+                assert!(picker.scroll.offset().y < px(0.));
+                let field = picker.hex_field();
+                let focus = field.upgrade().unwrap().read(cx).focus_handle(cx);
+                assert!(focus.is_focused(w));
+                (field, focus)
+            })
+            .unwrap();
+        cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string("#112233".into())));
+        f.keys(cx, "ctrl-a ctrl-v");
+        f.view
+            .update(cx, |_, w, cx| {
+                field.upgrade().unwrap().update(cx, |e, cx| {
+                    e.replace_and_mark_text_in_range(None, "未", None, w, cx)
+                });
+            })
+            .unwrap();
+        f.keys(cx, "tab ctrl-tab ctrl-s escape");
+        f.view
+            .update(cx, |s, w, cx| {
+                let p = s.settings.as_ref().unwrap();
+                assert!(p.composing(cx));
+                assert_eq!(p.draft.custom.canvas, 0x112233);
+                field
+                    .upgrade()
+                    .unwrap()
+                    .update(cx, |e, cx| e.unmark_text(w, cx));
+            })
+            .unwrap();
+        f.keys(cx, "tab");
+        f.keys(cx, "ctrl-a 1 5");
+        assert_eq!(cx.read(|cx| theme::palette(cx)).canvas, 0x0f2233);
+        f.keys(cx, "shift-tab");
+        f.view
+            .update(cx, |_, w, _| assert!(hex_focus.is_focused(w)))
+            .unwrap();
+        f.keys(cx, "shift-tab shift-tab");
+        activate(cx, "enter");
+        assert!(field.upgrade().is_none());
+        f.view
+            .update(cx, |_, w, _| assert!(canvas.is_focused(w)))
+            .unwrap();
+        f.keys(cx, "tab");
+        activate(cx, "space"); // reset Canvas
+        assert_eq!(cx.read(|cx| theme::palette(cx)).canvas, theme::DARK.canvas);
+        f.keys(cx, "ctrl-tab");
+        f.keys(cx, "ctrl-shift-tab");
+        // Wrap backwards through all five sections and both footer actions.
+        f.keys(cx, "shift-tab shift-tab shift-tab shift-tab shift-tab shift-tab shift-tab shift-tab shift-tab");
+        activate(cx, "enter");
+        f.view
+            .update(cx, |s, w, cx| {
+                let p = s.settings.as_ref().unwrap();
+                assert!(p.focus.contains_focused(w, cx));
+                assert_eq!(p.picker.as_ref().unwrap().token, *TOKENS.last().unwrap());
+                assert!(p.scroll.offset().y < -px(1000.));
+            })
+            .unwrap();
+        f.keys(cx, "escape");
+        assert_eq!(f.state(cx), note);
+        assert!(!f.path().exists());
+    }
+
+    #[gpui::test]
+    fn padding_yields_to_the_actual_document_width(cx: &mut TestAppContext) {
+        let f = AppFixture::open(cx);
+        f.view
+            .update(cx, |s, w, cx| {
+                s.navigate(s.document("other.md".into()), w, cx).unwrap();
+                s.sidebar = true;
+                s.sidebar_width = 380.;
+                cx.notify();
+            })
+            .unwrap();
+        cx.simulate_window_resize(f.view.into(), size(px(488.), px(530.)));
+        f.keys(cx, "ctrl-home ctrl-, ctrl-tab");
+        f.view
+            .update(cx, |s, _, cx| {
+                s.settings.as_mut().unwrap().draft.editor.horizontal_padding = 96;
+                s.preview(cx);
+            })
+            .unwrap();
+        for keys in ["ctrl-s", "x"] {
+            f.keys(cx, keys);
+            f.draw(cx);
+            f.view
+                .update(cx, |s, w, cx| {
+                    let editor = s.tabs[s.active].editor().unwrap().read(cx);
+                    for position in [0, editor.cursor()] {
+                        let bounds = editor.bounds_for_offset(position).unwrap();
+                        assert!(
+                            bounds.left() >= px(383.) && bounds.right() < w.viewport_size().width,
+                            "{bounds:?}"
+                        );
+                    }
+                    assert_eq!(s.preferences.saved.editor.horizontal_padding, 96);
+                })
+                .unwrap();
+        }
+    }
+
+    #[gpui::test]
+    fn reverted_size_preserves_scroll_when_saving_other_preferences(cx: &mut TestAppContext) {
+        let f = AppFixture::open(cx);
+        f.keys(cx, "ctrl-end");
+        for _ in 0..3 {
+            f.draw(cx);
+        }
+        let before = f.state(cx);
+        f.keys(cx, "ctrl-, ctrl-tab");
+        for size in [12, 18] {
+            f.view
+                .update(cx, |s, _, cx| {
+                    let p = s.settings.as_mut().unwrap();
+                    p.draft.editor.font_size = size;
+                    p.draft.attachments.location = nxmd::attachments::AttachmentLocation::Vault;
+                    s.preview(cx);
+                })
+                .unwrap();
+            for _ in 0..3 {
+                f.draw(cx);
+            }
+        }
+        f.keys(cx, "ctrl-s");
+        for _ in 0..3 {
+            f.draw(cx);
+        }
+        assert!(f.path().exists());
+        assert_eq!(f.state(cx), before);
+    }
+
+    #[gpui::test]
+    fn committed_reflow_follows_only_a_previously_visible_caret(cx: &mut TestAppContext) {
+        for visible in [true, false] {
+            let f = AppFixture::open(cx);
+            f.keys(cx, "ctrl-end");
+            for _ in 0..3 {
+                f.draw(cx);
+            }
+            if !visible {
+                f.view
+                    .update(cx, |s, _, _| {
+                        s.document_scroll.set_offset(point(px(0.), px(0.)))
+                    })
+                    .unwrap();
+                f.draw(cx);
+            }
+            let check = |cx: &mut TestAppContext| {
+                f.view
+                    .update(cx, |s, _, cx| {
+                        let e = s.tabs[s.active].editor().unwrap().read(cx);
+                        let rect = e.caret_screen_bounds().unwrap();
+                        let viewport = s.document_scroll.bounds();
+                        assert_eq!(
+                            rect.top() >= viewport.top() && rect.bottom() <= viewport.bottom(),
+                            visible,
+                            "{rect:?} in {viewport:?}"
+                        );
+                        assert_eq!(e.cursor(), NOTE.repeat(16).len());
+                    })
+                    .unwrap();
+            };
+            check(cx);
+            f.keys(cx, "ctrl-, ctrl-tab");
+            f.view
+                .update(cx, |s, _, cx| {
+                    let p = s.settings.as_mut().unwrap();
+                    p.draft.editor.font_size = 32;
+                    p.draft.editor.line_height = 220;
+                    s.preview(cx);
+                })
+                .unwrap();
+            f.draw(cx);
+            f.keys(cx, "ctrl-s");
+            for _ in 0..4 {
+                f.draw(cx);
+            }
+            check(cx);
+        }
+    }
+
+    #[gpui::test]
     fn final_close_with_dirty_note_captures_pre_preview_geometry(cx: &mut TestAppContext) {
         let f = AppFixture::open(cx);
         f.keys(cx, "ctrl-home x");

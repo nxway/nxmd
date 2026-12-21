@@ -51,6 +51,8 @@ struct Field {
 
 pub(super) struct Picker {
     pub(super) token: Token,
+    pub(super) controls: view::ColorControls,
+    pub(super) scroll: ScrollHandle,
     hsv: Hsv,
     fields: Vec<Field>,
     handles: [ScrollHandle; 3],
@@ -189,6 +191,7 @@ impl Picker {
                     .pr(px(19.))
                     .child(
                         view::action(colors, "colors-return", "‹  Colors")
+                            .map(|d| self.controls.button(d, "Back to Custom colors", colors, cx))
                             .on_click(cx.listener(|s, _, w, cx| s.leave_color(w, cx))),
                     )
                     .child(
@@ -199,8 +202,16 @@ impl Picker {
                             .child(token.label),
                     )
                     .child(
-                        view::action(colors, "color-reset", "Reset").on_click(cx.listener(
-                            move |s, _, _, cx| {
+                        view::action(colors, "color-reset", "Reset")
+                            .map(|d| {
+                                self.controls.button(
+                                    d,
+                                    format!("Reset {}", token.label),
+                                    colors,
+                                    cx,
+                                )
+                            })
+                            .on_click(cx.listener(move |s, _, _, cx| {
                                 if let Some(p) = &mut s.settings
                                     && let Some(pick) = &mut p.picker
                                     && !pick.composing(cx)
@@ -211,8 +222,7 @@ impl Picker {
                                     pick.sync(value, None, cx);
                                     s.preview(cx);
                                 }
-                            },
-                        )),
+                            })),
                     ),
             )
             .child(
@@ -249,7 +259,8 @@ impl Picker {
                     .flex_wrap()
                     .gap_2()
                     .children(self.fields.iter().enumerate().map(|(i, f)| {
-                        let focus = f.editor.read(cx).focus_handle(cx);
+                        let editor = f.editor.read(cx);
+                        let channel = ["HEX", "Red", "Green", "Blue", "Alpha"][i];
                         div()
                             .flex()
                             .flex_col()
@@ -264,7 +275,12 @@ impl Picker {
                             .child(
                                 div()
                                     .id(("channel", i))
-                                    .track_focus(&focus)
+                                    .map(|d| {
+                                        self.controls.track(d, Some(editor.focus_handle(cx)), cx)
+                                    })
+                                    .role(Role::TextInput)
+                                    .aria_label(format!("{} · {channel}", token.label))
+                                    .aria_value(editor.committed_text().to_owned())
                                     .w_full()
                                     .h(px(32.))
                                     .px_1()
@@ -350,6 +366,8 @@ impl Workspace {
             .collect();
         p.picker = Some(Picker {
             token: t,
+            controls: view::ColorControls::default(),
+            scroll: ScrollHandle::new(),
             fields,
             hsv: Hsv::from_rgb(rgb_part(t, color)),
             invalid: false,
@@ -363,9 +381,9 @@ impl Workspace {
     fn leave_color(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         if let Some(p) = &mut self.settings
             && p.ready(cx)
+            && let Some(pick) = p.picker.take()
         {
-            p.picker = None;
-            w.focus(&p.focus, cx);
+            p.restore_color(pick.token.name, w, cx);
             cx.notify();
         }
     }

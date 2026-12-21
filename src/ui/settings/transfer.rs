@@ -28,7 +28,7 @@ impl Transfer {
 
     pub(super) fn render(&self, c: Palette, cx: &mut Context<Workspace>) -> Div {
         let field = self.field.read(cx);
-        let focus = field.focus_handle(cx).tab_stop(true);
+        let focus = field.focus_handle(cx);
         let value = field.committed_text().to_owned();
         let (heading, label, action, hint) = match self.kind {
             TransferKind::Import => (
@@ -79,7 +79,7 @@ impl Transfer {
                     .aria_label(label)
                     .aria_value(value)
                     .aria_placeholder(EXAMPLE_PATH)
-                    .track_focus(&focus)
+                    .map(|d| view::field_frame(d, focus))
                     .bg(rgb(c.surface))
                     .border_1()
                     .border_color(rgb(c.popup_border))
@@ -306,6 +306,15 @@ mod tests {
         })
         .unwrap();
         let field = open(cx, TransferKind::Export);
+        keys(cx, "shift-tab");
+        view.update(cx, |s, w, cx| {
+            let p = s.settings.as_ref().unwrap();
+            assert!(p.focus.contains_focused(w, cx));
+            let focus = field.upgrade().unwrap().read(cx).focus_handle(cx);
+            assert!(!focus.is_focused(w));
+        })
+        .unwrap();
+        keys(cx, "tab");
         cx.update(|cx| {
             cx.write_to_clipboard(ClipboardItem::new_string(format!("\"{}\"", path.display())))
         });

@@ -1868,6 +1868,16 @@ impl Render for Workspace {
                 .child(content)
                 .into_any_element()
         } else if let Some(editor) = editor {
+            // Reserve a small typing area (four em) when the sidebar or a
+            // narrow window leaves less space than the requested margins.
+            // Keep the stored preference so widening restores the full inset.
+            let sidebar = if self.sidebar { self.sidebar_width + 3. } else { 0. };
+            let room = f32::from(window.viewport_size().width) - sidebar;
+            let mut padding = self.appearance.horizontal_padding.unwrap_or(40.);
+            if self.appearance.horizontal_padding.is_some() || self.appearance.font_size.is_some() {
+                let minimum = self.appearance.font_size.unwrap_or(18.) * 4.;
+                padding = padding.min(((room - minimum) / 2.).max(0.));
+            }
             div()
                 .id("document")
                 .track_scroll(&self.document_scroll)
@@ -1880,7 +1890,7 @@ impl Render for Workspace {
                 .flex_1()
                 .min_h_0()
                 .overflow_y_scroll()
-                .px(px(self.appearance.horizontal_padding.unwrap_or(40.)))
+                .px(px(padding))
                 .py(px(40.))
                 .child(
                     div()

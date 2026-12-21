@@ -59,14 +59,14 @@ impl FolderField {
     }
 
     fn render(&self, c: Palette, valid: bool, cx: &App) -> Stateful<Div> {
-        let focus = self.editor.read(cx).focus_handle(cx).tab_stop(true);
+        let focus = self.editor.read(cx).focus_handle(cx);
         div()
             .id("attachment-folder")
             .role(Role::TextInput)
             .aria_label("Relative attachment folder")
             .aria_value(self.editor.read(cx).committed_text().to_owned())
             .aria_placeholder("Images/Pasted")
-            .track_focus(&focus)
+            .map(|d| view::field_frame(d, focus))
             .min_h(px(34.))
             .max_h(px(74.))
             .w_full()
@@ -417,7 +417,12 @@ impl EditorPage {
                     .child(icon(c, "down"))
                     .tooltip(move |_, cx| tip(display.clone().into(), cx))
                     .on_key_down(cx.listener(Workspace::font_key))
-                    .on_click(cx.listener(|s, _, _, cx| {
+                    .on_click(cx.listener(|s, event: &ClickEvent, _, cx| {
+                        // Enter and Space are handled on keydown. GPUI also
+                        // synthesizes a click on release of the focused button.
+                        if event.is_keyboard() {
+                            return;
+                        }
                         if let Some(p) = &mut s.settings
                             && let Some(page) = &mut p.editor_page
                             && page.highlight.take().is_none()
@@ -521,12 +526,18 @@ impl Workspace {
             "up" => i.saturating_sub(1),
             "pagedown" => (i + 6).min(last),
             "pageup" => i.saturating_sub(6),
+            "enter" | "space" if event.is_held => {
+                w.prevent_default();
+                cx.stop_propagation();
+                return;
+            }
             "enter" | "space" if page.highlight.is_some() => {
                 w.prevent_default();
                 cx.stop_propagation();
                 self.choose_font(i, w, cx);
                 return;
             }
+            "enter" | "space" => i,
             initial if initial.chars().count() == 1 => {
                 let initial = initial.to_lowercase();
                 (i + 1..=last)
@@ -954,6 +965,25 @@ mod tests {
             f.keys(cx, "tab tab");
             f.keys(cx, "g");
             f.keys(cx, "enter");
+            VisualTestContext::from_window(f.view.into(), cx).simulate_event(KeyUpEvent {
+                keystroke: Keystroke::parse("enter").unwrap(),
+            });
+            f.draw(cx);
+            f.view
+                .update(cx, |s, _, _| {
+                    assert!(
+                        s.settings
+                            .as_ref()
+                            .unwrap()
+                            .editor_page
+                            .as_ref()
+                            .unwrap()
+                            .highlight
+                            .is_none(),
+                        "Enter reopened the font menu"
+                    );
+                })
+                .unwrap();
             assert_eq!(draft(&f, cx).editor.font_family.as_deref(), Some("Georgia"));
             f.keys(cx, "home");
             f.keys(cx, "escape");
@@ -1007,6 +1037,16 @@ mod tests {
                 field.editor.downgrade()
             })
             .unwrap();
+        f.keys(cx, "shift-tab");
+        f.view
+            .update(cx, |s, w, cx| {
+                let p = s.settings.as_ref().unwrap();
+                assert!(p.focus.contains_focused(w, cx));
+                let focus = p.folder.as_ref().unwrap().editor.read(cx).focus_handle(cx);
+                assert!(!focus.is_focused(w));
+            })
+            .unwrap();
+        f.keys(cx, "tab");
         let paste = |cx: &mut TestAppContext, path: &str| {
             cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string(path.into())));
             f.keys(cx, "ctrl-a ctrl-v");

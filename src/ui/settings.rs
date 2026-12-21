@@ -334,6 +334,7 @@ struct OriginalView {
     revision: u64,
     owner: u64,
     scroll: Point<Pixels>,
+    visible: bool,
     anchor: Option<zorite_editor::ViewAnchor>,
 }
 
@@ -347,6 +348,7 @@ pub(super) struct Panel {
     editor_page: Option<options::EditorPage>,
     folder: Option<options::FolderField>,
     chosen: bool,
+    colors: view::ColorControls,
     picker: Option<Picker>,
     transfer: Option<Transfer>,
     message: Option<String>,
@@ -394,6 +396,15 @@ impl Panel {
 }
 
 impl Workspace {
+    fn workspace_fields(&self) -> [Option<&Entity<EditorState>>; 4] {
+        [
+            self.tabs.get(self.active).and_then(Tab::editor),
+            self.find.as_ref().map(|p| &p.field),
+            self.quick_open.as_ref().map(|p| &p.field),
+            self.vault_search.as_ref().map(|p| &p.field),
+        ]
+    }
+
     pub(super) fn open_settings(
         &mut self,
         _: &OpenSettings,
@@ -403,13 +414,8 @@ impl Workspace {
         if self.dialog_busy || self.settings.is_some() {
             return;
         }
-        let fields = [
-            self.tabs.get(self.active).and_then(Tab::editor),
-            self.find.as_ref().map(|p| &p.field),
-            self.quick_open.as_ref().map(|p| &p.field),
-            self.vault_search.as_ref().map(|p| &p.field),
-        ];
-        if fields
+        if self
+            .workspace_fields()
             .into_iter()
             .flatten()
             .any(|e| e.read(cx).source_revision().is_none())
@@ -443,6 +449,10 @@ impl Workspace {
                             revision: e.source_revision()?,
                             owner: e.caret_owner(),
                             scroll: self.document_scroll.offset(),
+                            visible: e.caret_screen_bounds().is_some_and(|rect| {
+                                let area = self.document_scroll.bounds();
+                                rect.top() >= area.top() && rect.bottom() <= area.bottom()
+                            }),
                             anchor: self.navigation.is_none().then(|| e.view_anchor()).flatten(),
                         })
                     },
@@ -454,6 +464,7 @@ impl Workspace {
                     ..self.preferences.saved.clone()
                 },
                 chosen: false,
+                colors: view::ColorControls::default(),
                 picker: None,
                 transfer: None,
                 message: None,
@@ -466,6 +477,7 @@ impl Workspace {
         if self.dialog_busy || p.composing(cx) {
             return;
         }
+        let reflow = save && p.draft.editor != self.preferences.saved.editor;
         // Simply viewing or saving a launch override never changes the stored choice.
         if save {
             if !p.ready(cx) || self.preferences.error().is_some() {
@@ -488,18 +500,37 @@ impl Workspace {
                 }
             }
         }
-        if !save
-            && let Some(editor) = self.tabs.get(self.active).and_then(Tab::editor)
+        // Previewing smaller text can clamp the shared scroll offset even
+        // if the user later resets that change and saves another preference.
+        let mut follow = None;
+        if let Some(editor) = self.tabs.get(self.active).and_then(Tab::editor)
             && let Some(original) = p.original(editor, cx)
         {
             self.document_scroll.set_offset(original.scroll);
+            if reflow && original.visible && self.navigation.is_none() {
+                follow = Some(editor.clone());
+            }
         }
         let previous = p.previous.take();
         self.end_settings_preview(cx);
-        if let Some(focus) = previous {
+        // A dirty-note veto can switch tabs while the panel stays open.
+        // Never focus a dormant editor or an expired Find field.
+        self.sync_find(cx);
+        if let Some(focus) = previous
+            && self
+                .workspace_fields()
+                .into_iter()
+                .flatten()
+                .any(|field| field.read(cx).focus_handle(cx) == focus)
+        {
             w.focus(&focus, cx);
         } else {
             self.focus_active(w, cx);
+        }
+        if let Some(editor) = follow
+            && editor.read(cx).focus_handle(cx).is_focused(w)
+        {
+            editor.update(cx, |e, cx| e.follow_after_reflow(cx));
         }
         cx.notify();
     }
