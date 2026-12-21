@@ -190,14 +190,20 @@ impl Catalog {
         let (output, rx) = Endpoint::new(self.current.id + 1);
         self.install(Job { vault, output, rx });
     }
+    /// Stop serving this vault without joining workers on the UI thread.
+    pub fn revoke(&mut self) {
+        if !self.current.cancelled() {
+            log::info!("catalog {} cancel", self.current.id);
+            self.current.cancel();
+        }
+    }
     /// Revoke publication and request release of *both* slots. An earlier
     /// generation can still have open handles under the same vault. Only an
     /// actual receipt means their scans and notify callbacks have retired.
     /// Wait off the UI thread, keep the workspace fenced, then call replace
     /// after the folder operation (including on timeout or refusal).
     pub fn retire_for_folder_change(&mut self) -> mpsc::Receiver<()> {
-        log::info!("catalog {} cancel", self.current.id);
-        self.current.cancel();
+        self.revoke();
         let (done, receipt) = mpsc::channel();
         let mut queue = self.dispatcher.queue.lock().unwrap();
         queue.latest = None;
@@ -207,10 +213,7 @@ impl Catalog {
     }
     fn install(&mut self, job: Job) {
         let resuming = self.current.cancelled();
-        if !resuming {
-            log::info!("catalog {} cancel", self.current.id);
-            self.current.cancel();
-        }
+        self.revoke();
         self.current = job.output.clone();
         let busy = {
             let mut queue = self.dispatcher.queue.lock().unwrap();

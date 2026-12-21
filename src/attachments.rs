@@ -91,6 +91,18 @@ pub fn import_with_settings(
     bytes: &[u8],
     settings: &AttachmentSettings,
 ) -> Result<String> {
+    import_for_vault(vault, note, bytes, settings, None)
+}
+
+/// Recheck the authorizing workspace identity after decoding and pinning the
+/// root, before creating any directories or temporary attachment files.
+pub fn import_for_vault(
+    vault: &Vault,
+    note: &Path,
+    bytes: &[u8],
+    settings: &AttachmentSettings,
+    identity: Option<&str>,
+) -> Result<String> {
     settings.validate()?;
     validate_relative(note)?;
     ensure!(
@@ -110,7 +122,7 @@ pub fn import_with_settings(
         _ => bail!("Unsupported image format"),
     };
     let mut pins = DirectoryPins::default();
-    let (dir, expected) = pins.destination(vault, note, settings)?;
+    let (dir, expected) = pins.destination(vault, note, settings, identity)?;
     let parent = note.parent().context("Missing note directory")?;
     let prefix = markdown_prefix(parent, expected.strip_prefix(&vault.root)?)?;
     let mut temp = tempfile::NamedTempFile::new_in(&dir)?;
@@ -163,9 +175,13 @@ impl DirectoryPins {
         vault: &Vault,
         note: &Path,
         settings: &AttachmentSettings,
+        identity: Option<&str>,
     ) -> Result<(PathBuf, PathBuf)> {
         let parent = note.parent().context("Missing note directory")?;
         let root = self.pin(&vault.root, &vault.root, true)?;
+        if let Some(expected) = identity {
+            ensure!(vault.explorer_identity()? == expected, "Vault changed during import");
+        }
         let mut dir = root.clone();
         let mut expected = vault.root.clone();
         // Never recreate a missing note directory. Even a vault-relative import
@@ -344,6 +360,27 @@ mod tests {
             location,
             folder: folder.into(),
         }
+    }
+
+    #[test]
+    fn queued_import_refuses_a_replaced_vault_before_creating_directories() -> Result<()> {
+        let d = tempfile::tempdir()?;
+        let path = d.path().join("vault");
+        fs::create_dir(&path)?;
+        let vault = Vault::open(&path)?;
+        let original = vault.explorer_identity()?;
+        fs::rename(&path, d.path().join("original"))?;
+        fs::create_dir(&path)?;
+        let note = Path::new("Inbox.md");
+        fs::write(path.join(note), b"keep")?;
+        let target = settings(VaultFolder, "Pending");
+        assert!(import_for_vault(&vault, note, PNG, &target, Some(&original)).is_err());
+        assert!(!path.join("Pending").exists());
+        assert_eq!(fs::read(path.join(note))?, b"keep");
+        let current = vault.explorer_identity()?;
+        import_for_vault(&vault, note, PNG, &target, Some(&current))?;
+        assert_eq!(fs::read(path.join("Pending/image-1.png"))?, PNG);
+        Ok(())
     }
 
     #[test]

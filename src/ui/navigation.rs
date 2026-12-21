@@ -247,6 +247,9 @@ impl Workspace {
     }
 
     pub fn snapshot_reader(&self) -> Option<SnapshotReader> {
+        if self.explorer.revoked {
+            return None;
+        }
         Some(SnapshotReader {
             vault: self.vault.clone()?,
             id: self.vault_id,
@@ -406,7 +409,9 @@ impl Workspace {
     ) -> Result<Opened, NavigationError> {
         use NavigationError::*;
         if self.folder_busy() { return Err(NavigationError::Stale); }
-        if request.vault != self.vault_id {
+        if request.vault != self.vault_id
+            || (self.explorer.revoked && !matches!(request.intent, Intent::Focus))
+        {
             return Err(PreviousVault);
         }
         let vault = self.vault.as_ref().ok_or(Missing)?;

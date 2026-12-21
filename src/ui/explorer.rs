@@ -40,6 +40,7 @@ pub(super) struct Restore {
     inline: Option<Inline>,
     recents: Option<Recents>,
     fenced: bool,
+    pub(super) revoked: bool,
     busy: bool,
 }
 
@@ -72,9 +73,42 @@ impl Workspace {
             return true;
         }
         // Never rebind this epoch to a substitution, even if the path returns.
-        self.explorer = Restore::default();
+        // Keep the original root and editors for portable draft protection.
+        self.explorer = Restore {
+            revoked: true,
+            fenced: true,
+            ..Restore::default()
+        };
+        if let Some(catalog) = &mut self.catalog {
+            catalog.revoke();
+        }
+        self.vault_id = VaultId::new();
+        self.navigation.take();
+        self.history = History::default();
+        self.forget_closed_below(Path::new(""), None);
+        self.quick_open.take();
+        if let Some(search) = &mut self.vault_search {
+            search.revoke();
+        }
+        self.menu = None;
+        self.images.borrow_mut().invalidate();
+        self.entries.clear();
         self.expanded.clear();
-        self.status = "Vault changed or unavailable · reopen to remember folders".into();
+        self.status = "Vault changed or unavailable. Reopen the vault.".into();
+        false
+    }
+
+    /// An installation that never had an identity may still support ordinary
+    /// file operations. A lost identity is sticky until an explicit reopen.
+    pub(super) fn check_vault(&mut self, cx: &mut Context<Self>) -> bool {
+        if !self.explorer.revoked
+            && (self.explorer.identity.is_none() || self.verified_explorer())
+        {
+            return true;
+        }
+        self.dismiss_vault_search(cx);
+        self.status = "Vault changed or unavailable. Keep any drafts and reopen the vault.".into();
+        cx.notify();
         false
     }
 

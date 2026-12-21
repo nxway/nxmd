@@ -495,6 +495,86 @@ fn retired_catalog_cannot_resume_on_a_substituted_vault(cx: &mut TestAppContext)
 }
 
 #[gpui::test]
+fn expansion_revokes_same_byte_replacement_and_protects_a_live_draft(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document("00Draft/Task.md".into()), w, cx)
+                .unwrap();
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-w");
+    let retired = f
+        .view
+        .update(cx, |s, _, _| {
+            s.catalog.as_mut().unwrap().retire_for_folder_change()
+        })
+        .unwrap();
+    retired.recv_timeout(Duration::from_secs(5)).unwrap();
+    let original = f.temp.path().join("original");
+    fs::rename(&f.root, &original).unwrap();
+    fs::create_dir_all(f.root.join("00Draft")).unwrap();
+    fs::write(f.root.join("00Draft/Task.md"), b"unrelated replacement").unwrap();
+    fs::write(f.root.join("Inbox.md"), b"Unrelated").unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            let old = s.document("00Draft/Task.md".into());
+            s.toggle_directory(s.vault_id, Path::new("00Draft"));
+            assert!(s.explorer.revoked);
+            assert!(s.snapshot_reader().is_none());
+            s.show_quick_open(&QuickOpen, w, cx);
+            s.open_vault_search(&OpenVaultSearch, w, cx);
+            s.refresh_explorer(&RefreshExplorer, w, cx);
+            assert!(s.quick_open.is_none() && s.vault_search.is_none());
+            assert!(s.status.contains("reopen") && s.entries.is_empty());
+            assert!(s.navigate(old, w, cx).is_err());
+            assert!(
+                s.navigate(s.document("00Draft/Task.md".into()), w, cx)
+                    .is_err()
+            );
+            s.insert_images(
+                vec![(
+                    include_bytes!("../../../tests/fixtures/sample.png").to_vec(),
+                    None,
+                )],
+                cx,
+            );
+            assert!(!s.import_busy);
+            s.new_note(&NewNote, w, cx);
+            assert!(!s.dialog_busy);
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-shift-t ctrl-end x ctrl-s ctrl-w");
+    f.view
+        .update(cx, |s, w, cx| {
+            assert_eq!(s.tabs.len(), 1);
+            assert_eq!(s.tabs[0].path, Path::new("Inbox.md"));
+            assert!(s.tabs[0].dirty.is_some() && s.tabs[0].slot.is_some());
+            assert!(s.tabs[0].issue.is_some());
+            assert!(!s.request_close(w, cx));
+            s.open_vault(&OpenVault, w, cx);
+            assert!(!s.dialog_busy);
+            s.reload_disk(w, cx);
+            assert_eq!(
+                s.tabs[0].editor().unwrap().read(cx).committed_text(),
+                "Unrelatedx"
+            );
+            s.keep_close(w, cx);
+            assert!(s.tabs.is_empty());
+            assert_eq!(s.pending.len(), 1);
+            assert_eq!(s.pending[0].draft.text, "Unrelatedx");
+        })
+        .unwrap();
+    assert_eq!(fs::read(original.join("Inbox.md")).unwrap(), b"Unrelated");
+    assert_eq!(fs::read(f.root.join("Inbox.md")).unwrap(), b"Unrelated");
+    assert_eq!(
+        fs::read(f.root.join("00Draft/Task.md")).unwrap(),
+        b"unrelated replacement"
+    );
+    assert_eq!(fs::read_dir(&f.root).unwrap().count(), 2);
+}
+
+#[gpui::test]
 fn recent_vault_modal_does_not_consume_modified_keys_as_bare_actions(cx: &mut TestAppContext) {
     let f = Fixture::new(cx);
     f.keys(cx, "ctrl-shift-o");

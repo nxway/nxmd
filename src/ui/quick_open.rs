@@ -115,7 +115,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         self.interrupt_restoration();
-        if self.dialog_busy {
+        if self.dialog_busy || !self.check_vault(cx) {
             return;
         }
         self.dismiss_vault_search(cx);

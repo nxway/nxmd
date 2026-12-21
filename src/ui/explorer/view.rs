@@ -134,7 +134,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         self.menu = None;
-        if self.dialog_busy || self.close_prompt {
+        if self.dialog_busy || self.close_prompt || !self.check_vault(cx) {
             return;
         }
         let image = !directory && nxmd::images::supported(&path);

@@ -256,9 +256,6 @@ impl Workspace {
     // revoked endpoint and the live tabs until an explicit vault installation.
     pub(super) fn resume_folder_catalog(&mut self) -> bool {
         if !self.verified_explorer() {
-            self.explorer.fenced = true;
-            self.entries.clear();
-            self.status = "Vault changed or unavailable. Reopen the vault.".into();
             return false;
         }
         let vault = self.vault.clone().unwrap();
@@ -369,7 +366,7 @@ impl Workspace {
                     .as_ref()
                     .err()
                     .is_none_or(|e| e.is::<folder::UnverifiedFolder>());
-                if changed || !same_vault {
+                if changed && same_vault {
                     // Requests retained by the old vault lifetime must not
                     // navigate a stale path after a verified or uncertain move.
                     s.vault_id = VaultId::new();
@@ -470,7 +467,7 @@ impl Workspace {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.dialog_busy || self.close_prompt {
+        if self.dialog_busy || self.close_prompt || !self.check_vault(cx) {
             return;
         }
         let operation = if directory {
@@ -644,7 +641,11 @@ impl Workspace {
                 } else {
                     p.error = Some(format!("{e:#}"));
                 }
-                self.explorer.inline = Some(p);
+                if !self.explorer.revoked {
+                    self.explorer.inline = Some(p);
+                } else {
+                    self.tree_focus.focus(w, cx);
+                }
             }
             Ok(target) => {
                 if let Operation::Folder { source, .. } = p.operation {

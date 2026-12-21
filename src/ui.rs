@@ -385,6 +385,7 @@ impl Workspace {
         }
     }
     fn refresh_explorer(&mut self, _: &RefreshExplorer, _: &mut Window, cx: &mut Context<Self>) {
+        if self.folder_busy() || !self.check_vault(cx) { return; }
         self.images.borrow_mut().invalidate();
         self.refresh();
         cx.notify();
@@ -639,6 +640,10 @@ impl Workspace {
             self.tabs[i].issue = Some(self.status.clone());
             return false;
         }
+        if !self.check_vault(cx) {
+            self.tabs[i].issue = Some(self.status.clone());
+            return false;
+        }
         if let Some(block) = self.tabs[i].move_block {
             self.status = block.message();
             self.tabs[i].issue = Some(self.status.clone());
@@ -710,7 +715,7 @@ impl Workspace {
             self.next_external_check = Instant::now() + Duration::from_secs(2);
         }
         for i in 0..self.tabs.len() {
-            if check_external
+            if check_external && !self.explorer.revoked
                 && self.tabs[i].issue.is_none()
                 && let (Some(v), TabContent::Markdown { doc, .. }) =
                     (&self.vault, &self.tabs[i].content)
@@ -759,7 +764,7 @@ impl Workspace {
         cx.propagate();
     }
     fn insert_images(&mut self, inputs: Vec<(Vec<u8>, Option<PathBuf>)>, cx: &mut Context<Self>) {
-        if self.folder_busy() { return; }
+        if self.folder_busy() || !self.check_vault(cx) { return; }
         if inputs.len() > 16 {
             self.status = "Import at most 16 images at a time".into();
             cx.notify();
@@ -796,6 +801,7 @@ impl Workspace {
             let vault = vault.clone();
             let note = note.clone();
             let placement = self.preferences.attachments().clone();
+            let identity = self.explorer.identity.clone();
             async move {
                 inputs
                     .into_iter()
@@ -804,7 +810,9 @@ impl Workspace {
                             Some(p) => nxmd::images::read(&p)?,
                             None => nxmd::images::clipboard_bytes(&bytes)?,
                         };
-                        nxmd::attachments::import_with_settings(&vault, &note, &bytes, &placement)
+                        nxmd::attachments::import_for_vault(
+                            &vault, &note, &bytes, &placement, identity.as_deref(),
+                        )
                     })
                     .collect::<Vec<anyhow::Result<String>>>()
             }
@@ -813,7 +821,7 @@ impl Workspace {
             let result = task.await;
             let _ = this.update(cx, |this, cx| {
                 this.import_busy = false;
-                if this.vault_id != vault_id {
+                if this.vault_id != vault_id || !this.check_vault(cx) {
                     return;
                 }
                 let mut references = Vec::new();
@@ -863,6 +871,11 @@ impl Workspace {
         if snapshot.revision != self.catalog_revision {
             self.catalog_revision = snapshot.revision;
             self.restore_folders(self.vault_id, &snapshot);
+            if self.explorer.revoked {
+                self.dismiss_vault_search(cx);
+                cx.notify();
+                return;
+            }
             if let Some(picker) = &mut self.quick_open {
                 picker.refresh(&snapshot, cx, false);
             }
@@ -1064,7 +1077,7 @@ impl Workspace {
         cx.notify();
     }
     fn reload_disk(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy {
+        if self.dialog_busy || !self.check_vault(cx) {
             return;
         }
         let i = self.active;
@@ -1157,7 +1170,7 @@ impl Workspace {
         self.new_path(NewPath::Note, window, cx);
     }
     fn new_path(&mut self, kind: NewPath, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy {
+        if self.dialog_busy || !self.check_vault(cx) {
             return;
         }
         let Some(vault) = self.vault.clone() else {
@@ -1209,7 +1222,7 @@ impl Workspace {
                     let Some(path) = result? else {
                         return Ok(());
                     };
-                    if this.vault_id != vault_id {
+                    if this.vault_id != vault_id || !this.check_vault(cx) {
                         anyhow::bail!("Vault changed while dialog was open");
                     }
                     // Windows pickers can spell the vault root with a short
@@ -1941,6 +1954,7 @@ impl Render for Workspace {
                                         .child(
                                             crate::review::action(colors, "disk", "Inspect disk").on_click(
                                                 cx.listener(|s, _, _, cx| {
+                                                    if !s.check_vault(cx) { return; }
                                                     let r = s
                                                         .vault
                                                         .as_ref()
