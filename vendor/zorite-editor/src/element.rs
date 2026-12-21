@@ -1003,17 +1003,24 @@ impl Element for EditorElement {
                     caret_cell = Some((rect, accent));
                 }
 
-                // Column-resize grips: a slim band on each column's right
-                // border (hover-gated; kept while a drag on this table is live).
+                let hovered_row = (hovered && mouse.y >= top && mouse.y < bottom).then(|| {
+                    let y = mouse.y - bounds.top();
+                    line_tops[tbl_header..=i].partition_point(|&v| v <= y)
+                        .saturating_sub(1) + tbl_header
+                });
+                // A short row spans its trailing columns. Invisible dividers
+                // inside that cell must not steal text clicks or selection.
+                let visible_cells = hovered_row.and_then(|r| tables[r].as_ref())
+                    .map_or(t.col_widths.len(), |row| row.projected.len());
                 if hovered || dragging_col.is_some_and(|r| r.header_row == tbl_header)
                 {
+                    let mut before = px(0.);
                     for (col, &cw) in t.col_widths.iter().enumerate() {
-                        // The grip sits on the edge where this column ENDS: its
-                        // left on an RTL table, its right otherwise.
-                        // This grip resizes one grid column for every row. The
-                        // last body cell may span several of those columns.
-                        let cx = left + col_offset(&t.col_widths, t.col_widths.len(), col, t.rtl);
-                        let xacc = if t.rtl { cx } else { cx + cw };
+                        before += cw;
+                        if col + 1 >= visible_cells && col + 1 < t.col_widths.len() && dragging_col.is_none() {
+                            continue;
+                        }
+                        let xacc = if t.rtl { left + width - before } else { left + before };
                         if xacc < visible_l || xacc > visible_r {
                             continue;
                         }
@@ -1040,10 +1047,7 @@ impl Element for EditorElement {
                     let grid_right = (left + width).min(visible_r);
                     let side = if t.rtl { mouse.x >= edge } else { mouse.x < edge };
                     let inside = mouse.x >= grid_left && mouse.x < grid_right;
-                    if (side || inside) && mouse.y >= top && mouse.y < bottom {
-                        let y = mouse.y - bounds.top();
-                        let line = line_tops[tbl_header..=i].partition_point(|&v| v <= y)
-                            .saturating_sub(1) + tbl_header;
+                    if (side || inside) && let Some(line) = hovered_row {
                         let row_top = bounds.top() + line_tops[line];
                         let outline = Bounds::new(point(grid_left, row_top),
                             size(grid_right - grid_left, line_heights[line]));

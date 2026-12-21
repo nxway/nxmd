@@ -137,7 +137,15 @@ impl TableMenu {
             {
                 add("Select cell text".into(), Select, false, true);
             }
-            let align = region.aligns.get(self.col).copied().unwrap_or(Align::Left);
+            let align = region
+                .aligns
+                .get(self.col)
+                .copied()
+                .unwrap_or(if region.rtl {
+                    Align::Right
+                } else {
+                    Align::Left
+                });
             add(
                 labels.align_left.clone(),
                 Edit(AlignLeft),
@@ -346,6 +354,11 @@ impl EditorState {
             return false;
         };
         let key = &event.keystroke;
+        if key.modifiers.control || key.modifiers.platform || key.modifiers.alt {
+            self.table_menu = None;
+            cx.notify();
+            return true;
+        }
         let items = menu.items(self);
         let index = items
             .iter()
@@ -367,7 +380,7 @@ impl EditorState {
             _ => {
                 self.table_menu = None;
                 cx.notify();
-                return matches!(key.key.as_str(), "escape" | "f10");
+                return true;
             }
         };
         menu.active = items.get(next).map(|item| item.command);
@@ -516,7 +529,7 @@ impl EditorState {
                         .w(px(3.))
                         .when(selected, |d| d.bg(if red { danger } else { focus })),
                 )
-                .child(div().flex_1().child(item.label))
+                .child(div().flex_1().truncate().child(item.label))
                 .children(item.checked.then(|| div().child("✓")))
                 .on_mouse_move(cx.listener(move |editor, event: &MouseMoveEvent, _, cx| {
                     if let Some(m) = editor.table_menu.as_mut()
@@ -951,6 +964,98 @@ mod tests {
             );
             assert!(e.table_menu.is_none());
             assert_eq!(e.undo_stack.len(), 1);
+            e.undo(&Undo, w, cx);
+            assert_eq!(e.text(), source);
+        })
+        .unwrap();
+    }
+    #[gpui::test]
+    fn blank_cells_and_unicode_use_the_same_anchor_from_all_entry_paths(cx: &mut TestAppContext) {
+        let source = "<!-- table:grid cols=110,95,85 -->\r\n| Id | Key | End |\n| --- | --- | --- |\n| 字e\u{301} |  | yes |\n| alpha | q | other |";
+        let v = fixture(source, 440., cx);
+        v.update(cx, |e, w, cx| {
+            let b = e.layout.last_bounds.unwrap();
+            let start = source.find("字").unwrap() + "字".len();
+            let blank = source.find("|  |").unwrap() + 2;
+            let p = point(
+                b.left() + px(TABLE_GUTTER + 140.),
+                b.top() + e.layout.line_tops[3] + px(12.),
+            );
+            assert_eq!(e.table_offset_at(p, w), Some(blank));
+            e.set_cursor(start, cx);
+            assert_eq!(
+                e.table_move_vertical(1),
+                Some(source.find("alpha").unwrap() + 1)
+            );
+            e.indent(&Indent, w, cx);
+            assert_eq!(e.cursor_offset(), blank);
+            e.right(&Right, w, cx);
+            assert_eq!(e.cursor_offset(), source.find("yes").unwrap());
+            e.left(&Left, w, cx);
+            assert_eq!(e.cursor_offset(), blank);
+            e.replace_text_in_range(None, "value", w, cx);
+            assert_eq!(e.text(), source.replace("|  |", "| value |"));
+            e.undo(&Undo, w, cx);
+            assert_eq!(e.text(), source);
+        })
+        .unwrap();
+    }
+
+    #[gpui::test]
+    fn hidden_divider_over_short_row_remains_selectable_text(cx: &mut TestAppContext) {
+        let source = "<!-- table:grid cols=110,95,85 -->\n| A | B | C |\n| --- | --- | --- |\n| A | a spanning cell |";
+        let v = fixture(source, 400., cx);
+        let point = v
+            .update(cx, |e, _, _| {
+                let b = e.layout.last_bounds.unwrap();
+                point(
+                    b.left() + px(TABLE_GUTTER + 205.),
+                    b.top() + e.layout.line_tops[3] + px(10.),
+                )
+            })
+            .unwrap();
+        motion(v, point, cx);
+        v.update(cx, |e, w, cx| {
+            let offset = e.table_offset_at(point, w).unwrap();
+            e.on_mouse_down(&press(point), w, cx);
+            assert!(e.horizontal_drag.is_none());
+            assert_eq!(e.cursor_offset(), offset);
+            assert_eq!(e.caret_table_cell_pos().unwrap().1, 1);
+        })
+        .unwrap();
+    }
+
+    #[gpui::test]
+    fn rtl_defaults_can_be_overridden_without_mirroring_the_authored_column(
+        cx: &mut TestAppContext,
+    ) {
+        let source = "| שם | פריט |
+| --- | --- |
+| שלום | A |";
+        let v = fixture(source, 440., cx);
+        v.update(cx, |e, w, cx| {
+            let header = e.layout.table_rows[0].as_ref().unwrap();
+            assert!(header.rtl);
+            assert!(cell_alignment(header, 0) == gpui::TextAlign::Right);
+            assert!(e.open_table_menu_at_caret(w, cx));
+            key(e, "ctrl-enter", w, cx);
+            assert!(e.table_menu.is_none());
+            assert_eq!(e.text(), source);
+            assert!(e.open_table_menu_at_caret(w, cx));
+            e.apply_table_command(
+                e.table_menu.unwrap(),
+                Command::Edit(TableMenuAction::AlignLeft),
+                w,
+                cx,
+            );
+            assert_eq!(e.text(), source.replace("| --- | --- |", "| :-- | --: |"));
+        })
+        .unwrap();
+        draw(v, cx);
+        v.update(cx, |e, w, cx| {
+            let body = e.layout.table_rows[2].as_ref().unwrap();
+            assert!(cell_alignment(body, 0) == gpui::TextAlign::Left);
+            assert!(cell_alignment(body, 1) == gpui::TextAlign::Right);
             e.undo(&Undo, w, cx);
             assert_eq!(e.text(), source);
         })

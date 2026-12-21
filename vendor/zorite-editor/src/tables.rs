@@ -228,16 +228,12 @@ impl EditorState {
         let total: Pixels = t.col_widths.iter().copied().sum();
         // Columns tile the table exactly, so a clamped x always lands in one.
         let hit_x = rel.x.max(px(0.)).min(total - px(0.01));
-        let mut cell = t.col_widths.len() - 1;
-        for c in 0..t.col_widths.len() {
-            let x = col_offset(&t.col_widths, t.projected.len(), c, t.rtl);
-            if hit_x >= x && hit_x < x + cell_span_width(&t.col_widths, t.projected.len(), c) {
-                cell = c;
-                break;
-            }
-        }
+        let cell = grid_column_at(t, px(0.), hit_x)?;
         // A click in a spanned trailing column lands in the short row's last cell.
         let cell = cell.min(t.projected.len().saturating_sub(1));
+        if t.cell_ranges.get(cell)?.is_empty() {
+            return Some(self.caret_pos_for_cell(row, cell, 0));
+        }
         let cx = col_offset(&t.col_widths, t.projected.len(), cell, t.rtl);
         let content = t.projected.get(cell)?;
         let cw = cell_span_width(&t.col_widths, t.projected.len(), cell);
@@ -342,7 +338,11 @@ impl EditorState {
         let (row, col) = self.row_col(self.cursor_offset());
         let cells = self.navigation_cells(row)?;
         let cell = table_cell_at(&cells, col);
-        let intra = col.saturating_sub(cells.get(cell)?.start);
+        let range = cells.get(cell)?;
+        let intra = self.line_str(row)[range.clone()]
+            .grapheme_indices(true)
+            .take_while(|(i, _)| *i < col.saturating_sub(range.start))
+            .count();
         let starts = self.line_starts();
         let mut r = row as isize + dir as isize;
         loop {
@@ -350,22 +350,10 @@ impl EditorState {
                 return None;
             }
             let ru = r as usize;
-            let &row_start = starts.get(ru)?;
+            starts.get(ru)?;
             match self.navigation_cells(ru) {
                 Some(cells) if !cells.is_empty() => {
-                    let r = &cells[cell.min(cells.len() - 1)];
-                    let text = &self.line_str(ru)[r.clone()];
-                    let byte = intra.min(r.len());
-                    let offset = if byte == r.len() {
-                        byte
-                    } else {
-                        text.grapheme_indices(true)
-                            .map(|(i, _)| i)
-                            .take_while(|&i| i <= byte)
-                            .last()
-                            .unwrap_or(0)
-                    };
-                    return Some(row_start + r.start + offset);
+                    return Some(self.caret_pos_for_cell(ru, cell, intra));
                 }
                 Some(_) => r += dir as isize,
                 None => {
@@ -399,7 +387,7 @@ impl EditorState {
         let range = cells.get(cell)?;
         let start = self.line_starts()[row];
         let cur = self.cursor_offset();
-        if dir > 0 && col < range.end {
+        if !range.is_empty() && dir > 0 && col < range.end {
             return Some(self.next_boundary(cur).min(start + range.end));
         }
         if dir < 0 && col > range.start {
@@ -421,8 +409,10 @@ impl EditorState {
         } else {
             cell.checked_sub(1)
         };
-        if let Some(r) = neighbor.and_then(|i| current.get(i)) {
-            return Some(self.line_starts()[row] + if at_end { r.end } else { r.start });
+        if let Some(i) = neighbor
+            && let Some(r) = current.get(i)
+        {
+            return Some(self.cell_edge(row, i, r, at_end));
         }
         loop {
             row = if forward {
@@ -432,8 +422,23 @@ impl EditorState {
             };
             let cells = self.navigation_cells(row)?;
             if let Some(r) = if forward { cells.first() } else { cells.last() } {
-                return Some(self.line_starts()[row] + if at_end { r.end } else { r.start });
+                return Some(self.cell_edge(
+                    row,
+                    if forward { 0 } else { cells.len() - 1 },
+                    r,
+                    at_end,
+                ));
             }
+        }
+    }
+
+    /// Pointer, Tab and arrow entry share the insertion point for a blank
+    /// cell, including the padding of a newly inserted row or column.
+    fn cell_edge(&self, row: usize, cell: usize, range: &Range<usize>, at_end: bool) -> usize {
+        if range.is_empty() {
+            self.caret_pos_for_cell(row, cell, 0)
+        } else {
+            self.line_starts()[row] + if at_end { range.end } else { range.start }
         }
     }
 
@@ -469,6 +474,7 @@ impl EditorState {
         Some(match region.aligns.get(cell) {
             Some(markdown_syntax::Align::Center) => CellAlign::Center,
             Some(markdown_syntax::Align::Right) => CellAlign::Right,
+            None if region.rtl => CellAlign::Right,
             _ => CellAlign::Left,
         })
     }
@@ -495,7 +501,14 @@ impl EditorState {
     ) {
         let mut aligns = region.aligns.clone();
         if cell >= aligns.len() {
-            aligns.resize(cell + 1, markdown_syntax::Align::Left);
+            aligns.resize(
+                cell + 1,
+                if region.rtl {
+                    markdown_syntax::Align::Right
+                } else {
+                    markdown_syntax::Align::Left
+                },
+            );
         }
         aligns[cell] = match align {
             CellAlign::Left => markdown_syntax::Align::Left,
@@ -927,7 +940,12 @@ impl EditorState {
     }
 
     pub(super) fn grid_column_count(&self, rows: Range<usize>, min: usize) -> usize {
-        if self.has_current_rows()
+        // Selection changes can reveal markers but not change the grid's
+        // column count. Reuse the published count while the bytes match.
+        if self
+            .layout
+            .stamp
+            .is_some_and(|s| s.display_revision == self.content_gen)
             && let Some(Some(t)) = self.layout.table_rows.get(rows.start)
         {
             return t.col_widths.len();
@@ -1532,7 +1550,7 @@ pub(super) fn cell_alignment(t: &TableRow, cell: usize) -> gpui::TextAlign {
     match t.aligns.get(cell) {
         Some(markdown_syntax::Align::Center) => gpui::TextAlign::Center,
         Some(markdown_syntax::Align::Right) => gpui::TextAlign::Right,
-        _ if t.rtl => gpui::TextAlign::Right,
+        None if t.rtl => gpui::TextAlign::Right,
         _ => gpui::TextAlign::Left,
     }
 }

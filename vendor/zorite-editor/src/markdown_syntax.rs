@@ -2191,7 +2191,7 @@ pub(crate) fn table_regions(content: &str) -> Vec<TableRegion> {
     let mut i = 0;
     while i + 1 < lines.len() {
         if is_table_row(lines[i])
-            && let Some(aligns) = separator_aligns(lines[i + 1])
+            && let Some(mut aligns) = separator_aligns(lines[i + 1])
         {
             let start = i;
             let mut end = i + 2; // header + separator
@@ -2224,6 +2224,15 @@ pub(crate) fn table_regions(content: &str) -> Vec<TableRegion> {
             // neutral under UAX #9). Once per scan, not per frame.
             let rtl =
                 zorite_markdown::syntax::base_direction(&lines[start..end].join("\n")).is_rtl();
+            // Bare dashes follow the grid direction. Keep an authored
+            // leading colon distinct so Align left works on RTL tables too.
+            if rtl {
+                for (align, source) in aligns.iter_mut().zip(table_cells(lines[start + 1])) {
+                    if !source.contains(':') {
+                        *align = Align::Right;
+                    }
+                }
+            }
             out.push(TableRegion {
                 lines: start..end,
                 aligns,
