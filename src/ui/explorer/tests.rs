@@ -428,3 +428,20 @@ fn delayed_confirmation_cannot_mutate_replaced_source_or_busy_workspace(cx: &mut
         })
         .unwrap();
 }
+
+#[gpui::test]
+fn recent_vault_modal_does_not_consume_modified_keys_as_bare_actions(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    f.keys(cx, "ctrl-shift-o");
+    f.keys(cx, "ctrl-tab ctrl-shift-t ctrl-w ctrl-enter alt-down");
+    f.view.update(cx, |s, _, _| {
+        assert_eq!(s.vault.as_ref().unwrap().root, f.root);
+        assert_eq!(s.explorer.recents.as_ref().unwrap().index, 0);
+        assert_eq!(s.tabs.len(), 1);
+    }).unwrap();
+    f.keys(cx, "enter");
+    f.view.update(cx, |s, _, _| {
+        assert_eq!(s.vault.as_ref().unwrap().root, f.other);
+        assert!(s.explorer.recents.is_none());
+    }).unwrap();
+}

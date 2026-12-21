@@ -345,6 +345,12 @@ impl EditorState {
         if self.menu.is_none() && self.table_menu.is_none() {
             return;
         }
+        let mods = &event.keystroke.modifiers;
+        if mods.control || mods.alt || mods.platform {
+            w.prevent_default();
+            cx.stop_propagation();
+            return;
+        }
         if self.table_menu.is_some() {
             if self.table_menu_key(event, w, cx) {
                 cx.stop_propagation();

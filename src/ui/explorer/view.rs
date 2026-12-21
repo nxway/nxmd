@@ -443,6 +443,12 @@ impl Workspace {
         let Some(p) = self.explorer.recents.as_mut() else {
             return;
         };
+        w.prevent_default();
+        cx.stop_propagation();
+        let mods = &event.keystroke.modifiers;
+        if mods.control || mods.alt || mods.platform {
+            return;
+        }
         let last = p.paths.len();
         match event.keystroke.key.as_str() {
             "up" => p.index = p.index.saturating_sub(1),
