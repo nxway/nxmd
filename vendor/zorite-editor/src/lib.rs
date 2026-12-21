@@ -3526,6 +3526,12 @@ impl EditorState {
             // GPUI's Windows writer returns () even when OpenClipboard fails.
             // CF_UNICODETEXT cannot represent embedded NUL. Never delete a
             // selection whose exact payload could not be transferred.
+            // TestAppContext owns an isolated clipboard. Keep simulated key
+            // dispatch off the Windows desktop, just like simulated paste.
+            if cx.is_test() && !text.contains('\0') {
+                cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
+                return true;
+            }
             if text.contains('\0') || clipboard_win::set_clipboard_string(&text).is_err() {
                 cx.emit(EditorEvent::ClipboardWriteFailed);
                 return false;
