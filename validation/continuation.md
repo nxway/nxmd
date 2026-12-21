@@ -1,0 +1,5 @@
+# One integrated reading-position control
+
+In 50805080100 the first pair differed in the green channel alone, at (524,82) and (553,82) on the first clipped scanline. Both values changed from 230 to 231. The integrated restored image exactly equalled the accepted candidate's restored image. Investigate whether the two input states can differ at the clip even when separate unseeded restorations agree. No conclusion about the cause of the color difference is assumed.
+
+Use the same archive, header, DPI, fixture, inputs, readiness and original first-pair assertion once. Defer throwing the same pixel failure so we always collect the subsequent Q, resize and second restart observations. Record the third-start session. Independently compare both full-height restart bands to the original and the accepted restore and compare the saved anchor, clip and geometry. No substituted sample, tolerance, or additional retries. This is supplementary to the twenty completed cases. Preserve the earlier failure.
