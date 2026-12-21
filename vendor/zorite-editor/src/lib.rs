@@ -55,6 +55,7 @@ mod line_edit;
 mod blocks;
 mod addresses;
 mod tables;
+mod table_menu;
 mod literal_find;
 pub use literal_find::LiteralMatches;
 mod source_navigation;
@@ -539,8 +540,8 @@ enum ColEdit {
     Delete(usize),
 }
 
-/// An item in the table right-click menu (Word-style table editing).
-#[derive(Clone, Copy)]
+/// A source command shared by keyboard and pointer table menus.
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum TableMenuAction {
     InsertRowAbove,
     InsertRowBelow,
@@ -840,8 +841,8 @@ impl Default for Labels {
             insert_row_above: "Insert row above".into(),
             insert_row_below: "Insert row below".into(),
             duplicate_row: "Duplicate row".into(),
-            insert_column_left: "Insert column left".into(),
-            insert_column_right: "Insert column right".into(),
+            insert_column_left: "Insert column before".into(),
+            insert_column_right: "Insert column after".into(),
             align_left: "Align left".into(),
             align_center: "Align center".into(),
             align_right: "Align right".into(),
@@ -883,12 +884,9 @@ pub struct EditorState {
     /// Find-in-feed highlights: match byte ranges + the active index, painted
     /// behind the text like the selection. Host-driven ([`Self::set_search`]).
     search: Option<SearchMatches>,
-    /// The affordance region the pointer was last in — `(table index, 0 = zone /
-    /// 1 = below strip / 2 = right strip)` — so the repaint fires only on change.
-    table_hover_region: Option<(usize, u8)>,
-    /// The table cell `(row, col)` the pointer was last over, so `on_mouse_move`
-    /// repaints the delete handles when it changes.
-    table_hover_cell: Option<(usize, usize)>,
+    /// Logical grid row, column and top gutter, plus whether a handle is hot.
+    table_hover_cell: Option<(usize, Option<usize>, bool)>,
+    table_handle_hot: bool,
     selection_pointer: Option<Point<Pixels>>,
     undo_stack: Vec<Snapshot>,
     redo_stack: Vec<Snapshot>,
@@ -916,9 +914,8 @@ pub struct EditorState {
     labels: Labels,
     /// The open right-click suggestions menu, if any.
     menu: Option<DiagMenu>,
-    /// The open table right-click menu's anchor (window space), if any. Its actions
-    /// operate on the caret's table cell.
-    table_menu: Option<Point<Pixels>>,
+    /// A target bound to the displayed source and current selection.
+    table_menu: Option<table_menu::TableMenu>,
     /// Scroll state for the table menu, so its overflow scrolls + shows a thumb.
     table_menu_scroll: ScrollHandle,
     /// The open image right-click menu, if any: the image's logical line + the
@@ -1173,21 +1170,13 @@ struct PublishedLayout {
     /// Window-space bounds of every heading's first visual row (from the last
     /// paint) — `on_mouse_move` hit-tests these for the hover chevron.
     heading_row_rects: Vec<(usize, Bounds<Pixels>)>,
-    /// Hover-revealed "+" add-row / add-column strips for each table (issue #16),
-    /// each paired with the table row to seat the caret in before inserting. From
-    /// the last paint, committed only while the table is hovered; hit-tested on
-    /// mouse-down.
-    table_row_add_rects: Vec<(Bounds<Pixels>, usize)>,
-    table_col_add_rects: Vec<(Bounds<Pixels>, usize, usize)>,
+    /// Only the contextual menu buttons painted in the last frame.
+    table_handles: Vec<TableHandle>,
     /// Each table's hover zone (grid + a thin margin) with its header row,
     /// committed every paint so `on_mouse_move` can repaint when the pointer's
     /// table-affordance region changes (the editor otherwise only repaints on
     /// the caret blink) and `on_scroll_wheel` can hit-test the PAINTED table.
     table_hover_zones: Vec<(Bounds<Pixels>, usize)>,
-    /// Committed delete-handle rects (issue #16): the hovered row's "−" `(bounds,
-    /// row)` and the hovered column's "−" `(bounds, row, col)`, hit-tested on click.
-    table_row_del: Option<(Bounds<Pixels>, usize)>,
-    table_col_del: Option<(Bounds<Pixels>, usize, usize)>,
     last_bounds: Option<Bounds<Pixels>>,
     line_height: Pixels,
     /// Font size from the last paint. Hit-testing that runs during event
@@ -1338,7 +1327,7 @@ impl EditorState {
             composition: None,
             clipboard_writer: None,
             search: None,
-            table_hover_region: None,
+            table_handle_hot: false,
             table_hover_cell: None,
             selection_pointer: None,
             undo_stack: Vec::new(),
@@ -1701,6 +1690,7 @@ impl EditorState {
     /// switched off; a no-op if styling was already off.
     pub fn clear_markdown_style(&mut self, cx: &mut Context<Self>) {
         if self.markdown_style.take().is_some() {
+            self.table_menu = None;
             self.shape_caches.table_metrics.get_mut().format = None;
             self.invalidate_presentation();
             cx.notify();
@@ -3825,6 +3815,9 @@ impl EditorState {
             cx.notify();
             return;
         };
+        if self.open_table_handle(event.position, window, cx) {
+            return;
+        }
         // A press on an image's corner grip starts a resize drag — this takes
         if event.click_count == 1
             && event.modifiers.control
@@ -4057,56 +4050,6 @@ impl EditorState {
                 return;
             }
         }
-        // A press on a table's hover "+" strip adds a row (below) or column (right).
-        // The insert APIs are caret-driven, so seat the caret in the table to target
-        // them — but capture the user's cell first and restore it after, so the
-        // caret stays put instead of following the new row/column.
-        if let Some(row) = self.table_add_row_at(event.position) {
-            let keep = self.caret_table_cell_pos();
-            if let Some(off) = self.cell_start_offset(row, 0) {
-                self.set_selected_range(off..off);
-                self.insert_table_row(true, cx);
-            }
-            if let Some((r, c, ic)) = keep {
-                let caret = self.caret_pos_for_cell(r, c, ic);
-                self.set_selected_range(caret..caret);
-                cx.notify();
-            }
-            return;
-        }
-        if let Some((row, col)) = self.table_add_col_at(event.position) {
-            let keep = self.caret_table_cell_pos();
-            if let Some(off) = self.cell_start_offset(row, col) {
-                self.set_selected_range(off..off);
-                self.insert_table_column(true, cx);
-            }
-            if let Some((r, c, ic)) = keep {
-                let caret = self.caret_pos_for_cell(r, c, ic);
-                self.set_selected_range(caret..caret);
-                cx.notify();
-            }
-            return;
-        }
-        // A press on a row/column delete "−" handle removes that row/column (seat
-        // the caret in it, then reuse the caret-driven delete APIs).
-        if let Some((rect, row)) = self.layout.table_row_del
-            && rect.contains(&event.position)
-        {
-            if let Some(off) = self.cell_start_offset(row, 0) {
-                self.set_selected_range(off..off);
-                self.delete_table_row(cx);
-            }
-            return;
-        }
-        if let Some((rect, row, col)) = self.layout.table_col_del
-            && rect.contains(&event.position)
-        {
-            if let Some(off) = self.cell_start_offset(row, col) {
-                self.set_selected_range(off..off);
-                self.delete_table_column(cx);
-            }
-            return;
-        }
         // A press on a wide table's scroll thumb starts a thumb drag — the
         // table scrolls with the pointer (see `on_mouse_move`).
         if let Some(&TableThumb { header, factor, .. }) = self
@@ -4303,6 +4246,11 @@ impl EditorState {
         if self.track_horizontal_drag(event.position.x, window, cx)
             && let Some(drag) = self.horizontal_drag.take()
         {
+            // A plain press and release on a divider must leave the published
+            // grip usable for the second click even before the next paint.
+            let stationary_column = matches!(&drag.target, DragTarget::Column { preview, .. }
+                if preview.width == drag.initial
+                    && drag.stamp.presentation_revision == self.presentation_revision);
             match drag.target {
                 DragTarget::Image { preview, .. }
                     if preview.width.round() != drag.initial.round() =>
@@ -4316,8 +4264,9 @@ impl EditorState {
                 }
                 _ => {}
             }
-            // The next layout uses the persisted width (or natural size after a no-op).
-            self.invalidate_projection();
+            if !stationary_column {
+                self.invalidate_projection();
+            }
             cx.notify();
         }
         if let Some(last) = self.selection_pointer.take()
@@ -4369,14 +4318,12 @@ impl EditorState {
         if self.table_menu.is_some() {
             return;
         }
-        // Repaint table "+" affordances when the pointer's region changes, so the
-        // hover fill + cursor track the mouse live (the editor otherwise only
-        // repaints on the caret blink).
-        let region = self.table_hover_region_at(event.position);
-        let cell = self.hovered_table_cell(event.position);
-        if region != self.table_hover_region || cell != self.table_hover_cell {
-            self.table_hover_region = region;
+        // Repaint only when a logical target or its hover state changes.
+        let cell = self.table_hover_at(event.position);
+        let hot = self.layout.table_handles.iter().any(|t| t.bounds.contains(&event.position));
+        if cell != self.table_hover_cell || hot != self.table_handle_hot {
             self.table_hover_cell = cell;
+            self.table_handle_hot = hot;
             cx.notify();
         }
         // Repaint the column-resize border accent as the pointer crosses a band
@@ -4517,6 +4464,9 @@ impl EditorState {
             cx.notify();
             return;
         }
+        if self.open_table_handle(event.position, window, cx) {
+            return;
+        }
         // Right-click on an inline image: Word-style object menu (Delete) — the
         // row renders as a picture, there's no text under the pointer to edit.
         // Only for real `![](src)` rows: mermaid/math rasters share the widget
@@ -4594,7 +4544,7 @@ impl EditorState {
                 });
             } else {
                 self.move_to(offset, cx);
-                self.table_menu = Some(event.position);
+                self.show_table_menu(event.position, table_menu::Scope::Cell, None, false, window, cx);
             }
             cx.notify();
             return;
@@ -4941,6 +4891,7 @@ impl EditorState {
     }
 
     fn set_selected_range(&mut self, range: Range<usize>) {
+        self.table_menu = None;
         self.selected_range = range;
         self.selection_generation += 1;
         self.caret_owner = self.selection_generation;
@@ -5045,6 +4996,7 @@ impl EditorState {
     }
 
     fn invalidate_content(&mut self) {
+        self.table_menu = None;
         self.horizontal_drag = None;
         self.cancel_block_drag();
         self.selection_pointer = None;
@@ -6530,269 +6482,7 @@ impl Render for EditorState {
                     ),
                 )
             }))
-            // The table right-click menu (Word-style row/column editing), anchored
-            // at the click; each row runs its action on the caret's table cell.
-            .children(self.table_menu.map(|anchor| {
-                // Menu chrome from the host's theme (fallbacks match the former
-                // hardcoded dark menu when no markdown style is set).
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                let divider = st.map_or(rgba(0xffffff2e).into(), |s| s.popover_divider);
-                let mut thumb_c = st.map_or(rgba(0xffffff66).into(), |s| s.marker);
-                thumb_c.a = 0.5;
-                const ROW_H: f32 = 24.0;
-                const DIV_H: f32 = 9.0;
-                const PAD: f32 = 4.0;
-                const MAX_H: f32 = 480.0;
-                // Cditor-style grouped rows: a glyph column, a checkmark on the
-                // current align/style, and the destructive group in red.
-                let danger = st.map_or(rgb(0xE5484D).into(), |s| s.popover_danger);
-                let cur_align = self.caret_table_align();
-                let cur_style = self
-                    .caret_table_region()
-                    .map(|r| r.style)
-                    .unwrap_or_default();
-                use markdown_syntax::TableStyle as TS;
-                enum Row {
-                    Div,
-                    Item {
-                        glyph: &'static str,
-                        label: SharedString,
-                        action: TableMenuAction,
-                        red: bool,
-                        checked: bool,
-                    },
-                }
-                let item = |glyph, label, action| Row::Item {
-                    glyph,
-                    label,
-                    action,
-                    red: false,
-                    checked: false,
-                };
-                let specs = [
-                    item(
-                        "↑",
-                        self.labels.insert_row_above.clone(),
-                        TableMenuAction::InsertRowAbove,
-                    ),
-                    item(
-                        "↓",
-                        self.labels.insert_row_below.clone(),
-                        TableMenuAction::InsertRowBelow,
-                    ),
-                    item(
-                        "⧉",
-                        self.labels.duplicate_row.clone(),
-                        TableMenuAction::DuplicateRow,
-                    ),
-                    Row::Div,
-                    item(
-                        "←",
-                        self.labels.insert_column_left.clone(),
-                        TableMenuAction::InsertColLeft,
-                    ),
-                    item(
-                        "→",
-                        self.labels.insert_column_right.clone(),
-                        TableMenuAction::InsertColRight,
-                    ),
-                    Row::Div,
-                    Row::Item {
-                        glyph: "",
-                        label: self.labels.align_left.clone(),
-                        action: TableMenuAction::AlignLeft,
-                        red: false,
-                        checked: cur_align == Some(CellAlign::Left),
-                    },
-                    Row::Item {
-                        glyph: "",
-                        label: self.labels.align_center.clone(),
-                        action: TableMenuAction::AlignCenter,
-                        red: false,
-                        checked: cur_align == Some(CellAlign::Center),
-                    },
-                    Row::Item {
-                        glyph: "",
-                        label: self.labels.align_right.clone(),
-                        action: TableMenuAction::AlignRight,
-                        red: false,
-                        checked: cur_align == Some(CellAlign::Right),
-                    },
-                    Row::Div,
-                    Row::Item {
-                        glyph: "▦",
-                        label: self.labels.grid_style.clone(),
-                        action: TableMenuAction::SetStyle(None),
-                        red: false,
-                        checked: cur_style == TS::Grid,
-                    },
-                    Row::Item {
-                        glyph: "▤",
-                        label: self.labels.striped_style.clone(),
-                        action: TableMenuAction::SetStyle(Some("striped")),
-                        red: false,
-                        checked: cur_style == TS::Striped,
-                    },
-                    Row::Item {
-                        glyph: "▥",
-                        label: self.labels.header_style.clone(),
-                        action: TableMenuAction::SetStyle(Some("header")),
-                        red: false,
-                        checked: cur_style == TS::Header,
-                    },
-                    Row::Item {
-                        glyph: "─",
-                        label: self.labels.minimal_style.clone(),
-                        action: TableMenuAction::SetStyle(Some("minimal")),
-                        red: false,
-                        checked: cur_style == TS::Minimal,
-                    },
-                    Row::Div,
-                    item(
-                        "⊞",
-                        self.labels.copy_as_markdown.clone(),
-                        TableMenuAction::CopyTable,
-                    ),
-                    Row::Div,
-                    Row::Item {
-                        glyph: "✕",
-                        label: self.labels.delete_row.clone(),
-                        action: TableMenuAction::DeleteRow,
-                        red: true,
-                        checked: false,
-                    },
-                    Row::Item {
-                        glyph: "✕",
-                        label: self.labels.delete_column.clone(),
-                        action: TableMenuAction::DeleteColumn,
-                        red: true,
-                        checked: false,
-                    },
-                    Row::Item {
-                        glyph: "✕",
-                        label: self.labels.delete_table.clone(),
-                        action: TableMenuAction::DeleteTable,
-                        red: true,
-                        checked: false,
-                    },
-                ];
-                let n_items = specs
-                    .iter()
-                    .filter(|r| matches!(r, Row::Item { .. }))
-                    .count();
-                let n_divs = specs.len() - n_items;
-                let mut rows: Vec<gpui::AnyElement> = Vec::new();
-                for (i, spec) in specs.into_iter().enumerate() {
-                    match spec {
-                        Row::Div => rows.push(
-                            div()
-                                .flex_shrink_0()
-                                .h(px(1.))
-                                .my(px(4.))
-                                .mx(px(8.))
-                                .bg(divider)
-                                .into_any_element(),
-                        ),
-                        Row::Item {
-                            glyph,
-                            label,
-                            action,
-                            red,
-                            checked,
-                        } => {
-                            let fg = if red { danger } else { menu_fg };
-                            let mut glyph_c = fg;
-                            glyph_c.a *= 0.7;
-                            rows.push(
-                                div()
-                                    .id(("table-menu-row", i))
-                                    .flex_shrink_0()
-                                    .px(px(10.))
-                                    .py(px(3.))
-                                    .flex()
-                                    .flex_row()
-                                    .items_center()
-                                    .gap(px(6.))
-                                    .text_color(fg)
-                                    .hover(move |s| s.bg(hover))
-                                    .child(
-                                        div()
-                                            .w(px(16.))
-                                            .flex_none()
-                                            .text_color(glyph_c)
-                                            .child(glyph),
-                                    )
-                                    .child(div().flex_1().child(label))
-                                    .children(checked.then(|| div().text_color(glyph_c).child("✓")))
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            action.apply(editor, cx);
-                                        }),
-                                    )
-                                    .into_any_element(),
-                            );
-                        }
-                    }
-                }
-                // Scrollbar thumb, shown when the items overflow the cap — sized from
-                // the content height + positioned from the live scroll offset.
-                let rows_h = n_items as f32 * ROW_H + n_divs as f32 * DIV_H;
-                let view_h = MAX_H - 2.0 * PAD;
-                let thumb = (rows_h > view_h).then(|| {
-                    let scrolled =
-                        (-f32::from(self.table_menu_scroll.offset().y)).clamp(0.0, rows_h - view_h);
-                    let thumb_h = (view_h * view_h / rows_h).max(24.0);
-                    let thumb_top = PAD + scrolled / (rows_h - view_h) * (view_h - thumb_h);
-                    div()
-                        .absolute()
-                        .top(px(thumb_top))
-                        .right(px(2.))
-                        .w(px(6.))
-                        .h(px(thumb_h))
-                        .bg(thumb_c)
-                });
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div()
-                            .relative()
-                            .occlude()
-                            .min_w(px(190.))
-                            .cursor(CursorStyle::Arrow)
-                            .bg(menu_bg)
-                            .border_1()
-                            .border_color(menu_border)
-                            .overflow_hidden()
-                            .text_color(menu_fg)
-                            .text_size(px(13.))
-                            .on_mouse_down_out(cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                                editor.table_menu = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                // Inner scroll viewport: caps the height + scrolls the
-                                // overflow (max_h on a separate flex-col div, like the
-                                // suggestion menu — combining it with the styled box
-                                // above doesn't cap).
-                                div()
-                                    .id("table-menu")
-                                    .max_h(px(MAX_H))
-                                    .overflow_y_scroll()
-                                    .track_scroll(&self.table_menu_scroll)
-                                    .flex()
-                                    .flex_col()
-                                    .py(px(PAD))
-                                    .children(rows),
-                            )
-                            .children(thumb),
-                    ),
-                )
-            }))
+            .children(self.table_menu.map(|menu| self.render_table_menu(menu, window, cx)))
             // The image right-click menu: Word-style object actions on an inline
             // image (Delete), anchored at the click. Chrome matches the table menu.
             .children(self.prop_menu.map(|(row, anchor)| {

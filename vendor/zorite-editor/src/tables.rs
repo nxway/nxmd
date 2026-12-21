@@ -4,36 +4,6 @@
 use super::*;
 
 impl EditorState {
-    /// The table-affordance region the pointer is in — `(table index, 0 = in the
-    /// hover zone / 1 = on the below "+" strip / 2 = on the right "+" strip)`, or
-    /// `None` off every table. Drives `on_mouse_move`'s repaint-on-change.
-    pub(crate) fn table_hover_region_at(&self, pos: Point<Pixels>) -> Option<(usize, u8)> {
-        let i = self
-            .layout
-            .table_hover_zones
-            .iter()
-            .position(|(z, _)| z.contains(&pos))?;
-        let strip = if self
-            .layout
-            .table_row_add_rects
-            .iter()
-            .any(|(b, _)| b.contains(&pos))
-        {
-            1
-        } else if self
-            .layout
-            .table_col_add_rects
-            .iter()
-            .any(|(b, _, _)| b.contains(&pos))
-        {
-            2
-        } else {
-            0
-        };
-        Some((i, strip))
-    }
-
-    /// The table cell `(row, col)` the pointer is over, or `None` off any table —
     /// The table's content LEFT edge in window space, horizontal scroll
     /// applied — THE single source for every x mapping on a table (paint,
     /// hit-tests, caret, selection, affordances).
@@ -187,77 +157,36 @@ impl EditorState {
         }
     }
 
-    /// drives the delete-handle repaint + reveal.
-    pub(crate) fn hovered_table_cell(&self, pos: Point<Pixels>) -> Option<(usize, usize)> {
-        let bounds = self.layout.last_bounds.as_ref()?;
-        // Hover bands start at the left gutter and extend a header's band up into the
-        // top gutter, so moving onto a delete handle keeps its cell "hovered".
-        let gutter_left = bounds.left();
-        if pos.x < gutter_left {
+    /// Hover uses the same clamped row, variable row heights and mirrored
+    /// column offsets as paint. No document walk on pointer motion.
+    pub(crate) fn table_hover_at(
+        &self,
+        pos: Point<Pixels>,
+    ) -> Option<(usize, Option<usize>, bool)> {
+        let bounds = self.layout.last_bounds?;
+        if !bounds.contains(&pos) || self.layout.line_tops.is_empty() {
             return None;
         }
-        let rel_y = pos.y - bounds.top();
-        let g = px(TABLE_GUTTER);
-        let row = (0..self.layout.wrapped.len()).find(|&i| {
-            let Some(t) = self.layout.table_rows.get(i).and_then(Option::as_ref) else {
-                return false;
-            };
-            if t.is_separator {
-                return false;
-            }
-            let h = self.line_h(i) * self.row_span(i) as f32;
-            let lo = if t.is_header {
-                self.layout.line_tops[i] - g
-            } else {
-                self.layout.line_tops[i]
-            };
-            rel_y >= lo && rel_y < self.layout.line_tops[i] + h
-        })?;
-        let t = self.layout.table_rows.get(row).and_then(Option::as_ref)?;
-        if t.col_widths.is_empty() {
+        let y = pos.y - bounds.top();
+        let row = self.row_at_y(y);
+        let t = self.layout.table_rows.get(row)?.as_ref()?;
+        let top = self.layout.line_tops[row];
+        let in_top = y < top;
+        if t.is_separator
+            || (in_top && (!t.is_header || y < top - px(TABLE_GUTTER)))
+            || y >= top + self.line_h(row)
+        {
             return None;
         }
-        let (visible_left, visible_right) = table_visible_band(bounds.left(), bounds.size.width);
-        if pos.x < visible_left || pos.x > visible_right {
+        let left = self.table_left(t, row, &bounds);
+        let (lo, hi) = table_visible_band(bounds.left(), bounds.size.width);
+        let col = grid_column_at(t, left, pos.x).filter(|_| pos.x >= lo && pos.x < hi);
+        // Keep a row handle alive in the fixed leading gutter while scrolling.
+        let in_side = if t.rtl { pos.x >= hi } else { pos.x < lo };
+        if !in_side && col.is_none() {
             return None;
         }
-        let table_left = self.table_left(t, row, bounds);
-        let table_w: Pixels = t.col_widths.iter().copied().sum();
-        if pos.x >= table_left + table_w {
-            return None;
-        }
-        let rel_x = (pos.x - table_left).max(px(0.));
-        let mut colx = px(0.);
-        for (col, &cw) in t.col_widths.iter().enumerate() {
-            if rel_x < colx + cw {
-                return Some((row, col));
-            }
-            colx += cw;
-        }
-        Some((row, t.col_widths.len() - 1))
-    }
-
-    /// Hit-test the hovered row's border "+" → the row a new row lands after.
-    pub(crate) fn table_add_row_at(&self, position: Point<Pixels>) -> Option<usize> {
-        self.layout
-            .table_row_add_rects
-            .iter()
-            .find_map(|&(rect, row)| rect.contains(&position).then_some(row))
-    }
-
-    /// Hit-test the hovered column's border "+" → `(header row, column)` — a new
-    /// column lands right of it.
-    pub(crate) fn table_add_col_at(&self, position: Point<Pixels>) -> Option<(usize, usize)> {
-        self.layout
-            .table_col_add_rects
-            .iter()
-            .find_map(|&(rect, row, col)| rect.contains(&position).then_some((row, col)))
-    }
-
-    /// Source offset at the start of `cell`'s content in table `row` (last paint).
-    pub(crate) fn cell_start_offset(&self, row: usize, cell: usize) -> Option<usize> {
-        let cells = self.navigation_cells(row)?;
-        Some(*self.line_starts().get(row)? + cells.get(cell)?.start)
+        Some((row, col, in_top))
     }
 
     /// If `position` lands on a table grid row (not the separator), the source
@@ -359,6 +288,9 @@ impl EditorState {
             return None;
         }
         let scan = self.scan_data();
+        if *scan.fence_odd.get(row)? {
+            return None;
+        }
         let region = scan.tables.iter().find(|r| r.lines.contains(&row))?;
         if row == region.lines.start + 1 {
             Some(Cow::Borrowed(&[]))
@@ -382,7 +314,8 @@ impl EditorState {
         let (x, y, cell, _) =
             table_caret_pos(table, col, px(0.), self.layout.font_size, line_h, window)?;
         let projected = table.projected.get(cell)?;
-        let width = (cell_span_width(&table.col_widths, table.projected.len(), cell) - table.pad * 2.)
+        let width = (cell_span_width(&table.col_widths, table.projected.len(), cell)
+            - table.pad * 2.)
             .max(px(8.));
         let line = shape_cell(window, projected, self.layout.font_size, Some(width))?;
         let target_y = y + line_h * dir as f32;
@@ -550,9 +483,19 @@ impl EditorState {
         let Some(region) = scan.tables.iter().find(|r| r.lines.contains(&row)) else {
             return;
         };
+        self.set_column_alignment(region, cell, align, cx);
+    }
+
+    pub(super) fn set_column_alignment(
+        &mut self,
+        region: &markdown_syntax::TableRegion,
+        cell: usize,
+        align: CellAlign,
+        cx: &mut Context<Self>,
+    ) {
         let mut aligns = region.aligns.clone();
         if cell >= aligns.len() {
-            return;
+            aligns.resize(cell + 1, markdown_syntax::Align::Left);
         }
         aligns[cell] = match align {
             CellAlign::Left => markdown_syntax::Align::Left,
@@ -601,34 +544,40 @@ impl EditorState {
         ))
     }
 
-    /// Insert an empty row above/below the caret's row (Word-style); the caret
-    /// moves into the new row's first cell. No-op outside a table.
+    /// A Markdown header must stay above the separator. Its insert command
+    /// creates the first body row. Body rows support both insertion directions.
     pub fn insert_table_row(&mut self, below: bool, cx: &mut Context<Self>) {
-        let (row, _) = self.row_col(self.cursor_offset());
-        let Some((header, sep, _end, cols)) = self.caret_table_block() else {
+        self.insert_row_at_column(below, 0, cx);
+    }
+
+    pub(super) fn insert_row_at_column(&mut self, below: bool, col: usize, cx: &mut Context<Self>) {
+        let Some((header, sep, end, cols)) = self.caret_table_block() else {
             return;
         };
-        // From the header a new row always lands below the separator (the first
-        // body row); above/below a body row is literal.
-        let after = if row == header {
+        let row = self.row_col(self.cursor_offset()).0;
+        let after = if row <= sep {
             sep
         } else if below {
             row
         } else {
-            (row - 1).max(sep)
+            row - 1
         };
-        let eol = self.insertion_eol(after);
-        let new_row = format!("{eol}|{}", "  |".repeat(cols));
+        let cols = self.grid_column_count(header..end, cols);
+        let prefix = self.line_str(row);
+        let indent = &prefix[..prefix.len() - prefix.trim_start().len()];
+        let new_row = format!(
+            "{}{indent}|{}",
+            self.insertion_eol(after),
+            "  |".repeat(cols)
+        );
         let pos = self.line_end(after);
-        let range = pos..pos;
-        self.record_edit(&range, &new_row);
-        self.content = self.content[..pos].to_owned() + &new_row + &self.content[pos..];
-        self.remap_diagnostics(&range, new_row.len());
-        let caret = pos + eol.len() + 2;
-        self.set_selected_range(caret..caret);
-        self.table_menu = None;
-        cx.emit(EditorEvent::Changed);
-        cx.notify();
+        self.commit_replacement(
+            pos..pos,
+            &new_row,
+            CommitPolicy::Command,
+            |editor, _| editor.caret_pos_for_cell(after + 1, col, 0),
+            cx,
+        );
     }
 
     /// Delete the caret's table row (body rows only — the header + separator stay).
@@ -706,17 +655,13 @@ impl EditorState {
                 line_end_last,
             )
         };
-        let range = del_start..del_end;
-        self.record_edit(&range, "");
-        self.content = self.content[..del_start].to_owned() + &self.content[del_end..];
-        self.remap_diagnostics(&range, 0);
-        let caret = del_start.min(self.content.len());
-        self.set_selected_range(caret..caret);
-        self.selection_reversed = false;
-        self.goal_x = None;
-        self.table_menu = None;
-        cx.emit(EditorEvent::Changed);
-        cx.notify();
+        self.commit_replacement(
+            del_start..del_end,
+            "",
+            CommitPolicy::Command,
+            |_, end| end,
+            cx,
+        );
     }
 
     /// The caret row's table region, when inside one.
@@ -747,15 +692,13 @@ impl EditorState {
         let after = if row + 1 == sep { sep } else { row };
         let insert = format!("{}{line}", self.insertion_eol(after));
         let pos = self.line_end(after);
-        let range = pos..pos;
-        self.record_edit(&range, &insert);
-        self.content = self.content[..pos].to_owned() + &insert + &self.content[pos..];
-        self.remap_diagnostics(&range, insert.len());
-        let caret = self.caret_pos_for_cell(after + 1, cell, in_cell);
-        self.set_selected_range(caret..caret);
-        self.table_menu = None;
-        cx.emit(EditorEvent::Changed);
-        cx.notify();
+        self.commit_replacement(
+            pos..pos,
+            &insert,
+            CommitPolicy::Command,
+            |editor, _| editor.caret_pos_for_cell(after + 1, cell, in_cell),
+            cx,
+        );
     }
 
     /// Copy the caret's table — its grid source plus any `<!-- table:STYLE -->`
@@ -967,75 +910,149 @@ impl EditorState {
         let Some((row, cell, in_cell)) = self.caret_table_cell_pos() else {
             return;
         };
-        let at = if right { cell + 1 } else { cell };
-        if self.rewrite_table_columns(ColEdit::Insert(at)) {
-            // Inserting to the left shifts the caret's cell one column right.
-            let new_cell = if right { cell } else { cell + 1 };
-            let caret = self.caret_pos_for_cell(row, new_cell, in_cell);
-            self.set_selected_range(caret..caret);
-            self.table_menu = None;
-            cx.emit(EditorEvent::Changed);
-            cx.notify();
-        }
+        let at = cell + usize::from(right);
+        self.rewrite_table_columns(
+            ColEdit::Insert(at),
+            (row, cell + usize::from(!right), in_cell),
+            cx,
+        );
     }
 
-    /// Delete the caret's column from every row; the caret stays near where the
-    /// column was. No-op outside a table, or on the last remaining column.
+    /// Keep a grapheme anchor when deleting a column. Never remove the only column.
     pub fn delete_table_column(&mut self, cx: &mut Context<Self>) {
         let Some((row, cell, in_cell)) = self.caret_table_cell_pos() else {
             return;
         };
-        if self.rewrite_table_columns(ColEdit::Delete(cell)) {
-            let caret = self.caret_pos_for_cell(row, cell, in_cell);
-            self.set_selected_range(caret..caret);
-            self.table_menu = None;
-            cx.emit(EditorEvent::Changed);
-            cx.notify();
-        }
+        self.rewrite_table_columns(ColEdit::Delete(cell), (row, cell, in_cell), cx);
     }
 
-    /// Rewrite every row of the caret's table to insert/delete a cell, normalizing
-    /// cell spacing. Returns `false` (no edit) outside a table or when a delete
-    /// would remove the last column; the caller restores the caret.
-    fn rewrite_table_columns(&mut self, edit: ColEdit) -> bool {
-        let Some((header, sep, end, _cols)) = self.caret_table_block() else {
-            return false;
+    pub(super) fn grid_column_count(&self, rows: Range<usize>, min: usize) -> usize {
+        if self.has_current_rows()
+            && let Some(Some(t)) = self.layout.table_rows.get(rows.start)
+        {
+            return t.col_widths.len();
+        }
+        rows.map(|row| markdown_syntax::table_cell_ranges(self.line_str(row)).len())
+            .max()
+            .unwrap_or(min)
+            .max(min)
+    }
+
+    /// Splice the affected cells and any corresponding explicit widths in a
+    /// single committed edit. Copy all padding, escapes and mixed EOLs verbatim.
+    pub(super) fn rewrite_table_columns(
+        &mut self,
+        edit: ColEdit,
+        caret: (usize, usize, usize),
+        cx: &mut Context<Self>,
+    ) {
+        let Some(region) = self.caret_table_region() else {
+            return;
         };
-        let mut new_block = String::new();
-        for row in header..end {
+        let columns = self.grid_column_count(region.lines.clone(), region.aligns.len());
+        match edit {
+            ColEdit::Delete(c) if c >= columns || columns <= 1 => return,
+            ColEdit::Insert(c) if c > columns => return,
+            _ => {}
+        }
+        let header = region.lines.start;
+        let first = region.marker_line.unwrap_or(header);
+        let start = self.line_starts()[first];
+        let end = self.line_end(region.lines.end - 1);
+        let mut new_block = String::with_capacity(end - start);
+        for row in first..region.lines.end {
             let line = self.line_str(row);
-            let is_sep = row == sep;
-            let mut cells: Vec<String> = markdown_syntax::table_cells(line)
-                .iter()
-                .map(|s| (*s).to_string())
-                .collect();
-            match edit {
-                ColEdit::Insert(at) => cells.insert(
-                    at.min(cells.len()),
-                    if is_sep { "---".into() } else { String::new() },
-                ),
-                ColEdit::Delete(c) => {
-                    if cells.len() <= 1 || c >= cells.len() {
-                        return false; // never delete the last column
-                    }
-                    cells.remove(c);
+            if row == first && row < header {
+                if region.col_widths_attr.is_some() {
+                    new_block.push_str(&edit_widths(line, edit));
+                } else {
+                    new_block.push_str(line);
                 }
+            } else {
+                new_block.push_str(&edit_cells(line, edit, columns, row == header + 1));
             }
-            new_block.push_str(&format!("| {} |", cells.join(" | ")));
-            if row + 1 < end {
+            if row + 1 < region.lines.end {
                 new_block.push_str(&self.content[self.line_end(row)..self.after_line(row)]);
             }
         }
-        let starts = self.line_starts();
-        let block_start = starts[header];
-        let block_end = self.line_end(end - 1);
-        let range = block_start..block_end;
-        self.record_edit(&range, &new_block);
-        self.content =
-            self.content[..block_start].to_owned() + &new_block + &self.content[block_end..];
-        self.remap_diagnostics(&range, new_block.len());
-        true
+        self.commit_replacement(
+            start..end,
+            &new_block,
+            CommitPolicy::Command,
+            |e, _| e.caret_pos_for_cell(caret.0, caret.1, caret.2),
+            cx,
+        );
     }
+}
+
+/// A short body/header row's last cell spans the rest of the grid. An
+/// insertion inside that span extends it. A deletion shrinks it without
+/// losing text which still belongs to the remaining covered columns.
+fn edit_cells(line: &str, edit: ColEdit, columns: usize, separator: bool) -> String {
+    let cells = markdown_syntax::table_cell_ranges(line);
+    let mut result = line.to_owned();
+    if cells.is_empty() {
+        return result;
+    }
+    let raw_start = |i: usize| line[..cells[i].start].trim_end().len();
+    let raw_end = |i: usize| line.len() - line[cells[i].end..].trim_start().len();
+    let span = !separator && cells.len() < columns;
+    match edit {
+        ColEdit::Insert(at) => {
+            let blank = if separator { " --- |" } else { "  |" };
+            if at < cells.len() {
+                result.insert_str(raw_start(at), blank);
+            } else if !span && at == cells.len() {
+                let end = raw_end(cells.len() - 1);
+                if line[end..].starts_with('|') {
+                    result.insert_str(end + 1, blank);
+                } else {
+                    result.push_str(" |");
+                    result.push_str(blank);
+                }
+            }
+        }
+        ColEdit::Delete(at)
+            if cells.len() > 1 && at < cells.len() && !(span && at + 1 == cells.len()) =>
+        {
+            let end = raw_end(at);
+            result.replace_range(
+                raw_start(at)..end + usize::from(line[end..].starts_with('|')),
+                "",
+            );
+        }
+        ColEdit::Delete(_) => {}
+    }
+    result
+}
+
+/// Widths are an optional fixed prefix. Preserve decimal spelling, style,
+/// indentation and other marker attributes. New manually-sized columns
+/// start at 96 logical pixels, flexible columns remain flexible.
+fn edit_widths(line: &str, edit: ColEdit) -> String {
+    let mut result = line.to_owned();
+    let Some((i, _)) = line
+        .match_indices("cols=")
+        .find(|(i, _)| line[..*i].ends_with(char::is_whitespace))
+    else {
+        return result;
+    };
+    let start = i + "cols=".len();
+    let attr = line[start..].split_whitespace().next().unwrap_or("");
+    let mut widths: Vec<_> = attr.split(',').collect();
+    match edit {
+        ColEdit::Insert(at) if at <= widths.len() => widths.insert(at, "96"),
+        ColEdit::Delete(at) if at < widths.len() => {
+            widths.remove(at);
+        }
+        _ => return result,
+    }
+    if widths.is_empty() {
+        result.replace_range(i..start + attr.len(), "");
+    } else {
+        result.replace_range(start..start + attr.len(), &widths.join(","));
+    }
+    result
 }
 
 /// Project one cell once, then use these exact runs/maps for measurement,
@@ -1296,8 +1313,7 @@ pub(super) fn measure_table_columns(
 /// Horizontal inset (px) of a table cell's text from its column's left edge.
 pub(crate) const TABLE_CELL_PAD: f32 = 10.;
 const MIN_TABLE_CELL_PAD: f32 = 4.;
-/// Left indent for tables, so per-row delete "−" handles sit in a gutter beside the
-/// grid instead of over the first cell (issue #16).
+/// Existing symmetric insets reserve room for contextual handles.
 pub(crate) const TABLE_GUTTER: f32 = 22.;
 
 /// The font a table cell is rendered with — bold in the header row.
@@ -1682,15 +1698,11 @@ pub(crate) fn paint_table_row(
     }
 }
 
-/// Paint a table add-row / add-column affordance: a thin strip with a centered
-/// "+". Subtle by default; on hover a faint fill + a brighter glyph.
-/// Paint a row/column delete handle: a small rounded button with a "−". Filled on
-/// hover, a muted glyph otherwise.
-/// An accent border (no fill) around a hovered row/column or the caret's cell
-/// (issue #16, Cditor-style).
+/// Keep the perimeter and internal grid visible even when the highlighted
+/// cell is flush with a table edge. The final clip is still the viewport.
 pub(crate) fn paint_table_outline(bounds: Bounds<Pixels>, accent: Hsla, window: &mut Window) {
     window.paint_quad(PaintQuad {
-        bounds,
+        bounds: bounds.inset(px(1.)),
         corner_radii: Corners::all(px(2.)),
         background: hsla(0., 0., 0., 0.).into(),
         border_widths: Edges::all(px(1.5)),
@@ -1699,58 +1711,57 @@ pub(crate) fn paint_table_outline(bounds: Bounds<Pixels>, accent: Hsla, window: 
     });
 }
 
-/// The hovered row/column's border pill: an accent-filled capsule holding "+"
-/// and "−" halves (white glyphs; the hovered half full-strength). `sep_h` =
-/// true when the two halves sit side-by-side (a column's top-border pill).
-pub(crate) fn paint_table_pill(
-    a: &TableAffordance,
-    sep_h: bool,
-    mouse: Point<Pixels>,
-    ink: Option<Hsla>,
-    window: &mut Window,
-) {
-    let pill = a.plus.union(&a.minus);
-    window.paint_quad(fill(pill, a.accent).corner_radii(Corners::all(px(1.))));
-    let white = ink.unwrap_or_else(|| hsla(0., 0., 1., 1.));
-    let arm = px(4.);
-    let th = px(1.5);
-    let glyph = |b: &Bounds<Pixels>, plus: bool, window: &mut Window| {
-        let mut c = white;
-        c.a = if b.contains(&mouse) { 1.0 } else { 0.75 };
-        let cx = b.origin.x + b.size.width / 2.;
-        let cy = b.origin.y + b.size.height / 2.;
-        window.paint_quad(fill(
-            Bounds::new(point(cx - arm, cy - th / 2.), size(arm * 2., th)),
-            c,
-        ));
-        if plus {
-            window.paint_quad(fill(
-                Bounds::new(point(cx - th / 2., cy - arm), size(th, arm * 2.)),
-                c,
-            ));
-        }
-    };
-    glyph(&a.plus, true, window);
-    glyph(&a.minus, false, window);
-    // A hairline between the halves so the two targets read separately.
-    let mut div_c = white;
-    div_c.a = 0.35;
-    if sep_h {
-        window.paint_quad(fill(
-            Bounds::new(
-                point(a.minus.origin.x, pill.origin.y + px(3.)),
-                size(px(1.), pill.size.height - px(6.)),
-            ),
-            div_c,
-        ));
+/// Physical grid column under x. Unlike a text hit, a trailing span still
+/// exposes every constituent column in the header gutter.
+pub(super) fn grid_column_at(t: &TableRow, left: Pixels, x: Pixels) -> Option<usize> {
+    let mut edge = if t.rtl {
+        left + t.col_widths.iter().copied().sum::<Pixels>()
     } else {
-        window.paint_quad(fill(
-            Bounds::new(
-                point(pill.origin.x + px(3.), a.minus.origin.y),
-                size(pill.size.width - px(6.), px(1.)),
-            ),
-            div_c,
-        ));
+        left
+    };
+    for (col, &width) in t.col_widths.iter().enumerate() {
+        let next = if t.rtl { edge - width } else { edge + width };
+        if x >= edge.min(next) && x < edge.max(next) {
+            return Some(col);
+        }
+        edge = next;
+    }
+    None
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct TableHandle {
+    pub(super) bounds: Bounds<Pixels>,
+    pub(super) row: usize,
+    pub(super) col: usize,
+    pub(super) scope: table_menu::Scope,
+}
+
+pub(super) struct TableAffordance {
+    pub(super) target: TableHandle,
+    pub(super) hit: Hitbox,
+    pub(super) outline: Bounds<Pixels>,
+    pub(super) accent: Hsla,
+}
+
+impl TableAffordance {
+    pub(super) fn paint(&self, paint: Option<EditorPaint>, window: &mut Window) {
+        window.set_cursor_style(CursorStyle::PointingHand, &self.hit);
+        let b = self.target.bounds;
+        let active = self.hit.is_hovered(window);
+        let color = if active {
+            window
+                .paint_quad(fill(b.inset(px(1.)), self.accent).corner_radii(Corners::all(px(2.))));
+            paint.map_or(gpui::white(), |p| p.grid_ink)
+        } else {
+            paint.map_or(self.accent, |p| p.row_grip)
+        };
+        let row = self.target.scope == table_menu::Scope::Row;
+        for offset in [-4., 0., 4.] {
+            let (x, y) = if row { (0., offset) } else { (offset, 0.) };
+            let origin = b.center() + point(px(x - 1.), px(y - 1.));
+            window.paint_quad(fill(Bounds::new(origin, size(px(2.), px(2.))), color));
+        }
     }
 }
 
@@ -1777,23 +1788,6 @@ pub(crate) struct ColResizeGrip {
     pub(crate) x: Pixels,
     pub(crate) top: Pixels,
     pub(crate) bottom: Pixels,
-    pub(crate) accent: Hsla,
-}
-
-/// The hovered row's / column's affordance (issue #16, Cditor-style): an accent
-/// OUTLINE around it (no fill) and a small pill sitting ON the table border —
-/// "+" (insert after) and "−" (delete) — instead of outside strips/handles.
-pub(crate) struct TableAffordance {
-    /// The whole row's / column's rect, outlined in the accent color.
-    pub(crate) outline: Bounds<Pixels>,
-    pub(crate) plus: Bounds<Pixels>,
-    pub(crate) minus: Bounds<Pixels>,
-    pub(crate) plus_hit: Hitbox,
-    pub(crate) minus_hit: Hitbox,
-    /// The hovered body row (rows) / the table's header line (columns) — where
-    /// the caret seats to run the caret-driven insert/delete APIs.
-    pub(crate) row: usize,
-    pub(crate) col: usize,
     pub(crate) accent: Hsla,
 }
 

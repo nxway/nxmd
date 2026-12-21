@@ -78,10 +78,11 @@ pub(crate) struct PrepaintState {
     /// Icon asset paths for alert marker lines, cloned from the style so the
     /// paint can draw them next to the labels.
     alert_icons: Option<markdown_syntax::AlertIcons>,
-    /// Per-table hover zones (the grid plus pill reach) — repaint gating.
+    /// Per-table hover zones (grid and gutters) — repaint gating.
     table_zones: Vec<(Bounds<Pixels>, usize)>,
     table_thumbs: Vec<(TableThumb, Hitbox)>,
-    /// Hovered-row / hovered-column border pills + outlines (issue #16).
+    /// Contextual menus use existing gutters and never change layout.
+    table_preview: Option<table_menu::TablePreview>,
     row_aff: Option<TableAffordance>,
     col_aff: Option<TableAffordance>,
     /// The caret's cell, outlined in the accent color (Cditor-style).
@@ -885,11 +886,15 @@ impl Element for EditorElement {
             }
         }
 
-        // Table interaction (issue #16, Cditor-style): the hovered row/column
-        // gets an ACCENT OUTLINE (no fill) plus a small pill ON the table border
-        // — "+" inserts after it, "−" deletes it. The caret's cell is outlined
-        // too. Paint shows/cursors them only while hovered; on_mouse_down
-        // hit-tests the committed pill rects.
+        // Contextual table handles and resize grips use this frame's geometry.
+        let mut table_preview = None;
+        let table_hover = editor.table_menu.is_none()
+            && editor.menu.is_none()
+            && editor.line_drag.is_none()
+            && editor.selection_pointer.is_none()
+            && editor.horizontal_drag.is_none()
+            && !window.last_input_was_keyboard();
+        let clip = window.content_mask().bounds.intersect(&bounds);
         let mut table_zones: Vec<(Bounds<Pixels>, usize)> = Vec::new();
         let mut table_thumbs: Vec<(TableThumb, Hitbox)> = Vec::new();
         let mut row_aff: Option<TableAffordance> = None;
@@ -900,9 +905,6 @@ impl Element for EditorElement {
         let caret_pos = editor.caret_table_cell_pos();
         let mut tbl_top: Option<Pixels> = None;
         let mut tbl_header = 0usize;
-        // Pill geometry: thickness across the border, length along it.
-        const PILL_ACROSS: f32 = 16.;
-        const PILL_ALONG: f32 = 36.;
         for (i, slot) in tables.iter().enumerate() {
             let Some(t) = slot else { continue };
             if t.is_header {
@@ -918,7 +920,7 @@ impl Element for EditorElement {
                 let left = editor.table_left(t, i, &bounds);
                 let accent = editor.markdown_style.as_ref().map_or(t.border, |s| s.link);
                 let accent = paint.map_or(accent, |p| p.grid_control);
-                let g = px(PILL_ACROSS);
+                let g = px(TABLE_GUTTER);
                 let zone = Bounds::new(
                     point(left - g, top - g),
                     size(width + g * 2., (bottom - top) + g * 2.),
@@ -926,7 +928,19 @@ impl Element for EditorElement {
                 // Clip to the viewport: a scrolled wide table's CONTENT rect
                 // slides left with its scroll offset, but the visible grid
                 // stays put — hover and the wheel target what's on screen.
-                table_zones.push((zone.intersect(&bounds), tbl_header));
+                if zone.intersects(&clip) {
+                    table_zones.push((zone.intersect(&clip), tbl_header));
+                }
+                let grid = Bounds::new(point(left, top), size(width, bottom - top));
+                if let Some(menu) = editor.table_menu {
+                    let danger = editor.markdown_style.as_ref().map_or(accent, |s| s.popover_danger);
+                    if let Some(preview) = menu.preview(
+                        tbl_header, grid, (&line_tops, &line_heights), t, accent, danger,
+                    ) {
+                        table_preview = Some(preview);
+                    }
+                }
+                let hovered = table_hover && zone.contains(&mouse) && clip.contains(&mouse);
 
                 // The scroll thumb under a wide table: geometry + a
                 // hand-cursor hitbox here; paint draws it and mouse-down
@@ -991,7 +1005,7 @@ impl Element for EditorElement {
 
                 // Column-resize grips: a slim band on each column's right
                 // border (hover-gated; kept while a drag on this table is live).
-                if zone.contains(&mouse) || dragging_col.is_some_and(|r| r.header_row == tbl_header)
+                if hovered || dragging_col.is_some_and(|r| r.header_row == tbl_header)
                 {
                     for (col, &cw) in t.col_widths.iter().enumerate() {
                         // The grip sits on the edge where this column ENDS: its
@@ -1017,76 +1031,50 @@ impl Element for EditorElement {
                         });
                     }
                 }
-                if zone.contains(&mouse) {
-                    // Hovered BODY row → outline + a vertical pill on the border
-                    // the reserved gutter is on: the left one, or an RTL
-                    // table's right one (#66) — the pill must land in empty
-                    // gutter, not over the note column's edge.
-                    let pill_x = if t.rtl { left + width } else { left };
-                    for line in tbl_header..=i {
-                        let Some(rt) = tables.get(line).and_then(Option::as_ref) else {
-                            continue;
-                        };
-                        if rt.is_separator || rt.is_header {
-                            continue;
-                        }
-                        let rtop = bounds.origin.y + line_tops[line];
-                        let rh = line_heights[line];
-                        if mouse.y >= rtop && mouse.y < rtop + rh && pill_x >= visible_l && pill_x <= visible_r {
-                            let ph = px(PILL_ALONG).min(rh - px(2.));
-                            let py0 = rtop + (rh - ph) / 2.;
-                            let pill = Bounds::new(point(pill_x - g / 2., py0), size(g, ph));
-                            let plus = Bounds::new(pill.origin, size(g, ph / 2.));
-                            let minus =
-                                Bounds::new(point(pill.origin.x, py0 + ph / 2.), size(g, ph / 2.));
+                if hovered && bottom > top {
+                    // The row handle stays in the leading gutter even when the
+                    // table scrolls horizontally. Center it on the visible part
+                    // of a tall wrapped row and never cover text or grid lines.
+                    let edge = if t.rtl { visible_r } else { visible_l };
+                    let grid_left = left.max(visible_l);
+                    let grid_right = (left + width).min(visible_r);
+                    let side = if t.rtl { mouse.x >= edge } else { mouse.x < edge };
+                    let inside = mouse.x >= grid_left && mouse.x < grid_right;
+                    if (side || inside) && mouse.y >= top && mouse.y < bottom {
+                        let y = mouse.y - bounds.top();
+                        let line = line_tops[tbl_header..=i].partition_point(|&v| v <= y)
+                            .saturating_sub(1) + tbl_header;
+                        let row_top = bounds.top() + line_tops[line];
+                        let outline = Bounds::new(point(grid_left, row_top),
+                            size(grid_right - grid_left, line_heights[line]));
+                        let visible = outline.intersect(&clip);
+                        if visible.size.height >= px(16.) {
+                            let h = g.min(visible.size.height);
+                            let x = if t.rtl { edge } else { edge - g };
+                            let rect = Bounds::new(point(x, visible.center().y - h / 2.), size(g, h));
+                            let start = if t.rtl { grid_right - px(0.5) } else { grid_left + px(0.5) };
+                            let col = grid_column_at(t, left, start).unwrap_or(0);
                             row_aff = Some(TableAffordance {
-                                outline: Bounds::new(point(left, rtop), size(width, rh)),
-                                plus,
-                                minus,
-                                plus_hit: window.insert_hitbox(plus, HitboxBehavior::Normal),
-                                minus_hit: window.insert_hitbox(minus, HitboxBehavior::Normal),
-                                row: line,
-                                col: 0,
-                                accent,
+                                target: TableHandle { bounds: rect, row: line, col, scope: table_menu::Scope::Row },
+                                outline, accent, hit: window.insert_hitbox(rect, HitboxBehavior::Normal),
                             });
-                            break;
                         }
                     }
-                    // Hovered column → outline + a horizontal pill on the top border.
-                    // Not while the pointer is ON the row's pill — the column
-                    // highlight under it is noise when you're about to click.
-                    let on_row_pill = row_aff
-                        .as_ref()
-                        .is_some_and(|a| a.plus.contains(&mouse) || a.minus.contains(&mouse));
-                    if !on_row_pill && mouse.x >= left && mouse.x < left + width {
-                        for (col, &cw) in t.col_widths.iter().enumerate() {
-                            let colx = left + col_offset(&t.col_widths, t.projected.len(), col, t.rtl);
-                            if (mouse.x >= colx && mouse.x < colx + cw)
-                                || col + 1 == t.col_widths.len()
-                            {
-                                let pw = px(PILL_ALONG).min(cw - px(2.));
-                                let px0 = colx + (cw - pw) / 2.;
-                                if px0 < visible_l || px0 + pw > visible_r {
-                                    break;
-                                }
-                                let pill = Bounds::new(point(px0, top - g / 2.), size(pw, g));
-                                let plus = Bounds::new(pill.origin, size(pw / 2., g));
-                                let minus = Bounds::new(
-                                    point(px0 + pw / 2., pill.origin.y),
-                                    size(pw / 2., g),
-                                );
-                                col_aff = Some(TableAffordance {
-                                    outline: Bounds::new(point(colx, top), size(cw, bottom - top)),
-                                    plus,
-                                    minus,
-                                    plus_hit: window.insert_hitbox(plus, HitboxBehavior::Normal),
-                                    minus_hit: window.insert_hitbox(minus, HitboxBehavior::Normal),
-                                    row: tbl_header,
-                                    col,
-                                    accent,
-                                });
-                                break;
-                            }
+                    if inside && mouse.y < bottom && top - clip.top() >= px(16.)
+                        && let Some(col) = grid_column_at(t, left, mouse.x)
+                    {
+                        let x = left + col_offset(&t.col_widths, t.col_widths.len(), col, t.rtl);
+                        let lo = x.max(visible_l);
+                        let hi = (x + t.col_widths[col]).min(visible_r);
+                        if hi - lo >= px(16.) {
+                            let w = g.min(hi - lo);
+                            let h = g.min(top - clip.top());
+                            let rect = Bounds::new(point((lo + hi - w) / 2., top - h), size(w, h));
+                            col_aff = Some(TableAffordance {
+                                target: TableHandle { bounds: rect, row: tbl_header, col, scope: table_menu::Scope::Column },
+                                outline: Bounds::new(point(x, top), size(t.col_widths[col], bottom - top)),
+                                accent, hit: window.insert_hitbox(rect, HitboxBehavior::Normal),
+                            });
                         }
                     }
                 }
@@ -1094,7 +1082,7 @@ impl Element for EditorElement {
             }
         }
         // A border drag (or the pointer on a resize band) owns the interaction —
-        // the row/column outlines + pills would just flicker under it.
+        // keep the menu handles out of its way.
         if dragging_col.is_some() || col_resize_grips.iter().any(|gr| gr.band.contains(&mouse)) {
             row_aff = None;
             col_aff = None;
@@ -1513,6 +1501,7 @@ impl Element for EditorElement {
                 .as_ref()
                 .and_then(|st| st.alert_icons.clone()),
             table_zones,
+            table_preview,
             table_thumbs,
             row_aff,
             col_aff,
@@ -2169,20 +2158,9 @@ impl Element for EditorElement {
             }
         }
 
-        // Table "+" affordances (issue #16): while the pointer is over a table's
-        // hover zone, paint its add-row (below) + add-column (right) strips, cursor
-        // them (unconditionally, so gpui applies the hand from its cached map as the
-        // pointer moves onto a strip), and commit their rects for on_mouse_down. The
-        // hovered strip fills; on_mouse_move drives the repaints (the editor
-        // otherwise only repaints on the caret blink). Zones are committed every
-        // frame so on_mouse_move knows where the tables are.
         let mouse = window.mouse_position();
-        let table_hover_zones: Vec<(Bounds<Pixels>, usize)> =
-            std::mem::take(&mut prepaint.table_zones);
-        let mut table_row_add_rects: Vec<(Bounds<Pixels>, usize)> = Vec::new();
-        let mut table_col_add_rects: Vec<(Bounds<Pixels>, usize, usize)> = Vec::new();
-        let mut table_row_del = None;
-        let mut table_col_del = None;
+        let table_hover_zones = std::mem::take(&mut prepaint.table_zones);
+        let mut table_handles = Vec::new();
         // The caret's cell: a quiet accent outline (under the hover outlines).
         let draw_outline = |rect, color, window: &mut Window| {
             window.with_content_mask(Some(table_content_mask(bounds)), |window| {
@@ -2194,24 +2172,21 @@ impl Element for EditorElement {
             c.a *= 0.55;
             draw_outline(rect, paint.map_or(c, |p| p.outline), window);
         }
-        // Hovered row/column: accent outline + a border pill with "+" / "−"
-        // (Cditor-style — no fill highlight). Rects are committed for
-        // on_mouse_down's hit-tests.
-        if let Some(a) = &prepaint.row_aff {
-            draw_outline(a.outline, a.accent, window);
-            paint_table_pill(a, false, mouse, paint.map(|p| p.grid_ink), window);
-            window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
-            window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
-            table_row_add_rects.push((a.plus, a.row));
-            table_row_del = Some((a.minus, a.row));
+        for handle in [&prepaint.row_aff, &prepaint.col_aff].into_iter().flatten() {
+            if handle.hit.is_hovered(window) {
+                draw_outline(handle.outline, handle.accent, window);
+            }
+            handle.paint(paint, window);
+            table_handles.push(handle.target);
         }
-        if let Some(a) = &prepaint.col_aff {
-            draw_outline(a.outline, a.accent, window);
-            paint_table_pill(a, true, mouse, paint.map(|p| p.grid_ink), window);
-            window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
-            window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
-            table_col_add_rects.push((a.plus, a.row, a.col));
-            table_col_del = Some((a.minus, a.row, a.col));
+        match prepaint.table_preview {
+            Some(table_menu::TablePreview::Line(rect, color)) => {
+                window.with_content_mask(Some(table_content_mask(bounds)), |window| {
+                    window.paint_quad(fill(rect, color));
+                });
+            }
+            Some(table_menu::TablePreview::Outline(rect, color)) => draw_outline(rect, color, window),
+            None => {}
         }
         // Column-resize grips: a resize cursor over each border band; the
         // hovered/dragged border draws in the accent color.
@@ -2487,11 +2462,8 @@ impl Element for EditorElement {
                 alert_fold_rects,
                 heading_fold_rects,
                 heading_row_rects: std::mem::take(&mut prepaint.heading_row_rects),
-                table_row_add_rects,
-                table_col_add_rects,
+                table_handles,
                 table_hover_zones,
-                table_row_del,
-                table_col_del,
                 last_bounds: Some(bounds),
                 line_height: base_lh,
                 font_size,
