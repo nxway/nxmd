@@ -207,19 +207,24 @@ fn linked_descendants_ancestors_and_trash_never_escape() -> Result<()> {
     let f = Fixture::new()?;
     let outside = f._temp.path().join("outside");
     fs::create_dir(&outside)?;
-    for path in ["00Draft/Field/alias", "alias", ".nxmd-trash"] {
-        let link = f.v.root.join(path);
+    // cmd's mklink interprets a slash inside a path as the next switch.
+    for link in [
+        f.v.root.join("00Draft").join("Field").join("alias"),
+        f.v.root.join("alias"),
+        f.v.root.join(".nxmd-trash"),
+    ] {
         #[cfg(unix)]
         symlink(&outside, &link)?;
         #[cfg(windows)]
         assert!(
             std::process::Command::new("cmd")
-                .args(["/C", "mklink", "/J"])
+                .args(["/D", "/C", "mklink", "/J"])
                 .arg(&link)
                 .arg(&outside)
                 .status()?
                 .success()
         );
+        assert_eq!(dunce::canonicalize(&link)?, dunce::canonicalize(&outside)?);
         assert!(f.change(None).is_err());
         assert!(f.change(Some("alias/escaped")).is_err());
         assert!(f.v.root.join("00Draft").is_dir());
