@@ -401,6 +401,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
         use NavigationError::*;
+        if self.folder_busy() { return Err(NavigationError::Stale); }
         if request.vault != self.vault_id {
             return Err(PreviousVault);
         }

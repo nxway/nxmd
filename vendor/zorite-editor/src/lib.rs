@@ -1425,6 +1425,13 @@ impl EditorState {
         self
     }
 
+    /// Start a replacement field with the supplied name selected.
+    pub fn with_selected_text(self, text: impl Into<String>) -> Self {
+        let mut field = self.with_text(text);
+        field.set_selected_range(0..field.content.len());
+        field
+    }
+
     /// Use source editing on entry to math and properties when the host has no popup editors.
     pub fn with_source_navigation(mut self) -> Self {
         self.structural_editors = false;

@@ -42,6 +42,10 @@ pub(crate) fn bind_workspace_keys(cx: &mut App) {
         KeyBinding::new("ctrl-w", CloseTab, None),
         KeyBinding::new("ctrl-shift-l", ToggleSidebar, None),
         KeyBinding::new("ctrl-o", OpenVault, None),
+        KeyBinding::new("ctrl-shift-o", RecentVaults, None),
+        KeyBinding::new("ctrl-shift-e", FocusExplorer, None),
+        KeyBinding::new("enter", ExplorerAccept, Some("ExplorerName > SingleLineInput")),
+        KeyBinding::new("escape", ExplorerCancel, Some("ExplorerName > SingleLineInput")),
         KeyBinding::new("ctrl-n", NewNote, None),
     ]);
 }
@@ -58,6 +62,10 @@ actions!(
         Save,
         Recover,
         OpenVault,
+        RecentVaults,
+        FocusExplorer,
+        ExplorerAccept,
+        ExplorerCancel,
         NewNote,
         CloseTab,
         ToggleSidebar,
@@ -159,6 +167,8 @@ pub struct Workspace {
     resizing: bool,
     next_external_check: Instant,
     tree_scroll: UniformListScrollHandle,
+    tree_focus: FocusHandle,
+    panel_focus: FocusHandle,
     document_scroll: ScrollHandle,
     dialog_busy: bool,
     sidebar: bool,
@@ -267,6 +277,8 @@ impl Workspace {
             resizing: false,
             next_external_check: Instant::now(),
             tree_scroll: UniformListScrollHandle::default(),
+            tree_focus: cx.focus_handle(),
+            panel_focus: cx.focus_handle(),
             document_scroll: ScrollHandle::new(),
             dialog_busy: false,
             sidebar: session.sidebar_visible,
@@ -369,6 +381,7 @@ impl Workspace {
                 0,
                 &mut self.entries,
             );
+            self.reveal_tree_selection();
         }
     }
     fn refresh_explorer(&mut self, _: &RefreshExplorer, _: &mut Window, cx: &mut Context<Self>) {
@@ -676,6 +689,7 @@ impl Workspace {
     }
     fn tick(&mut self, cx: &mut Context<Self>) {
         self.tick_tab_drag(cx);
+        if self.folder_busy() { return; }
         if !self.close_prompt && self.settings.is_none() {
             self.tick_caret(Instant::now(), cx);
         }
@@ -725,7 +739,8 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.find_field_focused(window, cx) || self.vault_query_focused(window, cx) {
+        if self.find_field_focused(window, cx) || self.vault_query_focused(window, cx)
+            || self.tree_focus.is_focused(window) {
             return;
         }
         if let Some(clip) = cx.read_from_clipboard() {
@@ -744,6 +759,7 @@ impl Workspace {
         cx.propagate();
     }
     fn insert_images(&mut self, inputs: Vec<(Vec<u8>, Option<PathBuf>)>, cx: &mut Context<Self>) {
+        if self.folder_busy() { return; }
         if inputs.len() > 16 {
             self.status = "Import at most 16 images at a time".into();
             cx.notify();
@@ -1029,35 +1045,6 @@ impl Workspace {
     fn close_tab(&mut self, _: &CloseTab, window: &mut Window, cx: &mut Context<Self>) {
         self.close_index(self.active, window, cx);
     }
-    fn context_action(
-        &mut self,
-        action: usize,
-        path: PathBuf,
-        directory: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.menu = None;
-        if directory {
-            self.creation_dir = Some(path);
-            if action == 0 {
-                self.new_note(&NewNote, window, cx);
-            } else {
-                self.new_folder(window, cx);
-            }
-        } else {
-            if self.navigate(self.document(path), window, cx).is_ok()
-                && self.tabs[self.active].editor().is_some()
-            {
-                match action {
-                    0 => self.move_note(window, cx),
-                    1 => self.save_copy(window, cx),
-                    _ => self.trash_note(window, cx),
-                }
-            }
-        }
-        cx.notify();
-    }
     fn keep_close(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let i = self.active;
         if self.dialog_busy || i >= self.tabs.len() {
@@ -1122,7 +1109,7 @@ impl Workspace {
     }
 
     fn toggle_sidebar(&mut self, _: &ToggleSidebar, w: &mut Window, cx: &mut Context<Self>) {
-        if self.vault_search.is_some() {
+        if self.vault_search.is_some() || self.tree_focus.is_focused(w) {
             self.dismiss_vault_search(cx);
             self.focus_active(w, cx);
         }
@@ -1174,61 +1161,16 @@ impl Workspace {
             cx.notify();
             return;
         };
-        if matches!(kind, NewPath::Move) {
-            let Some(tab) = self.tabs.get(self.active) else {
-                return;
-            };
-            let TabContent::Markdown { doc, editor, .. } = &tab.content else {
-                return;
-            };
-            if editor.read(cx).source_revision().is_none() {
-                self.status = "Finish input before moving the note.".into();
-                cx.notify();
-                return;
-            }
-            // Only a new, explicit Move may clear a pre-rename dispute, and
-            // only after the actual original and saved bytes are back.
-            // A successful but unverified rename has no such retry path.
-            if tab.move_block == Some(MoveBlock::Unverified)
-                || vault.checked_move_source(doc).is_err()
-                || (tab.move_block == Some(MoveBlock::Source) && vault.verify(doc).is_err())
-                || !self.verified_explorer()
-            {
-                self.refuse_move_source(self.active);
-                cx.notify();
-                return;
-            }
-            self.tabs[self.active].move_block = None;
-            if !self.save_tab(self.active, cx) {
-                cx.notify();
-                return;
-            }
-            if self.publisher.remembers_views() && self.capture_caret(self.active, None, cx) {
-                self.persist();
-            }
-        }
+        let original = if matches!(kind, NewPath::Move) {
+            let Some(source) = self.prepare_note_move(&vault, cx) else { return };
+            Some(source)
+        } else { None };
         let tab = self.tabs.get(self.active);
         if matches!(kind, NewPath::Move | NewPath::Copy) && tab.and_then(Tab::editor).is_none() {
             return;
         }
         let old = tab.map(|t| t.path.clone());
         let vault_id = self.vault_id;
-        let original = if let (NewPath::Move, Some(tab)) = (kind, tab) {
-            let TabContent::Markdown { doc, .. } = &tab.content else {
-                return;
-            };
-            match vault.checked_move_source(doc) {
-                Ok(file) => Some((file, tab.editor().unwrap().clone(), tab.generation)),
-                Err(error) => {
-                    log::warn!("Cannot open source for Move: {error:#}");
-                    self.refuse_move_source(self.active);
-                    cx.notify();
-                    return;
-                }
-            }
-        } else {
-            None
-        };
         let text = tab
             .filter(|_| matches!(kind, NewPath::Copy))
             .and_then(Tab::editor)
@@ -1309,61 +1251,7 @@ impl Workspace {
                             this.navigate(this.document(rel), window, cx)?;
                         }
                         NewPath::Move => {
-                            let (file, original_editor, generation) =
-                                original.as_ref().context("Missing move source")?;
-                            let i = this
-                                .tabs
-                                .iter()
-                                .position(|t| t.editor() == Some(original_editor))
-                                .context("Source tab closed")?;
-                            anyhow::ensure!(
-                                i == this.active && this.verified_explorer(),
-                                "Active tab or vault changed while choosing the destination"
-                            );
-                            let tab = &this.tabs[i];
-                            let TabContent::Markdown { doc, editor, .. } = &tab.content else {
-                                anyhow::bail!("Source tab is no longer a note");
-                            };
-                            // The entry to Move already saved this generation. Never
-                            // save again over a file replaced during the picker.
-                            anyhow::ensure!(
-                                tab.generation == *generation
-                                    && editor.read(cx).source_revision().is_some()
-                                    && editor.read(cx).text().as_bytes() == doc.baseline(),
-                                "Note changed while choosing the destination. Retry Move."
-                            );
-                            // A new filename cannot be canonicalized yet. Resolve its
-                            // parent before moving so the live tab has the same
-                            // identity that reopening the destination will produce.
-                            let rel = vault.move_destination(&rel)?;
-                            anyhow::ensure!(
-                                !this.tabs.iter().any(|t| t.path == rel),
-                                "Destination already has an open tab"
-                            );
-                            if tab.path.parent() != rel.parent() && editor.read(cx).text().contains("![") {
-                                let index = this.catalog.as_ref().context("Vault catalog unavailable")?.snapshot();
-                                for src in editor.read(cx).image_references() {
-                                    if let Ok(original) = nxmd::attachments::resolve_indexed(
-                                        &vault, &tab.path, src, &index.images,
-                                    ) {
-                                        anyhow::ensure!(
-                                            nxmd::attachments::resolve_indexed(&vault, &rel, src, &index.images).ok().as_ref() == Some(&original),
-                                            "Moving this note would change the image reference {src}. Use a vault-relative image path before moving."
-                                        );
-                                    }
-                                }
-                            }
-                            if let Err(error) = vault.move_document(doc, file, &rel) {
-                                if error.is::<nxmd::vault::UnverifiedMove>() {
-                                    log::error!("Unverified Move: {error:#}");
-                                    this.protect_unverified_move(i, cx);
-                                    this.refresh();
-                                } else if vault.checked_move_source(doc).is_err() {
-                                    this.refuse_move_source(i);
-                                }
-                                return Err(error);
-                            }
-                            this.retarget_moved_note(i, rel, window, cx)?;
+                            this.commit_note_move(&vault, rel, original.as_ref().context("Missing move source")?, window, cx)?;
                         }
                     }
                     this.refresh();
@@ -1427,7 +1315,7 @@ impl Workspace {
     }
 }
 impl Workspace {
-    fn tree_row(&self, index: usize, cx: &mut Context<Self>) -> AnyElement {
+    fn tree_row(&self, index: usize, w: &Window, cx: &mut Context<Self>) -> AnyElement {
         use crate::design::*;
         let colors = crate::theme::palette(cx);
         let epoch = self.vault_id;
@@ -1442,9 +1330,15 @@ impl Workspace {
             .to_string_lossy()
             .to_string();
         let tooltip: SharedString = path.to_string_lossy().to_string().into();
+        let selected = self.explorer.selected.as_deref() == Some(&path) && self.tree_focus.is_focused(w);
         let right = path.clone();
         div()
             .id(SharedString::from(format!("tree:{}", path.display())))
+            .role(Role::TreeItem).aria_label(name.clone()).aria_level(*depth + 1)
+            .aria_selected(selected)
+            .when(directory, |row| row.aria_expanded(expanded))
+            .when(selected, |row| row.aria_active_descendant())
+            .when(directory, |row| self.drag_folder(row, path.clone(), cx))
             .relative()
             .h(px(30.))
             .w(px(self.sidebar_width))
@@ -1455,7 +1349,8 @@ impl Workspace {
             .gap(px(6.))
             .pl(px(16. + *depth as f32 * 14.))
             .cursor_pointer()
-            .bg(rgb(if active { colors.tree_selected } else { colors.explorer }))
+            .bg(rgb(if selected || active { colors.tree_selected } else { colors.explorer }))
+            .when(selected, |d| d.child(div().absolute().inset_0().border_1().border_color(rgb(colors.focus))))
             .text_color(rgb(colors.text))
             .hover(|s| s.bg(rgb(colors.hover)))
             .when(active, |row| row.child(div().absolute().left_0().top_0().bottom_0().w(px(2.)).bg(rgb(colors.focus))))
@@ -1487,17 +1382,19 @@ impl Workspace {
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |s, e: &MouseDownEvent, w, cx| {
-                    if epoch == s.vault_id {
-                        s.show_explorer_menu(right.clone(), directory, e.position, w, cx);
-                    }
+                    if epoch != s.vault_id || s.dialog_busy { return; }
+                    s.explorer.selected = Some(right.clone());
+                    s.show_explorer_menu(right.clone(), directory, e.position, w, cx);
                     cx.stop_propagation();
                     cx.notify();
                 }),
             )
             .on_click(cx.listener(move |s, _, w, cx| {
-                if epoch != s.vault_id { return; }
+                if epoch != s.vault_id || s.dialog_busy { return; }
                 s.menu = None;
+                s.explorer.selected = Some(path.clone());
                 if directory {
+                    s.tree_focus.focus(w, cx);
                     let began = Instant::now();
                     s.toggle_directory(epoch, &path);
                     log::info!(
@@ -1515,15 +1412,7 @@ impl Workspace {
             }))
             .into_any_element()
     }
-    fn explorer_menu_items(&self, path: &Path, directory: bool) -> Vec<(&'static str, bool, bool)> {
-        if nxmd::images::supported(path) && !directory {
-            vec![("Open image", true, false)]
-        } else if directory {
-            vec![("New note here", true, false), ("New folder here", true, false)]
-        } else {
-            vec![("Rename / move…", true, false), ("Save as copy…", true, false), ("Move to trash…", true, true)]
-        }
-    }
+
 }
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -1582,13 +1471,23 @@ impl Render for Workspace {
         let tree = uniform_list(
             "file-tree",
             self.entries.len(),
-            cx.processor(|s, range: std::ops::Range<usize>, _, cx| {
-                range.map(|i| s.tree_row(i, cx)).collect::<Vec<_>>()
+            cx.processor(|s, range: std::ops::Range<usize>, w, cx| {
+                range.map(|i| s.tree_row(i, w, cx)).collect::<Vec<_>>()
             }),
         )
         .track_scroll(&self.tree_scroll)
         .flex_1()
         .min_h_0();
+        let tree = div().id("explorer-tree").role(Role::Tree).aria_label("Vault files")
+            .track_focus(&self.tree_focus)
+            .key_context("ExplorerTree")
+            .flex().flex_col().flex_1().min_h_0().child(tree)
+            .on_action(cx.listener(|s, _: &DismissMenu, w, cx| {
+                if !cx.stop_active_drag(w) && s.menu.is_none() { s.focus_active(w, cx); }
+                s.menu = None;
+                cx.notify();
+            }))
+            .on_key_down(cx.listener(Self::tree_key));
         let searching = self.vault_search.is_some();
         let search_view = self.search_sidebar(cx);
         let sidebar = div()
@@ -1610,6 +1509,11 @@ impl Render for Workspace {
                     .child(logo(34.))
                     .child(
                         div()
+                            .id("recent-vault-button").role(Role::Button).aria_label("Recent vaults")
+                            .aria_keyshortcuts("Control+Shift+O")
+                            .cursor_pointer().hover(|d| d.bg(rgb(colors.hover)))
+                            .tooltip(|_, cx| tip("Recent vaults · Ctrl+Shift+O".into(), cx))
+                            .on_click(cx.listener(|s, _, w, cx| s.show_recent_vaults(&RecentVaults, w, cx)))
                             .min_w_0()
                             .flex_1()
                             .child(
@@ -1623,7 +1527,7 @@ impl Render for Workspace {
                                 div()
                                     .text_size(px(10.))
                                     .text_color(rgb(colors.muted))
-                                    .child("LOCAL VAULT"),
+                                    .child("RECENT VAULTS"),
                             ),
                     )
                     .child(
@@ -1647,15 +1551,14 @@ impl Render for Workspace {
                             .child(
                                 div()
                                     .id("explorer-view")
+                                    .map(|row| self.folder_target(row, PathBuf::new(), cx))
+                                    .tooltip(|_, cx| tip("Focus Explorer · Ctrl+Shift+E · Drop a folder here to move to root".into(), cx))
                                     .text_size(px(10.))
                                     .text_color(rgb(if searching { colors.muted } else { colors.text }))
                                     .cursor_pointer()
                                     .child("EXPLORER")
                                     .on_click(cx.listener(|s, _, w, cx| {
-                                        if s.vault_search.is_some() {
-                                            s.dismiss_vault_search(cx);
-                                            s.focus_active(w, cx);
-                                        }
+                                        s.focus_explorer(&FocusExplorer, w, cx);
                                     })),
                             )
                             .child(
@@ -1880,6 +1783,8 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::open_vault_search))
             .on_action(cx.listener(Self::show_quick_open))
             .on_action(cx.listener(Self::open_vault))
+            .on_action(cx.listener(Self::show_recent_vaults))
+            .on_action(cx.listener(Self::focus_explorer))
             .when(self.quick_open.is_none(), |root| {
                 self.bind_tab_actions(root, cx)
                     .on_action(cx.listener(|s, _: &HistoryBack, w, cx| s.travel_history(false, w, cx)))
@@ -2129,6 +2034,11 @@ impl Render for Workspace {
                         div()
                             .flex_1()
                             .min_w_0()
+                            .id("operation-status")
+                            .when(self.status != "Local Markdown · Live Preview" && self.status != "Saved locally", |d| {
+                                let message: SharedString = self.status.clone().into();
+                                d.tooltip(move |_, cx| tip(message.clone(), cx))
+                            })
                             .mx(px(20.))
                             .text_ellipsis()
                             .text_color(rgb(colors.muted))
@@ -2178,6 +2088,9 @@ impl Render for Workspace {
             })
             .children(self.quick_open_panel(window, cx));
         // Sibling focus trees keep Settings keystrokes out of note and workspace actions.
-        div().relative().size_full().child(workspace).children(menu).children(self.settings_panel(window, cx))
+        div().relative().size_full().child(workspace)
+            .children(menu)
+            .children(self.explorer_panel(window, cx))
+            .children(self.settings_panel(window, cx))
     }
 }

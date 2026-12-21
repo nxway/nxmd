@@ -151,7 +151,7 @@ pub fn import_with_settings(
 // of children while denying directory replacement. Linux keeps using the open
 // directory even if its old name is replaced with a link during the import.
 #[derive(Default)]
-struct DirectoryPins {
+pub(crate) struct DirectoryPins {
     #[cfg(any(windows, target_os = "linux"))]
     handles: Vec<fs::File>,
 }
@@ -202,7 +202,7 @@ impl DirectoryPins {
         Ok((dir, expected))
     }
 
-    fn pin(&mut self, path: &Path, expected: &Path, _root: bool) -> Result<PathBuf> {
+    pub(crate) fn pin(&mut self, path: &Path, expected: &Path, _root: bool) -> Result<PathBuf> {
         #[cfg(windows)]
         {
             use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
@@ -269,7 +269,7 @@ fn markdown_prefix(parent: &Path, destination: &Path) -> Result<String> {
     Ok(prefix)
 }
 
-fn normalize(base: &Path, src: &str) -> Result<PathBuf> {
+pub(crate) fn normalize(base: &Path, src: &str) -> Result<PathBuf> {
     let mut out = base.to_path_buf();
     for part in src.split('/') {
         match part {

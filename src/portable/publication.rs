@@ -15,9 +15,9 @@ use std::{
 };
 
 #[cfg(unix)]
-type Id = (u64, u64);
+pub(crate) type Id = (u64, u64);
 #[cfg(windows)]
-type Id = (u64, [u8; 16]);
+pub(crate) type Id = (u64, [u8; 16]);
 
 // Keep original bytes as well as identity. Never keep session.json open
 // across replacement on Windows, even with delete sharing.
@@ -28,7 +28,7 @@ struct Snapshot {
     _pin: File, // an unlinked inode must not be recycled during the comparison
 }
 
-pub(super) fn open(path: &Path, directory: bool, read_data: bool) -> Result<File> {
+pub(crate) fn open(path: &Path, directory: bool, read_data: bool) -> Result<File> {
     plain(path, directory)?;
     let mut options = File::options();
     options.read(true);
@@ -120,6 +120,14 @@ enum Step {
 
 const DELAYS_MS: [u64; 5] = [250, 500, 1000, 2000, 4000];
 const EPISODE: Duration = Duration::from_secs(10);
+
+/// A complete, admission-tested projection of the closed documents and
+/// Explorer tree. Install only after verified filesystem completion.
+pub struct FolderUpdate {
+    folders: Option<Vec<Folders>>,
+    metadata: config::Metadata,
+    generation: u64,
+}
 
 pub struct Publisher {
     root: File,
@@ -297,6 +305,75 @@ impl Publisher {
         });
         config::serialize(session, Some(&next), &self.metadata)?;
         self.folders = Some(next);
+        Ok(())
+    }
+
+    pub fn prepare_folder_update(
+        &self,
+        owner: &Portable,
+        session: &Session,
+        identity: &str,
+        old: &Path,
+        new: Option<&Path>,
+        expanded: Vec<std::path::PathBuf>,
+    ) -> Result<FolderUpdate> {
+        use crate::folder::below;
+        ensure!(self.saved(), "Save the workspace before changing a folder");
+        self.check(owner)?;
+        let root = session.vault.as_deref().context("No active vault")?;
+        let source = root.join(old);
+        let target = new.map(|p| root.join(p));
+        for other in session
+            .recent
+            .iter()
+            .chain(self.folders.iter().flatten().map(|f| &f.root))
+        {
+            ensure!(
+                !below(other, &source) && !target.as_ref().is_some_and(|t| below(other, t)),
+                "This folder contains a remembered vault. Keep that vault in place"
+            );
+        }
+        let mut metadata = self.metadata.clone();
+        if let Some(carets) = &mut metadata.carets {
+            carets.retain_mut(|caret| {
+                if caret.vault != identity {
+                    return true;
+                }
+                if new.is_some_and(|p| below(&caret.path, p)) {
+                    return false;
+                }
+                if let Ok(tail) = caret.path.strip_prefix(old) {
+                    let Some(dest) = new else { return false };
+                    caret.path = dest.join(tail);
+                    return true;
+                }
+                !below(&caret.path, old)
+            });
+        }
+        let mut folders = self.folders.clone();
+        if let Some(records) = &mut folders {
+            records.retain(|f| f.root != root);
+            records.push(Folders {
+                root: root.into(),
+                identity: identity.into(),
+                expanded,
+            });
+        }
+        config::serialize(session, folders.as_deref(), &metadata)?;
+        Ok(FolderUpdate {
+            folders,
+            metadata,
+            generation: self.generation,
+        })
+    }
+
+    pub fn apply_folder_update(&mut self, update: FolderUpdate) -> Result<()> {
+        ensure!(
+            update.generation == self.generation,
+            "Workspace changed during folder operation"
+        );
+        self.folders = update.folders;
+        self.metadata = update.metadata;
         Ok(())
     }
 

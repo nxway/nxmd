@@ -678,7 +678,7 @@ impl Vault {
 }
 
 // Volume, OS file ID and creation instant. Missing evidence disables reuse.
-fn presentation_id(file: &fs::File) -> Result<String> {
+pub(crate) fn presentation_id(file: &fs::File) -> Result<String> {
     let metadata = file.metadata()?;
     let (volume, id) = crate::note_move::identity(file)?;
     #[cfg(unix)]

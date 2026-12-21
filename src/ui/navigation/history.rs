@@ -125,6 +125,24 @@ impl History {
         }
     }
 
+    pub(in crate::ui) fn relocate_folder(&mut self, old: &Path, new: Option<&Path>) {
+        use nxmd::folder::below;
+        // Pending reveals are retired before any folder action. Drop
+        // destination tombstones, then remap surviving, versioned locations.
+        self.provisional = None;
+        for stack in [&mut self.back, &mut self.forward] {
+            stack.retain_mut(|item| {
+                if new.is_some_and(|p| below(&item.path, p)) { return false; }
+                if let Ok(tail) = item.path.strip_prefix(old) {
+                    let Some(dest) = new else { return false };
+                    item.path = dest.join(tail);
+                    return true;
+                }
+                !below(&item.path, old)
+            });
+        }
+    }
+
     pub(in crate::ui) fn closing(&mut self, tab: &Tab, cx: &App) {
         if self.provisional.as_ref().is_some_and(|p| p.placed.path == tab.path) {
             self.provisional = None;

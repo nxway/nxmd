@@ -43,7 +43,7 @@ impl Workspace {
     }
 
     pub(super) fn request_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.close_prompt || !self.protect_notes(cx) {
+        if self.folder_busy() || self.close_prompt || !self.protect_notes(cx) {
             return false;
         }
         self.capture_all_carets(cx);
