@@ -1598,6 +1598,7 @@ impl Element for EditorElement {
         // Window-space bounds of each painted image + its logical line, collected
         // for the next frame's grip hit-testing (committed below).
         let mut image_rects: Vec<(usize, Bounds<Pixels>)> = Vec::new();
+        let mut visible_images = Vec::new();
         // Window-space bounds of each inline `$…$` formula + its absolute range and LaTeX, for
         // the next frame's click-to-edit hit-testing + seating the structural editor.
         let mut inline_math_rects: Vec<(Range<usize>, SharedString, Bounds<Pixels>)> = Vec::new();
@@ -2039,6 +2040,9 @@ impl Element for EditorElement {
                     point(img_x, origin.y + px(IMG_ROW_PAD / 2.)),
                     size(img_w, img_h),
                 );
+                if img_bounds.intersects(&window.content_mask().bounds) {
+                    visible_images.push(w.img.id);
+                }
                 let _ = window.paint_image(
                     img_bounds,
                     img_bounds,
@@ -2163,6 +2167,9 @@ impl Element for EditorElement {
                         let b = Bounds::new(point(x, y), size(im.width, im.height));
                         inline_math_rects.push((im.source.clone(), im.latex.clone(), b));
                         if editing_inline.as_ref() != Some(&im.source) {
+                            if b.intersects(&window.content_mask().bounds) {
+                                visible_images.push(im.img.id);
+                            }
                             let _ = window.paint_image(
                                 b,
                                 b,
@@ -2459,6 +2466,12 @@ impl Element for EditorElement {
         }
         self.editor.update(cx, |editor, cx| {
             editor.compensated.set(false);
+            if let Some(observer) = &editor.visible_images {
+                if !window.is_visible() {
+                    visible_images.clear();
+                }
+                observer(&visible_images, cx);
+            }
             let available = bounds.size.width - px(2. * TABLE_GUTTER);
             editor.table_scroll_x.retain(|header, sx| {
                 let Some(t) = table_rows

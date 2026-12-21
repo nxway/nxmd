@@ -1549,3 +1549,5 @@ fn explicit_browser_handoff_uses_test_platform(cx:&mut TestAppContext){
     }).unwrap();
     assert_eq!(fs::read(&p).unwrap(),note.as_bytes());
 }
+#[path = "media_tests.rs"]
+mod media_tests;

@@ -667,6 +667,7 @@ type SuggestFn = Box<dyn Fn(&str) -> Vec<String>>;
 /// [`EditorState::set_block_image_provider`]; the host owns loading + caching and
 /// returns `None` while still decoding / on failure (the line shows raw source).
 type BlockImageFn = Box<dyn Fn(&str) -> Option<Arc<RenderImage>>>;
+type VisibleImagesFn = Box<dyn Fn(&[gpui::ImageId], &mut App)>;
 
 /// Classifies an `![](src)` reference as a file chip (e.g. a PDF) rather than an
 /// image, returning its display label. Set via
@@ -926,6 +927,7 @@ pub struct EditorState {
     /// Resolves a standalone image line's `src` to a decoded image for inline
     /// rendering (W4); set by the host via [`Self::set_block_image_provider`].
     block_image: Option<BlockImageFn>,
+    visible_images: Option<VisibleImagesFn>,
     /// Classifies an `![](src)` as a file chip (e.g. a PDF) + its label; set by
     /// the host via [`Self::set_block_chip_provider`].
     block_chip: Option<BlockChipFn>,
@@ -1355,6 +1357,7 @@ impl EditorState {
             table_menu_scroll: ScrollHandle::new(),
             suggest: None,
             block_image: None,
+            visible_images: None,
             block_chip: None,
             embed_view: None,
             block_mermaid: None,
@@ -1502,6 +1505,39 @@ impl EditorState {
     /// places the caret. Use `set_text` to load/reset without a durable edit.
     pub fn replace_range(&mut self, range: Range<usize>, text: &str, cx: &mut Context<Self>) {
         self.commit_replacement(range, text, CommitPolicy::Command, |_, end| end, cx);
+    }
+
+    /// Commit an asynchronous import only into the still-owned selection.
+    /// Clipboard replacement is exact (including inside a sentence or cell).
+    /// Drops and an empty caret retain the existing block insertion behavior.
+    pub fn insert_attachment(
+        &mut self,
+        revision: u64,
+        selection: u64,
+        reference: &str,
+        clipboard: bool,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.source_revision() != Some(revision)
+            || self.selection_generation() != selection
+            || reference.is_empty()
+        {
+            return false;
+        }
+        let range = if clipboard {
+            self.selected_range.clone()
+        } else {
+            self.cursor()..self.cursor()
+        };
+        let block;
+        let text = if !range.is_empty() || self.caret_in_table() {
+            reference
+        } else {
+            block = format!("\n{reference}\n");
+            &block
+        };
+        self.commit_replacement(range, text, CommitPolicy::SelectionCommand, |_, end| end, cx);
+        true
     }
 
     /// Complete one source replacement, including its history, final caret and
@@ -1740,6 +1776,15 @@ impl EditorState {
     ) {
         self.invalidate_presentation();
         self.block_image = Some(Box::new(provider));
+    }
+
+    /// Report rasters inside the viewport after each paint, including an
+    /// empty set when the last image scrolls away or reveals its source.
+    pub fn on_visible_images(
+        &mut self,
+        observer: impl Fn(&[gpui::ImageId], &mut App) + 'static,
+    ) {
+        self.visible_images = Some(Box::new(observer));
     }
 
     /// Install the provider that classifies an `![](src)` reference as a file chip

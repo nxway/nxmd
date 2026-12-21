@@ -3,6 +3,7 @@ mod explorer;
 mod find;
 mod navigation;
 mod web;
+mod playback;
 mod quick_open;
 mod session;
 mod settings;
@@ -143,6 +144,7 @@ pub struct Workspace {
     image_revision: u64,
     images: Rc<RefCell<ImageStore>>,
     image_task: Option<Task<()>>,
+    animation_wake: Option<(Instant, Task<()>)>,
     import_busy: bool,
     focus: FocusHandle,
     menu: Option<(PathBuf, bool, Point<Pixels>)>,
@@ -198,6 +200,15 @@ impl Workspace {
             weak.update(cx, |this: &mut Self, cx| this.request_close(window, cx))
                 .unwrap_or(true)
         });
+        cx.observe_window_visibility(window, |this, visibility, _, cx| {
+            if visibility.is_visible() {
+                cx.notify();
+            } else {
+                this.images.borrow_mut().visible(&[], Instant::now());
+                this.animation_wake = None;
+            }
+        })
+        .detach();
         let timer = cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor()
@@ -240,6 +251,7 @@ impl Workspace {
             image_revision: 0,
             images: Rc::new(RefCell::new(ImageStore::default())),
             image_task: None,
+            animation_wake: None,
             import_busy: false,
             focus: cx.focus_handle(),
             menu: None,
@@ -388,6 +400,8 @@ impl Workspace {
                 && let Some(v) = &self.vault {
                 v.bind_location(&mut doc);
             }
+            let workspace = cx.weak_entity();
+            let images = self.images.clone();
             let editor = cx.new(|cx| {
                 let mut e = EditorState::new(window, cx)
                     .with_source_navigation()
@@ -403,6 +417,14 @@ impl Workspace {
                 );
                 e.set_appearance(self.appearance.clone(), cx);
                 self.bind_note_images(&mut e, &path);
+                e.on_visible_images(move |ids, cx| {
+                    if images.borrow_mut().visible(ids, Instant::now()) {
+                        let workspace = workspace.clone();
+                        cx.defer(move |cx| {
+                            let _ = workspace.update(cx, |this, cx| this.arm_playback(cx));
+                        });
+                    }
+                });
                 e
             });
             caret = caret::State::new(editor.read(cx));
@@ -601,6 +623,13 @@ impl Workspace {
         let TabContent::Markdown { doc, editor, .. } = &mut t.content else {
             return true;
         };
+        if t.dirty.is_some()
+            && self.images.borrow().has_note(&t.path)
+            && editor.read(cx).source_revision().is_some()
+        {
+            let sources = editor.read(cx).image_references().into_iter().collect();
+            self.images.borrow_mut().retain_sources(&t.path, sources);
+        }
         doc.text = editor.read(cx).committed_text().to_owned();
         match v.save(doc) {
             Ok(()) => {
@@ -637,8 +666,11 @@ impl Workspace {
         if !self.close_prompt && self.publisher.tick(&self.portable, Instant::now()) {
             cx.notify();
         }
-        for image in self.images.borrow_mut().take_retired() {
-            cx.drop_image(image, None);
+        self.drop_retired_images(cx);
+        // F5, file changes and owner retirement can remove a player even
+        // when there is no replacement image to paint (or another tab).
+        if self.animation_wake.is_some() && self.images.borrow().deadline().is_none() {
+            self.animation_wake = None;
         }
         self.poll_images(cx);
         self.sync_vault_search(false, cx);
@@ -718,8 +750,15 @@ impl Workspace {
             return;
         };
         let note = tab.path.clone();
-        let original = editor.read(cx).text().to_owned();
-        let at = editor.read(cx).cursor();
+        let Some(revision) = editor.read(cx).source_revision() else {
+            self.status = "Finish composing text before importing an image".into();
+            cx.notify();
+            return;
+        };
+        let selection = editor.read(cx).selection_generation();
+        let owner = editor.entity_id();
+        let vault_id = self.vault_id;
+        let clipboard = matches!(inputs.as_slice(), [(_, None)]);
         self.import_busy = true;
         let task = cx.background_executor().spawn({
             let vault = vault.clone();
@@ -742,7 +781,7 @@ impl Workspace {
             let result = task.await;
             let _ = this.update(cx, |this, cx| {
                 this.import_busy = false;
-                if this.vault.as_ref().map(|v| &v.root) != Some(&vault.root) {
+                if this.vault_id != vault_id {
                     return;
                 }
                 let mut references = Vec::new();
@@ -755,21 +794,22 @@ impl Workspace {
                 }
                 if !references.is_empty() {
                     let reference = references.join("\n");
-                    if let Some(tab) = this
+                    let inserted = this
                         .tabs
-                        .iter()
-                        .find(|t| t.editor() == Some(&editor) && t.path == note)
-                    {
-                        let editor = tab.editor().unwrap();
-                        // Do not insert at a stale byte offset if typing continued during decode.
-                        editor.update(cx, |e, cx| {
-                            let at = if e.text() == original { at } else { e.cursor() };
-                            e.replace_range(at..at, &format!("\n{reference}\n"), cx);
+                        .get(this.active)
+                        .filter(|t| t.path == note)
+                        .and_then(Tab::editor)
+                        .filter(|e| e.entity_id() == owner)
+                        .is_some_and(|editor| {
+                            editor.update(cx, |e, cx| {
+                                e.insert_attachment(revision, selection, &reference, clipboard, cx)
+                            })
                         });
+                    if inserted {
                         log::info!("image import completed: {reference}");
                     } else {
                         this.status = format!(
-                            "Attachment imported; note closed before insertion: {reference}"
+                            "Attachment imported. Note or selection changed before insertion: {reference}"
                         );
                     }
                     this.refresh();
@@ -838,10 +878,7 @@ impl Workspace {
             if known.contains(&path) {
                 return Ok((path, None));
             }
-            let mut decoded = nxmd::images::decode(&nxmd::images::read(&path)?)?;
-            for pixel in decoded.rgba.chunks_exact_mut(4) {
-                pixel.swap(0, 2);
-            }
+            let decoded = Self::load_image(&path)?;
             Ok((path, Some(decoded)))
         });
         self.image_task = Some(cx.spawn(async move |this, cx| {
@@ -849,6 +886,7 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 this.image_task = None;
                 if !this.images.borrow().owns_load(generation, &key) {
+                    this.arm_playback(cx);
                     return;
                 }
                 if let Ok((_, Some(d))) = &result {
@@ -859,20 +897,28 @@ impl Workspace {
                         } else {
                             key.source.clone()
                         },
-                        d.original.0,
-                        d.original.1
+                        d.decoded.original.0,
+                        d.decoded.original.1
                     );
                 }
                 if let Err(error) = &result {
                     log::warn!("image unavailable: {}: {error}", key.source);
                 }
+                let active = this
+                    .tabs
+                    .get(this.active)
+                    .is_some_and(|t| t.path == key.note);
                 match result {
                     Ok((path, decoded)) => {
                         this.images.borrow_mut().complete_loaded(key, path, decoded)
                     }
                     Err(e) => this.images.borrow_mut().complete(key, Err(e)),
                 }
-                if let Some(error) = this.images.borrow().last_error.clone() {
+                this.arm_playback(cx);
+                if !active {
+                    return;
+                }
+                if let Some(error) = this.images.borrow_mut().last_error.take() {
                     this.status = error;
                 }
                 if let Some(editor) = this.tabs.get(this.active).and_then(Tab::editor) {
@@ -1843,6 +1889,17 @@ impl Render for Workspace {
                         f32::from(viewport.height) - 174.,
                     );
                     let (w, h) = nxmd::images::fit(size, available);
+                    let visible = window.is_visible() && w > 0. && h > 0.;
+                    let ids = [image.id];
+                    if self.images.borrow_mut().visible(
+                        if visible { &ids } else { &[] },
+                        Instant::now(),
+                    ) {
+                        let workspace = cx.weak_entity();
+                        cx.defer(move |cx| {
+                            let _ = workspace.update(cx, |this, cx| this.arm_playback(cx));
+                        });
+                    }
                     div()
                         .flex()
                         .flex_col()
