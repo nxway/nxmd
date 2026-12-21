@@ -449,6 +449,52 @@ fn delayed_confirmation_cannot_mutate_replaced_source_or_busy_workspace(cx: &mut
 }
 
 #[gpui::test]
+fn retired_catalog_cannot_resume_on_a_substituted_vault(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    let (retired, editor, revision) = f
+        .view
+        .update(cx, |s, _, _| {
+            (
+                s.catalog.as_mut().unwrap().retire_for_folder_change(),
+                s.tabs[0].editor().unwrap().clone(),
+                s.catalog_revision,
+            )
+        })
+        .unwrap();
+    retired.recv_timeout(Duration::from_secs(5)).unwrap();
+    let original = f.temp.path().join("original");
+    fs::rename(&f.root, &original).unwrap();
+    fs::create_dir(&f.root).unwrap();
+    fs::write(f.root.join("Replacement.md"), b"new").unwrap();
+    f.view
+        .update(cx, |s, w, cx| {
+            assert_ne!(revision, 0);
+            assert!(!s.resume_folder_catalog());
+            assert_eq!(s.catalog_revision, revision);
+            assert!(s.explorer.fenced && s.explorer.identity.is_none());
+            assert!(s.status.contains("Reopen"));
+            s.refresh();
+            s.poll_images(cx);
+            assert!(s.entries.is_empty());
+            assert!(!s.catalog.as_ref().unwrap().snapshot().ready);
+            assert_eq!(s.tabs[0].editor(), Some(&editor));
+            assert_eq!(editor.read(cx).text(), "Unrelated");
+            s.install_vault(Vault::open(&f.root).unwrap(), w, cx);
+        })
+        .unwrap();
+    f.until(cx, |s| s.catalog.as_ref().unwrap().snapshot().ready);
+    f.view
+        .update(cx, |s, _, _| {
+            assert!(!s.explorer.fenced);
+            assert_eq!(s.entries.len(), 1);
+            assert_eq!(s.entries[0].0.path, Path::new("Replacement.md"));
+        })
+        .unwrap();
+    assert_eq!(fs::read(original.join("Inbox.md")).unwrap(), b"Unrelated");
+    assert_eq!(fs::read(f.root.join("Replacement.md")).unwrap(), b"new");
+}
+
+#[gpui::test]
 fn recent_vault_modal_does_not_consume_modified_keys_as_bare_actions(cx: &mut TestAppContext) {
     let f = Fixture::new(cx);
     f.keys(cx, "ctrl-shift-o");

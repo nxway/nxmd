@@ -224,6 +224,9 @@ impl Catalog {
         }
     }
     pub fn snapshot(&self) -> Arc<Snapshot> {
+        if self.current.cancelled() {
+            return Arc::default();
+        }
         self.current.snapshot.lock().unwrap().clone()
     }
     pub fn refresh(&self) {

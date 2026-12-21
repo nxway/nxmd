@@ -252,6 +252,20 @@ impl Workspace {
         .detach();
     }
 
+    // The path can be replaced while its subscriptions are down. Keep the
+    // revoked endpoint and the live tabs until an explicit vault installation.
+    pub(super) fn resume_folder_catalog(&mut self) -> bool {
+        if !self.verified_explorer() {
+            self.explorer.fenced = true;
+            self.entries.clear();
+            self.status = "Vault changed or unavailable. Reopen the vault.".into();
+            return false;
+        }
+        let vault = self.vault.clone().unwrap();
+        self.replace_catalog(&vault);
+        true
+    }
+
     fn run_folder_change(
         &mut self,
         mut source: Folder,
@@ -319,7 +333,6 @@ impl Workspace {
             all.into_iter().collect(),
         )?;
         let recovery = self.recovery_root();
-        let vault = self.vault.clone().context("Vault unavailable")?;
         let retired = self
             .catalog
             .as_mut()
@@ -348,7 +361,7 @@ impl Workspace {
                 if s.vault_id != epoch {
                     return;
                 }
-                s.replace_catalog(&vault);
+                let same_vault = s.resume_folder_catalog();
                 s.dialog_busy = false;
                 s.explorer.busy = false;
                 s.tree_focus.focus(w, cx);
@@ -356,14 +369,14 @@ impl Workspace {
                     .as_ref()
                     .err()
                     .is_none_or(|e| e.is::<folder::UnverifiedFolder>());
-                if changed {
+                if changed || !same_vault {
                     // Requests retained by the old vault lifetime must not
                     // navigate a stale path after a verified or uncertain move.
                     s.vault_id = VaultId::new();
                     s.forget_closed_below(&old, new.as_deref());
                 }
                 match result {
-                    Ok(actual) if s.verified_explorer() => {
+                    Ok(actual) if same_vault => {
                         s.history.relocate_folder(&old, new.as_deref());
                         s.expanded = expanded;
                         s.explorer.pending = pending;
@@ -397,9 +410,13 @@ impl Workspace {
                         );
                     }
                     Err(e) => {
-                        s.explorer.fenced = e.is::<folder::UnverifiedFolder>();
+                        s.explorer.fenced |= e.is::<folder::UnverifiedFolder>();
                         log::warn!("Folder action: {e:#}");
-                        s.status = format!("{e:#}");
+                        s.status = if same_vault {
+                            format!("{e:#}")
+                        } else {
+                            format!("{} {e:#}", s.status)
+                        };
                     }
                 }
                 if changed && s.explorer.fenced {
@@ -414,7 +431,9 @@ impl Workspace {
                         editor.update(cx, |ed, cx| ed.refresh_images(cx));
                     }
                 }
-                s.rebuild_tree();
+                if same_vault {
+                    s.rebuild_tree();
+                }
                 cx.notify();
             });
         })
