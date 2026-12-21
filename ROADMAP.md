@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 178 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 179 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**Sprint 5 · DONE within the authorized scope.** [Windows development build](docs/s5-completion.md#integrated-build) · [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md). S6 remains PLANNED. The workspace holds below are independent.
+**Sprint 5 · DONE within the authorized scope.** [Windows development build](docs/s5-completion.md#integrated-build) · [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md). S6 is ACTIVE. The workspace holds below are independent.
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
@@ -61,7 +61,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | Main window | BLOCKED · physical display evidence outstanding |
 | Sprint 5 completion | DONE · [Settings, Custom, editor appearance and image destinations](docs/s5-completion.md). IA-01 through IA-05 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
-| Remaining workspace / S6 | PLANNED · sequence below, with no release date or version commitment |
+| Sprint 6 | ACTIVE · UX, editing experience and visual polish |
 
 ## Decisions and work order
 
@@ -89,7 +89,8 @@ Preserve existing tabs, recents, sidebar and folder state, handle stale paths an
 Require clean restart and vault isolation without changing note bytes, Undo or recovery. Reserve the parked v3 contract. Carry window metadata without applying it.
 Selection and Undo persistence are outside this proposal.
 
-**4. S6 · PLANNED.** Await separate owner scope. Priorities include editing and list behavior, accessibility, animated images, tab and Explorer interactions, table controls and visual polish. Keep live edits, malformed configurations and workspace decisions protected. No automatic start or search-and-replace authorization.
+**4. r179 · S6 ACTIVE.** Owner authorized one coordinated campaign on [f7b1013](https://github.com/nxway/nxmd/commit/f7b101302759e737161c6bdf64acbd5122de1015) on `feature/s6-completion`. Improve source-preserving writing, lists, caret visibility on resize, contextual table and block actions, animated GIF/WebP and selection paste, tab management, Explorer folder operations and recents, explicit web links, keyboard access and visual feedback across all presets and Custom.
+Require independent folder safety review, exact source and workspace checks, bounded resource ownership and comparison against S5. Retain the original gates, locked suites, authenticated Windows controls, permanent footprint observer, standalone dialogs, actual visual comparisons, end-to-end workflows and independent acceptance. Only the independent reviewer may integrate an unconditional PASS. Verify the resulting main package before closure. Keep unrelated holds, no publication or search-and-replace.
 
 **5. Next alpha.** Agree scope, holds, version and release authority separately. Ship only accepted work.
 Check the locked build, functional and storage coverage, native runtime, footprint, redistribution notices, upgrade and rollback.
