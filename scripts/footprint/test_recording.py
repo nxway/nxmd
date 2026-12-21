@@ -100,6 +100,15 @@ class Recording(unittest.TestCase):
         with self.assertRaisesRegex(Incomplete, 'unindexed'):
             verify(*fixture(tail=True))
 
+    def test_actor_outside_witness_day(self):
+        for slot in (1, 5, 6):
+            b, rows, record, report, events = fixture()
+            index = struct.unpack_from('<Q', b, 0x248)[0]
+            offset = struct.unpack_from('<I', b, index + slot * 5)[0]
+            struct.pack_into('<Q', b, offset + 28, 864000000000 + slot + 1)
+            with self.subTest(slot=slot), self.assertRaises(Incomplete):
+                verify(b, rows, record, report, events)
+
     def test_corruption(self):
         changes = {
             'short CSV': lambda b, rows, r, e: rows.pop(),

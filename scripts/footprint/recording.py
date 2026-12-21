@@ -174,6 +174,7 @@ def verify(b, rows, record, report, events=None):
     require(ready['requested'] <= ready['observed'] <= launched
             < exited <= terminal['requested'] <= terminal['observed']
             <= record['stopRequested'] <= record['stopped'] <= record['exported'], 'invalid observation interval')
+    times = {}
     for name, signal in [('ready', ready), ('terminal', terminal)]:
         path = signal['path'].casefold()
         require(re.fullmatch(r'[0-9a-f]{32}\.ok', PureWindowsPath(path).name)
@@ -183,6 +184,7 @@ def verify(b, rows, record, report, events=None):
                   and r['Operation'] == 'WriteFile' and r['Result'] == 'SUCCESS']
         require(writes, 'missing indexed controller witness')
         report[name], marker = writes[0]
+        times[name] = marker['ticks']
         if name == 'terminal':
             require(seen[0][0] > end and marker['ticks'] > finish['ticks']
                     and filetime(exited) < marker['ticks'] <= filetime(record['stopped']), 'premature terminal')
@@ -192,6 +194,9 @@ def verify(b, rows, record, report, events=None):
                     'late readiness')
     require(report['ready'] < actor[0][0] <= start < end <= actor[-1][0] < report['terminal'],
             'actor outside indexed witnesses')
+    require(begin['ticks'] < finish['ticks'] and
+            all(times['ready'] < row['ticks'] < times['terminal'] for _, row in actor),
+            'actor clock outside lifecycle')
     report['observed'] = {name: record[name]['observed'] for name in ('ready', 'terminal')}
     report['afterExitRows'] = len([i for i, _ in actor if i > end])
     if product:
