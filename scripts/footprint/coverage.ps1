@@ -1,7 +1,7 @@
 # Both the isolated writer and the shipping capture use the Explorer progress protocol.
 if (!('FootprintProgress' -as [type])) { Add-Type -Path "$PSScriptRoot/Progress.cs" }
 
-function Wait-RecordingWitness($Record, $Scratch, $Pml, [ValidateSet('ready','terminal')]$Phase, [string[]]$Markers=@()) {
+function Wait-RecordingWitness($Record, $Scratch, $Pml, [ValidateSet('ready','drain','terminal')]$Phase, [string[]]$Markers=@()) {
     $Record.controller=$PID
     $leaf=[guid]::NewGuid().ToString('N')+'.ok'
     $path=Join-Path $Scratch $leaf

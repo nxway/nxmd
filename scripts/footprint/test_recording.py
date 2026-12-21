@@ -45,6 +45,10 @@ def fixture(product=True, cut=None, tail=False):
     add(20, (2, 4), r'HKCU\test\denied', 'Length: 24')
     if not product:
         add(20, (1, 2), detail='Exit Status: 0')
+        record['drain'] = dict(path='C:\\' + 'c'*32 + '.ok', progress=[dict(seen=True)],
+                               requested=utc(7), observed=utc(8))
+        add(17, (3, 24), record['drain']['path'])
+        terminal.update(requested=utc(8), observed=utc(9))
     add(17, (3, 24), terminal['path'])
     if tail:
         add(20, (3, 24), 'late')
@@ -75,6 +79,12 @@ class Recording(unittest.TestCase):
             case = fixture(product)
             verify(*case)
             self.assertEqual(case[3]['afterExitRows'], int(product))
+
+    def test_qualification_requires_drain(self):
+        case = fixture(False)
+        del case[2]['drain']
+        with self.assertRaisesRegex(Incomplete, 'missing or duplicated'):
+            verify(*case)
 
     def test_interleaved_domains(self):
         # The network event is physically last but indexed just before terminal.

@@ -26,6 +26,9 @@ try {
     $record.writerExit=$p.ExitTime.ToUniversalTime().ToString('o')
     if ((Get-ItemPropertyValue -Path "HKCU:\$reg" -Name denied) -cne 'qualification') {throw 'Canary registry value differs'}
     $markers=@('portable\data\allowed.txt','vault\Note.md','outside\denied.txt',"$([IO.Path]::GetFileName($reg))\denied")
+    # Actor handles can finish closing after OS exit. Observe a fresh drain
+    # and all canaries before issuing the final, separately scored witness.
+    Wait-RecordingWitness $record $scratch $pml drain $markers
     Wait-RecordingWitness $record $scratch $pml terminal $markers
     $record.stopRequested=[DateTime]::UtcNow.ToString('o')
     Invoke-MonitorCommand $Tool '/Terminate' 30

@@ -145,7 +145,8 @@ def verify(b, rows, record, report, events=None):
     product = events is not None
     pid = record['targetPid' if product else 'writer']
     report.update(pid=pid, pmlSHA256=hashlib.sha256(b).hexdigest())
-    witnesses = {record.get(k, {}).get('path', '').casefold() for k in ('ready', 'terminal')} - {''}
+    phases = ('ready', 'terminal') if product else ('ready', 'drain', 'terminal')
+    witnesses = {record.get(k, {}).get('path', '').casefold() for k in phases} - {''}
     selected, parent, image, ids = indexed(b, rows, pid, report, witnesses)
     actor = [(i, r) for i, r in selected if int(r['PID']) == pid]
     starts = [(i, r) for i, r in actor if r['Operation'] == 'Process Start']
@@ -166,7 +167,7 @@ def verify(b, rows, record, report, events=None):
     require(begin['Result'] == finish['Result'] == 'SUCCESS' and image.casefold() == expected
             and expected in begin['Detail'].casefold() and re.match(r'^Exit Status: 0(,|$)', finish['Detail']),
             'wrong actor identity or termination')
-    require(len(witnesses) == 2, 'missing or duplicated witness')
+    require(len(witnesses) == len(phases), 'missing or duplicated witness')
     require(parent == record['controller'] != pid and list(ids.values()).count(parent) == 1, 'wrong controller')
     ready, terminal = record['ready'], record['terminal']
     launched = record['processStart' if product else 'writerStart']
@@ -175,7 +176,8 @@ def verify(b, rows, record, report, events=None):
             < exited <= terminal['requested'] <= terminal['observed']
             <= record['stopRequested'] <= record['stopped'] <= record['exported'], 'invalid observation interval')
     times = {}
-    for name, signal in [('ready', ready), ('terminal', terminal)]:
+    for name in phases:
+        signal = record[name]
         path = signal['path'].casefold()
         require(re.fullmatch(r'[0-9a-f]{32}\.ok', PureWindowsPath(path).name)
                 and signal['progress'][-1].get('seen') is True, 'missing live progress')
@@ -185,7 +187,7 @@ def verify(b, rows, record, report, events=None):
         require(writes, 'missing indexed controller witness')
         report[name], marker = writes[0]
         times[name] = marker['ticks']
-        if name == 'terminal':
+        if name != 'ready':
             require(seen[0][0] > end and marker['ticks'] > finish['ticks']
                     and filetime(exited) < marker['ticks'] <= filetime(record['stopped']), 'premature terminal')
         else:
@@ -197,7 +199,12 @@ def verify(b, rows, record, report, events=None):
     require(begin['ticks'] < finish['ticks'] and
             all(times['ready'] < row['ticks'] < times['terminal'] for _, row in actor),
             'actor clock outside lifecycle')
-    report['observed'] = {name: record[name]['observed'] for name in ('ready', 'terminal')}
+    if not product:
+        drain = record['drain']
+        require(exited <= drain['requested'] <= drain['observed'] <= terminal['requested']
+                and report['drain'] < report['terminal'] and times['drain'] < times['terminal'],
+                'missing post-exit drain')
+    report['observed'] = {name: record[name]['observed'] for name in phases}
     report['afterExitRows'] = len([i for i, _ in actor if i > end])
     if product:
         verify_registry(events, pid, sets, report)
