@@ -1,12 +1,14 @@
 mod caret;
 mod explorer;
 mod find;
+mod menu;
 mod navigation;
 mod web;
 mod playback;
 mod quick_open;
 mod session;
 mod settings;
+mod tab_strip;
 mod vault_search;
 use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
@@ -23,6 +25,7 @@ use nxmd::{
     vault::{Document, Entry, Vault},
 };
 pub(crate) fn bind_workspace_keys(cx: &mut App) {
+    tab_strip::bind_keys(cx);
     quick_open::bind_keys(cx);
     find::bind_keys(cx);
     vault_search::bind_keys(cx);
@@ -104,6 +107,8 @@ impl MoveBlock {
 }
 
 struct Tab {
+    id: tab_strip::Id,
+    scroll: Point<Pixels>,
     caret: caret::State,
     path: PathBuf,
     content: TabContent,
@@ -147,7 +152,8 @@ pub struct Workspace {
     animation_wake: Option<(Instant, Task<()>)>,
     import_busy: bool,
     focus: FocusHandle,
-    menu: Option<(PathBuf, bool, Point<Pixels>)>,
+    menu: Option<menu::Menu>,
+    strip: tab_strip::Strip,
     creation_dir: Option<PathBuf>,
     sidebar_width: f32,
     resizing: bool,
@@ -255,6 +261,7 @@ impl Workspace {
             import_busy: false,
             focus: cx.focus_handle(),
             menu: None,
+            strip: Default::default(),
             creation_dir: None,
             sidebar_width: session.sidebar_width.clamp(190., 380.),
             resizing: false,
@@ -282,6 +289,12 @@ impl Workspace {
             checkpoint_busy: false,
             _timer: timer,
         };
+        cx.observe_window_activation(window, |s, w, cx| {
+            if !w.is_window_active() {
+                s.dismiss_menu(&DismissMenu, w, cx);
+            }
+        })
+        .detach();
         app.mount_explorer();
         app.scan_recovery();
         app.refresh();
@@ -462,6 +475,8 @@ impl Workspace {
             TabContent::Image
         };
         Tab {
+            id: tab_strip::Id::new(),
+            scroll: Point::default(),
             caret,
             path,
             content,
@@ -660,6 +675,7 @@ impl Workspace {
         }
     }
     fn tick(&mut self, cx: &mut Context<Self>) {
+        self.tick_tab_drag(cx);
         if !self.close_prompt && self.settings.is_none() {
             self.tick_caret(Instant::now(), cx);
         }
@@ -1013,36 +1029,6 @@ impl Workspace {
     fn close_tab(&mut self, _: &CloseTab, window: &mut Window, cx: &mut Context<Self>) {
         self.close_index(self.active, window, cx);
     }
-    fn close_index(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy || index >= self.tabs.len() {
-            return;
-        }
-        if self.tabs[index].dirty.is_some() && !self.save_tab(index, cx) {
-            cx.notify();
-            return;
-        }
-        self.capture_caret(index, None, cx);
-        self.history.closing(&self.tabs[index], cx);
-        self.remove_tab(index, window, cx);
-        self.persist();
-        cx.notify();
-    }
-
-    // Close and Trash decide saving and history separately. Only hand off
-    // presentation once removal has succeeded, before publishing the session.
-    fn remove_tab(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        self.active = nxmd::tabs::active_after_close(self.active, index, self.tabs.len());
-        let closed = self.tabs.remove(index);
-        self.cancel_inactive_jump();
-        self.images.borrow_mut().close(&closed.path);
-        self.focus_active(window, cx);
-        self.restore_caret(window, cx);
-        self.menu = None;
-    }
-    fn dismiss_menu(&mut self, _: &DismissMenu, _: &mut Window, cx: &mut Context<Self>) {
-        self.menu = None;
-        cx.notify();
-    }
     fn context_action(
         &mut self,
         action: usize,
@@ -1082,8 +1068,7 @@ impl Workspace {
             cx.notify();
             return;
         }
-        self.tabs[i].dirty = None;
-        self.close_index(i, w, cx);
+        self.close_kept_draft(i, w, cx);
         self.scan_recovery();
         cx.notify();
     }
@@ -1426,6 +1411,7 @@ impl Workspace {
                         match vault.trash(&path) {
                             Ok(_) => {
                                 this.history.forget(&path);
+                                this.forget_closed_below(&path, None);
                                 this.remove_tab(i, w, cx);
                                 this.refresh();
                                 this.persist();
@@ -1501,15 +1487,9 @@ impl Workspace {
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |s, e: &MouseDownEvent, w, cx| {
-                    let size = w.viewport_size();
-                    s.menu = Some((
-                        right.clone(),
-                        directory,
-                        point(
-                            e.position.x.min((size.width - px(240.)).max(px(0.))),
-                            e.position.y.min((size.height - px(180.)).max(px(0.))),
-                        ),
-                    ));
+                    if epoch == s.vault_id {
+                        s.show_explorer_menu(right.clone(), directory, e.position, w, cx);
+                    }
                     cx.stop_propagation();
                     cx.notify();
                 }),
@@ -1535,70 +1515,14 @@ impl Workspace {
             }))
             .into_any_element()
     }
-    fn menu_view(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let colors = crate::theme::palette(cx);
-        let (path, directory, position) = self.menu.clone()?;
-        let names: Vec<&'static str> = if nxmd::images::supported(&path) && !directory {
-            vec!["Open image"]
+    fn explorer_menu_items(&self, path: &Path, directory: bool) -> Vec<(&'static str, bool, bool)> {
+        if nxmd::images::supported(path) && !directory {
+            vec![("Open image", true, false)]
         } else if directory {
-            vec!["New note here", "New folder here"]
+            vec![("New note here", true, false), ("New folder here", true, false)]
         } else {
-            vec!["Rename / move…", "Save as copy…", "Move to trash…"]
-        };
-        let items = names
-            .into_iter()
-            .enumerate()
-            .map(|(i, label)| {
-                let target = path.clone();
-                div()
-                    .id(("menu-action", i))
-                    .h(px(32.))
-                    .px_3()
-                    .flex()
-                    .items_center()
-                    .cursor_pointer()
-                    .text_color(rgb(if !directory && i == 2 { colors.danger } else { colors.popup_text }))
-                    .hover(|s| s.bg(rgb(colors.popup_hover)))
-                    .child(label)
-                    .on_click(cx.listener(move |s, _, w, cx| {
-                        cx.stop_propagation();
-                        s.context_action(i, target.clone(), directory, w, cx);
-                    }))
-                    .into_any_element()
-            })
-            .collect::<Vec<_>>();
-        Some(
-            div()
-                .id("context-menu")
-                .absolute()
-                .left(position.x)
-                .top(position.y)
-                .w(px(228.))
-                .p(px(5.))
-                .bg(rgb(colors.popup))
-                .border_1()
-                .border_color(rgb(colors.popup_border))
-                .on_mouse_down_out(cx.listener(|s, _, _, cx| {
-                    s.menu = None;
-                    cx.notify();
-                }))
-                .child(
-                    div()
-                        .px_3()
-                        .py_2()
-                        .text_size(px(11.))
-                        .text_color(rgb(colors.muted))
-                        .text_ellipsis()
-                        .child(
-                            path.file_name()
-                                .unwrap_or_default()
-                                .to_string_lossy()
-                                .to_string(),
-                        ),
-                )
-                .children(items)
-                .into_any_element(),
-        )
+            vec![("Rename / move…", true, false), ("Save as copy…", true, false), ("Move to trash…", true, true)]
+        }
     }
 }
 impl Render for Workspace {
@@ -1615,6 +1539,7 @@ impl Render for Workspace {
             .and_then(|v| v.root.file_name())
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or_else(|| "Your workspace".into());
+        let strip = self.tab_strip(window, cx);
         let active = self.tabs.get(self.active);
         let active_path = active
             .map(|t| t.path.to_string_lossy().to_string())
@@ -1653,86 +1578,7 @@ impl Render for Workspace {
         let image_path = active
             .filter(|t| matches!(t.content, TabContent::Image))
             .map(|t| t.path.clone());
-        let tabs = self
-            .tabs
-            .iter()
-            .enumerate()
-            .map(|(i, t)| {
-                let selected = i == self.active;
-                let request = self.document(t.path.clone()).focus_existing();
-                let title = t
-                    .path
-                    .file_name()
-                    .unwrap_or_default()
-                    .to_string_lossy()
-                    .to_string();
-                let tooltip: SharedString = t.path.to_string_lossy().to_string().into();
-                div()
-                    .id(("tab", i))
-                    .h(px(44.))
-                    .w(px(184.))
-                    .flex_shrink_0()
-                    .px(px(12.))
-                    .flex()
-                    .items_center()
-                    .gap(px(8.))
-                    .border_b_2()
-                    .border_color(rgb(if selected { colors.tab_indicator } else { colors.tab_strip }))
-                    .bg(rgb(if selected { colors.tab_active } else { colors.tab_strip }))
-                    .text_color(rgb(if selected { colors.text } else { colors.muted }))
-                    .cursor_pointer()
-                    .hover(|s| s.bg(rgb(colors.surface)))
-                    .tooltip(move |_, cx| tip(tooltip.clone(), cx))
-                    .child(
-                        icon(colors, if matches!(t.content, TabContent::Image) {
-                            "image"
-                        } else {
-                            "note"
-                        })
-                        .size(px(14.))
-                        .text_color(rgb(if selected {
-                            colors.accent
-                        } else {
-                            colors.muted
-                        })),
-                    )
-                    .child(div().flex_1().min_w_0().text_ellipsis().child(title))
-                    .child(
-                        div()
-                            .text_color(rgb(if t.issue.is_some() { colors.danger } else { colors.accent }))
-                            .child(if t.issue.is_some() {
-                                "!"
-                            } else if t.dirty.is_some() {
-                                "•"
-                            } else {
-                                ""
-                            }),
-                    )
-                    .child(
-                        button(colors, ("tab-close", i), "close", "Close tab · Ctrl+W")
-                            .size(px(22.))
-                            .on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(move |s, _, w, cx| {
-                                    cx.stop_propagation();
-                                    s.close_index(i, w, cx);
-                                }),
-                            ),
-                    )
-                    .on_mouse_down(
-                        MouseButton::Middle,
-                        cx.listener(move |s, _, w, cx| {
-                            cx.stop_propagation();
-                            s.close_index(i, w, cx);
-                        }),
-                    )
-                    .on_click(cx.listener(move |s, _, w, cx| {
-                        let _ = s.navigate(request.clone(), w, cx);
-                    }))
-                    .into_any_element()
-            })
-            .collect::<Vec<_>>();
-        let menu = self.menu_view(cx);
+        let menu = self.menu_view(window, cx);
         let tree = uniform_list(
             "file-tree",
             self.entries.len(),
@@ -2035,7 +1881,8 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::show_quick_open))
             .on_action(cx.listener(Self::open_vault))
             .when(self.quick_open.is_none(), |root| {
-                root.on_action(cx.listener(|s, _: &HistoryBack, w, cx| s.travel_history(false, w, cx)))
+                self.bind_tab_actions(root, cx)
+                    .on_action(cx.listener(|s, _: &HistoryBack, w, cx| s.travel_history(false, w, cx)))
                     .on_action(cx.listener(|s, _: &HistoryForward, w, cx| s.travel_history(true, w, cx)))
                     .on_action(cx.listener(Self::refresh_explorer))
                     .on_action(cx.listener(Self::close_tab))
@@ -2060,6 +1907,7 @@ impl Render for Workspace {
                     }))
             })
             .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| {
+                s.track_tab_drag(e, cx);
                 if s.resizing && e.pressed_button != Some(MouseButton::Left) {
                     s.resizing = false;
                     s.persist();
@@ -2132,16 +1980,7 @@ impl Render for Workspace {
                                             ),
                                         ),
                                     )
-                                    .child(
-                                        div()
-                                            .id("tabs")
-                                            .flex_1()
-                                            .min_w_0()
-                                            .h_full()
-                                            .overflow_x_scroll()
-                                            .flex()
-                                            .children(tabs),
-                                    )
+                                    .child(strip)
                                     .child(button(colors, "settings", "settings", "Settings · Ctrl+,")
                                         .on_click(cx.listener(|s, _, w, cx| s.open_settings(&OpenSettings, w, cx))))
                                     .children([false, true].map(|forward| {
@@ -2337,9 +2176,8 @@ impl Render for Workspace {
                     });
                 }).absolute().size(px(0.))
             })
-            .children(menu)
             .children(self.quick_open_panel(window, cx));
         // Sibling focus trees keep Settings keystrokes out of note and workspace actions.
-        div().relative().size_full().child(workspace).children(self.settings_panel(window, cx))
+        div().relative().size_full().child(workspace).children(menu).children(self.settings_panel(window, cx))
     }
 }

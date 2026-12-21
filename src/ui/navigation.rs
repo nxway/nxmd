@@ -32,6 +32,7 @@ enum Intent {
     Focus,
     Restore,
     HistoryOpen,
+    Reopen(usize),
     Jump { revision: Revision, offset: usize },
 }
 
@@ -43,6 +44,10 @@ enum Revision {
 impl DocumentRequest {
     pub(super) fn focus_existing(mut self) -> Self {
         self.intent = Intent::Focus;
+        self
+    }
+    pub(super) fn reopen(mut self, slot: usize) -> Self {
+        self.intent = Intent::Reopen(slot);
         self
     }
     pub(super) fn restore(mut self) -> Self {
@@ -221,6 +226,9 @@ impl Workspace {
         self.images.borrow_mut().invalidate();
         self.vault = Some(vault);
         self.tabs.clear();
+        self.menu = None;
+        self.strip = Default::default();
+        self.document_scroll.set_offset(Point::default());
         self.active = 0;
         self.mount_explorer();
         window.focus(&self.focus, cx);
@@ -431,7 +439,8 @@ impl Workspace {
                 .strip_prefix(&vault.root)
                 .map_err(|e| InvalidPath(e.into()))?
                 .into();
-            if (file_jump || matches!(request.intent, Intent::HistoryOpen)) && path != resolved_path
+            if (file_jump || matches!(request.intent, Intent::HistoryOpen | Intent::Reopen(_)))
+                && path != resolved_path
             {
                 return Err(Stale);
             }
@@ -469,7 +478,10 @@ impl Workspace {
         } else {
             None
         };
-        let index = existing.unwrap_or(self.tabs.len());
+        let index = existing.unwrap_or(match request.intent {
+            Intent::Reopen(slot) => slot.min(self.tabs.len()),
+            _ => self.tabs.len(),
+        });
         let tab = new_tab.as_ref().unwrap_or_else(|| &self.tabs[index]);
         let pending = if let Intent::Jump { revision, offset } = &request.intent {
             let TabContent::Markdown { editor, doc, .. } = &tab.content else {
@@ -505,7 +517,11 @@ impl Workspace {
             None
         };
         if let Some(new) = new_tab {
-            self.tabs.push(new)
+            self.strip.opened(&new.path);
+            if index <= self.active && !self.tabs.is_empty() {
+                self.active += 1;
+            }
+            self.tabs.insert(index, new);
         }
         let jump = pending.as_ref().map(|p| JumpReceipt(p.result.clone()));
         if !matches!(request.intent, Intent::Restore) {
@@ -516,6 +532,16 @@ impl Workspace {
             let captured =
                 (changed || pending.is_some()) && self.capture_caret(self.active, None, cx);
             self.navigation = pending;
+            if changed {
+                // In-memory tab switches share the tracked parent. Preserve the
+                // old position after sampling its eligible committed view and
+                // before installing the new one. Startup still owns v5 reveal.
+                if self.active != index {
+                    self.tabs[self.active].scroll = self.document_scroll.offset();
+                }
+                self.document_scroll.set_offset(self.tabs[index].scroll);
+            }
+            self.strip.reveal_active();
             self.active = index;
             self.menu = None;
             if let Some(PendingJump {
@@ -562,12 +588,13 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Result<Opened, NavigationError> {
         self.navigation.take();
+        let old_path = self.tabs[index].path.clone();
+        self.forget_closed_below(&old_path, Some(&path));
         let tab = &mut self.tabs[index];
         let TabContent::Markdown { doc, editor, .. } = &mut tab.content else {
             return Err(NavigationError::Unsupported);
         };
         self.images.borrow_mut().close(&tab.path);
-        let old_path = tab.path.clone();
         self.history.moved(&tab.path, &path);
         doc.path = path.clone();
         tab.path = path.clone();
