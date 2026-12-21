@@ -52,6 +52,8 @@ pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
 
 mod table_layout;
 mod line_edit;
+mod blocks;
+mod addresses;
 mod tables;
 mod literal_find;
 pub use literal_find::LiteralMatches;
@@ -87,6 +89,9 @@ actions!(
         Newline,
         HardBreak,
         FollowLink,
+        CopyLinkAddress,
+        MoveBlockUp,
+        MoveBlockDown,
         Paste,
         Copy,
         Cut,
@@ -135,7 +140,10 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("shift-right", SelectRight, text),
         KeyBinding::new("shift-up", SelectUp, ctx),
         KeyBinding::new("shift-down", SelectDown, ctx),
+        KeyBinding::new("alt-up", MoveBlockUp, ctx),
+        KeyBinding::new("alt-down", MoveBlockDown, ctx),
         KeyBinding::new("ctrl-enter", FollowLink, ctx),
+        KeyBinding::new("ctrl-shift-c", CopyLinkAddress, ctx),
         KeyBinding::new("enter", Newline, ctx),
         KeyBinding::new("shift-enter", HardBreak, ctx),
         KeyBinding::new("tab", Indent, ctx),
@@ -982,6 +990,7 @@ pub struct EditorState {
     /// An active gutter block drag (Notion/Cditor-style reorder): the grabbed
     /// block's first + last rows and the current drop boundary (a row index;
     /// `== rows` drops at the document end).
+    grab: Option<blocks::Grab>,
     line_drag: Option<(usize, usize, usize)>,
     /// The row whose gutter grip the pointer hovers (mirrors prepaint's
     /// computation) — tracked so hover changes repaint the grip.
@@ -1310,7 +1319,7 @@ impl EditorState {
             if !editor.layout_current(window) {
                 editor.refresh_layout(cx);
             }
-            if editor.cancel_composition() {
+            if editor.cancel_block_drag() | editor.cancel_composition() {
                 cx.notify();
             }
         });
@@ -1373,6 +1382,7 @@ impl EditorState {
             shape_caches: ShapeCaches::default(),
             shape_band: std::cell::Cell::new(None),
             compensated: std::cell::Cell::new(false),
+            grab: None,
             line_drag: None,
             grip_hover_row: None,
             table_scroll_x: std::collections::HashMap::new(),
@@ -1402,37 +1412,6 @@ impl EditorState {
     pub fn with_local_links(mut self) -> Self {
         self.explicit_links = true;
         self
-    }
-
-    fn follow_link_at(&self, offset: usize, cx: &mut Context<Self>) -> bool {
-        if !self.explicit_links || self.composition.is_some() {
-            return false;
-        }
-        let row = self.row_col(offset).0;
-        let start = self.line_starts()[row];
-        let line = &self.content[start..self.line_end(row)];
-        if self.scan_data().fence_odd[row] || line.trim_start().starts_with("```") {
-            return false;
-        }
-        for (span, hit) in markdown_syntax::links(line) {
-            if !span.contains(&(offset - start))
-                || !line[span.clone()].starts_with('[')
-                || line[..span.start].ends_with('!')
-            {
-                continue;
-            }
-            let (target, wiki) = match hit {
-                markdown_syntax::LinkHit::Page(name) => (name, true),
-                markdown_syntax::LinkHit::Url(path) => (path, false),
-                _ => continue,
-            };
-            cx.emit(EditorEvent::FollowLocalLink {
-                target: target.into(),
-                wiki,
-            });
-            return true;
-        }
-        false
     }
 
     /// Builder: start with the given text (caret at the start).
@@ -4319,21 +4298,6 @@ impl EditorState {
         true
     }
 
-    fn finish_block_drag(
-        &mut self,
-        position: Point<Pixels>,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) {
-        if let Some((first, last, _)) = self.line_drag.take() {
-            if self.displayed_layout(window).is_some() {
-                let target = self.snap_drop_boundary(self.drop_boundary_at(position));
-                self.apply_line_drag(first, last, target, cx);
-            }
-            cx.notify();
-        }
-    }
-
     fn on_mouse_up(&mut self, event: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
         self.finish_block_drag(event.position, window, cx);
         if self.track_horizontal_drag(event.position.x, window, cx)
@@ -4390,14 +4354,8 @@ impl EditorState {
             self.hovered_link = over_link.clone();
             cx.emit(EditorEvent::HoverLink(over_link));
         }
-        // While dragging a block by its gutter grip, track the drop boundary
-        // (snapped out of rendered regions); paint draws the indicator there.
-        if let Some((bs, be, t)) = self.line_drag {
-            let b = self.snap_drop_boundary(self.drop_boundary_at(event.position));
-            if b != t {
-                self.line_drag = Some((bs, be, b));
-                cx.notify();
-            }
+        if self.line_drag.is_some() {
+            self.track_block_drag(event, window, cx);
             return;
         }
         if self.selection_pointer.is_some() {
@@ -4682,7 +4640,7 @@ impl EditorState {
 
     /// Close the suggestions menu (Escape, or a click elsewhere).
     fn dismiss(&mut self, _: &Dismiss, _: &mut Window, cx: &mut Context<Self>) {
-        if self.menu.take().is_some()
+        if self.cancel_block_drag() || self.menu.take().is_some()
             || self.table_menu.take().is_some()
             || self.image_menu.take().is_some()
             || self.prop_menu.take().is_some()
@@ -4947,62 +4905,6 @@ impl EditorState {
         self.grip_inset = inset;
     }
 
-    /// The line span the gutter grip drags as one unit: whole fenced/rendered
-    /// regions (code, math, mermaid, tables incl. their style marker,
-    /// property panels), a quote/callout run, a list item with its
-    /// deeper-indented children — otherwise the single line.
-    fn drag_block_rows(&self, row: usize) -> (usize, usize) {
-        let scan = self.scan_data();
-        let starts = self.line_starts();
-        let last_row = starts.len().saturating_sub(1);
-        let line_at = |r: usize| &self.content[starts[r]..self.line_end(r)];
-        if let Some(m) = scan
-            .math
-            .iter()
-            .find(|m| m.range.contains(&row) || m.marker_line == Some(row))
-        {
-            let first = m.marker_line.unwrap_or(m.range.start).min(m.range.start);
-            return (first, m.range.end.saturating_sub(1).max(m.range.start));
-        }
-        if let Some((r, _)) = scan.mermaid.iter().find(|(r, _)| r.contains(&row)) {
-            return (r.start, r.end.saturating_sub(1).max(r.start));
-        }
-        if let Some(t) = scan
-            .tables
-            .iter()
-            .find(|t| t.lines.contains(&row) || t.marker_line == Some(row))
-        {
-            let first = t.marker_line.unwrap_or(t.lines.start).min(t.lines.start);
-            return (first, t.lines.end.saturating_sub(1).max(t.lines.start));
-        }
-        if let Some(p) = scan.props.iter().find(|r| r.contains(&row)) {
-            return (p.start, p.end.saturating_sub(1).max(p.start));
-        }
-        if scan.fence_odd.get(row).copied().unwrap_or(false)
-            || line_at(row).trim_start().starts_with("```")
-        {
-            let (open, close) = self.fence_block_rows(row);
-            return (open, close.unwrap_or(last_row));
-        }
-        if markdown_syntax::blockquote_prefix(line_at(row)).is_some() {
-            return self.quote_run_rows(row);
-        }
-        if markdown_syntax::list_prefix(line_at(row)).is_some() {
-            let indent = |r: usize| {
-                let l = line_at(r);
-                l.len() - l.trim_start().len()
-            };
-            let base = indent(row);
-            let mut last = row;
-            while last < last_row && !line_at(last + 1).trim().is_empty() && indent(last + 1) > base
-            {
-                last += 1;
-            }
-            return (row, last);
-        }
-        (row, row)
-    }
-
     /// The row whose gutter grip the pointer would hover (the event-time
     /// mirror of prepaint's grip computation, for repaint change-detection).
     fn grip_hover_row_at(&self, position: Point<Pixels>) -> Option<usize> {
@@ -5017,113 +4919,10 @@ impl EditorState {
             return None;
         }
         let y = position.y - bounds.origin.y;
-        (0..self.layout.line_tops.len()).find(|&i| {
+        self.layout.line_tops.partition_point(|&top| top <= y).checked_sub(1).filter(|&i| {
             let h = self.line_h(i) * self.row_span(i) as f32;
             h > px(0.5) && y >= self.layout.line_tops[i] && y < self.layout.line_tops[i] + h
         })
-    }
-
-    /// The drop boundary (a between-rows index) nearest the pointer, from the
-    /// last paint's committed geometry.
-    fn drop_boundary_at(&self, position: Point<Pixels>) -> usize {
-        let Some(bounds) = self.layout.last_bounds else {
-            return 0;
-        };
-        let y = position.y - bounds.origin.y;
-        for i in 0..self.layout.line_tops.len() {
-            let mid = self.layout.line_tops[i] + self.line_h(i) * self.row_span(i) as f32 / 2.;
-            if y < mid {
-                return i;
-            }
-        }
-        self.layout.line_tops.len()
-    }
-
-    /// Clamp a drop boundary out of the interior of any rendered region — a
-    /// block can't land inside a table, fence, math block, or property panel.
-    fn snap_drop_boundary(&self, mut b: usize) -> usize {
-        let scan = self.scan_data();
-        let snap = |b: usize, s: usize, e: usize| {
-            if b > s && b < e {
-                if b - s <= e - b { s } else { e }
-            } else {
-                b
-            }
-        };
-        for m in scan.math.iter() {
-            let s = m.marker_line.unwrap_or(m.range.start).min(m.range.start);
-            b = snap(b, s, m.range.end);
-        }
-        for (r, _) in scan.mermaid.iter() {
-            b = snap(b, r.start, r.end);
-        }
-        for t in scan.tables.iter() {
-            let s = t.marker_line.unwrap_or(t.lines.start).min(t.lines.start);
-            b = snap(b, s, t.lines.end);
-        }
-        for p in scan.props.iter() {
-            b = snap(b, p.start, p.end);
-        }
-        // Inside a code fence: snap to the opening fence or past the close.
-        if scan.fence_odd.get(b).copied().unwrap_or(false) {
-            let (open, close) = self.fence_block_rows(b);
-            let close = close.map(|c| c + 1).unwrap_or(self.line_starts().len());
-            b = if b - open <= close - b { open } else { close };
-        }
-        b
-    }
-
-    /// Land the grabbed block at boundary `t` — one undoable splice of the
-    /// span between the block and the target, caret seated on the block.
-    fn apply_line_drag(&mut self, bs: usize, be: usize, t: usize, cx: &mut Context<Self>) {
-        let starts = self.line_starts();
-        let n = starts.len();
-        if bs >= n || be >= n || (t >= bs && t <= be + 1) {
-            return; // dropped onto itself (or stale rows) — no-op
-        }
-        let block_start = starts[bs];
-        let block_end = self.line_end(be);
-        let block_text = self.content[block_start..block_end].to_string();
-        if t > be {
-            // Down: [block \n between...] → [between... block (\n)]
-            let target_off = if t >= n {
-                self.content.len()
-            } else {
-                starts[t]
-            };
-            let after_block = self.after_line(be);
-            let separator = self.insertion_eol(be);
-            let mut new = self.content[after_block..target_off].to_string();
-            if !new.is_empty() && !new.ends_with('\n') {
-                new.push_str(separator);
-            }
-            let rest_len = new.len();
-            new.push_str(&block_text);
-            if t < n {
-                new.push_str(separator);
-            }
-            self.commit_replacement(
-                block_start..target_off,
-                &new,
-                CommitPolicy::Command,
-                |_, _| block_start + rest_len,
-                cx,
-            );
-        } else {
-            // Up: [between... block] → [block \n between...]
-            let target_off = starts[t];
-            let between = &self.content[target_off..self.line_end(bs - 1)];
-            let mut new = block_text.clone();
-            new.push_str(self.insertion_eol(bs - 1));
-            new.push_str(between);
-            self.commit_replacement(
-                target_off..block_end,
-                &new,
-                CommitPolicy::Command,
-                |_, _| target_off,
-                cx,
-            );
-        }
     }
 
     // --- Selection helpers ---------------------------------------------------
@@ -5247,7 +5046,7 @@ impl EditorState {
 
     fn invalidate_content(&mut self) {
         self.horizontal_drag = None;
-        self.line_drag = None;
+        self.cancel_block_drag();
         self.selection_pointer = None;
         self.content_gen += 1;
         self.index.take();
@@ -6274,6 +6073,11 @@ impl Render for EditorState {
             .on_action(cx.listener(Self::home))
             .on_action(cx.listener(Self::end))
             .on_action(cx.listener(Self::select_left))
+            .on_action(cx.listener(|s, _: &MoveBlockUp, _, cx| s.move_block(false, cx)))
+            .on_action(cx.listener(|s, _: &MoveBlockDown, _, cx| s.move_block(true, cx)))
+            .on_action(cx.listener(|s, _: &CopyLinkAddress, _, cx| {
+                s.copy_address(s.cursor_offset(),cx);
+            }))
             .on_action(cx.listener(|s, _: &FollowLink, _, cx| {
                 s.follow_link_at(s.cursor_offset(), cx);
             }))

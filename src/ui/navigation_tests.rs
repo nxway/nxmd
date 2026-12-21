@@ -1521,3 +1521,31 @@ mod caret_tests;
 
 #[path = "retirement_tests.rs"]
 mod retirement_tests;
+
+#[gpui::test]
+fn explicit_browser_handoff_uses_test_platform(cx:&mut TestAppContext){
+    let f=Fixture::new(cx);
+    let note="`https://no.test` [bad](file:///C:/test.md)\r\n[open](https://example.test/東京_(1))";
+    let p=f.dir.path().join("vault/one.md");
+    fs::write(&p,note).unwrap();
+    let editor=f.view.update(cx,|s,w,cx|{
+        s.navigate(s.document("one.md".into()),w,cx).unwrap();
+        s.tabs[s.active].editor().unwrap().clone()
+    }).unwrap();
+    for word in ["no.test","bad","open"] {
+        assert!(cx.opened_url().is_none());
+        f.view.update(cx,|_,w,cx|{
+            editor.update(cx,|e,cx|e.set_cursor(note.find(word).unwrap(),cx));
+            w.dispatch_action(Box::new(zorite_editor::FollowLink),cx);
+        }).unwrap();
+        cx.run_until_parked();
+    }
+    assert_eq!(cx.opened_url().as_deref(),Some("https://example.test/%E6%9D%B1%E4%BA%AC_(1)"));
+    f.view.update(cx,|s,_,cx|{
+        assert_eq!(s.tabs.len(),1);
+        assert!(s.tabs[s.active].dirty.is_none());
+        assert_eq!(s.tabs[s.active].editor(),Some(&editor));
+        assert_eq!(editor.read(cx).text(),note);
+    }).unwrap();
+    assert_eq!(fs::read(&p).unwrap(),note.as_bytes());
+}

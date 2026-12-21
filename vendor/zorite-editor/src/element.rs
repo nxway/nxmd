@@ -757,7 +757,7 @@ impl Element for EditorElement {
                             .map(|(at, _)| at..line.len())
                     });
                 // `None` = the badge (clickable, but not a link to preview).
-                for (range, hit) in markdown_syntax::links(line)
+                for (range, hit) in addresses::interactable(line,editor.explicit_links)
                     .into_iter()
                     .map(|(r, h)| (r, Some(h)))
                     .chain(badge.map(|r| (r, None)))
@@ -796,6 +796,16 @@ impl Element for EditorElement {
                         let tail = Bounds::new(point(origin.x, origin.y + p2.y), size(p2.x, *lh));
                         link_grips.push(window.insert_hitbox(head, HitboxBehavior::Normal));
                         link_grips.push(window.insert_hitbox(tail, HitboxBehavior::Normal));
+                        if p2.y > p1.y + *lh {
+                            let middle = Bounds::new(
+                                point(origin.x, origin.y + p1.y + *lh),
+                                size(line_shaped.width(), p2.y - p1.y - *lh),
+                            );
+                            link_grips.push(window.insert_hitbox(middle,HitboxBehavior::Normal));
+                            if let Some(h) = hit_target(&hit_ref) {
+                                link_rects.push((middle,h));
+                            }
+                        }
                         if let Some(h) = hit_target(&hit_ref) {
                             link_rects.push((head, h.clone()));
                             link_rects.push((tail, h));
@@ -836,9 +846,9 @@ impl Element for EditorElement {
             }
         }
 
-        // Gutter drag grip (Cditor/Notion-style block reorder): hovering a
+        // Gutter drag grip (block reorder): hovering a
         // line reveals a six-dot handle in the left margin; pressing it grabs
-        // the line's block (see `drag_block_rows`). Skipped while a drag is
+        // the line's block (see `begin_block_drag`). Skipped while a drag is
         // live — the grip would chase the pointer.
         let mouse = window.mouse_position();
         let mut grip: Option<(usize, Bounds<Pixels>)> = None;
@@ -857,15 +867,15 @@ impl Element for EditorElement {
             && mouse.x <= bounds.origin.x + bounds.size.width
         {
             let y = mouse.y - bounds.origin.y;
-            let row = (0..line_tops.len()).find(|&i| {
+            let row = line_tops.partition_point(|&top| top <= y).checked_sub(1).filter(|&i| {
                 let h = line_heights[i] * wrap_rows[i] as f32;
                 h > px(0.5) && y >= line_tops[i] && y < line_tops[i] + h
             });
             if let Some(row) = row {
-                let sz = px(14.);
+                let sz = px(18.);
                 let rect = Bounds::new(
                     point(
-                        gl,
+                        gl - px(2.),
                         bounds.origin.y + line_tops[row] + (line_heights[row] - sz) / 2.,
                     ),
                     size(sz, sz),
@@ -2230,14 +2240,14 @@ impl Element for EditorElement {
             window.paint_quad(fill(thumb.rect, thumb.color).corner_radii(Corners::all(px(1.5))));
             window.set_cursor_style(CursorStyle::PointingHand, hb);
         }
-        // Gutter drag grip: six muted dots on the hovered line; while a drag
+        // Compact ridges over a fixed gutter target. While a drag
         // is live, a full-width accent bar marks the drop boundary instead.
         {
             let ed = self.editor.read(cx);
             let accent = ed.markdown_style.as_ref().map_or(text_color, |s| s.link);
             let mut dot_c = ed.markdown_style.as_ref().map_or(text_color, |s| s.marker);
             dot_c = paint.map_or(dot_c, |p| p.row_grip);
-            dot_c.a = (dot_c.a * 1.6).min(0.9);
+            dot_c.a *= 0.78;
             if let Some((bs, be, t)) = ed.line_drag {
                 let y = prepaint.line_tops.get(t).copied().unwrap_or_else(|| {
                     let i = prepaint.line_tops.len().saturating_sub(1);
@@ -2246,7 +2256,7 @@ impl Element for EditorElement {
                             * prepaint.wrap_rows.get(i).copied().unwrap_or(1) as f32
                 });
                 // No bar when the boundary is a no-op (inside the block).
-                if !(t >= bs && t <= be + 1) {
+                if ed.grab.as_ref().is_some_and(|g| g.dragging) && !(t >= bs && t <= be + 1) {
                     window.paint_quad(fill(
                         Bounds::new(
                             point(bounds.origin.x, bounds.origin.y + y - px(1.)),
@@ -2259,25 +2269,20 @@ impl Element for EditorElement {
                     window.set_cursor_style(CursorStyle::ClosedHand, hb);
                 }
             } else if let Some((_, rect)) = prepaint.grip {
-                // Snap each dot to the DEVICE pixel grid: at fractional scale
-                // factors (Windows 100/125/150%) the 2.5px dots otherwise
-                // straddle pixel boundaries at per-dot subpixel phases and
-                // antialias to visibly different sizes (macOS @2x masked it).
                 let scale = window.scale_factor();
                 let snap = |v: Pixels| px((f32::from(v) * scale).round() / scale);
-                let d = snap(px(2.5));
-                let gap = px(4.5);
-                for col in 0..2 {
-                    for dr in 0..3 {
-                        let dot = Bounds::new(
-                            point(
-                                snap(rect.origin.x + px(2.) + gap * col as f32),
-                                snap(rect.origin.y + px(1.) + gap * dr as f32),
-                            ),
-                            size(d, d),
-                        );
-                        window.paint_quad(fill(dot, dot_c).corner_radii(Corners::all(d * 0.5)));
-                    }
+                let hot = prepaint.grip_hb.as_ref().is_some_and(|hb| hb.is_hovered(window));
+                if hot {
+                    let mut tint = accent;
+                    tint.a *= 0.14;
+                    window.paint_quad(fill(rect, tint).corner_radii(Corners::all(px(2.))));
+                }
+                for dy in [-3., 0., 3.] {
+                    let bar = Bounds::new(
+                        point(snap(rect.center().x - px(4.)), snap(rect.center().y + px(dy))),
+                        size(snap(px(8.)), snap(px(1.))),
+                    );
+                    window.paint_quad(fill(bar, if hot {accent} else {dot_c}));
                 }
                 if let Some(hb) = &prepaint.grip_hb {
                     window.set_cursor_style(CursorStyle::OpenHand, hb);
@@ -2300,11 +2305,7 @@ impl Element for EditorElement {
                         if ed.displayed_layout(window).is_none() {
                             return;
                         }
-                        let (bs, be) = ed.drag_block_rows(row);
-                        ed.line_drag = Some((bs, be, bs));
-                        ed.selection_pointer = None;
-                        ed.menu = None;
-                        cx.notify();
+                        ed.begin_block_drag(row, e.position, window, cx);
                     });
                     cx.stop_propagation();
                 }
@@ -2346,15 +2347,7 @@ impl Element for EditorElement {
             window.on_mouse_event(move |e: &MouseMoveEvent, phase, _w, cx| {
                 if phase == gpui::DispatchPhase::Bubble {
                     editor.update(cx, |ed, cx| {
-                        if ed.displayed_layout(_w).is_some()
-                            && let Some((bs, be, t)) = ed.line_drag
-                        {
-                            let b = ed.snap_drop_boundary(ed.drop_boundary_at(e.position));
-                            if b != t {
-                                ed.line_drag = Some((bs, be, b));
-                                cx.notify();
-                            }
-                        }
+                        ed.track_block_drag(e, _w, cx);
                     });
                 }
             });

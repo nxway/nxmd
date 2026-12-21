@@ -3596,6 +3596,7 @@ dependencies = [
  "sha2",
  "tempfile",
  "unicase",
+ "url",
  "windows-sys 0.61.2",
  "zorite-editor",
  "zorite-markdown",

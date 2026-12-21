@@ -2,6 +2,7 @@ mod caret;
 mod explorer;
 mod find;
 mod navigation;
+mod web;
 mod quick_open;
 mod session;
 mod settings;
@@ -403,7 +404,7 @@ impl Workspace {
                 cx.subscribe_in(&editor, window, |this, ed, event: &EditorEvent, w, cx| {
                     if let EditorEvent::FollowLocalLink { target, wiki } = event {
                         if this.tabs.get(this.active).and_then(Tab::editor) == Some(ed) {
-                            if let Err(error) = this.follow_local_link(target, *wiki, w, cx) {
+                            if let Err(error) = this.follow_link(target, *wiki, w, cx) {
                                 this.status = format!("Cannot follow link: {error:#}");
                                 cx.notify();
                             }
