@@ -1,6 +1,6 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 174 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 175 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
@@ -54,7 +54,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | B13 | CLOSED · [responsive catalog retirement](docs/b13-catalog-retirement.md), independent PASS and verified integration |
 | Document caret | DONE · [protected session v4](docs/document-caret.md), [Windows Move correction and integrated PASS](docs/windows-move-safety.md#integrated-main) |
 | Document viewport | BLOCKED after integration · [candidate PASS](docs/document-viewport.md#independent-acceptance) · [original failure](docs/document-viewport.md#post-integration-hold) · [continuation PASS](docs/document-viewport.md#bounded-continuation) · [GDI hold](docs/viewport-gdi.md#disposition) |
-| H01 and H02 | BLOCKED after integration · [Trash image activation and Windows development guides](docs/h01-h02.md) |
+| H01 and H02 | CLOSED · [Trash image activation and Windows development guides](docs/h01-h02.md) |
 | Main window | BLOCKED · physical display evidence outstanding |
 | S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
@@ -62,9 +62,9 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 
 ## Decisions and work order
 
-**[H01 and H02](docs/h01-h02.md#integrated-package) · INTEGRATED, closure BLOCKED.** The independent reviewer accepted `99a2326` and fast-forwarded main to `c002deb`. General and focused native controls passed. [Attempt 1](https://github.com/nxway/nxmd/actions/runs/50630096172/attempts/1) failed qualification before tracing NXMD. [Attempt 2](https://github.com/nxway/nxmd/actions/runs/50630096172/attempts/2) and [dialogs](https://github.com/nxway/nxmd/actions/runs/50638279312) passed their automated checks. Independent review found the recording cut short before shutdown. The separate viewport hold remains.
+**[H01 and H02](docs/h01-h02.md#integrated-package) · CLOSED.** Integrated product `c002deb` retains its functional acceptance. [Original failure, continued aggregate and exact-package dialogs](docs/evidence/maintenance/footprint.md#historical-results-and-their-limits) remain separate from the [corrected acquisition](docs/evidence/maintenance/footprint.md#one-corrected-acquisition).
 
-r174 authorizes a validation-only correction on r173 (`1e7dffa`). Require independent design review, rejection of incomplete historical and synthetic recordings, positive readiness, indexed lifecycle and post-exit witnesses, complete destination checks under unchanged policy and one new qualified acquisition on the original integrated [package](https://github.com/nxway/nxmd/actions/runs/50630096172/artifacts/17368107514). Only unconditional independent PASS permits validation infrastructure integration and closure. No rebuild, product changes, additional acquisitions, exceptions or successor work.
+r174 authorized a validation-only correction against `1e7dffa`. r175 records [independent PASS](docs/evidence/maintenance/footprint-review.md) on observer `752b6d5` and the original integrated [package](https://github.com/nxway/nxmd/actions/runs/50630096172/artifacts/17368107514). Both recordings now require indexed readiness, lifecycle, progress and terminal evidence under the unchanged destination policy. No rebuild or waiver. The viewport and dependent integration holds remain in force. No successor work is authorized.
 
 **1. Main window.** Arrange the [physical mixed-DPI review](docs/backlog.md#main-window) or leave this candidate parked.
 Explorer and committed caret restoration are closed. Before any window integration reconcile the parked v3 candidate with main’s protected v5 session.

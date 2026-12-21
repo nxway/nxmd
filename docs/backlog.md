@@ -14,8 +14,6 @@
 
 ## Held decisions
 
-**[H01 and H02](h01-h02.md) · P2 each, integrated, closure BLOCKED.** The stranded image and obsolete guidance reproduced on `770f35a`. Independent PASS on `99a2326`. Focused checks passed on integrated `c002deb`. [Main observer qualification failed](h01-h02.md#integrated-package) with all three file witnesses and the registry witness missing before the measured product launch. Product footprint UNVERIFIED. Aggregate failed. Standalone dialogs ineligible. Hold closure and dependent integration pending separate owner disposition, qualified exact-package evidence, successful aggregate, dialogs and independent review. No inheritance or waiver.
-
 ### Main window
 
 [Branch f1d660c](https://github.com/nxway/nxmd/blob/f1d660cecc7c179d2eb7c1466e293e903a865ac4/docs/window-restoration.md) contains the [reviewed ed4f700 build](https://github.com/nxway/nxmd/blob/f1d660cecc7c179d2eb7c1466e293e903a865ac4/docs/window-independent.md) and reconciles the Explorer checkpoint. Engineering, hosted functional and both footprint controls passed on that candidate. Hosted evidence covers one 96-DPI display only. Integration remains BLOCKED.
@@ -80,6 +78,8 @@ Retain the interactive Windows verification requirement and original kits. All f
 The [r156 CI checks](repository.md#r156-verification) passed the default gate. Retain the main recording’s early indexed cutoff, three incompletely attributed late registry events and short resource series. No new exception.
 
 ## Closed findings and unresolved observations
+
+- **[H01 and H02](h01-h02.md) · P2 each, CLOSED.** Reproduced on `770f35a`, corrected on `99a2326`, integrated `c002deb`. [Independent verification](evidence/maintenance/footprint-review.md) covers the original integrated executable. Both prior product recordings missed shutdown despite matching export counts. Preserve the [qualification failure, continuation and new acquisition](evidence/maintenance/footprint.md). Future default traces require positive indexed completion for both actors. No new destination exception or clearance for other builds.
 
 - **CARET-IA-01 CLOSED.** P1 [rejected 26ff6047](document-caret.md#caret-ia-01-windows-move). The two original false successes lack physical after-images. Subsequent 62-unit probes on both old production trees left the original file ID and bytes under an unintended longer name. [Correction and integrated independent PASS](windows-move-safety.md#integrated-main) cover terminated input, no-overwrite rename, verified identity, bytes, live editor, session and moved-caret restart. On an uncertain result preserve the editor and draft. Keep all failed workflow and pre-confirmation observations separate from their continuations.
 - **B08 CLOSED.** [Historical denial](f4-b08-diagnosis.md) affected workspace publication. [Independent integrated PASS](b08-integration.md) on `7bc73a7` verified bounded latest-intent retries and explicit close decisions. Preserve default footprint PASS and incomplete extended attribution including the 24-byte registry event. Original denying handles, oversized-table startup failure and prompted-exit HWND diagnostics remain unresolved. Keep the failed job and authenticated continuation separate. Synchronous I/O can stall, external writers can race final checks and power-loss durability is unverified.
