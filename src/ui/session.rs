@@ -49,7 +49,7 @@ impl Workspace {
         self.capture_all_carets(cx);
         self.persist();
         if self.publisher.saved() {
-            self.accept_close();
+            self.accept_close(cx);
             return true;
         }
 
@@ -90,7 +90,7 @@ impl Workspace {
                 } else {
                     this.publisher.discard();
                 }
-                this.accept_close();
+                this.accept_close(cx);
                 window.remove_window();
             });
         })
@@ -100,8 +100,9 @@ impl Workspace {
     }
 
     // Final boundary for both the synchronous and prompted paths. Never
-    // retire editor subscriptions (or a future Settings preview) on a veto.
-    fn accept_close(&mut self) {
+    // retire editor subscriptions or a Settings preview on a veto.
+    fn accept_close(&mut self, cx: &mut Context<Self>) {
+        self.end_settings_preview(cx);
         self.catalog.take(); // Join both slots only at final shutdown, never on a veto.
         // Windows may deliver a final IME result while destroying the
         // window. The committed saves above are final once accepted.

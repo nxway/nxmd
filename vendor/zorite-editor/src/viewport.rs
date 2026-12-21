@@ -107,6 +107,26 @@ impl EditorState {
         ] {
             key = (key ^ v).wrapping_mul(0x100000001b3);
         }
+        // Keep v5's original signature for untouched documents. A different
+        // typeface can have identical vertical metrics, and a narrow viewport
+        // can hide a width cap. Both still retire the prior reading position.
+        let appearance = &self.appearance;
+        if *appearance != EditorAppearance::default() {
+            for byte in appearance.font_family.as_deref().unwrap_or_default().bytes() {
+                key = (key ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+            }
+            for value in [
+                appearance.font_size,
+                appearance.line_height,
+                Some(appearance.paragraph_spacing),
+                Some(appearance.heading_spacing),
+                appearance.content_width,
+                appearance.horizontal_padding,
+            ] {
+                let bits = value.map_or(u64::MAX, |v| u64::from(v.to_bits()));
+                key = (key ^ bits).wrapping_mul(0x100000001b3);
+            }
+        }
         Some((top, height, key))
     }
 

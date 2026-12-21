@@ -785,6 +785,7 @@ fn table_reflow_keeps_hits_selection_and_source(cx: &mut gpui::TestAppContext) {
                     col,
                     e.table_left(body, 4, &bounds),
                     e.layout.font_size,
+                    e.layout.line_height,
                     w,
                 )
                 .unwrap();

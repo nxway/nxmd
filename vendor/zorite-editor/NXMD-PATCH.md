@@ -40,3 +40,20 @@ Sprint 2 Live Preview:
   edits, undo/redo, tab selection retention and table edits after window resizing.
 
 F3 caches intrinsic table text widths separately from viewport allocation. Published rows share the allocated widths and padding for paint, caret, selection and hit testing. Captured divider gestures persist explicit widths through the editor’s committed replacement path.
+
+### S5 document appearance
+
+`EditorState::set_appearance` accepts the host's validated document settings.
+The host sets the maximum width and horizontal padding on the document wrapper.
+The editor inherits the default font and size and retains its original 1.45
+line-height multiplier. Overrides apply to the existing editor entity. A
+change retires stale geometry without editing the source or requesting a scroll.
+After Save, the host may request bounded following for a caret that was
+already visible and still owns focus. Cancel restores the prior offset.
+
+Paragraph and heading spacing add logical pixels after a nonempty prose line
+or top-level heading when another source line follows. Soft wraps, blank
+lines, lists, quotes, code, grids and rendered widgets keep their own padding.
+Measurement and paint share the resulting row tops. Table hits, wrapped
+navigation and IME use the painted line height. A saved v5 view includes
+custom appearance in its geometry check. Defaults preserve the prior key.

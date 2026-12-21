@@ -215,13 +215,51 @@ pub const HIGHLIGHT_COLORS: [u32; 7] = [
 /// Cap on undo history (full snapshots) to bound memory.
 const UNDO_LIMIT: usize = 256;
 
-/// Line height as a multiple of the font size. Derived from the editor's own
+/// Default line height as a multiple of the font size. Derived from the editor's own
 /// font (not the ambient `window.line_height()`, which tracks the host's UI text
 /// style and would leave the caret/rows mismatched against differently-sized
 /// editor text). 1.45 for comfortable reading density while typing (1.25 felt
 /// cramped, especially stacking several list rows). Public so a host's scroll
 /// math (e.g. Zorite's click-to-edit caret prediction) can mirror row heights.
 pub const LINE_HEIGHT_RATIO: f32 = 1.45;
+
+/// Live document presentation in logical pixels, except for the line-height
+/// multiplier. Unset font properties inherit the host's document style.
+/// The host applies the width cap and horizontal inset to its scroll wrapper
+/// and passes them here too so an old projection cannot survive that change.
+#[derive(Default, Clone, Debug, PartialEq)]
+pub struct EditorAppearance {
+    pub font_family: Option<String>,
+    pub font_size: Option<f32>,
+    pub line_height: Option<f32>,
+    pub paragraph_spacing: f32,
+    pub heading_spacing: f32,
+    pub content_width: Option<f32>,
+    pub horizontal_padding: Option<f32>,
+}
+
+impl EditorAppearance {
+    fn ratio(&self) -> f32 {
+        self.line_height.unwrap_or(LINE_HEIGHT_RATIO)
+    }
+
+    fn has_spacing(&self) -> bool {
+        self.paragraph_spacing > 0. || self.heading_spacing > 0.
+    }
+
+    // Apply the override only to the document element. Menus and other
+    // children of the editor keep the ambient interface typography.
+    fn text_style(&self, window: &Window) -> gpui::TextStyle {
+        let mut style = window.text_style();
+        if let Some(family) = &self.font_family {
+            style.font_family = family.clone().into();
+        }
+        if let Some(size) = self.font_size {
+            style.font_size = px(size).into();
+        }
+        style
+    }
+}
 
 /// Extra height under each list/task row in WYSIWYG, matching the reader's
 /// roomier item gap (its list column uses a 4px inter-item gap) — the one
@@ -864,6 +902,7 @@ pub struct EditorState {
     /// view (W1), `None` = the raw view (plain text). Set by the host via
     /// [`Self::set_markdown_style`].
     markdown_style: Option<SyntaxStyle>,
+    appearance: EditorAppearance,
     /// Host-injectable UI labels for context menus / chrome; English by
     /// default, localized through [`Self::set_labels`].
     labels: Labels,
@@ -1301,6 +1340,7 @@ impl EditorState {
             goal_x: None,
             diagnostics: Vec::new(),
             markdown_style: None,
+            appearance: EditorAppearance::default(),
             labels: Labels::default(),
             menu: None,
             table_menu: None,
@@ -1628,6 +1668,46 @@ impl EditorState {
         self.markdown_style = Some(style);
         self.shape_caches.table_metrics.get_mut().format = None;
         cx.notify();
+    }
+
+    /// Reflow the existing document without a source edit, selection assignment
+    /// or scroll request. Use the same settings on measure, paint and hit tests.
+    pub fn set_appearance(&mut self, value: EditorAppearance, cx: &mut Context<Self>) {
+        if self.appearance == value {
+            return;
+        }
+        // Height entries include the multiplier. Font and width changes already
+        // participate in the text, intrinsic table and column allocation keys.
+        if self.appearance.ratio() != value.ratio() {
+            self.shape_caches.line_heights.get_mut().clear();
+        }
+        self.appearance = value;
+        self.goal_x = None;
+        // A reflow is deliberate. Do not feed its height delta to the async
+        // image compensator, which compares historical paints across edits.
+        self.layout.stamp = None;
+        self.refresh_layout(cx);
+    }
+
+    /// A focused host committed new metrics while its caret was on screen.
+    /// Reuse normal bounded following on the next compatible paint without
+    /// writing the selection, moving the cursor, or starting a navigation.
+    pub fn follow_after_reflow(&mut self, cx: &mut Context<Self>) {
+        self.follow_caret = Some(RevealProgress::default());
+        cx.notify();
+    }
+
+    /// Update overlay paint without retiring document geometry or table metrics.
+    pub fn set_menu_colors(&mut self, style: &SyntaxStyle, cx: &mut Context<Self>) {
+        if let Some(st) = &mut self.markdown_style {
+            st.popover_bg = style.popover_bg;
+            st.popover_border = style.popover_border;
+            st.popover_fg = style.popover_fg;
+            st.popover_hover = style.popover_hover;
+            st.popover_divider = style.popover_divider;
+            st.popover_danger = style.popover_danger;
+            cx.notify();
+        }
     }
 
     /// Set the host-localized labels for the context menus / chrome. Replace
@@ -2387,6 +2467,7 @@ impl EditorState {
                 bounds.top() + *self.layout.line_tops.get(row)?,
             ),
             self.line_h(row),
+            self.appearance.ratio(),
         )
     }
 
@@ -5362,10 +5443,13 @@ impl EditorState {
                 }
             }
         }
-        let rel = point(
-            (goal - self.rtl_shift(trow)).max(px(0.)),
-            (target_y - self.layout.line_tops[trow]).max(px(0.)),
-        );
+        let mut local_y = (target_y - self.layout.line_tops[trow]).max(px(0.));
+        if dir < 0 && self.appearance.has_spacing() {
+            // Up across a paragraph gap selects the preceding row. Keep its
+            // hit inside the last wrap or GPUI returns column zero.
+            local_y = local_y.min(self.line_h(trow) * self.row_span(trow) as f32 - px(1.));
+        }
+        let rel = point((goal - self.rtl_shift(trow)).max(px(0.)), local_y);
         let col = line_index_at(
             &self.layout.wrapped[trow],
             self.bidi_map(trow),
@@ -6091,12 +6175,13 @@ impl EntityInputHandler for EditorState {
                     col,
                     self.table_left(t, row, &bounds),
                     self.layout.font_size,
+                    self.layout.line_height,
                     window,
                 )?;
                 let y = bounds.top() + self.layout.line_tops[row] + px(6.) + dy;
                 return Some(Bounds::new(
                     point(x, y),
-                    size(px(0.), self.layout.font_size * LINE_HEIGHT_RATIO),
+                    size(px(0.), self.layout.line_height),
                 ));
             }
             self.bounds_for_offset(offset)
@@ -6148,6 +6233,9 @@ pub struct EditorPaint {
     pub control: Hsla,
     pub on_control: Hsla,
     pub grip: Hsla,
+    pub row_grip: Hsla,
+    pub grid_control: Hsla,
+    pub grid_ink: Hsla,
 }
 impl gpui::Global for EditorPaint {}
 
@@ -7554,9 +7642,10 @@ fn projected_caret_bounds(
     display_col: usize,
     origin: Point<Pixels>,
     height: Pixels,
+    ratio: f32,
 ) -> Option<Bounds<Pixels>> {
     let pos = line_pos(line, bidi, display_col, height)?;
-    let text_height = (line.unwrapped_layout.font_size * LINE_HEIGHT_RATIO).min(height);
+    let text_height = (line.unwrapped_layout.font_size * ratio).min(height);
     Some(Bounds::new(
         origin + pos + point(px(0.), (height - text_height) / 2.),
         size(px(0.), text_height),
@@ -7906,7 +7995,7 @@ struct ShapeCaches {
 
 /// A hash of the inputs shared by every line's run build (font + palette) —
 /// part of the per-line cache key, so a theme or font change misses cleanly.
-fn line_run_epoch(font: &Font, st: Option<&SyntaxStyle>) -> u64 {
+fn line_run_epoch(font: &Font, base_color: Hsla, st: Option<&SyntaxStyle>) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     font.hash(&mut h);
@@ -7916,8 +8005,11 @@ fn line_run_epoch(font: &Font, st: Option<&SyntaxStyle>) -> u64 {
         c.l.to_bits().hash(h);
         c.a.to_bits().hash(h);
     };
+    // A live palette can change inherited ink without changing source or font.
+    hash_hsla(base_color, &mut h);
     if let Some(st) = st {
         for c in [
+            st.rule, st.alert_note, st.alert_tip, st.alert_important, st.alert_warning,
             st.marker, st.code, st.code_bg, st.link, st.tag, st.quote, st.mark_bg,
             st.grid, st.grid_shade, st.alert_caution,
         ] {

@@ -32,7 +32,7 @@ pub(super) struct Panel {
     vault: VaultId,
     path: PathBuf,
     editor: Entity<EditorState>,
-    field: Entity<EditorState>,
+    pub(super) field: Entity<EditorState>,
     scroll: ScrollHandle,
     _observers: [Subscription; 2],
     versions: Option<(u64, u64)>,

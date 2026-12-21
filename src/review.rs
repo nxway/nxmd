@@ -12,7 +12,7 @@ use std::{
 };
 use zorite_editor::{EditorEvent, EditorState};
 pub fn action(
-    colors: &'static crate::theme::Palette,
+    colors: crate::theme::Palette,
     id: &'static str,
     label: &'static str,
 ) -> Stateful<Div> {
@@ -23,8 +23,8 @@ pub fn action(
         .bg(rgb(colors.surface))
         .text_color(rgb(colors.accent))
         .cursor_pointer()
-        .hover(|s| s.bg(rgb(colors.hover)))
-        .active(|s| s.bg(rgb(colors.pressed)))
+        .hover(move |s| s.bg(rgb(colors.hover)))
+        .active(move |s| s.bg(rgb(colors.pressed)))
         .child(label)
 }
 pub fn copy_to(path: &Path, text: &str) -> anyhow::Result<()> {
@@ -72,7 +72,7 @@ impl Render for Disk {
             .id("disk-preview")
             .size_full()
             .bg(rgb(colors.canvas))
-            .text_color(rgb(colors.text))
+            .text_color(rgb(colors.editor_text))
             .p_4()
             .overflow_y_scroll()
             .child(self.0.clone())
@@ -313,6 +313,7 @@ impl Render for Review {
             .child(
                 div()
                     .id("review-text")
+                    .text_color(rgb(colors.editor_text))
                     .flex_1()
                     .overflow_y_scroll()
                     .track_scroll(&self.scroll)

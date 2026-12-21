@@ -1,6 +1,6 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 175 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 177 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
@@ -56,24 +56,30 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | Document viewport | BLOCKED after integration · [candidate PASS](docs/document-viewport.md#independent-acceptance) · [original failure](docs/document-viewport.md#post-integration-hold) · [continuation PASS](docs/document-viewport.md#bounded-continuation) · [GDI hold](docs/viewport-gdi.md#disposition) |
 | H01 and H02 | CLOSED · [Trash image activation and Windows development guides](docs/h01-h02.md) |
 | Main window | BLOCKED · physical display evidence outstanding |
-| S5.2 | BLOCKED · Settings and Custom remain isolated, IA-01 and IA-02 CLOSED |
+| Sprint 5 completion | ACCEPTANCE · Settings, Custom, editor appearance and attachment destinations. IA-01 and IA-02 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
 | Remaining workspace / S5 / S6 | PLANNED · sequence below, with no release date or version commitment |
 
 ## Decisions and work order
 
+**r177 · [S5 review](docs/s5-completion.md).** First build rejected. Check corrected focus, keyboard selection, narrow layout and scroll ownership on the new package. Preserve the original receipts and both independent workspace holds.
+
+**r176 · Owner-authorized S5 completion campaign.** Start on `4843fdc` and reconcile [reviewed Settings](https://github.com/nxway/nxmd/tree/d60cca44554cbc0d66584c9533cdbae77d391a2e). Replace only theme transfer dialogs with local GPUI paths. Require 61 roles, protected preferences, live typography and spacing, four safe attachment destinations and coexistence with protected v5 workspace, preview and close decisions. Preserve existing behavior and bytes by default.
+
+Require locked suites, authenticated Windows x64, actual visual and interaction checks, portable footprint including the corrected observer, standalone dialogs, independent acceptance and integrated-package verification. Only the reviewer may integrate after unconditional PASS where existing holds permit. No exception, S6, performance development or release. Matching-host viewport attribution only where verifiable. Keep window placement isolated pending physical evidence.
+
 **[H01 and H02](docs/h01-h02.md#integrated-package) · CLOSED.** Integrated product `c002deb` retains its functional acceptance. [Original failure, continued aggregate and exact-package dialogs](docs/evidence/maintenance/footprint.md#historical-results-and-their-limits) remain separate from the [corrected acquisition](docs/evidence/maintenance/footprint.md#one-corrected-acquisition).
 
-r174 authorized a validation-only correction against `1e7dffa`. r175 records [independent PASS](docs/evidence/maintenance/footprint-review.md) on observer `752b6d5` and the original integrated [package](https://github.com/nxway/nxmd/actions/runs/50630096172/artifacts/17368107514). Both recordings now require indexed readiness, lifecycle, progress and terminal evidence under the unchanged destination policy. No rebuild or waiver. The viewport and dependent integration holds remain in force. No successor work is authorized.
+r174 authorized a validation-only correction against `1e7dffa`. r175 records [independent PASS](docs/evidence/maintenance/footprint-review.md) on observer `752b6d5` and the original integrated [package](https://github.com/nxway/nxmd/actions/runs/50630096172/artifacts/17368107514). Both recordings now require indexed readiness, lifecycle, progress and terminal evidence under the unchanged destination policy. No rebuild or waiver. The viewport and dependent integration holds remain in force. That authorization ended with closure.
 
 **1. Main window.** Arrange the [physical mixed-DPI review](docs/backlog.md#main-window) or leave this candidate parked.
 Explorer and committed caret restoration are closed. Before any window integration reconcile the parked v3 candidate with main’s protected v5 session.
 Require real display crossings, topology and work-area changes, unseeded restart and independent clearance.
 Simulated displays and single-monitor hosted results cannot close this gate.
 
-**2. S5.2.** Deferred for this milestone. Separate scope required to resolve the [Windows picker hold](docs/backlog.md#settings-and-custom).
-Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
-A combined build must reconcile with the accepted publisher and retire previews only after final close acceptance.
+**2. S5.2.** The active campaign supersedes the [theme dialog constraint](docs/backlog.md#settings-and-custom) only for theme transfers.
+Preserve the other native dialogs and all 476 primary and 24 supplemental observations. Validate [GPUI path entry](docs/s5-settings.md) independently. No waiver or new Shell experiment.
+Reconcile with the accepted publisher and retire previews only after final close acceptance.
 
 **3. Viewport restoration · BLOCKED after integration.** Committed caret restoration is complete. Preserve the [original Move failure](docs/evidence/caret/verdict.md), interim failures and [independent acceptance](docs/windows-move-safety.md#independent-correction-review).
 r165 authorizes the [viewport package](docs/document-viewport.md) on 93c19da. Require independent pre-implementation design review, strict v5 consent and downgrade proof, compatible row placement with caret priority, native frame comparisons, locked suites, exact-package default footprint, dialogs and independent acceptance. Only the reviewer may integrate on unconditional PASS. Validate the integrated package before closure.
@@ -86,7 +92,7 @@ Preserve existing tabs, recents, sidebar and folder state, handle stale paths an
 Require clean restart and vault isolation without changing note bytes, Undo or recovery. Reserve the parked v3 contract. Carry window metadata without applying it.
 Selection and Undo persistence are outside this proposal.
 
-**4. Remaining Settings and UX.** Settle the Settings base before expanding typography, spacing or attachment preferences.
+**4. Settings and UX.** Validate typography, spacing and attachment preferences together with the reconciled Settings base.
 Keep malformed configuration protected and live edits intact. Scope S6 after S5, covering keyboard access, accessibility,
 file tree, tabs, table affordances, icons and visual feedback within the approved design. Search-and-replace needs separate scope.
 

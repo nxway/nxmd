@@ -1,6 +1,6 @@
 # NXMD architecture
 
-The [current contracts](README.md#contracts-on-main) include protected Explorer restoration and the B08 publisher. Window placement and Settings are separate candidates. See [held decisions](backlog.md#held-decisions).
+The [current contracts](README.md#contracts-on-main) include protected Explorer restoration and the B08 publisher. [Settings](s5-settings.md) owns a preview transaction and separate portable preferences. Workspace publication remains independent. Window placement remains isolated. See [held decisions](backlog.md#held-decisions).
 
 ## Initial technology decision · 2026-11-11
 

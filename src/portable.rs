@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 pub mod publication;
 
 use crate::{config::Session, recovery, vault::Vault};
+mod preferences;
 
 pub fn data_root() -> Result<PathBuf> {
     let exe = dunce::canonicalize(std::env::current_exe()?)?;

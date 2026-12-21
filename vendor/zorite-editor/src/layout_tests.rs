@@ -499,3 +499,342 @@ fn pointer_and_extended_selection_reclaim_the_same_byte_before_paint(cx: &mut gp
         assert_eq!(e.committed_text(), source);
     }).unwrap();
 }
+
+#[gpui::test]
+fn appearance_reflows_live_rows_and_restores_inherited_defaults(cx: &mut gpui::TestAppContext) {
+    let source = "# Title\r\nalpha one two three four five six seven eight nine ten\r\n\
+        before\r\nafter\r\n\r\n- item\r\n```\r\n# literal\r\nsecond\r\n```\r\nend";
+    let family = if cfg!(target_os = "windows") {
+        "Consolas"
+    } else {
+        "DejaVu Sans Mono"
+    };
+    let view = cx.open_window(size(px(260.), px(900.)), |w, cx| {
+        let mut e = EditorState::new(w, cx).with_text(source);
+        e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        e.focus(w, cx);
+        e.place_source_caret(source.find("after").unwrap() + 2, cx);
+        e
+    });
+    let (events, _sub) = super::remediation_tests::count_durable_events(view, cx);
+    paint(view, cx);
+    let initial = view
+        .update(cx, |e, w, cx| {
+            let rows = e.row_layout();
+            let initial = (
+                rows,
+                e.row_span(1),
+                e.selection_generation(),
+                e.source_revision(),
+            );
+            assert_eq!(e.line_h(2), e.layout.font_size * LINE_HEIGHT_RATIO);
+            e.set_appearance(EditorAppearance::default(), cx);
+            let at = e.bounds_for_offset(e.cursor()).unwrap().origin;
+            e.set_appearance(
+                EditorAppearance {
+                    font_family: Some(family.into()),
+                    font_size: Some(24.),
+                    line_height: Some(2.),
+                    paragraph_spacing: 13.,
+                    heading_spacing: 27.,
+                    ..Default::default()
+                },
+                cx,
+            );
+            assert!(e.row_layout().is_empty());
+            assert!(e.character_index_for_point(at, w, cx).is_none());
+            assert!(e.bounds_for_offset(e.cursor()).is_none());
+            initial
+        })
+        .unwrap();
+    paint(view, cx);
+    view.update(cx, |e, w, cx| {
+        assert_eq!(
+            e.layout.paint_font.as_ref().unwrap().family.as_ref(),
+            family
+        );
+        assert_eq!(e.layout.font_size, px(24.));
+        assert_eq!(e.line_h(0), px(24.) * 1.8 * 2.);
+        assert_eq!(e.line_h(1), px(48.));
+        assert!(e.row_span(1) > initial.1);
+        assert_eq!(e.line_h(7), px(48.));
+        for (row, gap) in [
+            (0, 27.),
+            (1, 13.),
+            (2, 13.),
+            (3, 13.),
+            (4, 0.),
+            (5, 0.),
+            (7, 0.),
+        ] {
+            let below = e.layout.line_tops[row] + e.line_h(row) * e.row_span(row) as f32;
+            assert!((e.layout.line_tops[row + 1] - below - px(gap)).abs() < px(0.01));
+        }
+        let offset = source.find("after").unwrap() + 2;
+        let caret = e.bounds_for_offset(offset).unwrap();
+        assert_eq!(caret.size.height, px(48.));
+        assert_eq!(
+            e.character_index_for_point(caret.center(), w, cx),
+            Some(e.offset_to_utf16(offset))
+        );
+        assert_eq!(e.selection_generation(), initial.2);
+        assert_eq!(e.source_revision(), initial.3);
+        assert_eq!(e.move_vertical(-1, w), source.find("before").unwrap() + 2);
+        e.set_appearance(EditorAppearance::default(), cx);
+    })
+    .unwrap();
+    paint(view, cx);
+    view.update(cx, |e, _, _| {
+        assert_eq!(e.row_layout(), initial.0);
+        assert_eq!(e.row_span(1), initial.1);
+        assert_eq!(e.selection_generation(), initial.2);
+        assert_eq!(e.source_revision(), initial.3);
+        assert_eq!(e.committed_text().as_bytes(), source.as_bytes());
+        assert!(e.undo_stack.is_empty());
+    })
+    .unwrap();
+    assert_eq!(events.get(), 0);
+}
+
+#[gpui::test]
+fn appearance_preserves_dirty_selection_history_and_ime(cx: &mut gpui::TestAppContext) {
+    let source = "\u{feff}**東京**\r\ne\u{301} end";
+    let view = cx.open_window(size(px(360.), px(320.)), |w, cx| {
+        let mut e = EditorState::new(w, cx).with_text(source);
+        e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        e.focus(w, cx);
+        e
+    });
+    let (events, _sub) = super::remediation_tests::count_durable_events(view, cx);
+    view.update(cx, |e, w, cx| {
+        e.replace_range(source.len()..source.len(), "!", cx);
+        e.select_left(&SelectLeft, w, cx);
+        let selected = e.selected_range.clone();
+        let generation = e.selection_generation();
+        e.set_appearance(
+            EditorAppearance {
+                paragraph_spacing: 20.,
+                ..Default::default()
+            },
+            cx,
+        );
+        assert_eq!(e.selected_range, selected);
+        assert_eq!(e.selection_generation(), generation);
+        assert!(e.selection_reversed);
+        e.replace_and_mark_text_in_range(None, "かな", Some(1..1), w, cx);
+        let selection = e.selected_range.clone();
+        let range = e.marked_range.clone();
+        let rev = e.content_gen;
+        e.set_appearance(
+            EditorAppearance {
+                font_size: Some(21.),
+                line_height: Some(1.7),
+                ..Default::default()
+            },
+            cx,
+        );
+        assert!(e.source_revision().is_none());
+        assert_eq!(e.content_gen, rev);
+        assert_eq!(e.marked_range, range);
+        assert_eq!(e.selected_range, selection);
+        assert_eq!(e.committed_text(), format!("{source}!"));
+        assert_eq!(e.text(), format!("{source}かな"));
+    })
+    .unwrap();
+    paint(view, cx);
+    assert_eq!(events.get(), 1);
+    view.update(cx, |e, w, cx| {
+        let caret = e.bounds_for_offset(e.cursor()).unwrap();
+        assert_eq!(caret.size.height, px(21.) * 1.7);
+        assert!(e.cancel_composition());
+        assert_eq!(e.text(), format!("{source}!"));
+        e.undo(&Undo, w, cx);
+        assert_eq!(e.text(), source);
+        e.set_appearance(EditorAppearance::default(), cx);
+        e.redo(&Redo, w, cx);
+        assert_eq!(e.text(), format!("{source}!"));
+    })
+    .unwrap();
+    assert_eq!(events.get(), 3);
+}
+
+#[gpui::test]
+fn appearance_uses_painted_table_metrics_for_ime_hits_and_wrapped_navigation(
+    cx: &mut gpui::TestAppContext,
+) {
+    let source = "<!-- table:grid cols=72,154 -->\r\n| Key | Notes |\n| --- | ---: |\r\n\
+        | 東京 | **one** two three four five six seven eight nine ten eleven twelve |\nnext";
+    let offset = source.find("eleven").unwrap() + 2;
+    let view = cx.open_window(size(px(355.), px(900.)), |w, cx| {
+        let mut e = EditorState::new(w, cx).with_text(source);
+        e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        e.focus(w, cx);
+        e.place_source_caret(offset, cx);
+        e
+    });
+    let (events, _sub) = super::remediation_tests::count_durable_events(view, cx);
+    for (size, ratio) in [(16., 1.45), (24., 2.2), (24., 1.2), (16., 1.45)] {
+        view.update(cx, |e, _, cx| {
+            e.set_appearance(
+                EditorAppearance {
+                    font_size: Some(size),
+                    line_height: Some(ratio),
+                    paragraph_spacing: 32.,
+                    heading_spacing: 48.,
+                    ..Default::default()
+                },
+                cx,
+            );
+        })
+        .unwrap();
+        paint(view, cx);
+        paint(view, cx);
+        view.update(cx, |e, w, cx| {
+            let lh = px(size) * ratio;
+            let unit = e.offset_to_utf16(offset);
+            let bounds = e.layout.last_bounds.unwrap();
+            let rect = e.bounds_for_range(unit..unit, bounds, w, cx).unwrap();
+            let row = 3;
+            assert_eq!(rect.size.height, lh);
+            assert_eq!(e.layout.line_tops[row], e.layout.line_tops[1] + e.line_h(1));
+            let dy = rect.top() - bounds.top() - e.layout.line_tops[row] - px(6.);
+            assert!(dy >= lh && dy + lh <= e.line_h(row));
+            assert_eq!(
+                e.character_index_for_point(rect.center(), w, cx),
+                Some(unit)
+            );
+            let prev = e.table_move_visual(-1, w).unwrap();
+            assert!(prev < offset && e.accepts_source_offset(prev));
+            let prev = e.offset_to_utf16(prev);
+            let prev_rect = e.bounds_for_range(prev..prev, bounds, w, cx).unwrap();
+            assert!((rect.top() - prev_rect.top() - lh).abs() < px(0.01));
+            assert_eq!(e.cursor(), offset);
+            assert_eq!(e.text().as_bytes(), source.as_bytes());
+        })
+        .unwrap();
+    }
+    assert_eq!(events.get(), 0);
+}
+
+#[gpui::test]
+fn appearance_rejects_stale_bookmarks_and_offscreen_heights_without_scrolling(
+    cx: &mut gpui::TestAppContext,
+) {
+    struct View {
+        editor: Entity<EditorState>,
+        scroll: ScrollHandle,
+    }
+    impl Render for View {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .id("document")
+                .size_full()
+                .track_scroll(&self.scroll)
+                .overflow_y_scroll()
+                .text_size(px(18.))
+                .child(self.editor.clone())
+        }
+    }
+    let source = "alpha **beta** 東京\r\n".repeat(220);
+    let view = cx.open_window(size(px(420.), px(245.)), |w, cx| {
+        let scroll = ScrollHandle::new();
+        let editor = cx.new(|cx| {
+            let mut e = EditorState::new(w, cx)
+                .with_viewport_scroll(scroll.clone())
+                .with_text(&source);
+            e.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+            e.focus(w, cx);
+            e.place_source_caret(e.line_starts()[5], cx);
+            e.set_scroll_compensator(|_, _, _| panic!("reflow treated as a late image"));
+            e
+        });
+        View { editor, scroll }
+    });
+    paint(view, cx);
+    let scroll = view.update(cx, |v, _, _| v.scroll.clone()).unwrap();
+    scroll.set_offset(point(px(0.), -px(44.)));
+    paint(view, cx);
+    let saved = view
+        .update(cx, |v, _, cx| v.editor.read(cx).view_anchor().unwrap())
+        .unwrap();
+    let before = scroll.offset();
+    for appearance in [
+        EditorAppearance {
+            content_width: Some(900.),
+            ..Default::default()
+        },
+        EditorAppearance {
+            horizontal_padding: Some(24.),
+            ..Default::default()
+        },
+        EditorAppearance {
+            heading_spacing: 18.,
+            ..Default::default()
+        },
+    ] {
+        view.update(cx, |v, _, cx| {
+            v.editor.update(cx, |e, cx| {
+                e.set_appearance(appearance, cx);
+                assert!(e.view_anchor().is_none());
+            });
+        })
+        .unwrap();
+        paint(view, cx);
+        view.update(cx, |v, w, cx| {
+            v.editor.update(cx, |e, cx| {
+                let current = e.view_anchor().unwrap();
+                assert_eq!((current.anchor, current.clip), (saved.anchor, saved.clip));
+                assert_ne!(current.geometry, saved.geometry);
+                assert!(!e.refine_view(saved, w, cx));
+                assert_eq!(scroll.offset(), before);
+            });
+        })
+        .unwrap();
+    }
+    view.update(cx, |v, _, cx| {
+        v.editor.update(cx, |e, cx| {
+            e.set_appearance(
+                EditorAppearance {
+                    line_height: Some(2.),
+                    paragraph_spacing: 24.,
+                    ..Default::default()
+                },
+                cx,
+            );
+        });
+    })
+    .unwrap();
+    paint(view, cx);
+    paint(view, cx);
+    view.update(cx, |v, _, cx| {
+        let e = v.editor.read(cx);
+        assert_eq!(scroll.offset(), before);
+        assert_eq!(e.line_h(180), px(36.));
+        assert_eq!(e.layout.line_tops[180], px(180. * 60.));
+        assert!(e.layout.wrapped[180].text.is_empty());
+    })
+    .unwrap();
+    scroll.set_offset(point(px(0.), -px(180. * 60.)));
+    paint(view, cx);
+    view.update(cx, |v, w, cx| {
+        v.editor.update(cx, |e, cx| {
+            assert_eq!(e.layout.wrapped[180].text.as_ref(), "alpha beta 東京");
+            let pos = e.line_starts()[180] + "alpha **be".len();
+            let at = e.bounds_for_offset(pos).unwrap().center();
+            assert_eq!(
+                e.character_index_for_point(at, w, cx),
+                Some(e.offset_to_utf16(pos))
+            );
+            e.set_appearance(EditorAppearance::default(), cx);
+        });
+    })
+    .unwrap();
+    scroll.set_offset(before);
+    paint(view, cx);
+    view.update(cx, |v, w, cx| {
+        let e = v.editor.read(cx);
+        assert!(e.view_matches(saved, w));
+        assert_eq!(e.committed_text(), source);
+    })
+    .unwrap();
+}

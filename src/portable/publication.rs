@@ -28,7 +28,7 @@ struct Snapshot {
     _pin: File, // an unlinked inode must not be recycled during the comparison
 }
 
-fn open(path: &Path, directory: bool, read_data: bool) -> Result<File> {
+pub(super) fn open(path: &Path, directory: bool, read_data: bool) -> Result<File> {
     plain(path, directory)?;
     let mut options = File::options();
     options.read(true);
@@ -51,12 +51,12 @@ fn open(path: &Path, directory: bool, read_data: bool) -> Result<File> {
         } else {
             meta.is_file()
         },
-        "Changed session path type"
+        "Path type changed"
     );
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
-        ensure!(directory || meta.nlink() == 1, "Hard-linked session path");
+        ensure!(directory || meta.nlink() == 1, "Hard-linked file");
     }
     #[cfg(windows)]
     {
@@ -64,14 +64,14 @@ fn open(path: &Path, directory: bool, read_data: bool) -> Result<File> {
         use windows_sys::Win32::Storage::FileSystem::*;
         ensure!(
             meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0,
-            "Redirected session path"
+            "Redirected path"
         );
         if !directory {
             let mut info = BY_HANDLE_FILE_INFORMATION::default();
             if unsafe { GetFileInformationByHandle(f.as_raw_handle(), &mut info) } == 0 {
                 return Err(io::Error::last_os_error().into());
             }
-            ensure!(info.nNumberOfLinks == 1, "Hard-linked session path");
+            ensure!(info.nNumberOfLinks == 1, "Hard-linked file");
         }
     }
     Ok(f)
