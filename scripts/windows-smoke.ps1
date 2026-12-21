@@ -144,6 +144,12 @@ public static class NativeSmoke {
     [DllImport("user32.dll")] public static extern IntPtr GetOpenClipboardWindow();
     [DllImport("user32.dll")] public static extern bool OpenClipboard(IntPtr owner);
     [DllImport("user32.dll")] public static extern bool CloseClipboard();
+    [StructLayout(LayoutKind.Sequential)] struct Rect { public int Left,Top,Right,Bottom; }
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rect r);
+    public static int ClientWidth(IntPtr h) {
+        if(!GetClientRect(h,out var r))throw new InvalidOperationException("Missing native client area");
+        return r.Right-r.Left;
+    }
     [StructLayout(LayoutKind.Sequential)] struct ClientPoint { public int X, Y; }
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h,ref ClientPoint p);
     public static int[] ScreenPoint(IntPtr h,int x,int y) {
