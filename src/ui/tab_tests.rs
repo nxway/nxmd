@@ -246,6 +246,8 @@ fn menu_isolates_keys_restores_focus_and_checks_every_dirty_target(cx: &mut Test
             assert!(s.status.starts_with("2.md"), "{}", s.status);
             assert!(s.tabs[1].dirty.is_none());
             assert!(s.tabs[2].dirty.is_some() && s.tabs[2].issue.is_some());
+            assert!(s.publisher.saved());
+            assert_eq!(s.save_label(), "Note saved");
             assert!(s.strip.closed.is_empty());
             // The live editor still owns its lease. Discovery must skip it.
             assert!(
@@ -444,6 +446,8 @@ fn reopening_after_bulk_veto_uses_only_normal_closures(cx: &mut TestAppContext) 
             assert!(s.strip.closed.is_empty());
             assert_eq!(s.pending.len(), 1);
             assert!(s.pending[0].draft.text.starts_with("y0 · 東京"));
+            assert!(s.publisher.saved());
+            assert_eq!(s.save_label(), "Note saved");
         })
         .unwrap();
     f.keys(cx, "ctrl-shift-t");

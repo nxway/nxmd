@@ -1430,6 +1430,26 @@ impl Workspace {
             .into_any_element()
     }
 
+    fn save_label(&self) -> &'static str {
+        let Some(active) = self.tabs.get(self.active) else {
+            return "Local files · No account";
+        };
+        if matches!(active.content, TabContent::Image) {
+            "Read-only image"
+        } else if active.issue.is_some() {
+            "Review file"
+        } else if active.dirty.is_some() {
+            "Saving…"
+        } else if self.publisher.saved()
+            && self.pending.is_empty()
+            && self.tabs.iter().all(|t| t.dirty.is_none() && t.issue.is_none())
+        {
+            "All changes saved"
+        } else {
+            // A bulk-close veto can leave a protected draft on an inactive tab.
+            "Note saved"
+        }
+    }
 }
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -1450,23 +1470,7 @@ impl Render for Workspace {
         let active_path = active
             .map(|t| t.path.to_string_lossy().to_string())
             .unwrap_or_else(|| "No note selected".into());
-        let save_label = active
-            .map(|t| {
-                if matches!(t.content, TabContent::Image) {
-                    "Read-only image"
-                } else if t.issue.is_some() {
-                    "Review file"
-                } else if t.dirty.is_some() {
-                    "Saving…"
-                } else {
-                    if self.publisher.saved() {
-                        "All changes saved"
-                    } else {
-                        "Note saved"
-                    }
-                }
-            })
-            .unwrap_or("Local files · No account");
+        let save_label = self.save_label();
         let status_color = if active.is_some_and(|t| t.issue.is_some()) {
             colors.danger
         } else {
