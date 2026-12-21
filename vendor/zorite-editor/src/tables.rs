@@ -338,11 +338,9 @@ impl EditorState {
         let (row, col) = self.row_col(self.cursor_offset());
         let cells = self.navigation_cells(row)?;
         let cell = table_cell_at(&cells, col);
-        let range = cells.get(cell)?;
-        let intra = self.line_str(row)[range.clone()]
-            .grapheme_indices(true)
-            .take_while(|(i, _)| *i < col.saturating_sub(range.start))
-            .count();
+        // Match vertical_offset: carry the source byte column and round down
+        // to a grapheme boundary in the destination (e.g. Café to 日本語).
+        let intra = col.saturating_sub(cells.get(cell)?.start);
         let starts = self.line_starts();
         let mut r = row as isize + dir as isize;
         loop {
@@ -350,10 +348,21 @@ impl EditorState {
                 return None;
             }
             let ru = r as usize;
-            starts.get(ru)?;
+            let &row_start = starts.get(ru)?;
             match self.navigation_cells(ru) {
                 Some(cells) if !cells.is_empty() => {
-                    return Some(self.caret_pos_for_cell(ru, cell, intra));
+                    let target = cell.min(cells.len() - 1);
+                    let range = &cells[target];
+                    if intra == 0 || intra >= range.len() {
+                        return Some(self.cell_edge(ru, target, range, intra != 0));
+                    }
+                    let offset = self.line_str(ru)[range.clone()]
+                        .grapheme_indices(true)
+                        .map(|(i, _)| i)
+                        .take_while(|&i| i <= intra)
+                        .last()
+                        .unwrap_or(0);
+                    return Some(row_start + range.start + offset);
                 }
                 Some(_) => r += dir as isize,
                 None => {

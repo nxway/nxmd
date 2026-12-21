@@ -969,6 +969,28 @@ mod tests {
         })
         .unwrap();
     }
+
+    #[gpui::test]
+    fn vertical_table_keys_preserve_byte_column_at_grapheme_boundaries(cx: &mut TestAppContext) {
+        // Replay the Windows editor smoke gesture with the same Markdown.
+        let source = r"| Name | Details | Right |
+| :--- | :---: | ---: |
+| **Bold** | A longer sentence with ordinary words that should wrap naturally when the window is narrow. | Café |
+| *Italic* | [Link](https://example.com) and `code` | 日本語 🙂 |
+| Escaped \| pipe | Привет | Last |
+
+End.";
+        cx.update(bind_keys);
+        let v = fixture(source, 950., cx);
+        cx.simulate_keystrokes(v.into(), "ctrl-home down tab tab right right down shift-q");
+        v.update(cx, |e, _, _| {
+            assert_eq!(e.text(), source.replace("日本語 🙂", "Q日本語 🙂"));
+        })
+        .unwrap();
+        cx.simulate_keystrokes(v.into(), "ctrl-z");
+        v.update(cx, |e, _, _| assert_eq!(e.text(), source)).unwrap();
+    }
+
     #[gpui::test]
     fn blank_cells_and_unicode_use_the_same_anchor_from_all_entry_paths(cx: &mut TestAppContext) {
         let source = "<!-- table:grid cols=110,95,85 -->\r\n| Id | Key | End |\n| --- | --- | --- |\n| 字e\u{301} |  | yes |\n| alpha | q | other |";
@@ -982,10 +1004,12 @@ mod tests {
                 b.top() + e.layout.line_tops[3] + px(12.),
             );
             assert_eq!(e.table_offset_at(p, w), Some(blank));
+            e.set_cursor(source.find("Key").unwrap() + 1, cx);
+            assert_eq!(e.table_move_vertical(1), Some(blank));
             e.set_cursor(start, cx);
             assert_eq!(
                 e.table_move_vertical(1),
-                Some(source.find("alpha").unwrap() + 1)
+                Some(source.find("alpha").unwrap() + "字".len())
             );
             e.indent(&Indent, w, cx);
             assert_eq!(e.cursor_offset(), blank);
