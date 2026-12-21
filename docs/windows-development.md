@@ -18,6 +18,8 @@ This is a test snapshot. Its application version may match a public prerelease. 
 - Use **Ctrl+click** or **Ctrl+Enter** on HTTP or HTTPS links to open the system browser. **Ctrl+Shift+C** copies the address. Merely reading the note makes no web requests.
 - Local GIF and WebP animations play in visible embeds and image tabs within the image limits. Pasting an image over a selection replaces it. Undo restores text. The imported file remains in the vault.
 
+If the open vault is replaced or NXMD can no longer verify its identity, saving to the old paths stops. Keep the affected notes as drafts, check which directory holds your files and reopen the correct vault explicitly. Review each draft before restoring it.
+
 ## Organizing a vault
 
 Drag a tab to reorder. **Ctrl+Tab / Ctrl+Shift+Tab** switch tabs. **Ctrl+Shift+Page Up / Page Down** move the active tab. Right-click a tab or press **Alt+Shift+T** for bulk close and other actions. **Ctrl+Shift+T** reopens a recently closed file in this vault. Check the current file on disk before editing.
