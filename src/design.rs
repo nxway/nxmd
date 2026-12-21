@@ -46,6 +46,9 @@ impl AssetSource for Assets {
             "c11" => Some(std::borrow::Cow::Borrowed(
                 include_bytes!("../assets/brand/c11.svg") as &[u8],
             )),
+            "settings" => Some(std::borrow::Cow::Borrowed(include_bytes!(
+                "../assets/icons/settings.svg"
+            ) as &[u8])),
             "dots" => Some(std::borrow::Cow::Borrowed(
                 include_bytes!("../assets/icons/dots.svg") as &[u8],
             )),
@@ -56,7 +59,7 @@ impl AssetSource for Assets {
         Ok(vec![])
     }
 }
-pub fn icon(colors: &Palette, name: &'static str) -> Svg {
+pub fn icon(colors: Palette, name: &'static str) -> Svg {
     svg()
         .path(name)
         .size(px(16.))
@@ -64,7 +67,7 @@ pub fn icon(colors: &Palette, name: &'static str) -> Svg {
         .flex_shrink_0()
 }
 pub fn button(
-    colors: &'static Palette,
+    colors: Palette,
     id: impl Into<ElementId>,
     glyph: &'static str,
     label: &'static str,
@@ -76,8 +79,8 @@ pub fn button(
         .items_center()
         .justify_center()
         .cursor_pointer()
-        .hover(|s| s.bg(rgb(colors.hover)))
-        .active(|s| s.bg(rgb(colors.pressed)))
+        .hover(move |s| s.bg(rgb(colors.hover)))
+        .active(move |s| s.bg(rgb(colors.pressed)))
         .tooltip(move |_, cx| cx.new(|_| Tip(label.into())).into())
         .child(icon(colors, glyph))
 }

@@ -76,7 +76,7 @@ Require real display crossings, topology and work-area changes, unseeded restart
 Simulated displays and single-monitor hosted results cannot close this gate.
 
 **2. S5.2.** The active campaign supersedes the [theme dialog constraint](docs/backlog.md#settings-and-custom) only for theme transfers.
-Keep the native contract and all 476 primary and 24 supplemental observations. No waiver or further trial on current authority.
+Preserve the other native dialogs and all 476 primary and 24 supplemental observations. Validate [GPUI path entry](docs/s5-settings.md) independently. No waiver or new Shell experiment.
 Reconcile with the accepted publisher and retire previews only after final close acceptance.
 
 **3. Viewport restoration · BLOCKED after integration.** Committed caret restoration is complete. Preserve the [original Move failure](docs/evidence/caret/verdict.md), interim failures and [independent acceptance](docs/windows-move-safety.md#independent-correction-review).
@@ -90,7 +90,7 @@ Preserve existing tabs, recents, sidebar and folder state, handle stale paths an
 Require clean restart and vault isolation without changing note bytes, Undo or recovery. Reserve the parked v3 contract. Carry window metadata without applying it.
 Selection and Undo persistence are outside this proposal.
 
-**4. Remaining Settings and UX.** Settle the Settings base before expanding typography, spacing or attachment preferences.
+**4. Settings and UX.** Validate typography, spacing and attachment preferences together with the reconciled Settings base.
 Keep malformed configuration protected and live edits intact. Scope S6 after S5, covering keyboard access, accessibility,
 file tree, tabs, table affordances, icons and visual feedback within the approved design. Search-and-replace needs separate scope.
 

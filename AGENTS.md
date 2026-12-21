@@ -1,6 +1,6 @@
 # Working on NXMD
 
-Read [ROADMAP.md](ROADMAP.md) first. It controls scope and order. Check [the engineering index](docs/README.md), applicable contracts and any narrower instructions. Archived mandates describe earlier decisions. Feature implementation is paused and performance production remains suspended.
+Read [ROADMAP.md](ROADMAP.md) first. It controls scope and order. Check [the engineering index](docs/README.md), applicable contracts and any narrower instructions. Archived mandates describe earlier decisions. Implementation is limited to the roadmap's authorized campaign. Performance production remains suspended.
 
 ## Before editing
 

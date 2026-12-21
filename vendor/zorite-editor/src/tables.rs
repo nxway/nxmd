@@ -318,7 +318,7 @@ impl EditorState {
         let align_off = cell_alignment_offset(
             &shaped,
             row_y,
-            font_size * LINE_HEIGHT_RATIO,
+            self.layout.line_height,
             avail,
             cell_alignment(t, cell),
         );
@@ -329,7 +329,7 @@ impl EditorState {
             (rel.x - cx - pad - align_off).max(px(0.)),
             rel.y - self.layout.line_tops[row] - pad_y,
         );
-        let in_cell = cell_offset_for_point(content, &shaped, target, font_size);
+        let in_cell = cell_offset_for_point(content, &shaped, target, self.layout.line_height);
         Some(self.line_starts()[row] + t.cell_ranges.get(cell)?.start + in_cell)
     }
 
@@ -378,12 +378,13 @@ impl EditorState {
         if table.is_separator {
             return None;
         }
-        let (x, y, cell, _) = table_caret_pos(table, col, px(0.), self.layout.font_size, window)?;
+        let line_h = self.layout.line_height;
+        let (x, y, cell, _) =
+            table_caret_pos(table, col, px(0.), self.layout.font_size, line_h, window)?;
         let projected = table.projected.get(cell)?;
         let width = (cell_span_width(&table.col_widths, table.projected.len(), cell) - table.pad * 2.)
             .max(px(8.));
         let line = shape_cell(window, projected, self.layout.font_size, Some(width))?;
-        let line_h = self.layout.font_size * LINE_HEIGHT_RATIO;
         let target_y = y + line_h * dir as f32;
         if target_y >= px(0.) && target_y < line.size(line_h).height {
             let align =
@@ -393,7 +394,7 @@ impl EditorState {
                 projected,
                 &line,
                 point(x - cell_x - table.pad - align, target_y + line_h / 2.),
-                self.layout.font_size,
+                line_h,
             );
             return Some(self.line_starts()[row] + table.cell_ranges[cell].start + source);
         }
@@ -1476,6 +1477,7 @@ pub(crate) fn table_caret_pos(
     col: usize,
     left: Pixels,
     font_size: Pixels,
+    line_h: Pixels,
     window: &mut Window,
 ) -> Option<(Pixels, Pixels, usize, usize)> {
     if t.cell_ranges.is_empty() {
@@ -1492,7 +1494,6 @@ pub(crate) fn table_caret_pos(
     // The header is bold, so shape with the bold font or the caret lands left of
     // the (wider) bold glyphs; position_for_index gives the exact kerned x — and,
     // shaped at the cell's width, the wrap row's y for drag-narrowed columns.
-    let line_h = font_size * LINE_HEIGHT_RATIO;
     let avail = (cw - pad * 2.).max(px(8.));
     let wl = shape_cell(window, content, font_size, Some(avail))?;
     let mut pos = crate::table_layout::cell_position(&wl, display, line_h);
@@ -1557,9 +1558,8 @@ fn cell_offset_for_point(
     content: &ProjectedCell,
     wl: &WrappedLine,
     target: Point<Pixels>,
-    font_size: Pixels,
+    line_h: Pixels,
 ) -> usize {
-    let line_h = font_size * LINE_HEIGHT_RATIO;
     let display = if wl.wrap_boundaries().is_empty()
         && zorite_markdown::syntax::contains_rtl(&content.text)
     {

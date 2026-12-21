@@ -166,7 +166,11 @@ impl Workspace {
                 .and_then(|c| c.view)
         } else if i == self.active && self.publisher.remembers_views() && self.navigation.is_none()
         {
-            e.view_anchor().map(|v| nxmd::config::View {
+            let anchor = match &self.settings {
+                Some(panel) => panel.committed_view(editor, cx),
+                None => e.view_anchor(),
+            };
+            anchor.map(|v| nxmd::config::View {
                 anchor: v.anchor,
                 clip: v.clip,
                 geometry: v.geometry,

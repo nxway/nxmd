@@ -6,6 +6,8 @@ Use the roadmap for current status. A verdict in a dated report concerns its own
 
 ## Contracts on main
 
+[Settings and customization](s5-settings.md) covers the portable preferences file, application palette, editor appearance and image destinations.
+
 | Area | Start here | Related evidence |
 | --- | --- | --- |
 | Source and layout | [Architecture](architecture.md), [Live Preview](live-preview.md), [images](images.md) | [Foundation record](../ROADMAP-152.md#execution-order), [stabilization](stabilization.md) |
@@ -40,4 +42,4 @@ The [navigation contract](architecture.md#document-navigation) applies across al
 - **Lifecycle.** [Recovery windows](f4-lc01-correction.md), [independent review](f4-lifecycle-independent.md), [picker apartments](f4-lc02-correction.md), [Section attribution](f4-lc02-independent.md), [Open Vault](f4-open-vault-recents.md) and [independent review](f4-vault-independent.md).
 - **Performance.** [Frozen program](performance-program.md), [cumulative results](performance-program-report.md). [PERF-01 patch](gpui-decoration-capacity.md), [validation](gpui-decoration-validation.md), [review](gpui-decoration-independent.md), [selection timing](perf01-selection-timing.md). [PERF-02 implementation](perf02-exact-row-capacity.md), [review](perf02-independent.md), [integration disposition](perf02-integration.md).
 - **Earlier evidence.** [Early validation and comparison caveats](validation.md), [retained evidence files](evidence/), [full-system harness](https://github.com/nxway/nxmd/blob/80283d71617217872e0d33121726cc6c9885ab47/docs/full-system-torture-test.md), [allocation research](https://github.com/nxway/nxmd/blob/a4ae70e64e192b2a39eb23a4c4251aa82067510c/docs/memory-ownership-profiling.md) and [workspace research](https://github.com/nxway/nxmd/blob/25d9e58b1da7d27f6a48b94bb511deedddf58b1f/docs/workspace-state-and-session-reliability.md).
-- **Outside main.** The [held decisions](backlog.md#held-decisions) point to pinned window, Settings and PERF-03 reports. The [current inventory](branches.csv) identifies product, research, evidence and driver refs. See the [archival and retirement record](repository.md#verified-housekeeping). Git preserves committed files. Actions artifacts and private decryption keys have separate lifetimes.
+- **Outside main.** The [held decisions](backlog.md#held-decisions) point to pinned window, historical Settings and PERF-03 reports. The [current inventory](branches.csv) identifies product, research, evidence and driver refs. See the [archival and retirement record](repository.md#verified-housekeeping). Git preserves committed files. Actions artifacts and private decryption keys have separate lifetimes.

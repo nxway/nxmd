@@ -69,6 +69,7 @@ fn unicode_mixed_reflow_keyboard_hit_and_undo(cx: &mut gpui::TestAppContext) {
                 offset - start,
                 e.table_left(t, 4, &b),
                 e.layout.font_size,
+                e.layout.line_height,
                 w,
             )
             .unwrap();
@@ -221,7 +222,9 @@ fn nested_spans_keep_wrapped_hits_and_authored_width(cx: &mut gpui::TestAppConte
                 let b = e.layout.last_bounds.unwrap();
                 let left = e.table_left(t, row, &b);
                 let col = e.line_str(row).find(needle).unwrap();
-                let (x, y, c, _) = table_caret_pos(t, col, left, e.layout.font_size, w).unwrap();
+                let (x, y, c, _) =
+                    table_caret_pos(t, col, left, e.layout.font_size, e.layout.line_height, w)
+                        .unwrap();
                 assert_eq!(c, t.projected.len() - 1);
                 let span = cell_span_width(&t.col_widths, t.projected.len(), c);
                 let shaped = tables::shape_cell(

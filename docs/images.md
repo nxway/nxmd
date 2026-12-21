@@ -8,7 +8,8 @@ their editor entities and undo history. Ctrl+S never writes an image tab.
 
 Paste a Windows bitmap into a Markdown tab, or drop up to 16 image files. Imports
 run off the UI thread, validate data before publishing, allocate collision-safe
-`image-N.ext` files beside the receiving Markdown note, and insert note-relative
+`image-N.ext` files at the [saved destination](s5-settings.md#files--attachments)
+(beside the receiving Markdown note by default), and insert note-relative
 Markdown references. Invalid batch entries report errors; successful entries still
 insert. Imports into a closed note remain real files and report that insertion was
 skipped. Pasting while another batch is running reports that it is busy. Image paste
@@ -61,7 +62,7 @@ are additional transient/framework costs; 32 MiB is not a total-process RAM prom
 
 ## Deliberate limits
 
-- No animation, zoom, editing, thumbnails or attachment-location settings.
+- No animation, zoom, editing, or thumbnails.
 - No mixed-prose inline wiki image rendering or `|300` / `|300x200` sizing. Standard
   inline Markdown images retain the editor's existing behavior.
 - No automatic link rewriting on file moves. Move related files deliberately;
