@@ -527,6 +527,7 @@ impl Workspace {
             .flex_col()
             .py_1()
             .bg(rgb(c.popup))
+            .text_color(rgb(c.popup_text))
             .border_1()
             .border_color(rgb(c.popup_border))
             .on_action(cx.listener(|s, _: &DismissMenu, w, cx| s.close_recents(w, cx)))

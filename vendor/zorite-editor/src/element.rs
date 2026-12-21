@@ -1244,10 +1244,18 @@ impl Element for EditorElement {
                     } else {
                         bullet_x
                     };
+                    // Task markers paint as a centered checkbox. Match that
+                    // cap height so its empty upper/lower gutter stays clear
+                    // even when a descender reaches below the check.
+                    let marker_height = if matches!(marks[row], Some(LineMark::Check { .. })) {
+                        font_size * CHECKBOX_SCALE
+                    } else {
+                        lh
+                    };
                     sels.push(fill(
                         Bounds::new(
-                            to_screen(top, point(x, px(0.))),
-                            size(text_inset - bullet_x, lh),
+                            to_screen(top, point(x, (lh - marker_height) / 2.)),
+                            size(text_inset - bullet_x, marker_height),
                         ),
                         color,
                     ));
@@ -2271,9 +2279,10 @@ impl Element for EditorElement {
         {
             let ed = self.editor.read(cx);
             let accent = ed.markdown_style.as_ref().map_or(text_color, |s| s.link);
-            let mut dot_c = ed.markdown_style.as_ref().map_or(text_color, |s| s.marker);
-            dot_c = paint.map_or(dot_c, |p| p.row_grip);
-            dot_c.a *= 0.78;
+            // Keep the configured grip color intact even off the hit target.
+            // These one-pixel ridges already have very little visual weight.
+            let marker = ed.markdown_style.as_ref().map_or(text_color, |s| s.marker);
+            let dot_c = paint.map_or(marker, |p| p.row_grip);
             if let Some((bs, be, t)) = ed.line_drag {
                 let y = prepaint.line_tops.get(t).copied().unwrap_or_else(|| {
                     let i = prepaint.line_tops.len().saturating_sub(1);
