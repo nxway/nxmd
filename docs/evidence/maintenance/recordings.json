@@ -1,0 +1,639 @@
+{
+  "corrected": {
+    "pin": {
+      "role": "integrated",
+      "source": "c002deb1a03f4d222c798b349e4846d4a01871cd",
+      "run": 50630096172,
+      "artifact": 17368107514,
+      "zip": "7049db2be537ee6bec6e9243f65ed39f2469ab5ccbf0c10ba052c51703c6e3f5",
+      "exe": "28860b37807d43c0139a75f136deaf53c65daeda9b0a2bc93193925083d01c42",
+      "observer": "752b6d552aa5168d9bc6b3ad047996d7ee6949f5",
+      "driver": "4481a5ee5f92c7ef456176b2c2c577f27c984363",
+      "observedRun": "50763260565",
+      "originalAttempt": 2
+    },
+    "job": 156647621663,
+    "conclusion": "success",
+    "traceAttempt": 1,
+    "observer": {
+      "status": "Valid",
+      "sha256": "AA0B10E936FEEA464348695F8A85A2DCAFD2CB3DABD1D47D8A57E7594783B27B",
+      "version": "4.13",
+      "signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+    },
+    "artifacts": [
+      {
+        "id": 17421107201,
+        "size_in_bytes": 89004,
+        "digest": "sha256:4c29824c30efad7831b33b5872116afb121f99f0b22d5c6a3465c6444a4966ae",
+        "expires_at": "2027-01-20T08:47:48Z"
+      },
+      {
+        "id": 17421042492,
+        "size_in_bytes": 16524518,
+        "digest": "sha256:36f8bffca1f60a90cd4ce7e8d7cc15f08f054962550b2bc98c085c58649e2110",
+        "expires_at": "2027-01-20T08:47:47Z"
+      }
+    ],
+    "originalHex": "636F6E74726F6C6C6564",
+    "finalHex": "636F6E74726F6C6C656478",
+    "qualification": {
+      "stage": "qualification",
+      "pid": 9924,
+      "pmlSHA256": "6591c15de830588ba61e726b27bccc09780be63b5989cc74c7caeb6a999b8c57",
+      "pmlRows": 63945,
+      "csvRows": 63945,
+      "streams": {
+        "main": 63945
+      },
+      "unindexedActorHeaders": 0,
+      "actorRows": 24678,
+      "starts": [
+        3368
+      ],
+      "exits": [
+        60174
+      ],
+      "indexedSets": 10,
+      "ready": 1773,
+      "drain": 61131,
+      "terminal": 62486,
+      "observed": {
+        "ready": "2026-12-21T08:47:25.4411707Z",
+        "drain": "2026-12-21T08:47:26.9953614Z",
+        "terminal": "2026-12-21T08:47:27.1716442Z"
+      },
+      "afterExitRows": 166,
+      "complete": true,
+      "csvSHA256": "bbf661eb4e7118efe6322d93e7b601b20f6a4786dc59b607a627d540af6fac8b",
+      "exitUtc": "2026-12-21T08:47:26.7854122Z",
+      "stopRequested": "2026-12-21T08:47:27.1717382Z",
+      "stopped": "2026-12-21T08:47:28.2041474Z",
+      "fileCanaries": [
+        2,
+        2,
+        2
+      ],
+      "registryCanary": 1
+    },
+    "product": {
+      "stage": "product",
+      "pid": 10148,
+      "pmlSHA256": "3b28fdc0a5727af7efccc701fe7690bf539887da44de03216f977516bdcbe319",
+      "pmlRows": 191433,
+      "csvRows": 191433,
+      "streams": {
+        "main": 258923,
+        "network": 536870913
+      },
+      "unindexedActorHeaders": 0,
+      "actorRows": 4941,
+      "starts": [
+        70934
+      ],
+      "exits": [
+        179343
+      ],
+      "indexedSets": 3,
+      "ready": 3126,
+      "terminal": 182707,
+      "observed": {
+        "ready": "2026-12-21T08:47:30.9065761Z",
+        "terminal": "2026-12-21T08:47:35.5900696Z"
+      },
+      "afterExitRows": 22,
+      "etwSets": 3,
+      "complete": true,
+      "csvSHA256": "cb61f3ee13b8521be3490c0eac2f75d0231e94be2abbfc614cac9ec0b331787b",
+      "exitUtc": "2026-12-21T08:47:35.2865627Z",
+      "stopRequested": "2026-12-21T08:47:35.5973186Z",
+      "stopped": "2026-12-21T08:47:35.8731828Z"
+    },
+    "default": {
+      "boundaries": {
+        "registry handle tag": 3,
+        "unsuccessful": 33,
+        "portable data": 48,
+        "NTFS metadata": 24,
+        "fixture vault": 32,
+        "Windows registry activity": 3
+      },
+      "payload_writes": {
+        "portable data": 18,
+        "NTFS metadata": 24,
+        "fixture vault": 22
+      },
+      "unclassified": []
+    },
+    "standardRows": 138,
+    "lastActorRow": 179380,
+    "registry": [
+      {
+        "row": 179218,
+        "category": "Notifications",
+        "bytes": 1850
+      },
+      {
+        "row": 179224,
+        "category": "Notifications",
+        "bytes": 1858
+      },
+      {
+        "row": 179347,
+        "category": "BAM",
+        "bytes": 24
+      }
+    ],
+    "renames": [
+      {
+        "row": 77235,
+        "operation": "SetRenameInformationFile",
+        "to": "draft.json"
+      },
+      {
+        "row": 77749,
+        "operation": "SetRenameInformationFile",
+        "to": "draft.json"
+      },
+      {
+        "row": 149091,
+        "operation": "SetRenameInformationFile",
+        "to": "draft.json"
+      },
+      {
+        "row": 176524,
+        "operation": "SetRenameInformationFile",
+        "to": "editor"
+      },
+      {
+        "row": 176634,
+        "operation": "SetRenameInformationEx",
+        "to": "displaced"
+      },
+      {
+        "row": 176732,
+        "operation": "SetRenameInformationEx",
+        "to": "Trace.md"
+      },
+      {
+        "row": 178656,
+        "operation": "SetRenameInformationFile",
+        "to": "session.json"
+      }
+    ],
+    "extendedOnly": {
+      "boundaries": {
+        "portable data": 7,
+        "fixture vault": 9
+      },
+      "payload_writes": {},
+      "unclassified": []
+    },
+    "extendedOnlyOperations": {
+      "SetDispositionInformationEx": 10,
+      "FileSystemControl": 2,
+      "SetRenameInformationEx": 2
+    },
+    "etwRows": {
+      "Microsoft-Windows-Kernel-Registry": 2061,
+      "Microsoft-Windows-Kernel-File": 4856
+    },
+    "etlSHA256": "893f618e7b18571e44d375215911cc6428bfd4570a39add78697e61b51f22817"
+  },
+  "previousIndexedReadback": {
+    "candidate-qualification": {
+      "pid": 5096,
+      "pmlSHA256": "453744826b7cc93e40114391494b8bd4e8ddab124b1c5363880351ff7d15a8c2",
+      "pmlRows": 56001,
+      "csvRows": 56001,
+      "streams": {
+        "main": 56001
+      },
+      "unindexedActorHeaders": 0,
+      "actorRows": 24858,
+      "starts": [
+        2504
+      ],
+      "exits": [
+        54971
+      ],
+      "indexedSets": 11,
+      "rejected": "missing or duplicated witness"
+    },
+    "candidate-product": {
+      "pid": 4248,
+      "pmlSHA256": "38266157a9423087be2f579325888d614e85d2f422c4915a975ff98ad54c4299",
+      "pmlRows": 143296,
+      "csvRows": 143296,
+      "streams": {
+        "main": 200614
+      },
+      "unindexedActorHeaders": 133,
+      "actorRows": 4807,
+      "starts": [
+        62330
+      ],
+      "exits": [],
+      "indexedSets": 0,
+      "rejected": "unindexed actor activity"
+    },
+    "main-qualification": {
+      "pid": 2228,
+      "pmlSHA256": "3d53cf350cbd858c818f9077851b22f5744e725ef72621e78d3071729cb4c150",
+      "pmlRows": 48809,
+      "csvRows": 48809,
+      "streams": {
+        "main": 48809
+      },
+      "unindexedActorHeaders": 7312,
+      "actorRows": 17542,
+      "starts": [
+        2572
+      ],
+      "exits": [],
+      "indexedSets": 10,
+      "rejected": "unindexed actor activity"
+    },
+    "main-product": {
+      "pid": 4388,
+      "pmlSHA256": "b6befa2cddbed669ae6d2607484464ac64e5f7374639463dc87a027a65da9f6d",
+      "pmlRows": 152377,
+      "csvRows": 152377,
+      "streams": {
+        "main": 212322
+      },
+      "unindexedActorHeaders": 547,
+      "actorRows": 4390,
+      "starts": [
+        62889
+      ],
+      "exits": [],
+      "indexedSets": 0,
+      "rejected": "unindexed actor activity"
+    },
+    "failed-qualification": {
+      "pid": 2784,
+      "pmlSHA256": "2397dffa63ba489fa9e125fc3f24004276a4cec013c1fd94c369ce38ea2d4f2f",
+      "pmlRows": 52876,
+      "csvRows": 52876,
+      "streams": {
+        "main": 52876
+      },
+      "unindexedActorHeaders": 21663,
+      "actorRows": 3138,
+      "starts": [
+        2507
+      ],
+      "exits": [],
+      "indexedSets": 1,
+      "rejected": "unindexed actor activity"
+    }
+  },
+  "historicalDiagnosticOnly": {
+    "candidate": {
+      "pid": 4248,
+      "exe": "7F3D6D0FDA960367F9B6A5D0542111385C635050C11C4E18F07458393A920B13",
+      "pmlSHA256": "38266157a9423087be2f579325888d614e85d2f422c4915a975ff98ad54c4299",
+      "csvSHA256": "b203180fbda19666f0e9fc788bf9426e9be220ecb6b565e2b99d9a6f8a81157c",
+      "indexed": 143296,
+      "lastSequence": 200614,
+      "endToOSExitMs": 26.7675,
+      "indexedWrites": 132,
+      "indexedSets": 0,
+      "etw": 6919,
+      "etwLater": 148,
+      "etwSets": [
+        {
+          "ms": 24.4811,
+          "status": "0",
+          "emptyKey": true,
+          "size": "1854",
+          "valueLen": 16
+        },
+        {
+          "ms": 24.6912,
+          "status": "0",
+          "emptyKey": true,
+          "size": "1862",
+          "valueLen": 16
+        },
+        {
+          "ms": 27.0637,
+          "status": "0",
+          "emptyKey": true,
+          "size": "24",
+          "valueLen": 120
+        }
+      ],
+      "unindexedPID": 133,
+      "diagnostic": [
+        {
+          "seq": 200746,
+          "ms": 6.5923,
+          "op": "WriteFile",
+          "kind": "portable",
+          "status": "FAST IO DISALLOWED"
+        },
+        {
+          "seq": 200747,
+          "ms": 6.6909,
+          "op": "WriteFile",
+          "kind": "portable",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 201003,
+          "ms": 23.4059,
+          "op": "RegSetValue",
+          "kind": "Notifications",
+          "status": "SUCCESS",
+          "size": 1854
+        },
+        {
+          "seq": 201011,
+          "ms": 23.7084,
+          "op": "RegSetValue",
+          "kind": "Notifications",
+          "status": "SUCCESS",
+          "size": 1862
+        },
+        {
+          "seq": 201103,
+          "ms": 25.9689,
+          "op": "Process Exit",
+          "kind": "exit",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 201107,
+          "ms": 26.0774,
+          "op": "RegSetValue",
+          "kind": "BAM",
+          "status": "SUCCESS",
+          "size": 24
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 17367116310,
+          "size_in_bytes": 86666,
+          "digest": "sha256:f564efe805f9726db46e6bc4d8dbcceabd122e5aa5a149af5a331ec31193b555"
+        },
+        {
+          "id": 17366144368,
+          "size_in_bytes": 13273843,
+          "digest": "sha256:21c72129808c5d9d663fd36fcfbbb1763ecb49376d380be3b1d77f2d4684c007"
+        }
+      ]
+    },
+    "main": {
+      "pid": 4388,
+      "exe": "28860B37807D43C0139A75F136DEAF53C65DAEDA9B0A2BC93193925083D01C42",
+      "pmlSHA256": "b6befa2cddbed669ae6d2607484464ac64e5f7374639463dc87a027a65da9f6d",
+      "csvSHA256": "3cb0714a771b521b1195909d579f78598a8e61f85e28d143534e90246f238b34",
+      "indexed": 152377,
+      "lastSequence": 212322,
+      "endToOSExitMs": 87.1738,
+      "indexedWrites": 121,
+      "indexedSets": 0,
+      "etw": 6918,
+      "etwLater": 822,
+      "etwSets": [
+        {
+          "ms": 82.6382,
+          "status": "0",
+          "emptyKey": true,
+          "size": "1834",
+          "valueLen": 16
+        },
+        {
+          "ms": 82.8302,
+          "status": "0",
+          "emptyKey": true,
+          "size": "1842",
+          "valueLen": 16
+        },
+        {
+          "ms": 88.0112,
+          "status": "0",
+          "emptyKey": true,
+          "size": "24",
+          "valueLen": 120
+        }
+      ],
+      "unindexedPID": 547,
+      "diagnostic": [
+        {
+          "seq": 212888,
+          "ms": 28.4774,
+          "op": "WriteFile",
+          "kind": "portable",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 212891,
+          "ms": 28.5656,
+          "op": "FlushBuffersFile",
+          "kind": "portable",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 212893,
+          "ms": 28.5769,
+          "op": "WriteFile",
+          "kind": "portable",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 212897,
+          "ms": 28.6609,
+          "op": "WriteFile",
+          "kind": "NTFS",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 212996,
+          "ms": 31.0849,
+          "op": "WriteFile",
+          "kind": "NTFS",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 213060,
+          "ms": 32.6778,
+          "op": "WriteFile",
+          "kind": "NTFS",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 213126,
+          "ms": 34.2867,
+          "op": "WriteFile",
+          "kind": "NTFS",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 213398,
+          "ms": 41.0085,
+          "op": "SetRenameInformationFile",
+          "kind": "portable",
+          "status": "SUCCESS",
+          "session": true
+        },
+        {
+          "seq": 213806,
+          "ms": 56.1055,
+          "op": "WriteFile",
+          "kind": "portable",
+          "status": "FAST IO DISALLOWED"
+        },
+        {
+          "seq": 213807,
+          "ms": 56.1346,
+          "op": "WriteFile",
+          "kind": "portable",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 214184,
+          "ms": 80.6141,
+          "op": "RegSetValue",
+          "kind": "Notifications",
+          "status": "SUCCESS",
+          "size": 1834
+        },
+        {
+          "seq": 214191,
+          "ms": 80.9002,
+          "op": "RegSetValue",
+          "kind": "Notifications",
+          "status": "SUCCESS",
+          "size": 1842
+        },
+        {
+          "seq": 214280,
+          "ms": 85.7004,
+          "op": "Process Exit",
+          "kind": "exit",
+          "status": "SUCCESS"
+        },
+        {
+          "seq": 214289,
+          "ms": 86.0169,
+          "op": "RegSetValue",
+          "kind": "BAM",
+          "status": "SUCCESS",
+          "size": 24
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 17371345248,
+          "size_in_bytes": 14162486,
+          "digest": "sha256:43b306535f6f6bac79154e998b787c67250c6369e031168bcd10ddc45fe9c0c7"
+        },
+        {
+          "id": 17371300407,
+          "size_in_bytes": 87985,
+          "digest": "sha256:0bea9c6fa349ddb3c1710f2d69ffd26dc135cf95daf1b63b577ca35fbeeb97ce"
+        },
+        {
+          "id": 17368440903,
+          "size_in_bytes": 3717776,
+          "digest": "sha256:12f24b77e600a30e926b3dc5e0099b1f199c7e1925e0e1afc2517e39f1555b0d"
+        },
+        {
+          "id": 17368247372,
+          "size_in_bytes": 503,
+          "digest": "sha256:71d18d8f04c9c0c159b1ed0ca5295b6cca436e94becb0776564d80ad0f46a9ee"
+        }
+      ]
+    }
+  },
+  "previousAttempts": {
+    "first_attempt": {
+      "id": 50630096172,
+      "path": ".github/workflows/windows.yml",
+      "head_branch": "main",
+      "head_sha": "c002deb1a03f4d222c798b349e4846d4a01871cd",
+      "event": "push",
+      "run_attempt": 1,
+      "conclusion": "failure",
+      "html_url": "https://github.com/nxway/nxmd/actions/runs/50630096172"
+    },
+    "first_failures": [
+      {
+        "id": 156230846951,
+        "conclusion": "failure",
+        "started_at": "2026-12-20T13:29:45Z",
+        "completed_at": "2026-12-20T13:30:25Z",
+        "non_success_steps": {
+          "Trace portable filesystem and registry activity": "failure",
+          "Require retained evidence from the selected observer": "skipped"
+        }
+      },
+      {
+        "id": 156233754196,
+        "conclusion": "failure",
+        "started_at": "2026-12-20T13:38:42Z",
+        "completed_at": "2026-12-20T13:38:48Z",
+        "non_success_steps": {
+          "Report all required outcomes including failures and skips": "failure"
+        }
+      }
+    ],
+    "retry": {
+      "id": 50630096172,
+      "path": ".github/workflows/windows.yml",
+      "head_branch": "main",
+      "head_sha": "c002deb1a03f4d222c798b349e4846d4a01871cd",
+      "event": "push",
+      "run_attempt": 2,
+      "conclusion": "success",
+      "html_url": "https://github.com/nxway/nxmd/actions/runs/50630096172"
+    },
+    "fresh_jobs": {
+      "footprint": {
+        "id": 156251073451,
+        "conclusion": "success",
+        "started_at": "2026-12-20T14:31:43Z",
+        "completed_at": "2026-12-20T14:32:55Z",
+        "non_success_steps": {}
+      },
+      "release-gates": {
+        "id": 156251493895,
+        "conclusion": "success",
+        "started_at": "2026-12-20T14:33:13Z",
+        "completed_at": "2026-12-20T14:33:19Z",
+        "non_success_steps": {}
+      }
+    },
+    "incidental": {
+      "id": 50638245223,
+      "path": ".github/workflows/windows.yml",
+      "head_branch": "validation/h01-h02-dialogs",
+      "head_sha": "c002deb1a03f4d222c798b349e4846d4a01871cd",
+      "event": "push",
+      "run_attempt": 1,
+      "conclusion": "cancelled",
+      "html_url": "https://github.com/nxway/nxmd/actions/runs/50638245223"
+    },
+    "standalone": {
+      "id": 50638279312,
+      "path": ".github/workflows/windows-dialog-smoke.yml",
+      "head_branch": "validation/h01-h02-dialogs",
+      "head_sha": "c002deb1a03f4d222c798b349e4846d4a01871cd",
+      "event": "workflow_dispatch",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/nxway/nxmd/actions/runs/50638279312"
+    },
+    "standalone_receipt": {
+      "id": 17371032725,
+      "name": "windows-dialog-regression-50638279312",
+      "digest": "sha256:a758751aa1fd69327d186d614dbaa359b1413f94721d369e549631002ae84ed9",
+      "size_in_bytes": 1186804,
+      "expires_at": "2027-03-20T14:35:40Z"
+    }
+  }
+}
