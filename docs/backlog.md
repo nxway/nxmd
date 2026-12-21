@@ -50,7 +50,7 @@ The [candidate dialog receipts](document-caret.md#consolidated-windows-validatio
 
 ## Sprint 6 observations
 
-[Build history](s6-acceptance.md#earlier-builds-and-retained-failures) retains the image-poll timing observation, S5 and S6 two-pixel comparisons, stale-root rebind, bulk-save wording, clipped caret, rejected bounds shortcut, table byte-column and task marker failures, grip and recent-vault contrast, and both [premature selection samples](s6-acceptance.md#selection-presentation-on-windows). See the [interactive resize regression](s6-acceptance.md#resize-correction) and [measured F4 follow-up](s6-acceptance.md#resource-observations). No change to the viewport hold or B10.
+[Build history](s6-acceptance.md#earlier-builds-and-retained-failures) retains the image-poll timing observation, S5 and S6 two-pixel comparisons, stale-root rebind, bulk-save wording, clipped caret, rejected bounds shortcut, table byte-column and task marker failures, grip and recent-vault contrast, and both [premature selection samples](s6-acceptance.md#selection-presentation-on-windows). See the [interactive resize regression](s6-acceptance.md#resize-correction) and [measured F4 follow-up](s6-acceptance.md#resource-observations). [Integrated follow-up](evidence/s6/integrated.md) retains the measured resource windows, variable first-window timing and transient reflow on external attachment replacement. No change to the viewport hold or B10.
 
 ## Runtime monitoring
 

@@ -1,8 +1,10 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 180 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 181 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**Sprint 5 · DONE within the authorized scope.** [Windows development build](docs/s5-completion.md#integrated-build) · [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md). [S6](docs/s6.md) passed independent candidate review and awaits integration checks. The workspace holds below are independent.
+**Sprint 5 · DONE within the authorized scope.** [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md).
+
+**[Sprint 6](docs/s6.md) · DONE.** [Windows development ZIP](https://github.com/nxway/nxmd/actions/runs/50862510121/artifacts/17464774573) · [Engineering record](docs/s6-acceptance.md#integrated-build) · [Independent verification](docs/evidence/s6/integrated.md). The workspace holds below are independent.
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
@@ -32,6 +34,7 @@ No browser UI, required account, cloud, background service or network loader.
 | Main entering consolidation | [748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18](https://github.com/nxway/nxmd/commit/748928160f6d6c7f4bf2d5b7c6f491b39cdd5b18), Explorer closure |
 | Validated caret and Move baseline | [0239c2301da831cd9a5a9533caf7d5610f9ae757](docs/windows-move-safety.md#integrated-main), Windows x64 [test artifact 16880470113](https://github.com/nxway/nxmd/actions/runs/49539334830/artifacts/16880470113) |
 | Validated S5 integration | [30d9d52](docs/s5-completion.md#integrated-build) · [Windows x64 development artifact 17439781793](https://github.com/nxway/nxmd/actions/runs/50803123948/artifacts/17439781793) |
+| Validated S6 integration | [c11f895](https://github.com/nxway/nxmd/commit/c11f89509a0046f52f94603afe9956ed5de67843) · [Windows x64 development artifact 17464774573](https://github.com/nxway/nxmd/actions/runs/50862510121/artifacts/17464774573) · [SHA-256](docs/s6-acceptance.md#integrated-build) |
 | Public download | [v0.4.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha) from [e510d16](docs/release04-validation.md), CONDITIONAL PASS |
 
 The public prerelease predates S5.1, B08, protected Explorer restoration, B13, persistent carets and the Windows Move correction.
@@ -61,7 +64,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | Main window | BLOCKED · physical display evidence outstanding |
 | Sprint 5 completion | DONE · [Settings, Custom, editor appearance and image destinations](docs/s5-completion.md). IA-01 through IA-05 CLOSED |
 | PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
-| Sprint 6 | ACCEPTANCE · [candidate accepted](docs/s6-acceptance.md), integrated validation required |
+| Sprint 6 | DONE · [Everyday editing, animated media, tabs and Explorer](docs/s6.md) · [Evidence](docs/s6-acceptance.md) |
 
 ## Decisions and work order
 
@@ -92,7 +95,7 @@ Selection and Undo persistence are outside this proposal.
 **4. r179 · Sprint 6 authorization.** Owner authorized one coordinated campaign on [f7b1013](https://github.com/nxway/nxmd/commit/f7b101302759e737161c6bdf64acbd5122de1015) on `feature/s6-completion`. Improve source-preserving writing, lists, caret visibility on resize, contextual table and block actions, animated GIF/WebP and selection paste, tab management, Explorer folder operations and recents, explicit web links, keyboard access and visual feedback across all presets and Custom.
 Require independent folder safety review, exact source and workspace checks, bounded resource ownership and comparison against S5. Retain the original gates, locked suites, authenticated Windows controls, permanent footprint observer, standalone dialogs, actual visual comparisons, end-to-end workflows and independent acceptance. Only the independent reviewer may integrate an unconditional PASS. Verify the resulting main package before closure. Keep unrelated holds, no publication or search-and-replace.
 
-r180 · [S6 candidate](docs/s6-acceptance.md) `57ab400` received [independent acceptance](docs/evidence/s6/independent.md). Validate the resulting main build before closure. Keep all earlier failures separate.
+r180 · [S6 candidate](docs/s6-acceptance.md) `57ab400` received [independent acceptance](docs/evidence/s6/independent.md). r181 · The reviewer integrated [`c11f895`](https://github.com/nxway/nxmd/commit/c11f89509a0046f52f94603afe9956ed5de67843). Locked suites, [Windows, footprint, native workflows and dialogs](docs/s6-acceptance.md#integrated-build) passed on main. [Independent verification](docs/evidence/s6/integrated.md) covers closure. Keep earlier failures and holds separate. No public release.
 
 **5. Next alpha.** Agree scope, holds, version and release authority separately. Ship only accepted work.
 Check the locked build, functional and storage coverage, native runtime, footprint, redistribution notices, upgrade and rollback.

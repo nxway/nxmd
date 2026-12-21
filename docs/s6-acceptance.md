@@ -2,6 +2,42 @@
 
 See the [daily-use guide](s6.md), [independent acceptance review](evidence/s6/independent.md) and [folder safety review](evidence/s6/folder-design-review.md). This record separates candidate, isolated drivers, earlier failures and integrated evidence. Production and test equivalence alone cannot qualify another Windows executable. The [ledger](backlog.md) continues to govern VIEWPORT-VAL-02, physical mixed-DPI verification, PERF-03 and F4.
 
+## Integrated build
+
+[Windows 50862510121](https://github.com/nxway/nxmd/actions/runs/50862510121) · [Original ZIP 17464774573](https://github.com/nxway/nxmd/actions/runs/50862510121/artifacts/17464774573) · [Standalone dialogs 50866749927](https://github.com/nxway/nxmd/actions/runs/50866749927) · [Packaged desktop controls 50864973278](https://github.com/nxway/nxmd/actions/runs/50864973278)
+
+| Identity | Value |
+| --- | --- |
+| Source | `c11f89509a0046f52f94603afe9956ed5de67843` |
+| ZIP SHA-256 | `79763e05947472bffb56ee395f81e16247322d86b1f06cbee98caa0b89f42516` |
+| nxmd.exe SHA-256 | `27cc291366d772395dcaceeb8ba2a3c9df355913ed97258305f5dbdad082524e` |
+| Isolated desktop driver | `6eca0d6f45c5f38e92405e9cd43b0b83633ccf1f` |
+
+The driver’s immediate parent is the tested build. It authenticates the unchanged archive against the source, run, repository, artifact ID, version, member list, manifest and digests before staging the desktop processes. 29 launches and 29 orderly exits of this binary, 457 verified client or dialog captures. A driver-only workflow schedules the desktop jobs. It stays outside product history.
+
+[animation](https://github.com/nxway/nxmd/actions/runs/50864973278/artifacts/17464354627) · [editing](https://github.com/nxway/nxmd/actions/runs/50864973278/artifacts/17465542721) · [independent](https://github.com/nxway/nxmd/actions/runs/50864973278/artifacts/17465941909) · [lifecycle](https://github.com/nxway/nxmd/actions/runs/50864973278/artifacts/17466041796) · [settings](https://github.com/nxway/nxmd/actions/runs/50864973278/artifacts/17464388748)
+
+- Windows release, original native assertions, LF/CRLF, explicit spaces and wrapped selection, table fixtures, history, Quick Open, redirected live fragments, IME composition, image paste and restart, recovery, Find and Vault Search all passed. The aggregate excluded only the branch-specific decoration experiment. The separate dialog job authenticated the successful release and tested this exact product from an unrelated directory.
+- The unchanged-size Dark reading control passed. In the additional no-input shrink, the complete Q60 mask moved from y665 to y616. All 26 caret pixels and 789 mask pixels were visible. No session schema or viewport ownership changed.
+- [Footprint 17466635170](https://github.com/nxway/nxmd/actions/runs/50862510121/artifacts/17466635170) and [encrypted originals 17466630176](https://github.com/nxway/nxmd/actions/runs/50862510121/artifacts/17466630176). Process Monitor 4.13. The offline replay agreed with 66,138 qualification rows and 175,573 product rows. PID 1968 had 4,985 actor events. The qualification indexed exit, drain and terminal. The product recording indexed its own exit and subsequent terminal event. The 136 write records included 18 portable and 22 fixture payload writes. No unclassified destination in the default workload. Folder identity, attachment, recovery and destination checks used separate functional fixtures. This evidence does not confer blanket trace clearance.
+- Historical CI comparison against the archived Stage 2 package, three launches and 15 input-to-copy measurements per workload per binary. Median private MiB / end-to-end ms for reference → subject. Short 37.4 / 158.4 → 36.42 / 157.3. Formatted 49.23 / 266.0 → 43.85 / 252.4.
+
+### Integrated desktop comparison
+
+All **17 of 17** controls passed on the first attempt. The independent job used the same additional passive sampler as [50860264486](https://github.com/nxway/nxmd/actions/runs/50860264486), with no effect on the controller’s inputs or choice of scored image. All 96 observations retained stable window identity through the capture. The two clipped green samples were 231 across all three scored starts. The 18,472 ink pixels matched, with zero differing pixels in the original comparison. This result leaves the earlier failed comparison and its uncertain cause intact.
+
+The visual review covered the actual rendered editor, including the compact first heading, highlighted insertion targets, hover grip, row and column actions, tab insertion mark, recent vaults, Unicode folder rename, working color and typography choices and the active caret after shrink. Graphite, Bright, Dark and Custom use the existing palette roles. The independent desktop review also includes switched tabs, restart, protected file operations and image replacement.
+
+The embedded GIF and WebP changed independently in the Windows frames. Externally replacing the GIF briefly displayed both embed labels at 296 ms, the new GIF at 454 ms and both images at 605 ms in this sample. Similar reflow occurred on the archived Sprint 5 build. Keep this limitation separate from steady playback.
+
+Ten tab switches measured 14.66–24.53 ms through observation of the requested session state, median 16.35 ms. The media process went from 357 handles to 363, then 362 after 26 closes and 6.02 seconds idle. GDI 52 unchanged, USER 21 → 23, threads 15 → 14. Private memory rose 3.04 MiB relative to the initial retired sample, 0.80 MiB relative to the earlier settled sample. Final idle CPU 78.125 ms. File 18, Section 17, Key 20 and Semaphore 9 were stable in the seven censuses. Menus ended with no handle increase, the folder loop with two. These are finite samples. The separate [review](evidence/s6/integrated.md) records resource triggers and uncertainty. Preserve the existing [F4 conditions](backlog.md#runtime-monitoring), including prior unassigned steps.
+
+Retain the integrated formatted window-appearance measurements, 200.0, 1,480.9 and 473.5 ms, against the historical Stage 2 comparison, 163.9, 145.1 and 154.0 ms. That older executable also had a 1,745.7 ms short launch in this job. The adjacent S5/S6 comparison and candidate measurements below use their own hosts. The metric stops at native handle discovery. The small samples leave attribution open. Preserve search and Find counters separately from menu and media retirement.
+
+The tester used disposable vaults and the hosted 96 DPI Windows desktop. Browser invocation was checked through controlled platform handoff. There was no live-site test or physical multi-monitor or full assistive-technology certification. See the [usage and safety notes](s6.md) before folder changes. This development build uses the existing version string. Verify the commit and digests before running it. No public release.
+
+[Independent integrated review](evidence/s6/integrated.md) · [Merge](https://github.com/nxway/nxmd/commit/c11f89509a0046f52f94603afe9956ed5de67843) · candidate record `7691fa982a81ff0588101bdb4863febfeb4d27f5`. The integrated tree matches that record exactly. Only documentation changed after `57ab400`. A clean invocation of the five locked Linux configurations counted 502 passing executions and four existing ignore occurrences. Counts include overlapping targets. The Windows build has its own source stamp and checksums. No verdict was transferred from the candidate.
+
 ## Candidate
 
 [Source](https://github.com/nxway/nxmd/commit/57ab400b5dcc63eab0f497618fb02d5b73853809) · [Windows 50857018303](https://github.com/nxway/nxmd/actions/runs/50857018303) · [ZIP 17462807561](https://github.com/nxway/nxmd/actions/runs/50857018303/artifacts/17462807561) · [Standalone dialogs 50860773927](https://github.com/nxway/nxmd/actions/runs/50860773927)
