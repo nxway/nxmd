@@ -433,7 +433,7 @@ fn narrow_task_keeps_typing_room_and_the_pointer_cannot_split_emoji(cx: &mut gpu
     })
     .unwrap();
     cx.simulate_window_resize(view.into(), size(px(140.), px(320.)));
-    view.update(cx, |_, w, cx| w.bounds_changed(cx)).unwrap();
+    cx.update_window(view.into(), |_, w, cx| w.bounds_changed(cx)).unwrap();
     paint(view, cx);
     view.update(cx, |e, _, _| {
         let bounds = e.layout.last_bounds.unwrap();
