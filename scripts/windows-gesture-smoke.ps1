@@ -102,7 +102,7 @@ $inside=$g[4]+28
 $afterThree=[int](($g[6]+$g[7])/2)-2
 function Start-RowDrag {
     Hover-Gesture $grip $g[5]
-    # Six dots appear in the margin only when the grip is ready.
+    # Three short ridges appear in the margin only when the grip is ready.
     Wait-ImageCondition {
         $f=Capture-Images ''
         try {

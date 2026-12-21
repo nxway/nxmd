@@ -54,7 +54,7 @@ public static class PlainSelection {
 [void][NativeSmoke]::SetForegroundWindow($mainWindow)
 Wait-SmokeForeground $mainWindow
 [void][PlainSelection]::MoveWindow($mainWindow,0,0,850,650,$true)
-# Start outside the editor so the six-dot row grip cannot join the text ink.
+# Start outside the editor so the contextual row grip cannot join the text ink.
 $park=[NativeSmoke]::ScreenPoint($mainWindow,20,20)
 $parked=[Drawing.Point]::new($park[0],$park[1])
 [System.Windows.Forms.Cursor]::Position=$parked
