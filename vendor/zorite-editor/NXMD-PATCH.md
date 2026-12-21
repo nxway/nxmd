@@ -57,3 +57,20 @@ lines, lists, quotes, code, grids and rendered widgets keep their own padding.
 Measurement and paint share the resulting row tops. Table hits, wrapped
 navigation and IME use the painted line height. A saved v5 view includes
 custom appearance in its geometry check. Defaults preserve the prior key.
+
+## Sprint 6 · writing and contextual editing
+
+- Keep source marker ranges addressable through projection. Preserve literal
+  code, list item prefixes, line endings and committed input during Enter,
+  indentation, selection and Undo. See `writing_tests.rs`.
+- `blocks.rs` plans source moves for both keyboard and grip actions.
+  `editor_menu.rs` and `table_menu.rs` use contextual targets. Retest
+  painted hit regions including clipped grids when updating the editor.
+- `addresses.rs` shares link recognition across hit testing and keys.
+  Only the application can hand an explicit web action to the OS.
+- On Windows, Cut waits for successful native clipboard transfer. Simulated
+  GPUI dispatch uses the deterministic platform's own isolated clipboard.
+  Verify both paths, including native source bytes and Undo.
+- Keep the existing source-navigation contract on resize. Preserve
+  presentation-only animated image refresh, selection replacement on valid
+  paste and the host's stale paste checks. See [the guide](../../docs/s6.md).

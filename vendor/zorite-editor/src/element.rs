@@ -78,10 +78,11 @@ pub(crate) struct PrepaintState {
     /// Icon asset paths for alert marker lines, cloned from the style so the
     /// paint can draw them next to the labels.
     alert_icons: Option<markdown_syntax::AlertIcons>,
-    /// Per-table hover zones (the grid plus pill reach) — repaint gating.
+    /// Per-table hover zones (grid and gutters) — repaint gating.
     table_zones: Vec<(Bounds<Pixels>, usize)>,
     table_thumbs: Vec<(TableThumb, Hitbox)>,
-    /// Hovered-row / hovered-column border pills + outlines (issue #16).
+    /// Contextual menus use existing gutters and never change layout.
+    table_preview: Option<table_menu::TablePreview>,
     row_aff: Option<TableAffordance>,
     col_aff: Option<TableAffordance>,
     /// The caret's cell, outlined in the accent color (Cditor-style).
@@ -725,6 +726,7 @@ impl Element for EditorElement {
         let mut link_rects: Vec<(Bounds<Pixels>, zorite_markdown::syntax::LinkHit)> = Vec::new();
         let mut inline_image_grips = Vec::new();
         if editor.markdown_style.is_some() && !editor.content.is_empty() {
+            let link_scan = editor.explicit_links.then(|| editor.scan_data());
             let starts = editor.line_starts();
             for (i, line_shaped) in wrapped
                 .iter()
@@ -742,6 +744,11 @@ impl Element for EditorElement {
                     continue;
                 };
                 let line = &editor.content[start..editor.line_end(i)];
+                if let Some(scan) = &link_scan
+                    && (scan.fence_odd[i] || line_edit::fence_marker(line).is_some())
+                {
+                    continue;
+                }
                 let inset = row_x(i);
                 // The reference-count badge over a hidden ` ^id` anchor is
                 // clickable too (skipped on the caret's line, where the raw
@@ -757,7 +764,7 @@ impl Element for EditorElement {
                             .map(|(at, _)| at..line.len())
                     });
                 // `None` = the badge (clickable, but not a link to preview).
-                for (range, hit) in markdown_syntax::links(line)
+                for (range, hit) in addresses::interactable(line,editor.explicit_links)
                     .into_iter()
                     .map(|(r, h)| (r, Some(h)))
                     .chain(badge.map(|r| (r, None)))
@@ -796,6 +803,16 @@ impl Element for EditorElement {
                         let tail = Bounds::new(point(origin.x, origin.y + p2.y), size(p2.x, *lh));
                         link_grips.push(window.insert_hitbox(head, HitboxBehavior::Normal));
                         link_grips.push(window.insert_hitbox(tail, HitboxBehavior::Normal));
+                        if p2.y > p1.y + *lh {
+                            let middle = Bounds::new(
+                                point(origin.x, origin.y + p1.y + *lh),
+                                size(line_shaped.width(), p2.y - p1.y - *lh),
+                            );
+                            link_grips.push(window.insert_hitbox(middle,HitboxBehavior::Normal));
+                            if let Some(h) = hit_target(&hit_ref) {
+                                link_rects.push((middle,h));
+                            }
+                        }
                         if let Some(h) = hit_target(&hit_ref) {
                             link_rects.push((head, h.clone()));
                             link_rects.push((tail, h));
@@ -836,9 +853,9 @@ impl Element for EditorElement {
             }
         }
 
-        // Gutter drag grip (Cditor/Notion-style block reorder): hovering a
+        // Gutter drag grip (block reorder): hovering a
         // line reveals a six-dot handle in the left margin; pressing it grabs
-        // the line's block (see `drag_block_rows`). Skipped while a drag is
+        // the line's block (see `begin_block_drag`). Skipped while a drag is
         // live — the grip would chase the pointer.
         let mouse = window.mouse_position();
         let mut grip: Option<(usize, Bounds<Pixels>)> = None;
@@ -857,15 +874,15 @@ impl Element for EditorElement {
             && mouse.x <= bounds.origin.x + bounds.size.width
         {
             let y = mouse.y - bounds.origin.y;
-            let row = (0..line_tops.len()).find(|&i| {
+            let row = line_tops.partition_point(|&top| top <= y).checked_sub(1).filter(|&i| {
                 let h = line_heights[i] * wrap_rows[i] as f32;
                 h > px(0.5) && y >= line_tops[i] && y < line_tops[i] + h
             });
             if let Some(row) = row {
-                let sz = px(14.);
+                let sz = px(18.);
                 let rect = Bounds::new(
                     point(
-                        gl,
+                        gl - px(2.),
                         bounds.origin.y + line_tops[row] + (line_heights[row] - sz) / 2.,
                     ),
                     size(sz, sz),
@@ -875,11 +892,15 @@ impl Element for EditorElement {
             }
         }
 
-        // Table interaction (issue #16, Cditor-style): the hovered row/column
-        // gets an ACCENT OUTLINE (no fill) plus a small pill ON the table border
-        // — "+" inserts after it, "−" deletes it. The caret's cell is outlined
-        // too. Paint shows/cursors them only while hovered; on_mouse_down
-        // hit-tests the committed pill rects.
+        // Contextual table handles and resize grips use this frame's geometry.
+        let mut table_preview = None;
+        let table_hover = editor.table_menu.is_none()
+            && editor.menu.is_none()
+            && editor.line_drag.is_none()
+            && editor.selection_pointer.is_none()
+            && editor.horizontal_drag.is_none()
+            && !window.last_input_was_keyboard();
+        let clip = window.content_mask().bounds.intersect(&bounds);
         let mut table_zones: Vec<(Bounds<Pixels>, usize)> = Vec::new();
         let mut table_thumbs: Vec<(TableThumb, Hitbox)> = Vec::new();
         let mut row_aff: Option<TableAffordance> = None;
@@ -890,9 +911,6 @@ impl Element for EditorElement {
         let caret_pos = editor.caret_table_cell_pos();
         let mut tbl_top: Option<Pixels> = None;
         let mut tbl_header = 0usize;
-        // Pill geometry: thickness across the border, length along it.
-        const PILL_ACROSS: f32 = 16.;
-        const PILL_ALONG: f32 = 36.;
         for (i, slot) in tables.iter().enumerate() {
             let Some(t) = slot else { continue };
             if t.is_header {
@@ -908,7 +926,7 @@ impl Element for EditorElement {
                 let left = editor.table_left(t, i, &bounds);
                 let accent = editor.markdown_style.as_ref().map_or(t.border, |s| s.link);
                 let accent = paint.map_or(accent, |p| p.grid_control);
-                let g = px(PILL_ACROSS);
+                let g = px(TABLE_GUTTER);
                 let zone = Bounds::new(
                     point(left - g, top - g),
                     size(width + g * 2., (bottom - top) + g * 2.),
@@ -916,7 +934,19 @@ impl Element for EditorElement {
                 // Clip to the viewport: a scrolled wide table's CONTENT rect
                 // slides left with its scroll offset, but the visible grid
                 // stays put — hover and the wheel target what's on screen.
-                table_zones.push((zone.intersect(&bounds), tbl_header));
+                if zone.intersects(&clip) {
+                    table_zones.push((zone.intersect(&clip), tbl_header));
+                }
+                let grid = Bounds::new(point(left, top), size(width, bottom - top));
+                if let Some(menu) = editor.table_menu {
+                    let danger = editor.markdown_style.as_ref().map_or(accent, |s| s.popover_danger);
+                    if let Some(preview) = menu.preview(
+                        tbl_header, grid, (&line_tops, &line_heights), t, accent, danger,
+                    ) {
+                        table_preview = Some(preview);
+                    }
+                }
+                let hovered = table_hover && zone.contains(&mouse) && clip.contains(&mouse);
 
                 // The scroll thumb under a wide table: geometry + a
                 // hand-cursor hitbox here; paint draws it and mouse-down
@@ -979,17 +1009,24 @@ impl Element for EditorElement {
                     caret_cell = Some((rect, accent));
                 }
 
-                // Column-resize grips: a slim band on each column's right
-                // border (hover-gated; kept while a drag on this table is live).
-                if zone.contains(&mouse) || dragging_col.is_some_and(|r| r.header_row == tbl_header)
+                let hovered_row = (hovered && mouse.y >= top && mouse.y < bottom).then(|| {
+                    let y = mouse.y - bounds.top();
+                    line_tops[tbl_header..=i].partition_point(|&v| v <= y)
+                        .saturating_sub(1) + tbl_header
+                });
+                // A short row spans its trailing columns. Invisible dividers
+                // inside that cell must not steal text clicks or selection.
+                let visible_cells = hovered_row.and_then(|r| tables[r].as_ref())
+                    .map_or(t.col_widths.len(), |row| row.projected.len());
+                if hovered || dragging_col.is_some_and(|r| r.header_row == tbl_header)
                 {
+                    let mut before = px(0.);
                     for (col, &cw) in t.col_widths.iter().enumerate() {
-                        // The grip sits on the edge where this column ENDS: its
-                        // left on an RTL table, its right otherwise.
-                        // This grip resizes one grid column for every row. The
-                        // last body cell may span several of those columns.
-                        let cx = left + col_offset(&t.col_widths, t.col_widths.len(), col, t.rtl);
-                        let xacc = if t.rtl { cx } else { cx + cw };
+                        before += cw;
+                        if col + 1 >= visible_cells && col + 1 < t.col_widths.len() && dragging_col.is_none() {
+                            continue;
+                        }
+                        let xacc = if t.rtl { left + width - before } else { left + before };
                         if xacc < visible_l || xacc > visible_r {
                             continue;
                         }
@@ -1007,76 +1044,47 @@ impl Element for EditorElement {
                         });
                     }
                 }
-                if zone.contains(&mouse) {
-                    // Hovered BODY row → outline + a vertical pill on the border
-                    // the reserved gutter is on: the left one, or an RTL
-                    // table's right one (#66) — the pill must land in empty
-                    // gutter, not over the note column's edge.
-                    let pill_x = if t.rtl { left + width } else { left };
-                    for line in tbl_header..=i {
-                        let Some(rt) = tables.get(line).and_then(Option::as_ref) else {
-                            continue;
-                        };
-                        if rt.is_separator || rt.is_header {
-                            continue;
-                        }
-                        let rtop = bounds.origin.y + line_tops[line];
-                        let rh = line_heights[line];
-                        if mouse.y >= rtop && mouse.y < rtop + rh && pill_x >= visible_l && pill_x <= visible_r {
-                            let ph = px(PILL_ALONG).min(rh - px(2.));
-                            let py0 = rtop + (rh - ph) / 2.;
-                            let pill = Bounds::new(point(pill_x - g / 2., py0), size(g, ph));
-                            let plus = Bounds::new(pill.origin, size(g, ph / 2.));
-                            let minus =
-                                Bounds::new(point(pill.origin.x, py0 + ph / 2.), size(g, ph / 2.));
+                if hovered && bottom > top {
+                    // The row handle stays in the leading gutter even when the
+                    // table scrolls horizontally. Center it on the visible part
+                    // of a tall wrapped row and never cover text or grid lines.
+                    let edge = if t.rtl { visible_r } else { visible_l };
+                    let grid_left = left.max(visible_l);
+                    let grid_right = (left + width).min(visible_r);
+                    let side = if t.rtl { mouse.x >= edge } else { mouse.x < edge };
+                    let inside = mouse.x >= grid_left && mouse.x < grid_right;
+                    if (side || inside) && let Some(line) = hovered_row {
+                        let row_top = bounds.top() + line_tops[line];
+                        let outline = Bounds::new(point(grid_left, row_top),
+                            size(grid_right - grid_left, line_heights[line]));
+                        let visible = outline.intersect(&clip);
+                        if visible.size.height >= px(16.) {
+                            let h = g.min(visible.size.height);
+                            let x = if t.rtl { edge } else { edge - g };
+                            let rect = Bounds::new(point(x, visible.center().y - h / 2.), size(g, h));
+                            let start = if t.rtl { grid_right - px(0.5) } else { grid_left + px(0.5) };
+                            let col = grid_column_at(t, left, start).unwrap_or(0);
                             row_aff = Some(TableAffordance {
-                                outline: Bounds::new(point(left, rtop), size(width, rh)),
-                                plus,
-                                minus,
-                                plus_hit: window.insert_hitbox(plus, HitboxBehavior::Normal),
-                                minus_hit: window.insert_hitbox(minus, HitboxBehavior::Normal),
-                                row: line,
-                                col: 0,
-                                accent,
+                                target: TableHandle { bounds: rect, row: line, col, scope: table_menu::Scope::Row },
+                                outline, accent, hit: window.insert_hitbox(rect, HitboxBehavior::Normal),
                             });
-                            break;
                         }
                     }
-                    // Hovered column → outline + a horizontal pill on the top border.
-                    // Not while the pointer is ON the row's pill — the column
-                    // highlight under it is noise when you're about to click.
-                    let on_row_pill = row_aff
-                        .as_ref()
-                        .is_some_and(|a| a.plus.contains(&mouse) || a.minus.contains(&mouse));
-                    if !on_row_pill && mouse.x >= left && mouse.x < left + width {
-                        for (col, &cw) in t.col_widths.iter().enumerate() {
-                            let colx = left + col_offset(&t.col_widths, t.projected.len(), col, t.rtl);
-                            if (mouse.x >= colx && mouse.x < colx + cw)
-                                || col + 1 == t.col_widths.len()
-                            {
-                                let pw = px(PILL_ALONG).min(cw - px(2.));
-                                let px0 = colx + (cw - pw) / 2.;
-                                if px0 < visible_l || px0 + pw > visible_r {
-                                    break;
-                                }
-                                let pill = Bounds::new(point(px0, top - g / 2.), size(pw, g));
-                                let plus = Bounds::new(pill.origin, size(pw / 2., g));
-                                let minus = Bounds::new(
-                                    point(px0 + pw / 2., pill.origin.y),
-                                    size(pw / 2., g),
-                                );
-                                col_aff = Some(TableAffordance {
-                                    outline: Bounds::new(point(colx, top), size(cw, bottom - top)),
-                                    plus,
-                                    minus,
-                                    plus_hit: window.insert_hitbox(plus, HitboxBehavior::Normal),
-                                    minus_hit: window.insert_hitbox(minus, HitboxBehavior::Normal),
-                                    row: tbl_header,
-                                    col,
-                                    accent,
-                                });
-                                break;
-                            }
+                    if inside && mouse.y < bottom && top - clip.top() >= px(16.)
+                        && let Some(col) = grid_column_at(t, left, mouse.x)
+                    {
+                        let x = left + col_offset(&t.col_widths, t.col_widths.len(), col, t.rtl);
+                        let lo = x.max(visible_l);
+                        let hi = (x + t.col_widths[col]).min(visible_r);
+                        if hi - lo >= px(16.) {
+                            let w = g.min(hi - lo);
+                            let h = g.min(top - clip.top());
+                            let rect = Bounds::new(point((lo + hi - w) / 2., top - h), size(w, h));
+                            col_aff = Some(TableAffordance {
+                                target: TableHandle { bounds: rect, row: tbl_header, col, scope: table_menu::Scope::Column },
+                                outline: Bounds::new(point(x, top), size(t.col_widths[col], bottom - top)),
+                                accent, hit: window.insert_hitbox(rect, HitboxBehavior::Normal),
+                            });
                         }
                     }
                 }
@@ -1084,7 +1092,7 @@ impl Element for EditorElement {
             }
         }
         // A border drag (or the pointer on a resize band) owns the interaction —
-        // the row/column outlines + pills would just flicker under it.
+        // keep the menu handles out of its way.
         if dragging_col.is_some() || col_resize_grips.iter().any(|gr| gr.band.contains(&mouse)) {
             row_aff = None;
             col_aff = None;
@@ -1212,6 +1220,45 @@ impl Element for EditorElement {
                         }
                     }
                     continue;
+                }
+                // Keep list geometry stable across a multiblock selection
+                // while making the included source marker visibly selected.
+                // Partial marker selections reveal their literal source.
+                if show_breaks
+                    && a == 0
+                    && let Some(
+                        LineMark::List {
+                            bullet_x,
+                            text_inset,
+                            ..
+                        }
+                        | LineMark::Check {
+                            bullet_x,
+                            text_inset,
+                            ..
+                        },
+                    ) = marks[row]
+                {
+                    let x = if bidi(row).is_some() {
+                        bounds.size.width - text_inset
+                    } else {
+                        bullet_x
+                    };
+                    // Task markers paint as a centered checkbox. Match that
+                    // cap height so its empty upper/lower gutter stays clear
+                    // even when a descender reaches below the check.
+                    let marker_height = if matches!(marks[row], Some(LineMark::Check { .. })) {
+                        font_size * CHECKBOX_SCALE
+                    } else {
+                        lh
+                    };
+                    sels.push(fill(
+                        Bounds::new(
+                            to_screen(top, point(x, (lh - marker_height) / 2.)),
+                            size(text_inset - bullet_x, marker_height),
+                        ),
+                        color,
+                    ));
                 }
                 let inset = row_x(row);
                 let display = disp_col(row, a)..disp_col(row, b);
@@ -1503,6 +1550,7 @@ impl Element for EditorElement {
                 .as_ref()
                 .and_then(|st| st.alert_icons.clone()),
             table_zones,
+            table_preview,
             table_thumbs,
             row_aff,
             col_aff,
@@ -1564,6 +1612,7 @@ impl Element for EditorElement {
         // Window-space bounds of each painted image + its logical line, collected
         // for the next frame's grip hit-testing (committed below).
         let mut image_rects: Vec<(usize, Bounds<Pixels>)> = Vec::new();
+        let mut visible_images = Vec::new();
         // Window-space bounds of each inline `$…$` formula + its absolute range and LaTeX, for
         // the next frame's click-to-edit hit-testing + seating the structural editor.
         let mut inline_math_rects: Vec<(Range<usize>, SharedString, Bounds<Pixels>)> = Vec::new();
@@ -1583,6 +1632,7 @@ impl Element for EditorElement {
         // Window-space box bounds of each painted task checkbox + its line, for the
         // next frame's click-to-toggle hit-testing (committed below).
         let mut checkbox_rects: Vec<(usize, Bounds<Pixels>)> = Vec::new();
+        let mut marker_indents = Vec::new();
         // A foldable callout's chevron bounds (from this paint), so a click can
         // flip its fold char — the checkbox-toggle pattern.
         let mut alert_fold_rects: Vec<(usize, Bounds<Pixels>)> = Vec::new();
@@ -1885,6 +1935,7 @@ impl Element for EditorElement {
                 ..
             }) = prepaint.marks.get(i).copied().flatten()
             {
+                marker_indents.push((i, bullet_x));
                 let glyph: SharedString = if ordered {
                     format!("{num}{delimiter}").into()
                 } else {
@@ -1929,6 +1980,7 @@ impl Element for EditorElement {
                 let bx = origin.x + checkbox_x(bullet_x, sz, content_w, rtl.is_some());
                 let by = origin.y + (*lh - sz) / 2.; // vertically centered on the line
                 let box_bounds = Bounds::new(point(bx, by), size(sz, sz));
+                marker_indents.push((i, bullet_x));
                 checkbox_rects.push((i, box_bounds));
                 if let Some(hb) = prepaint
                     .checkbox_grips
@@ -2002,6 +2054,9 @@ impl Element for EditorElement {
                     point(img_x, origin.y + px(IMG_ROW_PAD / 2.)),
                     size(img_w, img_h),
                 );
+                if img_bounds.intersects(&window.content_mask().bounds) {
+                    visible_images.push(w.img.id);
+                }
                 let _ = window.paint_image(
                     img_bounds,
                     img_bounds,
@@ -2126,6 +2181,9 @@ impl Element for EditorElement {
                         let b = Bounds::new(point(x, y), size(im.width, im.height));
                         inline_math_rects.push((im.source.clone(), im.latex.clone(), b));
                         if editing_inline.as_ref() != Some(&im.source) {
+                            if b.intersects(&window.content_mask().bounds) {
+                                visible_images.push(im.img.id);
+                            }
                             let _ = window.paint_image(
                                 b,
                                 b,
@@ -2159,20 +2217,9 @@ impl Element for EditorElement {
             }
         }
 
-        // Table "+" affordances (issue #16): while the pointer is over a table's
-        // hover zone, paint its add-row (below) + add-column (right) strips, cursor
-        // them (unconditionally, so gpui applies the hand from its cached map as the
-        // pointer moves onto a strip), and commit their rects for on_mouse_down. The
-        // hovered strip fills; on_mouse_move drives the repaints (the editor
-        // otherwise only repaints on the caret blink). Zones are committed every
-        // frame so on_mouse_move knows where the tables are.
         let mouse = window.mouse_position();
-        let table_hover_zones: Vec<(Bounds<Pixels>, usize)> =
-            std::mem::take(&mut prepaint.table_zones);
-        let mut table_row_add_rects: Vec<(Bounds<Pixels>, usize)> = Vec::new();
-        let mut table_col_add_rects: Vec<(Bounds<Pixels>, usize, usize)> = Vec::new();
-        let mut table_row_del = None;
-        let mut table_col_del = None;
+        let table_hover_zones = std::mem::take(&mut prepaint.table_zones);
+        let mut table_handles = Vec::new();
         // The caret's cell: a quiet accent outline (under the hover outlines).
         let draw_outline = |rect, color, window: &mut Window| {
             window.with_content_mask(Some(table_content_mask(bounds)), |window| {
@@ -2184,24 +2231,21 @@ impl Element for EditorElement {
             c.a *= 0.55;
             draw_outline(rect, paint.map_or(c, |p| p.outline), window);
         }
-        // Hovered row/column: accent outline + a border pill with "+" / "−"
-        // (Cditor-style — no fill highlight). Rects are committed for
-        // on_mouse_down's hit-tests.
-        if let Some(a) = &prepaint.row_aff {
-            draw_outline(a.outline, a.accent, window);
-            paint_table_pill(a, false, mouse, paint.map(|p| p.grid_ink), window);
-            window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
-            window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
-            table_row_add_rects.push((a.plus, a.row));
-            table_row_del = Some((a.minus, a.row));
+        for handle in [&prepaint.row_aff, &prepaint.col_aff].into_iter().flatten() {
+            if handle.hit.is_hovered(window) {
+                draw_outline(handle.outline, handle.accent, window);
+            }
+            handle.paint(paint, window);
+            table_handles.push(handle.target);
         }
-        if let Some(a) = &prepaint.col_aff {
-            draw_outline(a.outline, a.accent, window);
-            paint_table_pill(a, true, mouse, paint.map(|p| p.grid_ink), window);
-            window.set_cursor_style(CursorStyle::PointingHand, &a.plus_hit);
-            window.set_cursor_style(CursorStyle::PointingHand, &a.minus_hit);
-            table_col_add_rects.push((a.plus, a.row, a.col));
-            table_col_del = Some((a.minus, a.row, a.col));
+        match prepaint.table_preview {
+            Some(table_menu::TablePreview::Line(rect, color)) => {
+                window.with_content_mask(Some(table_content_mask(bounds)), |window| {
+                    window.paint_quad(fill(rect, color));
+                });
+            }
+            Some(table_menu::TablePreview::Outline(rect, color)) => draw_outline(rect, color, window),
+            None => {}
         }
         // Column-resize grips: a resize cursor over each border band; the
         // hovered/dragged border draws in the accent color.
@@ -2230,14 +2274,15 @@ impl Element for EditorElement {
             window.paint_quad(fill(thumb.rect, thumb.color).corner_radii(Corners::all(px(1.5))));
             window.set_cursor_style(CursorStyle::PointingHand, hb);
         }
-        // Gutter drag grip: six muted dots on the hovered line; while a drag
+        // Compact ridges over a fixed gutter target. While a drag
         // is live, a full-width accent bar marks the drop boundary instead.
         {
             let ed = self.editor.read(cx);
             let accent = ed.markdown_style.as_ref().map_or(text_color, |s| s.link);
-            let mut dot_c = ed.markdown_style.as_ref().map_or(text_color, |s| s.marker);
-            dot_c = paint.map_or(dot_c, |p| p.row_grip);
-            dot_c.a = (dot_c.a * 1.6).min(0.9);
+            // Keep the configured grip color intact even off the hit target.
+            // These one-pixel ridges already have very little visual weight.
+            let marker = ed.markdown_style.as_ref().map_or(text_color, |s| s.marker);
+            let dot_c = paint.map_or(marker, |p| p.row_grip);
             if let Some((bs, be, t)) = ed.line_drag {
                 let y = prepaint.line_tops.get(t).copied().unwrap_or_else(|| {
                     let i = prepaint.line_tops.len().saturating_sub(1);
@@ -2246,7 +2291,7 @@ impl Element for EditorElement {
                             * prepaint.wrap_rows.get(i).copied().unwrap_or(1) as f32
                 });
                 // No bar when the boundary is a no-op (inside the block).
-                if !(t >= bs && t <= be + 1) {
+                if ed.grab.as_ref().is_some_and(|g| g.dragging) && !(t >= bs && t <= be + 1) {
                     window.paint_quad(fill(
                         Bounds::new(
                             point(bounds.origin.x, bounds.origin.y + y - px(1.)),
@@ -2259,25 +2304,20 @@ impl Element for EditorElement {
                     window.set_cursor_style(CursorStyle::ClosedHand, hb);
                 }
             } else if let Some((_, rect)) = prepaint.grip {
-                // Snap each dot to the DEVICE pixel grid: at fractional scale
-                // factors (Windows 100/125/150%) the 2.5px dots otherwise
-                // straddle pixel boundaries at per-dot subpixel phases and
-                // antialias to visibly different sizes (macOS @2x masked it).
                 let scale = window.scale_factor();
                 let snap = |v: Pixels| px((f32::from(v) * scale).round() / scale);
-                let d = snap(px(2.5));
-                let gap = px(4.5);
-                for col in 0..2 {
-                    for dr in 0..3 {
-                        let dot = Bounds::new(
-                            point(
-                                snap(rect.origin.x + px(2.) + gap * col as f32),
-                                snap(rect.origin.y + px(1.) + gap * dr as f32),
-                            ),
-                            size(d, d),
-                        );
-                        window.paint_quad(fill(dot, dot_c).corner_radii(Corners::all(d * 0.5)));
-                    }
+                let hot = prepaint.grip_hb.as_ref().is_some_and(|hb| hb.is_hovered(window));
+                if hot {
+                    let mut tint = accent;
+                    tint.a *= 0.14;
+                    window.paint_quad(fill(rect, tint).corner_radii(Corners::all(px(2.))));
+                }
+                for dy in [-3., 0., 3.] {
+                    let bar = Bounds::new(
+                        point(snap(rect.center().x - px(4.)), snap(rect.center().y + px(dy))),
+                        size(snap(px(8.)), snap(px(1.))),
+                    );
+                    window.paint_quad(fill(bar, if hot {accent} else {dot_c}));
                 }
                 if let Some(hb) = &prepaint.grip_hb {
                     window.set_cursor_style(CursorStyle::OpenHand, hb);
@@ -2300,11 +2340,7 @@ impl Element for EditorElement {
                         if ed.displayed_layout(window).is_none() {
                             return;
                         }
-                        let (bs, be) = ed.drag_block_rows(row);
-                        ed.line_drag = Some((bs, be, bs));
-                        ed.selection_pointer = None;
-                        ed.menu = None;
-                        cx.notify();
+                        ed.begin_block_drag(row, e.position, window, cx);
                     });
                     cx.stop_propagation();
                 }
@@ -2346,15 +2382,7 @@ impl Element for EditorElement {
             window.on_mouse_event(move |e: &MouseMoveEvent, phase, _w, cx| {
                 if phase == gpui::DispatchPhase::Bubble {
                     editor.update(cx, |ed, cx| {
-                        if ed.displayed_layout(_w).is_some()
-                            && let Some((bs, be, t)) = ed.line_drag
-                        {
-                            let b = ed.snap_drop_boundary(ed.drop_boundary_at(e.position));
-                            if b != t {
-                                ed.line_drag = Some((bs, be, b));
-                                cx.notify();
-                            }
-                        }
+                        ed.track_block_drag(e, _w, cx);
                     });
                 }
             });
@@ -2453,6 +2481,12 @@ impl Element for EditorElement {
         }
         self.editor.update(cx, |editor, cx| {
             editor.compensated.set(false);
+            if let Some(observer) = &editor.visible_images {
+                if !window.is_visible() {
+                    visible_images.clear();
+                }
+                observer(&visible_images, cx);
+            }
             let available = bounds.size.width - px(2. * TABLE_GUTTER);
             editor.table_scroll_x.retain(|header, sx| {
                 let Some(t) = table_rows
@@ -2467,6 +2501,9 @@ impl Element for EditorElement {
                 *sx > 0.
             });
             let previous_ink = editor.find_ink(window);
+            let resized = editor.layout.stamp.is_some_and(|previous| {
+                previous.viewport != prepaint.stamp.viewport
+            });
             editor.layout = PublishedLayout {
                 find_projection: prepaint.find_projection.take(),
                 stamp: Some(prepaint.stamp),
@@ -2487,6 +2524,7 @@ impl Element for EditorElement {
                 link_rects: std::mem::take(&mut prepaint.link_rects),
                 prop_row_rects,
                 checkbox_rects,
+                marker_indents,
                 table_thumbs: prepaint.table_thumbs.iter().map(|(t, _)| *t).collect(),
                 code_chip_rects,
                 table_col_resize_rects,
@@ -2494,11 +2532,8 @@ impl Element for EditorElement {
                 alert_fold_rects,
                 heading_fold_rects,
                 heading_row_rects: std::mem::take(&mut prepaint.heading_row_rects),
-                table_row_add_rects,
-                table_col_add_rects,
+                table_handles,
                 table_hover_zones,
-                table_row_del,
-                table_col_del,
                 last_bounds: Some(bounds),
                 line_height: base_lh,
                 font_size,
@@ -2507,6 +2542,16 @@ impl Element for EditorElement {
             if previous_ink != editor.find_ink(window) {
                 // Parent rendered before this publication. Refresh its status once.
                 window.defer(cx, |w, _| w.refresh());
+            }
+            if let Some(before) = editor.resize_follow.take()
+                && resized
+                && editor.follow_caret.is_none()
+                && editor
+                    .viewport_scroll
+                    .as_ref()
+                    .is_some_and(|s| s.offset() == before)
+            {
+                editor.follow_caret = Some(RevealProgress::default());
             }
             if let Some(mut progress) = editor.follow_caret.take()
                 && editor.reveal_active_endpoint(&mut progress, window, cx)
@@ -3602,14 +3647,14 @@ fn shape_document(
                 })
             })
             .collect();
-        // Gutter decoration (blockquote / list): a non-code/widget/table line with
-        // a `>` or list marker. The decoration (border / bullet, marker hidden,
-        // body inset) shows only while the caret is OFF the line; on the line it
-        // reads as plain source with the prefix revealed (a line-level reveal — the
-        // whole prefix shows wherever the caret sits, unlike inline #5).
-        // `bullet_x` = measured width of the leading whitespace (where the bullet
-        // paints); `text_inset` = measured width of the whole source prefix (where
-        // the body sits, matching the raw line so render + edit stay in sync).
+        // A deep list should still leave room to type after narrowing
+        // the viewport. Only the displayed indent gives way.
+        let fit_indent = |indent: Pixels, marker: Pixels| {
+            wrap_width.map_or(indent, |w| {
+                let room = w - marker - px(LIST_TEXT_GAP) - base_font_size * 2.;
+                indent.min(room.max(px(0.)))
+            })
+        };
         let gutter: Option<(usize, LineMark)> = if let Some(st) = md.filter(|_| {
             // A list-item image keeps its bullet: allow the List gutter even
             // though the row also carries an (inset) image widget.
@@ -3668,7 +3713,7 @@ fn shape_document(
                 let box_w = base_font_size * CHECKBOX_SCALE;
                 let level =
                     box_w + px(LIST_TEXT_GAP) + px(LIST_LEVEL_PER_SPACE) * tab_indent as f32;
-                let bullet_x = level * depth;
+                let bullet_x = fit_indent(level * depth, box_w);
                 let text_inset = bullet_x + box_w + px(LIST_TEXT_GAP);
                 Some((
                     plen,
@@ -3704,7 +3749,7 @@ fn shape_document(
                 let step = marker_w.max(px(7.))
                     + px(LIST_TEXT_GAP)
                     + px(LIST_LEVEL_PER_SPACE) * tab_indent as f32;
-                let bullet_x = step * depth;
+                let bullet_x = fit_indent(step * depth, glyph_w);
                 let text_inset = bullet_x + glyph_w + px(LIST_TEXT_GAP);
                 Some((
                     plen,
@@ -3796,6 +3841,7 @@ fn shape_document(
                     && [selection.0, selection.1]
                         .into_iter()
                         .any(|p| line_start < p && p < line_start + plen)
+                    || selection == (line_start, line_start + plen)
             });
         // A selection across a gutter line keeps the mark too: the whole-line
         // raw reveal made list rows renumber (source digits) and jump to raw
@@ -4218,7 +4264,10 @@ fn shape_document(
                             let mut h =
                                 (fs * ratio).max(math_h + px(INLINE_MATH_ROW_PAD));
                             // List items breathe like the reader's (LIST_ROW_GAP).
-                            if md.is_some() && markdown_syntax::list_prefix(line).is_some() {
+                            if md.is_some()
+                                && !is_code
+                                && markdown_syntax::list_prefix(line).is_some()
+                            {
                                 h += px(LIST_ROW_GAP);
                             }
                             h

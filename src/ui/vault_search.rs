@@ -67,6 +67,12 @@ impl Drop for Search {
     }
 }
 impl Search {
+    pub(super) fn revoke(&mut self) {
+        self.ticket.store(true, Ordering::Relaxed);
+        self.pending.take();
+        self.cancel_activation();
+    }
+
     pub(super) fn cancel_activation(&mut self) {
         if self.activation.take().is_some() {
             self.message = Some("Navigation cancelled".into());
@@ -98,7 +104,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         self.interrupt_restoration();
-        if self.dialog_busy {
+        if self.dialog_busy || !self.check_vault(cx) {
             return;
         }
         if self.vault.is_none() {
@@ -173,6 +179,10 @@ impl Workspace {
             .is_some_and(|p| p.field.read(cx).focus_handle(cx).is_focused(w))
     }
     pub(super) fn sync_vault_search(&mut self, force: bool, cx: &mut Context<Self>) {
+        if self.explorer.revoked {
+            self.dismiss_vault_search(cx);
+            return;
+        }
         let Some(p) = &mut self.vault_search else {
             return;
         };
@@ -249,7 +259,10 @@ impl Workspace {
         if should_start {
             let ticket = p.ticket.clone();
             let live = p.live.clone();
-            let reader = self.snapshot_reader().unwrap();
+            let Some(reader) = self.snapshot_reader() else {
+                self.dismiss_vault_search(cx);
+                return;
+            };
             let p = self.vault_search.as_mut().unwrap();
             p.pending = Some(Plan {
                 ticket,
@@ -455,7 +468,10 @@ impl Workspace {
             return;
         }
         let path = hit.path.clone();
-        let reader = self.snapshot_reader().unwrap();
+        let Some(reader) = self.snapshot_reader() else {
+            self.dismiss_vault_search(cx);
+            return;
+        };
         self.search_open = Some(cx.spawn_in(w, async move |this, cx| {
             let file = cx
                 .background_executor()

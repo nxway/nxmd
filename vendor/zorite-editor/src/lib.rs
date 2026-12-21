@@ -52,7 +52,13 @@ pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
 
 mod table_layout;
 mod line_edit;
+mod blocks;
+mod addresses;
+#[cfg(test)]
+mod writing_tests;
 mod tables;
+mod table_menu;
+mod editor_menu;
 mod literal_find;
 pub use literal_find::LiteralMatches;
 mod source_navigation;
@@ -87,6 +93,11 @@ actions!(
         Newline,
         HardBreak,
         FollowLink,
+        CopyLinkAddress,
+        ContextActions,
+        CodeLanguage,
+        MoveBlockUp,
+        MoveBlockDown,
         Paste,
         Copy,
         Cut,
@@ -135,7 +146,14 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("shift-right", SelectRight, text),
         KeyBinding::new("shift-up", SelectUp, ctx),
         KeyBinding::new("shift-down", SelectDown, ctx),
+        KeyBinding::new("alt-up", MoveBlockUp, ctx),
+        KeyBinding::new("alt-down", MoveBlockDown, ctx),
         KeyBinding::new("ctrl-enter", FollowLink, ctx),
+        KeyBinding::new("ctrl-shift-c", CopyLinkAddress, ctx),
+        KeyBinding::new("shift-f10", ContextActions, ctx),
+        KeyBinding::new("shift-f10", ContextActions, Some("SingleLineInput")),
+        KeyBinding::new("escape", Dismiss, Some("EditorPopup")),
+        KeyBinding::new("ctrl-alt-l", CodeLanguage, ctx),
         KeyBinding::new("enter", Newline, ctx),
         KeyBinding::new("shift-enter", HardBreak, ctx),
         KeyBinding::new("tab", Indent, ctx),
@@ -365,6 +383,7 @@ struct Composition {
 enum CommitPolicy {
     NativeInput,
     Command,
+    SelectionCommand,
 }
 
 /// Placement after a committed edit. Table markers move around the active
@@ -399,20 +418,6 @@ enum EditKind {
 pub struct Diagnostic {
     /// Byte range in the document.
     pub range: Range<usize>,
-}
-
-/// An open right-click suggestions menu for a diagnostic.
-#[derive(Clone)]
-struct DiagMenu {
-    /// Popup top-left, in window space (rendered on a deferred/anchored layer).
-    anchor: Point<Pixels>,
-    /// The diagnostic's byte range, replaced when a suggestion is chosen.
-    range: Range<usize>,
-    suggestions: Vec<SharedString>,
-    /// Scroll state of the (capped-height) list, so a thumb can track it.
-    scroll: ScrollHandle,
-    /// Whether the "Turn into" flyout is open (hover-opened; dies with the menu).
-    turn_into: bool,
 }
 
 /// A block kind the right-click "Turn into" menu converts between —
@@ -531,8 +536,8 @@ enum ColEdit {
     Delete(usize),
 }
 
-/// An item in the table right-click menu (Word-style table editing).
-#[derive(Clone, Copy)]
+/// A source command shared by keyboard and pointer table menus.
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum TableMenuAction {
     InsertRowAbove,
     InsertRowBelow,
@@ -662,6 +667,7 @@ type SuggestFn = Box<dyn Fn(&str) -> Vec<String>>;
 /// [`EditorState::set_block_image_provider`]; the host owns loading + caching and
 /// returns `None` while still decoding / on failure (the line shows raw source).
 type BlockImageFn = Box<dyn Fn(&str) -> Option<Arc<RenderImage>>>;
+type VisibleImagesFn = Box<dyn Fn(&[gpui::ImageId], &mut App)>;
 
 /// Classifies an `![](src)` reference as a file chip (e.g. a PDF) rather than an
 /// image, returning its display label. Set via
@@ -832,8 +838,8 @@ impl Default for Labels {
             insert_row_above: "Insert row above".into(),
             insert_row_below: "Insert row below".into(),
             duplicate_row: "Duplicate row".into(),
-            insert_column_left: "Insert column left".into(),
-            insert_column_right: "Insert column right".into(),
+            insert_column_left: "Insert column before".into(),
+            insert_column_right: "Insert column after".into(),
             align_left: "Align left".into(),
             align_center: "Align center".into(),
             align_right: "Align right".into(),
@@ -875,13 +881,15 @@ pub struct EditorState {
     /// Find-in-feed highlights: match byte ranges + the active index, painted
     /// behind the text like the selection. Host-driven ([`Self::set_search`]).
     search: Option<SearchMatches>,
-    /// The affordance region the pointer was last in — `(table index, 0 = zone /
-    /// 1 = below strip / 2 = right strip)` — so the repaint fires only on change.
-    table_hover_region: Option<(usize, u8)>,
-    /// The table cell `(row, col)` the pointer was last over, so `on_mouse_move`
-    /// repaints the delete handles when it changes.
-    table_hover_cell: Option<(usize, usize)>,
+    /// Logical grid row, column and top gutter, plus whether a handle is hot.
+    table_hover_cell: Option<(usize, Option<usize>, bool)>,
+    table_handle_hot: bool,
     selection_pointer: Option<Point<Pixels>>,
+    // The first click can expose syntax under the second. Keep the actual
+    // source hit until the pointer series ends or its layout is withdrawn.
+    click_hit: Option<(LayoutStamp, usize)>,
+    // A drag beginning on a checkbox selects the item without toggling it.
+    checkbox_press: Option<(usize, Point<Pixels>)>,
     undo_stack: Vec<Snapshot>,
     redo_stack: Vec<Snapshot>,
     last_edit: EditKind,
@@ -907,18 +915,11 @@ pub struct EditorState {
     /// default, localized through [`Self::set_labels`].
     labels: Labels,
     /// The open right-click suggestions menu, if any.
-    menu: Option<DiagMenu>,
-    /// The open table right-click menu's anchor (window space), if any. Its actions
-    /// operate on the caret's table cell.
-    table_menu: Option<Point<Pixels>>,
+    menu: Option<editor_menu::Menu>,
+    /// A target bound to the displayed source and current selection.
+    table_menu: Option<table_menu::TableMenu>,
     /// Scroll state for the table menu, so its overflow scrolls + shows a thumb.
     table_menu_scroll: ScrollHandle,
-    /// The open image right-click menu, if any: the image's logical line + the
-    /// menu's anchor (window space). Offers Word-style object actions (Delete).
-    image_menu: Option<(usize, Point<Pixels>)>,
-    /// Right-clicked property-panel row: its source line + click position
-    /// (anchors the Edit/Delete property menu).
-    prop_menu: Option<(usize, Point<Pixels>)>,
     /// Supplies replacement suggestions for a flagged word, fetched lazily when
     /// the user right-clicks it. Set by the host via [`Self::on_suggest`];
     /// without it, the right-click menu has nothing to offer.
@@ -926,6 +927,7 @@ pub struct EditorState {
     /// Resolves a standalone image line's `src` to a decoded image for inline
     /// rendering (W4); set by the host via [`Self::set_block_image_provider`].
     block_image: Option<BlockImageFn>,
+    visible_images: Option<VisibleImagesFn>,
     /// Classifies an `![](src)` as a file chip (e.g. a PDF) + its label; set by
     /// the host via [`Self::set_block_chip_provider`].
     block_chip: Option<BlockChipFn>,
@@ -951,9 +953,6 @@ pub struct EditorState {
     block_math_em: Option<f32>,
     /// The hovered code block's first body line, if any (chrome shows there).
     code_chip_hover: Option<usize>,
-    /// Open language picker for a code block: `(opening fence row, anchor)`.
-    code_lang_menu: Option<(usize, Point<Pixels>)>,
-    code_lang_scroll: ScrollHandle,
     /// Languages the host's highlighter supports, offered in the code block's
     /// language picker. Empty (the default) disables the picker.
     code_langs: Vec<SharedString>,
@@ -982,6 +981,7 @@ pub struct EditorState {
     /// An active gutter block drag (Notion/Cditor-style reorder): the grabbed
     /// block's first + last rows and the current drop boundary (a row index;
     /// `== rows` drops at the document end).
+    grab: Option<blocks::Grab>,
     line_drag: Option<(usize, usize, usize)>,
     /// The row whose gutter grip the pointer hovers (mirrors prepaint's
     /// computation) — tracked so hover changes repaint the grip.
@@ -998,6 +998,8 @@ pub struct EditorState {
     viewport_scroll: Option<ScrollHandle>,
     // Armed by an edit or deliberate caret movement, consumed after publication.
     follow_caret: Option<RevealProgress>,
+    /// Original live scroll offset while the next window size is being laid out.
+    resize_follow: Option<Point<Pixels>>,
     presentation_revision: u64,
     /// Bumped on every content mutation — cheap staleness key for caches
     /// (the UTF-16 conversion anchor below; a shape cache later).
@@ -1143,6 +1145,8 @@ struct PublishedLayout {
     /// Window-space bounds of each painted task checkbox, with its logical line —
     /// so a click on the box toggles `[ ]`↔`[x]` instead of placing the caret.
     checkbox_rects: Vec<(usize, Bounds<Pixels>)>,
+    /// Visible list rows and their exact indentation width before the glyph.
+    marker_indents: Vec<(usize, Pixels)>,
     /// Last-paint wide-table scroll thumbs (padded grab rects), so the thumb
     /// is mouse-draggable, not just an indicator.
     table_thumbs: Vec<TableThumb>,
@@ -1164,21 +1168,13 @@ struct PublishedLayout {
     /// Window-space bounds of every heading's first visual row (from the last
     /// paint) — `on_mouse_move` hit-tests these for the hover chevron.
     heading_row_rects: Vec<(usize, Bounds<Pixels>)>,
-    /// Hover-revealed "+" add-row / add-column strips for each table (issue #16),
-    /// each paired with the table row to seat the caret in before inserting. From
-    /// the last paint, committed only while the table is hovered; hit-tested on
-    /// mouse-down.
-    table_row_add_rects: Vec<(Bounds<Pixels>, usize)>,
-    table_col_add_rects: Vec<(Bounds<Pixels>, usize, usize)>,
+    /// Only the contextual menu buttons painted in the last frame.
+    table_handles: Vec<TableHandle>,
     /// Each table's hover zone (grid + a thin margin) with its header row,
     /// committed every paint so `on_mouse_move` can repaint when the pointer's
     /// table-affordance region changes (the editor otherwise only repaints on
     /// the caret blink) and `on_scroll_wheel` can hit-test the PAINTED table.
     table_hover_zones: Vec<(Bounds<Pixels>, usize)>,
-    /// Committed delete-handle rects (issue #16): the hovered row's "−" `(bounds,
-    /// row)` and the hovered column's "−" `(bounds, row, col)`, hit-tested on click.
-    table_row_del: Option<(Bounds<Pixels>, usize)>,
-    table_col_del: Option<(Bounds<Pixels>, usize, usize)>,
     last_bounds: Option<Bounds<Pixels>>,
     line_height: Pixels,
     /// Font size from the last paint. Hit-testing that runs during event
@@ -1283,10 +1279,12 @@ impl EditorState {
 
     fn invalidate_presentation(&mut self) {
         self.horizontal_drag = None;
+        self.checkbox_press = None;
         self.invalidate_projection();
     }
 
     fn invalidate_projection(&mut self) {
+        self.resize_follow = None;
         self.presentation_revision = self.presentation_revision.wrapping_add(1);
         self.shape_memo.get_mut().take();
     }
@@ -1300,7 +1298,16 @@ impl EditorState {
 
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
-        let bounds = cx.observe_window_bounds(window, |editor, _, cx| editor.refresh_layout(cx));
+        let bounds = cx.observe_window_bounds(window, |editor, window, cx| {
+            // WM_MOVE and WM_SIZE can both arrive before the next paint.
+            // Retain eligibility on the first observation, but invalidate
+            // all hit testing immediately. Paint decides whether size changed.
+            let keep = editor
+                .resize_follow
+                .or_else(|| editor.visible_before_resize(window));
+            editor.refresh_layout(cx);
+            editor.resize_follow = keep;
+        });
         let focus = cx.on_focus(&focus_handle, window, |editor, window, cx| {
             if !editor.layout_current(window) {
                 editor.refresh_layout(cx);
@@ -1310,7 +1317,8 @@ impl EditorState {
             if !editor.layout_current(window) {
                 editor.refresh_layout(cx);
             }
-            if editor.cancel_composition() {
+            if editor.cancel_block_drag() | editor.cancel_composition()
+                | editor.menu.take().is_some() | editor.table_menu.take().is_some() {
                 cx.notify();
             }
         });
@@ -1329,9 +1337,11 @@ impl EditorState {
             composition: None,
             clipboard_writer: None,
             search: None,
-            table_hover_region: None,
+            table_handle_hot: false,
             table_hover_cell: None,
             selection_pointer: None,
+            click_hit: None,
+            checkbox_press: None,
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
             last_edit: EditKind::Other,
@@ -1345,10 +1355,9 @@ impl EditorState {
             menu: None,
             table_menu: None,
             table_menu_scroll: ScrollHandle::new(),
-            image_menu: None,
-            prop_menu: None,
             suggest: None,
             block_image: None,
+            visible_images: None,
             block_chip: None,
             embed_view: None,
             block_mermaid: None,
@@ -1358,8 +1367,6 @@ impl EditorState {
             auto_replace: None,
             last_replaced: None,
             code_chip_hover: None,
-            code_lang_menu: None,
-            code_lang_scroll: ScrollHandle::new(),
             code_langs: Vec::new(),
             horizontal_drag: None,
             table_resize_hover: None,
@@ -1369,10 +1376,12 @@ impl EditorState {
             layout: PublishedLayout::default(),
             viewport_scroll: None,
             follow_caret: None,
+            resize_follow: None,
             presentation_revision: 0,
             shape_caches: ShapeCaches::default(),
             shape_band: std::cell::Cell::new(None),
             compensated: std::cell::Cell::new(false),
+            grab: None,
             line_drag: None,
             grip_hover_row: None,
             table_scroll_x: std::collections::HashMap::new(),
@@ -1404,37 +1413,6 @@ impl EditorState {
         self
     }
 
-    fn follow_link_at(&self, offset: usize, cx: &mut Context<Self>) -> bool {
-        if !self.explicit_links || self.composition.is_some() {
-            return false;
-        }
-        let row = self.row_col(offset).0;
-        let start = self.line_starts()[row];
-        let line = &self.content[start..self.line_end(row)];
-        if self.scan_data().fence_odd[row] || line.trim_start().starts_with("```") {
-            return false;
-        }
-        for (span, hit) in markdown_syntax::links(line) {
-            if !span.contains(&(offset - start))
-                || !line[span.clone()].starts_with('[')
-                || line[..span.start].ends_with('!')
-            {
-                continue;
-            }
-            let (target, wiki) = match hit {
-                markdown_syntax::LinkHit::Page(name) => (name, true),
-                markdown_syntax::LinkHit::Url(path) => (path, false),
-                _ => continue,
-            };
-            cx.emit(EditorEvent::FollowLocalLink {
-                target: target.into(),
-                wiki,
-            });
-            return true;
-        }
-        false
-    }
-
     /// Builder: start with the given text (caret at the start).
     pub fn with_text(mut self, text: impl Into<String>) -> Self {
         self.table_scroll_x.clear();
@@ -1445,6 +1423,13 @@ impl EditorState {
         let caret = caret_off_marker_line(&self.content, 0);
         self.set_selected_range(caret..caret);
         self
+    }
+
+    /// Start a replacement field with the supplied name selected.
+    pub fn with_selected_text(self, text: impl Into<String>) -> Self {
+        let mut field = self.with_text(text);
+        field.set_selected_range(0..field.content.len());
+        field
     }
 
     /// Use source editing on entry to math and properties when the host has no popup editors.
@@ -1469,6 +1454,16 @@ impl EditorState {
     /// The current document text.
     pub fn text(&self) -> &str {
         &self.content
+    }
+
+    /// A leading heading already carries the line box of a larger font.
+    /// Use committed text so an IME preedit cannot move the whole document.
+    pub fn starts_with_heading(&self) -> bool {
+        let text = self.committed_text().trim_start_matches('\u{feff}');
+        // Only the first seven bytes can participate in an ATX marker.
+        let first = text.as_bytes();
+        let hashes = first.iter().take(7).take_while(|&&ch| ch == b'#').count();
+        (1..=6).contains(&hashes) && matches!(first.get(hashes), None | Some(b' ' | b'\r' | b'\n'))
     }
 
     /// The source available for save, export or recovery while IME text is displayed.
@@ -1519,6 +1514,39 @@ impl EditorState {
         self.commit_replacement(range, text, CommitPolicy::Command, |_, end| end, cx);
     }
 
+    /// Commit an asynchronous import only into the still-owned selection.
+    /// Clipboard replacement is exact (including inside a sentence or cell).
+    /// Drops and an empty caret retain the existing block insertion behavior.
+    pub fn insert_attachment(
+        &mut self,
+        revision: u64,
+        selection: u64,
+        reference: &str,
+        clipboard: bool,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.source_revision() != Some(revision)
+            || self.selection_generation() != selection
+            || reference.is_empty()
+        {
+            return false;
+        }
+        let range = if clipboard {
+            self.selected_range.clone()
+        } else {
+            self.cursor()..self.cursor()
+        };
+        let block;
+        let text = if !range.is_empty() || self.caret_in_table() {
+            reference
+        } else {
+            block = format!("\n{reference}\n");
+            &block
+        };
+        self.commit_replacement(range, text, CommitPolicy::SelectionCommand, |_, end| end, cx);
+        true
+    }
+
     /// Complete one source replacement, including its history, final caret and
     /// host notification. Resolve the caret against the *new* source/index.
     fn commit_replacement<P: Into<EditPlacement>>(
@@ -1549,11 +1577,13 @@ impl EditorState {
             if typing {
                 self.record_input_history(&range, text);
             } else {
-                // A native IME commit restores the original directional selection on
-                // undo. An independent command uses the ordinary collapsed snapshot.
-                let before = composition
-                    .filter(|_| policy == CommitPolicy::NativeInput)
-                    .map_or_else(|| self.snapshot(), |c| c.before);
+                // IME commits and commands on a selection restore the original
+                // directional range. Other commands keep the collapsed snapshot.
+                let before = match composition {
+                    Some(c) if policy == CommitPolicy::NativeInput => c.before,
+                    _ if policy == CommitPolicy::SelectionCommand => self.selection_snapshot(),
+                    _ => self.snapshot(),
+                };
                 self.push_undo(before);
             }
             self.content.replace_range(range.clone(), text);
@@ -1722,6 +1752,7 @@ impl EditorState {
     /// switched off; a no-op if styling was already off.
     pub fn clear_markdown_style(&mut self, cx: &mut Context<Self>) {
         if self.markdown_style.take().is_some() {
+            self.table_menu = None;
             self.shape_caches.table_metrics.get_mut().format = None;
             self.invalidate_presentation();
             cx.notify();
@@ -1752,6 +1783,15 @@ impl EditorState {
     ) {
         self.invalidate_presentation();
         self.block_image = Some(Box::new(provider));
+    }
+
+    /// Report rasters inside the viewport after each paint, including an
+    /// empty set when the last image scrolls away or reveals its source.
+    pub fn on_visible_images(
+        &mut self,
+        observer: impl Fn(&[gpui::ImageId], &mut App) + 'static,
+    ) {
+        self.visible_images = Some(Box::new(observer));
     }
 
     /// Install the provider that classifies an `![](src)` reference as a file chip
@@ -1912,7 +1952,7 @@ impl EditorState {
         // keystroke; the per-line rescan grew with the document).
         let (row, _) = self.row_col(boundary);
         if *self.scan_data().fence_odd.get(row).unwrap_or(&false)
-            || line.trim_start().starts_with("```")
+            || line_edit::fence_marker(line).is_some()
         {
             return;
         }
@@ -2269,12 +2309,10 @@ impl EditorState {
         }
         let lines: Vec<&str> = self.content.split('\n').collect();
         let mut fence_odd = Vec::with_capacity(lines.len());
-        let mut odd = false;
+        let mut open = None;
         for l in &lines {
-            fence_odd.push(odd);
-            if l.trim_start().starts_with("```") {
-                odd = !odd;
-            }
+            fence_odd.push(open.is_some());
+            open = line_edit::advance_fence(open, l);
         }
         let data = std::rc::Rc::new(ScanData {
             generation: self.content_gen,
@@ -2779,7 +2817,10 @@ impl EditorState {
         // the raw line start would reveal the marker and let typing break it.
         // A second Home (at or inside the prefix) goes to the true start.
         let plen = self.hidden_prefix_len(row);
-        if plen > 0 && col > plen {
+        if plen > 0
+            && col > plen
+            && !line_edit::fenced(&self.content[..starts[row]], self.line_str(row))
+        {
             starts[row] + plen
         } else {
             starts[row]
@@ -2834,6 +2875,17 @@ impl EditorState {
     }
 
     // --- Editing -------------------------------------------------------------
+
+    /// Internal deletion ranges already name UTF-8 bytes. Avoid changing
+    /// the selection before taking the undo snapshot or converting the
+    /// document to UTF-16 and back on every forward delete.
+    fn erase(&mut self, range: Range<usize>, cx: &mut Context<Self>) {
+        if self.cancel_composition() {
+            cx.notify();
+            return;
+        }
+        self.commit_replacement(range, "", CommitPolicy::NativeInput, |_, end| end, cx);
+    }
 
     fn backspace(&mut self, _: &Backspace, window: &mut Window, cx: &mut Context<Self>) {
         if self.selected_range.is_empty() {
@@ -2892,8 +2944,7 @@ impl EditorState {
             if off == prev {
                 return;
             }
-            self.select_to(prev, cx);
-            self.replace_text_in_range(None, "", window, cx);
+            self.erase(prev..off, cx);
             if join_into_props {
                 self.edit_properties_at_caret(true, cx);
             }
@@ -2948,8 +2999,9 @@ impl EditorState {
             if off == next {
                 return;
             }
-            self.select_to(next, cx);
-            self.replace_text_in_range(None, "", window, cx);
+            // Supply the range without first moving the selection. Undo
+            // should return to the original caret, not beyond the deletion.
+            self.erase(off..next, cx);
             if join_into_props {
                 self.edit_properties_at_caret(false, cx);
             }
@@ -2965,6 +3017,10 @@ impl EditorState {
         self.insert_break(true, window, cx);
     }
     fn insert_break(&mut self, hard: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.composition.is_some() {
+            cx.propagate();
+            return;
+        }
         // Inside a table, a raw newline would split the row's `| … |` markup.
         // Enter instead moves to the cell directly below (next row, same column,
         // spreadsheet-style); from the last row it exits onto a fresh line below
@@ -3006,10 +3062,15 @@ impl EditorState {
             hard,
             self.markdown_style.is_some(),
         );
-        // Pass an explicit replacement range so undo remembers the user's
-        // original selection, including a collapsed caret on an empty item.
-        let range = self.range_to_utf16(&range);
-        self.replace_text_in_range(Some(range), &text, window, cx);
+        // List exits can delete bytes, and CRLF is one grapheme. Keep
+        // both independent of preceding and subsequent typing runs.
+        self.commit_replacement(
+            range,
+            &text,
+            CommitPolicy::SelectionCommand,
+            |_, end| end,
+            cx,
+        );
     }
 
     /// Toggle an inline wrapping marker (`**` bold, `*` italic, `` ` `` code)
@@ -3235,110 +3296,6 @@ impl EditorState {
         self.toggle_wrap("==", cx);
     }
 
-    /// One swatch row of the selection menu: `Text` draws an "A" in each
-    /// color, `Highlight` a filled box (first the theme tint — the plain
-    /// `==…==`); then clear (✕) and custom color (…, → `PickColor`).
-    fn color_row(
-        kind: ColorKind,
-        mark_bg: Option<Hsla>,
-        border: Hsla,
-        hover: Hsla,
-        cx: &mut Context<Self>,
-    ) -> gpui::Div {
-        let colors: &[u32] = match kind {
-            ColorKind::Text => &TEXT_COLORS,
-            ColorKind::Highlight => &HIGHLIGHT_COLORS,
-        };
-        let tag = match kind {
-            ColorKind::Text => "menu-text-color",
-            ColorKind::Highlight => "menu-highlight",
-        };
-        let cell = move |id: (&'static str, usize)| {
-            div()
-                .id(id)
-                .w(px(22.))
-                .h(px(22.))
-                .flex()
-                .items_center()
-                .justify_center()
-                .cursor_pointer()
-                .hover(move |s| s.bg(hover))
-        };
-        let box_swatch = move |fill: Hsla| {
-            div()
-                .w(px(14.))
-                .h(px(14.))
-                .bg(fill)
-                .border_1()
-                .border_color(border)
-        };
-        let mut row = div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .gap(px(2.))
-            .px(px(6.))
-            .py(px(3.));
-        if let Some(bg) = mark_bg {
-            row = row.child(cell((tag, 100)).child(box_swatch(bg)).on_mouse_down(
-                MouseButton::Left,
-                cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                    cx.stop_propagation();
-                    editor.menu = None;
-                    editor.highlight(&Highlight, window, cx);
-                }),
-            ));
-        }
-        for (i, &c) in colors.iter().enumerate() {
-            let fill: Hsla = rgba(c).into();
-            let swatch = match kind {
-                ColorKind::Text => div()
-                    .text_color(fill)
-                    .font_weight(FontWeight::BOLD)
-                    .text_size(px(14.))
-                    .child("A"),
-                ColorKind::Highlight => box_swatch(fill),
-            };
-            row = row.child(cell((tag, i)).child(swatch).on_mouse_down(
-                MouseButton::Left,
-                cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                    cx.stop_propagation();
-                    editor.menu = None;
-                    editor.color_selection(kind, Some(c), cx);
-                }),
-            ));
-        }
-        row.child(
-            cell((tag, 200))
-                .text_size(px(12.))
-                .child("\u{2715}")
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                        cx.stop_propagation();
-                        editor.menu = None;
-                        editor.color_selection(kind, None, cx);
-                    }),
-                ),
-        )
-        .child(
-            cell((tag, 201))
-                .text_size(px(12.))
-                .child("\u{2026}")
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                        cx.stop_propagation();
-                        let position = editor.menu.take().map(|m| m.anchor).unwrap_or_default();
-                        cx.emit(EditorEvent::PickColor {
-                            highlight: kind == ColorKind::Highlight,
-                            position,
-                        });
-                    }),
-                ),
-        )
-    }
-
     fn bold(&mut self, _: &Bold, _: &mut Window, cx: &mut Context<Self>) {
         self.toggle_wrap("**", cx);
     }
@@ -3360,89 +3317,118 @@ impl EditorState {
         self.toggle_wrap_pair("<u>", "</u>", cx);
     }
 
-    /// Tab: on a list/quote item, indent the whole item one level (`tab_indent`
-    /// spaces at the line start, caret shifts with it); elsewhere insert that many
-    /// spaces at the caret (replacing any selection).
-    fn indent(&mut self, _: &Indent, window: &mut Window, cx: &mut Context<Self>) {
-        // In a table, Tab moves to the next cell rather than indenting.
-        if self.caret_in_table() {
-            if let Some(offset) = self.table_cell_nav(true) {
-                self.move_to(offset, cx);
-            }
-            return;
-        }
-        let cursor = self.cursor_offset();
-        let line_start = self.content[..cursor].rfind('\n').map_or(0, |i| i + 1);
-        let line_end = self.content[line_start..]
-            .find('\n')
-            .map_or(self.content.len(), |i| line_start + i);
-        let line = &self.content[line_start..line_end];
-        let item = markdown_syntax::list_prefix(line);
-        let is_item = item.is_some() || markdown_syntax::blockquote_prefix(line).is_some();
-        let indent = " ".repeat(self.tab_indent);
-        if !is_item {
-            self.replace_text_in_range(None, &indent, window, cx);
-            return;
-        }
-        // Indenting an ordered item starts a NESTED list, so its number
-        // becomes the new list's start: rewrite it to 1. (Both views
-        // renumber the items after it, so only the start digit matters.)
-        let (range, new_text) = match item {
-            Some((_, ws, true, _)) => {
-                let de = ws + line[ws..].bytes().take_while(u8::is_ascii_digit).count();
-                (
-                    line_start..line_start + de,
-                    format!("{indent}{}1", &line[..ws]),
-                )
-            }
-            _ => (line_start..line_start, indent),
-        };
-        self.record_edit(&range, &new_text);
-        let delta = new_text.len() as isize - (range.end - range.start) as isize;
-        self.content.replace_range(range.clone(), &new_text);
-        let caret = (cursor as isize + delta).max(line_start as isize) as usize;
-        self.set_selected_range(caret..caret);
-        self.selection_reversed = false;
-        self.goal_x = None;
-        self.remap_diagnostics(&range, new_text.len());
-        cx.emit(EditorEvent::Changed);
-        cx.notify();
+    fn indent(&mut self, _: &Indent, _: &mut Window, cx: &mut Context<Self>) {
+        self.change_indent(true, cx);
     }
 
-    /// Shift+Tab: outdent the caret's line — remove up to `tab_indent` leading
-    /// spaces (or one leading tab) from the line start. No-op if there's none.
     fn outdent(&mut self, _: &Outdent, _: &mut Window, cx: &mut Context<Self>) {
-        // In a table, Shift+Tab moves to the previous cell rather than outdenting.
+        self.change_indent(false, cx);
+    }
+
+    /// Edit leading whitespace in one source transaction. A selection ending
+    /// at column zero excludes that row. Keep both endpoints and their direction
+    /// so repeated Tab / Shift+Tab operate on the same text.
+    fn change_indent(&mut self, indent: bool, cx: &mut Context<Self>) {
+        if self.composition.is_some() {
+            cx.propagate();
+            return;
+        }
         if self.caret_in_table() {
-            if let Some(offset) = self.table_cell_nav(false) {
+            if let Some(offset) = self.table_cell_nav(indent) {
                 self.move_to(offset, cx);
             }
             return;
         }
-        let cursor = self.cursor_offset();
-        let line_start = self.content[..cursor].rfind('\n').map_or(0, |i| i + 1);
-        let line = &self.content[line_start..];
-        let removed = if line.starts_with('\t') {
-            1
-        } else {
-            line.bytes()
-                .take(self.tab_indent)
-                .take_while(|b| *b == b' ')
-                .count()
-        };
-        if removed == 0 {
+        let selection = self.selected_range.clone();
+        let (first, _) = self.row_col(selection.start);
+        let (end, col) = self.row_col(selection.end);
+        let mut last = end - usize::from(end > first && col == 0);
+        let start = self.line_starts()[first];
+        let width = self.tab_indent;
+        let spaces = " ".repeat(width);
+        let line = self.line_str(first);
+        let markdown = self.markdown_style.is_some();
+        let item =
+            selection.is_empty() && markdown && line_edit::list_line(&self.content[..start], line);
+        if indent && selection.is_empty() && !item {
+            self.commit_replacement(selection, &spaces, CommitPolicy::Command, |_, end| end, cx);
             return;
         }
-        let range = line_start..line_start + removed;
-        self.record_edit(&range, "");
-        self.content.replace_range(range.clone(), "");
-        let caret = cursor.saturating_sub(removed).max(line_start);
-        self.set_selected_range(caret..caret);
-        self.selection_reversed = false;
-        self.goal_x = None;
-        self.remap_diagnostics(&range, 0);
-        cx.emit(EditorEvent::Changed);
-        cx.notify();
+
+        // A collapsed item owns its indented children and hanging paragraphs.
+        // Shift them by the parent's indentation change. An explicit
+        // selection touches only the selected lines.
+        let mut remove_limit = width;
+        let q = line_edit::indentation_point(line);
+        if item && let Some((prefix, base, ..)) = markdown_syntax::list_prefix(&line[q..]) {
+            remove_limit = line_edit::remove_indent(&line[q..], width);
+            if base == 0 && !indent {
+                return;
+            }
+            let mut loose = false;
+            for row in first + 1..self.line_starts().len() {
+                let child = self.line_str(row);
+                if child.trim().is_empty() {
+                    loose = true;
+                    continue;
+                }
+                let Some(body) = child.strip_prefix(&line[..q]) else {
+                    break;
+                };
+                let depth = line_edit::leading_bytes(body);
+                if depth <= base
+                    || (loose && depth < prefix && markdown_syntax::list_prefix(body).is_none())
+                {
+                    break;
+                }
+                loose = false;
+                last = row;
+            }
+        }
+
+        let range = start..self.line_end(last);
+        let mut replacement = String::with_capacity(range.len());
+        let mut mapped = selection.clone();
+        let mut copied = start;
+        for row in first..=last {
+            let text = self.line_str(row);
+            if first != last && text.trim().is_empty() {
+                continue;
+            }
+            let quote = if markdown {
+                line_edit::indentation_point(text)
+            } else {
+                0
+            };
+            let at = self.line_starts()[row] + quote;
+            let remove = if indent {
+                0
+            } else {
+                line_edit::remove_indent(&text[quote..], remove_limit)
+            };
+            let insert = if indent { spaces.as_str() } else { "" };
+            replacement.push_str(&self.content[copied..at]);
+            replacement.push_str(insert);
+            copied = at + remove;
+            let remap = |pos: usize, mapped: &mut usize| {
+                if pos >= at {
+                    *mapped = *mapped - remove.min(pos - at) + insert.len();
+                }
+            };
+            if selection.is_empty() || selection.start != at {
+                remap(selection.start, &mut mapped.start);
+            }
+            remap(selection.end, &mut mapped.end);
+        }
+        replacement.push_str(&self.content[copied..range.end]);
+        let reversed = self.selection_reversed && !mapped.is_empty();
+        self.commit_replacement(
+            range,
+            &replacement,
+            CommitPolicy::SelectionCommand,
+            |_, _| EditPlacement::Select(mapped, reversed),
+            cx,
+        );
     }
 
     fn paste(&mut self, _: &Paste, window: &mut Window, cx: &mut Context<Self>) {
@@ -3472,7 +3458,11 @@ impl EditorState {
                 // break the `| … |` row markup (Enter is guarded the same
                 // way): flatten newlines and escape pipes so the paste stays
                 // one cell's content.
-                if self.caret_in_table() && text.contains(['\n', '|']) {
+                if self.caret_in_table()
+                    && text.contains(['\n', '|'])
+                    && self.row_col(self.selected_range.start).0
+                        == self.row_col(self.selected_range.end).0
+                {
                     // Unescape-then-escape so text already carrying `\|`
                     // doesn't double up into `\\|` (an escaped backslash
                     // followed by a live separator).
@@ -3482,17 +3472,20 @@ impl EditorState {
                         .replace('\n', " ")
                         .replace("\\|", "|")
                         .replace('|', "\\|");
-                } else if self.markdown_style.is_some() && text.contains("$$") {
-                    // Words-attached `$$` fences / words-mixed pairs in pasted
-                    // text split onto their own lines (issue #54) — same
-                    // normalization typing gets.
-                    if let std::borrow::Cow::Owned(n) =
-                        zorite_markdown::syntax::normalize_math_fences(&text)
-                    {
-                        text = n;
-                    }
                 }
-                self.replace_text_in_range(None, &text, window, cx);
+                // Clipboard Markdown is source, including words adjoining
+                // math fences and original ordinals in pasted list items.
+                if self.single_line || self.composition.is_some() {
+                    self.replace_text_in_range(None, &text, window, cx);
+                } else {
+                    self.commit_replacement(
+                        self.selected_range.clone(),
+                        &text,
+                        CommitPolicy::SelectionCommand,
+                        |_, end| end,
+                        cx,
+                    );
+                }
             }
             None => cx.propagate(),
         }
@@ -3531,6 +3524,12 @@ impl EditorState {
             // GPUI's Windows writer returns () even when OpenClipboard fails.
             // CF_UNICODETEXT cannot represent embedded NUL. Never delete a
             // selection whose exact payload could not be transferred.
+            // TestAppContext owns an isolated clipboard. Keep simulated key
+            // dispatch off the Windows desktop, just like simulated paste.
+            if cx.is_test() && !text.contains('\0') {
+                cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
+                return true;
+            }
             if text.contains('\0') || clipboard_win::set_clipboard_string(&text).is_err() {
                 cx.emit(EditorEvent::ClipboardWriteFailed);
                 return false;
@@ -3568,7 +3567,7 @@ impl EditorState {
             return;
         }
         if let Some(prev) = self.undo_stack.pop() {
-            self.redo_stack.push(self.snapshot());
+            self.redo_stack.push(self.selection_snapshot());
             self.restore(prev);
             self.follow_caret = Some(RevealProgress::default());
             self.last_edit = EditKind::Other;
@@ -3638,7 +3637,10 @@ impl EditorState {
     /// inserts (or a run of deletes) into one undo step so typing isn't undone
     /// one character at a time.
     fn record_input_history(&mut self, range: &Range<usize>, new_text: &str) {
-        let kind = if new_text.is_empty() {
+        let replacing_selection = !self.selected_range.is_empty() && *range == self.selected_range;
+        let kind = if replacing_selection {
+            EditKind::Other
+        } else if new_text.is_empty() {
             EditKind::Delete
         } else if range.start == range.end
             && new_text != "\n"
@@ -3654,7 +3656,12 @@ impl EditorState {
             _ => false,
         };
         if !coalesce {
-            self.push_undo(self.snapshot());
+            let before = if replacing_selection {
+                self.selection_snapshot()
+            } else {
+                self.snapshot()
+            };
+            self.push_undo(before);
         }
         self.last_edit = kind;
         // A keystroke is one typed grapheme (incl. typed over a selection — that's
@@ -3846,6 +3853,9 @@ impl EditorState {
             cx.notify();
             return;
         };
+        if self.open_table_handle(event.position, window, cx) {
+            return;
+        }
         // A press on an image's corner grip starts a resize drag — this takes
         if event.click_count == 1
             && event.modifiers.control
@@ -3874,26 +3884,16 @@ impl EditorState {
             self.selection_pointer = None;
             self.menu = None;
             self.table_menu = None;
-            self.image_menu = None;
-            self.prop_menu = None;
             cx.notify();
             return;
         }
-        // A press on a task checkbox toggles it (☐↔☑) instead of placing the
-        // caret — the box sits in the gutter, so this never competes with editing
-        // the body text. Same length swap, so the caret/selection stay valid.
-        if let Some(row) = self.checkbox_at(event.position) {
-            let range = self.line_starts()[row]..self.line_end(row);
-            if let Some(new_line) =
-                markdown_syntax::toggle_task_checkbox(&self.content[range.clone()])
-            {
-                self.record_edit(&range, &new_line);
-                self.content =
-                    self.content[..range.start].to_owned() + &new_line + &self.content[range.end..];
-                self.remap_diagnostics(&range, new_line.len());
-                cx.emit(EditorEvent::Changed);
-                cx.notify();
-            }
+        self.checkbox_press = None;
+        if !event.modifiers.shift
+            && let Some(row) = self.checkbox_at(event.position)
+        {
+            self.checkbox_press = Some((row, event.position));
+            self.selection_pointer = None;
+            self.click_hit = None;
             return;
         }
         // A press on a code card's chrome: Copy writes the block's body to the
@@ -3905,7 +3905,8 @@ impl EditorState {
                     self.write_clipboard(text, cx);
                 }
             } else if !self.code_langs.is_empty() {
-                self.code_lang_menu = Some((fence_row, event.position));
+                self.focus(window,cx);
+                self.show_menu(editor_menu::Page::Languages(fence_row),self.cursor_offset(),event.position,false,cx);
                 cx.notify();
             }
             return;
@@ -4078,56 +4079,6 @@ impl EditorState {
                 return;
             }
         }
-        // A press on a table's hover "+" strip adds a row (below) or column (right).
-        // The insert APIs are caret-driven, so seat the caret in the table to target
-        // them — but capture the user's cell first and restore it after, so the
-        // caret stays put instead of following the new row/column.
-        if let Some(row) = self.table_add_row_at(event.position) {
-            let keep = self.caret_table_cell_pos();
-            if let Some(off) = self.cell_start_offset(row, 0) {
-                self.set_selected_range(off..off);
-                self.insert_table_row(true, cx);
-            }
-            if let Some((r, c, ic)) = keep {
-                let caret = self.caret_pos_for_cell(r, c, ic);
-                self.set_selected_range(caret..caret);
-                cx.notify();
-            }
-            return;
-        }
-        if let Some((row, col)) = self.table_add_col_at(event.position) {
-            let keep = self.caret_table_cell_pos();
-            if let Some(off) = self.cell_start_offset(row, col) {
-                self.set_selected_range(off..off);
-                self.insert_table_column(true, cx);
-            }
-            if let Some((r, c, ic)) = keep {
-                let caret = self.caret_pos_for_cell(r, c, ic);
-                self.set_selected_range(caret..caret);
-                cx.notify();
-            }
-            return;
-        }
-        // A press on a row/column delete "−" handle removes that row/column (seat
-        // the caret in it, then reuse the caret-driven delete APIs).
-        if let Some((rect, row)) = self.layout.table_row_del
-            && rect.contains(&event.position)
-        {
-            if let Some(off) = self.cell_start_offset(row, 0) {
-                self.set_selected_range(off..off);
-                self.delete_table_row(cx);
-            }
-            return;
-        }
-        if let Some((rect, row, col)) = self.layout.table_col_del
-            && rect.contains(&event.position)
-        {
-            if let Some(off) = self.cell_start_offset(row, col) {
-                self.set_selected_range(off..off);
-                self.delete_table_column(cx);
-            }
-            return;
-        }
         // A press on a wide table's scroll thumb starts a thumb drag — the
         // table scrolls with the pointer (see `on_mouse_move`).
         if let Some(&TableThumb { header, factor, .. }) = self
@@ -4188,12 +4139,18 @@ impl EditorState {
         }
         // A click on a table cell drops the caret inside the cell, not in the raw
         // `| … |` source.
-        let offset = self.source_at_point(event.position, window);
+        let offset = if event.click_count > 1
+            && let Some((old, byte)) = self.click_hit
+            && self.matches_document_layout(old)
+        {
+            byte
+        } else {
+            let at = self.source_at_point(event.position, window);
+            self.click_hit = Some((stamp, at));
+            at
+        };
         self.menu = None;
         self.table_menu = None;
-        self.image_menu = None;
-        self.prop_menu = None;
-        self.code_lang_menu = None;
         self.goal_x = None;
         self.last_edit = EditKind::Other;
         match event.click_count {
@@ -4209,6 +4166,7 @@ impl EditorState {
                 self.selection_pointer = None;
                 self.set_selected_range(self.word_range_at(offset).unwrap_or(offset..offset));
                 self.selection_reversed = false;
+                cx.emit(EditorEvent::SelectionChanged);
                 cx.notify();
             }
             // Triple-click (or more): select the whole logical line — except on
@@ -4220,8 +4178,9 @@ impl EditorState {
                 }
                 self.selection_pointer = None;
                 let start = self.line_starts()[row];
-                self.set_selected_range(start..self.line_end(row));
+                self.set_selected_range(start..self.after_line(row));
                 self.selection_reversed = false;
+                cx.emit(EditorEvent::SelectionChanged);
                 cx.notify();
             }
             // Single click: place the caret, or extend the selection with Shift.
@@ -4319,26 +4278,51 @@ impl EditorState {
         true
     }
 
-    fn finish_block_drag(
-        &mut self,
-        position: Point<Pixels>,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) {
-        if let Some((first, last, _)) = self.line_drag.take() {
-            if self.displayed_layout(window).is_some() {
-                let target = self.snap_drop_boundary(self.drop_boundary_at(position));
-                self.apply_line_drag(first, last, target, cx);
+    fn track_checkbox(&mut self, pos: Point<Pixels>, released: bool, cx: &mut Context<Self>) {
+        let Some((row, down)) = self.checkbox_press else {
+            return;
+        };
+        if (pos.x - down.x).abs() > px(4.) || (pos.y - down.y).abs() > px(4.) {
+            self.checkbox_press = None;
+            self.move_to(self.line_starts()[row], cx);
+            self.selection_pointer = Some(down);
+        } else if released {
+            self.checkbox_press = None;
+            if self.checkbox_at(pos) == Some(row)
+                && let Some(line) = markdown_syntax::toggle_task_checkbox(self.line_str(row))
+            {
+                let range = self.line_starts()[row]..self.line_end(row);
+                let selection = self.selected_range.clone();
+                let reversed = self.selection_reversed;
+                self.commit_replacement(
+                    range,
+                    &line,
+                    CommitPolicy::SelectionCommand,
+                    |_, _| EditPlacement::Select(selection, reversed),
+                    cx,
+                );
+                // The change occurred under the pointer. The old caret may
+                // be many screens away from the toggled item.
+                self.follow_caret = None;
             }
-            cx.notify();
         }
     }
 
     fn on_mouse_up(&mut self, event: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.displayed_layout(window).is_some() {
+            self.track_checkbox(event.position, true, cx);
+        } else {
+            self.checkbox_press = None;
+        }
         self.finish_block_drag(event.position, window, cx);
         if self.track_horizontal_drag(event.position.x, window, cx)
             && let Some(drag) = self.horizontal_drag.take()
         {
+            // A plain press and release on a divider must leave the published
+            // grip usable for the second click even before the next paint.
+            let stationary_column = matches!(&drag.target, DragTarget::Column { preview, .. }
+                if preview.width == drag.initial
+                    && drag.stamp.presentation_revision == self.presentation_revision);
             match drag.target {
                 DragTarget::Image { preview, .. }
                     if preview.width.round() != drag.initial.round() =>
@@ -4352,8 +4336,9 @@ impl EditorState {
                 }
                 _ => {}
             }
-            // The next layout uses the persisted width (or natural size after a no-op).
-            self.invalidate_projection();
+            if !stationary_column {
+                self.invalidate_projection();
+            }
             cx.notify();
         }
         if let Some(last) = self.selection_pointer.take()
@@ -4390,16 +4375,11 @@ impl EditorState {
             self.hovered_link = over_link.clone();
             cx.emit(EditorEvent::HoverLink(over_link));
         }
-        // While dragging a block by its gutter grip, track the drop boundary
-        // (snapped out of rendered regions); paint draws the indicator there.
-        if let Some((bs, be, t)) = self.line_drag {
-            let b = self.snap_drop_boundary(self.drop_boundary_at(event.position));
-            if b != t {
-                self.line_drag = Some((bs, be, b));
-                cx.notify();
-            }
+        if self.line_drag.is_some() {
+            self.track_block_drag(event, window, cx);
             return;
         }
+        self.track_checkbox(event.position, false, cx);
         if self.selection_pointer.is_some() {
             self.selection_pointer = Some(event.position);
             let offset = self.source_at_point(event.position, window);
@@ -4411,14 +4391,12 @@ impl EditorState {
         if self.table_menu.is_some() {
             return;
         }
-        // Repaint table "+" affordances when the pointer's region changes, so the
-        // hover fill + cursor track the mouse live (the editor otherwise only
-        // repaints on the caret blink).
-        let region = self.table_hover_region_at(event.position);
-        let cell = self.hovered_table_cell(event.position);
-        if region != self.table_hover_region || cell != self.table_hover_cell {
-            self.table_hover_region = region;
+        // Repaint only when a logical target or its hover state changes.
+        let cell = self.table_hover_at(event.position);
+        let hot = self.layout.table_handles.iter().any(|t| t.bounds.contains(&event.position));
+        if cell != self.table_hover_cell || hot != self.table_handle_hot {
             self.table_hover_cell = cell;
+            self.table_handle_hot = hot;
             cx.notify();
         }
         // Repaint the column-resize border accent as the pointer crosses a band
@@ -4559,6 +4537,9 @@ impl EditorState {
             cx.notify();
             return;
         }
+        if self.open_table_handle(event.position, window, cx) {
+            return;
+        }
         // Right-click on an inline image: Word-style object menu (Delete) — the
         // row renders as a picture, there's no text under the pointer to edit.
         // Only for real `![](src)` rows: mermaid/math rasters share the widget
@@ -4573,7 +4554,7 @@ impl EditorState {
             self.menu = None;
             self.table_menu = None;
             self.focus(window, cx);
-            self.image_menu = Some((line, event.position));
+            self.show_menu(editor_menu::Page::Image(line),self.cursor_offset(),event.position,false,cx);
             cx.notify();
             return;
         }
@@ -4587,9 +4568,8 @@ impl EditorState {
         {
             self.menu = None;
             self.table_menu = None;
-            self.image_menu = None;
             self.focus(window, cx);
-            self.prop_menu = Some((row, event.position));
+            self.show_menu(editor_menu::Page::Property(row),self.cursor_offset(),event.position,false,cx);
             cx.notify();
             return;
         }
@@ -4622,21 +4602,16 @@ impl EditorState {
         // selection, keep the selection and show the clipboard menu instead —
         // Cut/Copy act on it, like prose; the structure menu stays a
         // selection-free right-click away.
-        if let Some(offset) = self.table_offset_at(event.position, window) {
+        if matches!(self.table_hover_at(event.position), Some((_, Some(_), false)))
+            && let Some(offset) = self.table_offset_at(event.position, window) {
             self.menu = None;
             self.focus(window, cx);
             let sel = self.selected_range.clone();
             if !sel.is_empty() && offset >= sel.start && offset <= sel.end {
-                self.menu = Some(DiagMenu {
-                    anchor: event.position,
-                    range: offset..offset,
-                    suggestions: Vec::new(),
-                    scroll: ScrollHandle::new(),
-                    turn_into: false,
-                });
+                self.show_menu(editor_menu::Page::Text,offset,event.position,false,cx);
             } else {
                 self.move_to(offset, cx);
-                self.table_menu = Some(event.position);
+                self.show_table_menu(event.position, table_menu::Scope::Cell, None, false, window, cx);
             }
             cx.notify();
             return;
@@ -4653,24 +4628,7 @@ impl EditorState {
             self.move_to(offset, cx);
         }
         self.focus(window, cx);
-        // Suggestions when the click lands on a flagged word; the clipboard
-        // verbs (Cut / Copy / Paste) ride along either way.
-        let (range, suggestions) = match self.diagnostic_at(offset).map(|d| d.range.clone()) {
-            Some(range) => {
-                let word = self.content[range.clone()].to_string();
-                let suggestions = self.suggest.as_ref().map(|f| f(&word)).unwrap_or_default();
-                (range, suggestions)
-            }
-            None => (offset..offset, Vec::new()),
-        };
-        self.menu = Some(DiagMenu {
-            anchor,
-            range,
-            suggestions: suggestions.into_iter().map(SharedString::from).collect(),
-            scroll: ScrollHandle::new(),
-            turn_into: false,
-        });
-        cx.notify();
+        self.show_menu(editor_menu::Page::Text,offset,anchor,false,cx);
     }
 
     /// The diagnostic whose range contains `offset`, if any.
@@ -4682,11 +4640,8 @@ impl EditorState {
 
     /// Close the suggestions menu (Escape, or a click elsewhere).
     fn dismiss(&mut self, _: &Dismiss, _: &mut Window, cx: &mut Context<Self>) {
-        if self.menu.take().is_some()
+        if self.cancel_block_drag() || self.menu.take().is_some()
             || self.table_menu.take().is_some()
-            || self.image_menu.take().is_some()
-            || self.prop_menu.take().is_some()
-            || self.code_lang_menu.take().is_some()
         {
             cx.notify();
         }
@@ -4753,7 +4708,7 @@ impl EditorState {
 
     /// The fenced code block containing `row`: its opening fence row plus the
     /// closing fence row (`None` when the block runs unclosed to the end).
-    /// The single source for turn-into, block drag, and drop snapping.
+    /// Resolve the same delimiters for block conversion and language controls.
     fn fence_block_rows(&self, row: usize) -> (usize, Option<usize>) {
         let scan = self.scan_data();
         let starts = self.line_starts();
@@ -4762,12 +4717,14 @@ impl EditorState {
             .rev()
             .find(|&r| !scan.fence_odd.get(r).copied().unwrap_or(false))
             .unwrap_or(0);
-        let close = ((open + 1)..=last_row).find(|&r| {
-            self.content[starts[r]..self.line_end(r)]
-                .trim_start()
-                .starts_with("```")
-        });
+        let close = self.closing_fence(open, last_row);
         (open, close)
+    }
+
+    fn closing_fence(&self, first: usize, last: usize) -> Option<usize> {
+        let open = line_edit::advance_fence(None, self.line_str(first))?;
+        ((first + 1)..=last)
+            .find(|&row| line_edit::advance_fence(Some(open), self.line_str(row)).is_none())
     }
 
     /// The contiguous blockquote run containing `row` (first row..=last row),
@@ -4803,7 +4760,7 @@ impl EditorState {
         // The renderer's own recognizers (task/list/heading/quote/alert), so
         // the checked kind always agrees with what WYSIWYG actually renders.
         let line = &self.content[start..self.line_end(row)];
-        if scan.fence_odd.get(row).copied().unwrap_or(false) || line.trim_start().starts_with("```")
+        if scan.fence_odd.get(row).copied().unwrap_or(false) || line_edit::fence_marker(line).is_some()
         {
             return TurnKind::Code;
         }
@@ -4947,62 +4904,6 @@ impl EditorState {
         self.grip_inset = inset;
     }
 
-    /// The line span the gutter grip drags as one unit: whole fenced/rendered
-    /// regions (code, math, mermaid, tables incl. their style marker,
-    /// property panels), a quote/callout run, a list item with its
-    /// deeper-indented children — otherwise the single line.
-    fn drag_block_rows(&self, row: usize) -> (usize, usize) {
-        let scan = self.scan_data();
-        let starts = self.line_starts();
-        let last_row = starts.len().saturating_sub(1);
-        let line_at = |r: usize| &self.content[starts[r]..self.line_end(r)];
-        if let Some(m) = scan
-            .math
-            .iter()
-            .find(|m| m.range.contains(&row) || m.marker_line == Some(row))
-        {
-            let first = m.marker_line.unwrap_or(m.range.start).min(m.range.start);
-            return (first, m.range.end.saturating_sub(1).max(m.range.start));
-        }
-        if let Some((r, _)) = scan.mermaid.iter().find(|(r, _)| r.contains(&row)) {
-            return (r.start, r.end.saturating_sub(1).max(r.start));
-        }
-        if let Some(t) = scan
-            .tables
-            .iter()
-            .find(|t| t.lines.contains(&row) || t.marker_line == Some(row))
-        {
-            let first = t.marker_line.unwrap_or(t.lines.start).min(t.lines.start);
-            return (first, t.lines.end.saturating_sub(1).max(t.lines.start));
-        }
-        if let Some(p) = scan.props.iter().find(|r| r.contains(&row)) {
-            return (p.start, p.end.saturating_sub(1).max(p.start));
-        }
-        if scan.fence_odd.get(row).copied().unwrap_or(false)
-            || line_at(row).trim_start().starts_with("```")
-        {
-            let (open, close) = self.fence_block_rows(row);
-            return (open, close.unwrap_or(last_row));
-        }
-        if markdown_syntax::blockquote_prefix(line_at(row)).is_some() {
-            return self.quote_run_rows(row);
-        }
-        if markdown_syntax::list_prefix(line_at(row)).is_some() {
-            let indent = |r: usize| {
-                let l = line_at(r);
-                l.len() - l.trim_start().len()
-            };
-            let base = indent(row);
-            let mut last = row;
-            while last < last_row && !line_at(last + 1).trim().is_empty() && indent(last + 1) > base
-            {
-                last += 1;
-            }
-            return (row, last);
-        }
-        (row, row)
-    }
-
     /// The row whose gutter grip the pointer would hover (the event-time
     /// mirror of prepaint's grip computation, for repaint change-detection).
     fn grip_hover_row_at(&self, position: Point<Pixels>) -> Option<usize> {
@@ -5017,113 +4918,10 @@ impl EditorState {
             return None;
         }
         let y = position.y - bounds.origin.y;
-        (0..self.layout.line_tops.len()).find(|&i| {
+        self.layout.line_tops.partition_point(|&top| top <= y).checked_sub(1).filter(|&i| {
             let h = self.line_h(i) * self.row_span(i) as f32;
             h > px(0.5) && y >= self.layout.line_tops[i] && y < self.layout.line_tops[i] + h
         })
-    }
-
-    /// The drop boundary (a between-rows index) nearest the pointer, from the
-    /// last paint's committed geometry.
-    fn drop_boundary_at(&self, position: Point<Pixels>) -> usize {
-        let Some(bounds) = self.layout.last_bounds else {
-            return 0;
-        };
-        let y = position.y - bounds.origin.y;
-        for i in 0..self.layout.line_tops.len() {
-            let mid = self.layout.line_tops[i] + self.line_h(i) * self.row_span(i) as f32 / 2.;
-            if y < mid {
-                return i;
-            }
-        }
-        self.layout.line_tops.len()
-    }
-
-    /// Clamp a drop boundary out of the interior of any rendered region — a
-    /// block can't land inside a table, fence, math block, or property panel.
-    fn snap_drop_boundary(&self, mut b: usize) -> usize {
-        let scan = self.scan_data();
-        let snap = |b: usize, s: usize, e: usize| {
-            if b > s && b < e {
-                if b - s <= e - b { s } else { e }
-            } else {
-                b
-            }
-        };
-        for m in scan.math.iter() {
-            let s = m.marker_line.unwrap_or(m.range.start).min(m.range.start);
-            b = snap(b, s, m.range.end);
-        }
-        for (r, _) in scan.mermaid.iter() {
-            b = snap(b, r.start, r.end);
-        }
-        for t in scan.tables.iter() {
-            let s = t.marker_line.unwrap_or(t.lines.start).min(t.lines.start);
-            b = snap(b, s, t.lines.end);
-        }
-        for p in scan.props.iter() {
-            b = snap(b, p.start, p.end);
-        }
-        // Inside a code fence: snap to the opening fence or past the close.
-        if scan.fence_odd.get(b).copied().unwrap_or(false) {
-            let (open, close) = self.fence_block_rows(b);
-            let close = close.map(|c| c + 1).unwrap_or(self.line_starts().len());
-            b = if b - open <= close - b { open } else { close };
-        }
-        b
-    }
-
-    /// Land the grabbed block at boundary `t` — one undoable splice of the
-    /// span between the block and the target, caret seated on the block.
-    fn apply_line_drag(&mut self, bs: usize, be: usize, t: usize, cx: &mut Context<Self>) {
-        let starts = self.line_starts();
-        let n = starts.len();
-        if bs >= n || be >= n || (t >= bs && t <= be + 1) {
-            return; // dropped onto itself (or stale rows) — no-op
-        }
-        let block_start = starts[bs];
-        let block_end = self.line_end(be);
-        let block_text = self.content[block_start..block_end].to_string();
-        if t > be {
-            // Down: [block \n between...] → [between... block (\n)]
-            let target_off = if t >= n {
-                self.content.len()
-            } else {
-                starts[t]
-            };
-            let after_block = self.after_line(be);
-            let separator = self.insertion_eol(be);
-            let mut new = self.content[after_block..target_off].to_string();
-            if !new.is_empty() && !new.ends_with('\n') {
-                new.push_str(separator);
-            }
-            let rest_len = new.len();
-            new.push_str(&block_text);
-            if t < n {
-                new.push_str(separator);
-            }
-            self.commit_replacement(
-                block_start..target_off,
-                &new,
-                CommitPolicy::Command,
-                |_, _| block_start + rest_len,
-                cx,
-            );
-        } else {
-            // Up: [between... block] → [block \n between...]
-            let target_off = starts[t];
-            let between = &self.content[target_off..self.line_end(bs - 1)];
-            let mut new = block_text.clone();
-            new.push_str(self.insertion_eol(bs - 1));
-            new.push_str(between);
-            self.commit_replacement(
-                target_off..block_end,
-                &new,
-                CommitPolicy::Command,
-                |_, _| target_off,
-                cx,
-            );
-        }
     }
 
     // --- Selection helpers ---------------------------------------------------
@@ -5142,7 +4940,9 @@ impl EditorState {
     }
 
     fn set_selected_range(&mut self, range: Range<usize>) {
+        self.table_menu = None;
         self.selected_range = range;
+        self.resize_follow = None;
         self.selection_generation += 1;
         self.caret_owner = self.selection_generation;
     }
@@ -5246,10 +5046,16 @@ impl EditorState {
     }
 
     fn invalidate_content(&mut self) {
+        self.table_menu = None;
         self.horizontal_drag = None;
-        self.line_drag = None;
+        self.cancel_block_drag();
+        self.menu = None;
+        self.table_menu = None;
         self.selection_pointer = None;
         self.content_gen += 1;
+        self.resize_follow = None;
+        self.click_hit = None;
+        self.checkbox_press = None;
         self.index.take();
         self.shape_memo.get_mut().take();
         self.search = None;
@@ -5362,7 +5168,9 @@ impl EditorState {
         // — robust to the row above having a different height (e.g. a heading),
         // since it doesn't depend on the current row's height.
         let target_y = if dir >= 0 {
-            global_y + cur_lh
+            // Stay inside the destination wrap despite fractional line
+            // heights and rounding at large document coordinates.
+            global_y + cur_lh + px(0.5)
         } else {
             global_y - px(1.)
         };
@@ -5385,14 +5193,7 @@ impl EditorState {
                 self.line_end(r)
             };
         }
-        let mut trow = last;
-        for i in 0..self.layout.wrapped.len() {
-            let h = self.line_h(i) * self.row_span(i) as f32;
-            if target_y < self.layout.line_tops[i] + h {
-                trow = i;
-                break;
-            }
-        }
+        let mut trow = self.row_at_y(target_y);
         // A reserved gutter gap (a table's top/bottom, a code block's pads) belongs
         // to no row, and the loop assigns it to the row *after* it — right going
         // down, but going up that strands the caret on the far side of the gap (e.g.
@@ -5444,8 +5245,8 @@ impl EditorState {
             }
         }
         let mut local_y = (target_y - self.layout.line_tops[trow]).max(px(0.));
-        if dir < 0 && self.appearance.has_spacing() {
-            // Up across a paragraph gap selects the preceding row. Keep its
+        if dir < 0 {
+            // Up across any padding gap selects the preceding row. Keep its
             // hit inside the last wrap or GPUI returns column zero.
             local_y = local_y.min(self.line_h(trow) * self.row_span(trow) as f32 - px(1.));
         }
@@ -5456,7 +5257,24 @@ impl EditorState {
             rel,
             self.line_h(trow),
         );
-        self.line_starts()[trow] + self.source_col(trow, col)
+        let source = self.line_starts()[trow] + self.source_col(trow, col);
+        let source = self.grapheme_at_or_before(source.min(self.line_end(trow)));
+        // GPUI assigns the byte exactly at a soft wrap to the end of
+        // the previous visual row. A goal at the left edge must still
+        // progress when moving down through consecutive wraps.
+        let wrap = (local_y / self.line_h(trow)) as usize;
+        let line = &self.layout.wrapped[trow];
+        if wrap > 0
+            && self.bidi_map(trow).is_none()
+            && let Some(b) = line.wrap_boundaries().get(wrap - 1)
+            && line.unwrapped_layout.runs[b.run_ix].glyphs[b.glyph_ix].index == col
+            && let Some(first) = self.content[source..self.line_end(trow)]
+                .graphemes(true)
+                .next()
+        {
+            return source + first.len();
+        }
+        source
     }
 
     /// The end of the next word at/after `offset` (⌥→ on macOS).
@@ -5477,19 +5295,42 @@ impl EditorState {
             .unwrap_or(0)
     }
 
-    /// The byte range of the word at `offset` (double-click); `None` in whitespace.
+    /// Select a source marker as a unit (including an ordered delimiter).
+    /// Work on the clicked row only. Emoji and punctuation that are not
+    /// Unicode words still select one complete grapheme.
     fn word_range_at(&self, offset: usize) -> Option<Range<usize>> {
+        let (row, col) = self.row_col(offset);
+        let start = self.line_starts()[row];
+        let line = self.line_str(row);
+        if self.markdown_style.is_some()
+            && let Some((prefix, indent, ..)) = markdown_syntax::list_prefix(line)
+            && col < prefix
+            && !self.scan_data().fence_odd[row]
+        {
+            return Some(if col < indent {
+                start..start + indent
+            } else {
+                start + indent..start + prefix - 1
+            });
+        }
         let mut ends_at = None;
-        for (i, w) in self.content.unicode_word_indices() {
-            let range = i..i + w.len();
-            if range.start <= offset && offset < range.end {
+        for (i, w) in line.unicode_word_indices() {
+            let range = start + i..start + i + w.len();
+            if range.contains(&offset) {
                 return Some(range);
             }
             if range.end == offset {
                 ends_at = Some(range);
             }
+            if i > col {
+                break;
+            }
         }
-        ends_at
+        ends_at.or_else(|| {
+            line.grapheme_indices(true)
+                .find(|(i, g)| i + g.len() > col || i + g.len() == line.len())
+                .map(|(i, g)| start + i..start + i + g.len())
+        })
     }
 
     fn word_left(&mut self, _: &WordLeft, _: &mut Window, cx: &mut Context<Self>) {
@@ -5519,29 +5360,21 @@ impl EditorState {
     }
 
     /// Delete back to the previous word start (or the selection, if any).
-    fn delete_word_left(
-        &mut self,
-        _: &DeleteWordLeft,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if self.selected_range.is_empty() {
-            self.select_to(self.prev_word(self.cursor_offset()), cx);
+    fn delete_word_left(&mut self, _: &DeleteWordLeft, _: &mut Window, cx: &mut Context<Self>) {
+        let mut range = self.selected_range.clone();
+        if range.is_empty() {
+            range.start = self.prev_word(range.end);
         }
-        self.replace_text_in_range(None, "", window, cx);
+        self.erase(range, cx);
     }
 
     /// Delete forward to the next word end (or the selection, if any).
-    fn delete_word_right(
-        &mut self,
-        _: &DeleteWordRight,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if self.selected_range.is_empty() {
-            self.select_to(self.next_word(self.cursor_offset()), cx);
+    fn delete_word_right(&mut self, _: &DeleteWordRight, _: &mut Window, cx: &mut Context<Self>) {
+        let mut range = self.selected_range.clone();
+        if range.is_empty() {
+            range.end = self.next_word(range.start);
         }
-        self.replace_text_in_range(None, "", window, cx);
+        self.erase(range, cx);
     }
 
     /// The `src` of a file chip on the row at window `position`, if that row is a
@@ -5616,19 +5449,11 @@ impl EditorState {
         let starts = self.line_starts();
         let &start = starts.get(fence_row)?;
         let fence_line = &self.content[start..self.line_end(fence_row)];
-        let trimmed = fence_line.trim_start();
-        let lang = trimmed.strip_prefix("```")?.trim().to_string();
+        let (_, _, suffix) = line_edit::fence_marker(fence_line)?;
+        let lang = suffix.split_whitespace().next().unwrap_or("").to_string();
         let body_start = self.after_line(fence_row);
-        let mut body_end = self.content.len();
-        for (row, &row_start) in starts.iter().enumerate().skip(fence_row + 1) {
-            if self.content[row_start..self.line_end(row)]
-                .trim_start()
-                .starts_with("```")
-            {
-                body_end = self.line_end(row - 1).max(body_start);
-                break;
-            }
-        }
+        let body_end = self.closing_fence(fence_row, starts.len() - 1)
+            .map_or(self.content.len(), |row| self.line_end(row - 1).max(body_start));
         Some((lang, body_start..body_end))
     }
 
@@ -5655,16 +5480,18 @@ impl EditorState {
         };
         let end = self.line_end(fence_row);
         let line = &self.content[start..end];
-        let trimmed = line.trim_start();
-        if !trimmed.starts_with("```") {
+        let Some((_, _, suffix)) = line_edit::fence_marker(line) else {
             return;
-        }
-        let indent = &line[..line.len() - trimmed.len()];
-        let new_line = format!("{indent}```{}", if lang == "text" { "" } else { lang });
-        // Seat the caret on the body so the opening fence stays hidden.
+        };
+        // Preserve the delimiter width, indent, metadata and original line ending.
+        let info = suffix.trim_start();
+        let token = info.split_whitespace().next().unwrap_or("");
+        let from = end - info.len();
+        let next = if lang == "text" && info.trim_end()==token {""} else {lang};
+        if token==next { return; }
         self.commit_replacement(
-            start..end,
-            &new_line,
+            from..from+token.len(),
+            next,
             CommitPolicy::Command,
             |editor, _| editor.after_line(fence_row),
             cx,
@@ -5748,31 +5575,44 @@ impl EditorState {
             return 0;
         };
         let rel = point(position.x - bounds.left(), position.y - bounds.top());
+        if rel.y < px(0.) {
+            return 0;
+        }
         // Which logical line, by the vertical band each occupies (variable height).
         let row = self.row_at_y(rel.y);
         let Some(&start) = self.line_starts().get(row) else {
             return self.content.len();
         };
+        if row + 1 == self.layout.wrapped.len()
+            && rel.y >= self.layout.line_tops[row] + self.line_h(row) * self.row_span(row) as f32
+        {
+            return self.content.len();
+        }
         // An inline-image row: clicking it puts the caret at the line start (the
         // line then shows its source — "raw on caret"), not a text column.
         if self.layout.widget_rows.get(row).copied().unwrap_or(false) {
             return start;
         }
-        // A click on a painted list marker enters its actual source. Clicks
-        // on later wraps still target the body. Checkboxes retain their toggle.
-        if rel.x < self.row_origin_x(row)
+        // A projected ordinal may have a different width and value than
+        // its source. Use the actual painted indentation and first wrap,
+        // mirrored for RTL, rather than estimating from character counts.
+        let x = if self.bidi_map(row).is_some() {
+            bounds.size.width - rel.x
+        } else {
+            rel.x
+        };
+        if x < self.line_inset(row)
             && rel.y >= self.layout.line_tops[row]
             && rel.y < self.layout.line_tops[row] + self.line_h(row)
-            && self.bidi_map(row).is_none()
-            && let Some((prefix, indent, ..)) = markdown_syntax::list_prefix(self.line_str(row))
-            && self
-                .layout
-                .offset_maps
-                .get(row)
-                .and_then(Option::as_ref)
-                .is_some_and(|map| map.first() == Some(&prefix))
+            && let Some((_, width)) = self.layout.marker_indents.iter().find(|(i, _)| *i == row)
+            && let Some((_, indent, ..)) = markdown_syntax::list_prefix(self.line_str(row))
         {
-            return start + indent;
+            let at = if *width > px(0.) && x < *width {
+                (f32::from(x.max(px(0.))) / f32::from(*width) * indent as f32).round() as usize
+            } else {
+                indent
+            };
+            return start + at.min(indent);
         }
         let x = (rel.x - self.row_origin_x(row)).max(px(0.));
         let line_rel = point(x, rel.y - self.layout.line_tops[row]);
@@ -5782,7 +5622,7 @@ impl EditorState {
             line_rel,
             self.line_h(row),
         );
-        self.caret_boundary((start + self.source_col(row, col)).min(self.line_end(row)))
+        self.grapheme_at_or_before((start + self.source_col(row, col)).min(self.line_end(row)))
     }
 
     /// Map a display byte column on `row` back to its source column. Identity
@@ -5962,7 +5802,7 @@ impl EditorState {
         let line = &self.content[line_start..line_end];
         // Inside a fenced code block the text is verbatim — no markers there.
         if *self.scan_data().fence_odd.get(row).unwrap_or(&false)
-            || line.trim_start().starts_with("```")
+            || line_edit::fence_marker(line).is_some()
         {
             return None;
         }
@@ -6011,6 +5851,23 @@ impl EditorState {
             None => del_start..del_end,
         };
         Some(line_start + range.start..line_start + range.end)
+    }
+
+    /// Shaping can expose scalar positions within a multi-codepoint
+    /// grapheme. Keep pointer and vertical hits on editable boundaries.
+    fn grapheme_at_or_before(&self, offset: usize) -> usize {
+        let offset = self.caret_boundary(offset);
+        let mut cursor =
+            unicode_segmentation::GraphemeCursor::new(offset, self.content.len(), true);
+        if cursor.is_boundary(&self.content, 0) == Ok(true) {
+            offset
+        } else {
+            cursor
+                .prev_boundary(&self.content, 0)
+                .ok()
+                .flatten()
+                .unwrap_or(offset)
+        }
     }
 
     fn previous_boundary(&self, offset: usize) -> usize {
@@ -6257,6 +6114,8 @@ impl Render for EditorState {
                     || self.editing_inline.is_some()
                 {
                     ""
+                } else if self.menu.is_some() || self.table_menu.is_some() || self.line_drag.is_some() {
+                    "EditorPopup"
                 } else if self.single_line {
                     "SingleLineInput"
                 } else {
@@ -6274,6 +6133,14 @@ impl Render for EditorState {
             .on_action(cx.listener(Self::home))
             .on_action(cx.listener(Self::end))
             .on_action(cx.listener(Self::select_left))
+            .on_action(cx.listener(|s, _: &MoveBlockUp, _, cx| s.move_block(false, cx)))
+            .on_action(cx.listener(|s, _: &MoveBlockDown, _, cx| s.move_block(true, cx)))
+            .on_action(cx.listener(|s, _: &ContextActions, w, cx| s.menu_keyboard_open(false,w,cx)))
+            .on_action(cx.listener(|s, _: &CodeLanguage, w, cx| s.menu_keyboard_open(true,w,cx)))
+            .on_key_down(cx.listener(Self::menu_key))
+            .on_action(cx.listener(|s, _: &CopyLinkAddress, _, cx| {
+                s.copy_address(s.cursor_offset(),cx);
+            }))
             .on_action(cx.listener(|s, _: &FollowLink, _, cx| {
                 s.follow_link_at(s.cursor_offset(), cx);
             }))
@@ -6324,869 +6191,8 @@ impl Render for EditorState {
             .children(self.embed_overlays(window))
             .children(self.editing_block_overlay())
             .children(self.editing_inline_overlay())
-            // Right-click suggestions menu, absolutely positioned over the
-            // editor (anchored at the click). `Option`'s `IntoIterator` renders
-            // zero or one popup; clicking a row replaces the misspelled span.
-            .children(self.menu.clone().map(|menu| {
-                let DiagMenu {
-                    anchor,
-                    range,
-                    suggestions,
-                    scroll,
-                    turn_into: menu_turn_into,
-                } = menu;
-                let count = suggestions.len();
-                // Menu chrome from the host's theme (fallbacks match the former
-                // hardcoded dark menu when no markdown style is set).
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                let mut thumb_c = st.map_or(rgba(0xffffff66).into(), |s| s.marker);
-                thumb_c.a = 0.5;
-                // Collected eagerly (not a lazy iterator) so `cx` is only
-                // borrowed here and stays free for the menu's own listeners below.
-                let rows: Vec<_> = suggestions
-                    .into_iter()
-                    .enumerate()
-                    .map(|(i, sugg)| {
-                        let range = range.clone();
-                        let replacement = sugg.to_string();
-                        div()
-                            // A stable per-row id so gpui tracks hover state and
-                            // repaints as the pointer moves between rows. Without
-                            // an id, the hover style only shows on a forced
-                            // repaint (e.g. while scrolling).
-                            .id(("suggestion-row", i))
-                            // Don't let the scroll container's max-height squeeze
-                            // the rows; they keep their height and overflow.
-                            .flex_shrink_0()
-                            .px(px(10.))
-                            .py(px(3.))
-                            // Highlight the row under the pointer.
-                            .hover(move |s| s.bg(hover))
-                            .child(sugg)
-                            .on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(move |editor, _: &MouseDownEvent, window, cx| {
-                                    // Keep the editor's own mouse-down from clearing
-                                    // the menu / moving the caret out from under us.
-                                    cx.stop_propagation();
-                                    editor.apply_suggestion(
-                                        range.clone(),
-                                        &replacement,
-                                        window,
-                                        cx,
-                                    );
-                                }),
-                            )
-                    })
-                    .collect();
-                // A thin scrollbar thumb, shown when the list overflows ~6 rows
-                // so the scroll affordance is visible. Sized from the row count
-                // (known now) and positioned from the live scroll offset — a
-                // wheel scroll calls window.refresh(), which re-renders this.
-                const ROW_H: f32 = 24.0;
-                const PAD: f32 = 4.0;
-                const MAX_H: f32 = 180.0;
-                let rows_h = count as f32 * ROW_H;
-                let view_h = MAX_H - 2.0 * PAD;
-                let thumb = (rows_h > view_h).then(|| {
-                    let scrolled = (-f32::from(scroll.offset().y)).clamp(0.0, rows_h - view_h);
-                    let thumb_h = (view_h * view_h / rows_h).max(24.0);
-                    let thumb_top = PAD + scrolled / (rows_h - view_h) * (view_h - thumb_h);
-                    div()
-                        .absolute()
-                        .top(px(thumb_top))
-                        .right(px(2.))
-                        .w(px(6.))
-                        .h(px(thumb_h))
-                        .bg(thumb_c)
-                });
-
-                // Cut / Copy need a selection; Paste always applies (the caret
-                // was seated at the click when it landed outside the selection).
-                let has_sel = !self.selected_range.is_empty();
-                let clip_item = |id: &'static str, label: SharedString| {
-                    div()
-                        .id(id)
-                        .flex_shrink_0()
-                        .px(px(10.))
-                        .py(px(3.))
-                        .hover(move |s| s.bg(hover))
-                        .child(label)
-                };
-                let mut clipboard = div().flex().flex_col().py(px(4.));
-                if has_sel {
-                    clipboard = clipboard
-                        .child(
-                            clip_item("menu-cut", self.labels.cut.clone()).on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                    cx.stop_propagation();
-                                    editor.menu = None;
-                                    editor.cut(&Cut, window, cx);
-                                }),
-                            ),
-                        )
-                        .child(
-                            clip_item("menu-copy", self.labels.copy.clone()).on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                    cx.stop_propagation();
-                                    editor.menu = None;
-                                    editor.copy(&Copy, window, cx);
-                                }),
-                            ),
-                        )
-                        // Plain-only: the raw markdown with no host flavors —
-                        // for pasting literal source into rich surfaces
-                        // (email, chat) where Copy's HTML flavor would win.
-                        .child(
-                            clip_item("menu-copy-md", self.labels.copy_as_markdown.clone())
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.copy_plain(window, cx);
-                                    }),
-                                ),
-                        );
-                }
-                let clipboard = clipboard.child(
-                    clip_item("menu-paste", self.labels.paste.clone()).on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                            cx.stop_propagation();
-                            editor.menu = None;
-                            editor.paste(&Paste, window, cx);
-                        }),
-                    ),
-                );
-
-                let clipboard = clipboard.child(
-                    clip_item("menu-insert-table", "Insert Table".into()).on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                            cx.stop_propagation();
-                            editor.menu = None;
-                            editor.insert_table(cx);
-                        }),
-                    ),
-                );
-
-                // Inline-format bar (Cditor-style): with a selection, a strip of
-                // B / I / S / <> buttons across the menu's top — each toggles its
-                // markdown wrap on the selection and closes the menu.
-                let fmt_btn = |id: &'static str| {
-                    div()
-                        .id(id)
-                        .w(px(28.))
-                        .h(px(24.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .hover(move |s| s.bg(hover))
-                };
-                let format_bar = has_sel.then(|| {
-                    div()
-                        .flex()
-                        .flex_row()
-                        .items_center()
-                        .gap(px(2.))
-                        .px(px(6.))
-                        .py(px(4.))
-                        .child(
-                            fmt_btn("menu-fmt-bold")
-                                .font_weight(FontWeight::BOLD)
-                                .child("B")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.bold(&Bold, window, cx);
-                                    }),
-                                ),
-                        )
-                        .child(
-                            fmt_btn("menu-fmt-italic")
-                                .italic()
-                                .child("I")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.italic(&Italic, window, cx);
-                                    }),
-                                ),
-                        )
-                        .child(
-                            fmt_btn("menu-fmt-underline")
-                                .underline()
-                                .child("U")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.underline(&Underline, window, cx);
-                                    }),
-                                ),
-                        )
-                        .child(
-                            fmt_btn("menu-fmt-strike")
-                                .line_through()
-                                .child("S")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.strike(&Strike, window, cx);
-                                    }),
-                                ),
-                        )
-                        .child(
-                            fmt_btn("menu-fmt-code")
-                                .font_family(
-                                    self.markdown_style
-                                        .as_ref()
-                                        .map(|s| s.mono.family.clone())
-                                        .unwrap_or_else(|| "monospace".into()),
-                                )
-                                .text_size(px(12.))
-                                .child("<>")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.code(&Code, window, cx);
-                                    }),
-                                ),
-                        )
-                });
-
-                // Color swatches under the format bar: text colors, then
-                // highlights (theme tint first, then colored `<mark>`s).
-                let mark_bg = st.map_or(rgba(0xFFD60066).into(), |s| s.mark_bg);
-                let color_rows = has_sel.then(|| {
-                    div()
-                        .flex()
-                        .flex_col()
-                        .child(Self::color_row(
-                            ColorKind::Text,
-                            None,
-                            menu_border,
-                            hover,
-                            cx,
-                        ))
-                        .child(Self::color_row(
-                            ColorKind::Highlight,
-                            Some(mark_bg),
-                            menu_border,
-                            hover,
-                            cx,
-                        ))
-                });
-
-                // "Turn into" block conversion (Cditor-style): a row whose
-                // hover opens a kind-list flyout beside the menu, the caret
-                // block's current kind checked.
-                let cur_kind = self.block_kind_at(self.row_col(self.selected_range.start).0);
-                let turn_row = div()
-                    .id("menu-turn-into")
-                    .flex_shrink_0()
-                    .px(px(10.))
-                    .py(px(3.))
-                    .hover(move |s| s.bg(hover))
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .justify_between()
-                    .gap(px(16.))
-                    .child(self.labels.turn_into.clone())
-                    .child(div().text_size(px(10.)).child("\u{25b8}"))
-                    .on_hover(cx.listener(|editor, hovered: &bool, _, cx| {
-                        if *hovered
-                            && let Some(m) = editor.menu.as_mut()
-                            && !m.turn_into
-                        {
-                            m.turn_into = true;
-                            cx.notify();
-                        }
-                    }));
-                let turn_labels = self.labels.clone();
-                let turn_flyout = menu_turn_into.then(|| {
-                    let rows: Vec<_> = TurnKind::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(i, &k)| {
-                            let checked = k == cur_kind;
-                            div()
-                                .id(("turn-kind", i))
-                                .flex_shrink_0()
-                                .px(px(10.))
-                                .py(px(3.))
-                                .hover(move |s| s.bg(hover))
-                                .flex()
-                                .flex_row()
-                                .items_center()
-                                .gap(px(6.))
-                                .child(div().w(px(12.)).flex_shrink_0().child(if checked {
-                                    "\u{2713}"
-                                } else {
-                                    ""
-                                }))
-                                .child(k.label(&turn_labels))
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(move |editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.turn_into(k, window, cx);
-                                    }),
-                                )
-                        })
-                        .collect();
-                    // An absolute sibling of the (overflow-clipped) menu box —
-                    // out of flow, so it can't inflate the anchored bounds and
-                    // re-trigger the window snap (the slash-flyout lesson).
-                    div()
-                        .absolute()
-                        .left(gpui::relative(1.))
-                        .bottom(px(0.))
-                        .ml(px(2.))
-                        .occlude()
-                        .min_w(px(140.))
-                        .cursor(CursorStyle::Arrow)
-                        .bg(menu_bg)
-                        .border_1()
-                        .border_color(menu_border)
-                        .text_color(menu_fg)
-                        .text_size(px(13.))
-                        .flex()
-                        .flex_col()
-                        .py(px(4.))
-                        .children(rows)
-                });
-
-                // Deferred + anchored to a window-space top layer with `.occlude()`,
-                // so it renders above the page chrome and captures the wheel — else a
-                // scroll over the popup scrolls the page behind it.
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div().relative().children(turn_flyout).child(
-                            div()
-                                .relative()
-                                .occlude()
-                                .min_w(px(150.))
-                                // Override the editor's I-beam — the menu is a normal
-                                // pointer surface (children inherit this hitbox's cursor).
-                                .cursor(CursorStyle::Arrow)
-                                .bg(menu_bg)
-                                .border_1()
-                                .border_color(menu_border)
-                                // Clip rows + thumb to the rounded box.
-                                .overflow_hidden()
-                                .text_color(menu_fg)
-                                .text_size(px(13.))
-                                // A click anywhere outside the menu dismisses it.
-                                .on_mouse_down_out(cx.listener(
-                                    |editor, _: &MouseDownEvent, _, cx| {
-                                        editor.menu = None;
-                                        cx.notify();
-                                    },
-                                ))
-                                .children(format_bar)
-                                .children(color_rows)
-                                .children(has_sel.then(|| div().h(px(1.)).bg(menu_border)))
-                                .children((count > 0).then(|| {
-                                    // The scroll viewport: shows ~6 rows, the rest scroll.
-                                    div()
-                                        .id("suggestion-menu")
-                                        .max_h(px(MAX_H))
-                                        .overflow_y_scroll()
-                                        .track_scroll(&scroll)
-                                        .flex()
-                                        .flex_col()
-                                        .py(px(PAD))
-                                        .children(rows)
-                                }))
-                                .children((count > 0).then(|| div().h(px(1.)).bg(menu_border)))
-                                .child(clipboard)
-                                .child(div().h(px(1.)).bg(menu_border))
-                                .child(div().flex().flex_col().py(px(4.)).child(turn_row))
-                                .children(thumb),
-                        ),
-                    ),
-                )
-            }))
-            // The table right-click menu (Word-style row/column editing), anchored
-            // at the click; each row runs its action on the caret's table cell.
-            .children(self.table_menu.map(|anchor| {
-                // Menu chrome from the host's theme (fallbacks match the former
-                // hardcoded dark menu when no markdown style is set).
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                let divider = st.map_or(rgba(0xffffff2e).into(), |s| s.popover_divider);
-                let mut thumb_c = st.map_or(rgba(0xffffff66).into(), |s| s.marker);
-                thumb_c.a = 0.5;
-                const ROW_H: f32 = 24.0;
-                const DIV_H: f32 = 9.0;
-                const PAD: f32 = 4.0;
-                const MAX_H: f32 = 480.0;
-                // Cditor-style grouped rows: a glyph column, a checkmark on the
-                // current align/style, and the destructive group in red.
-                let danger = st.map_or(rgb(0xE5484D).into(), |s| s.popover_danger);
-                let cur_align = self.caret_table_align();
-                let cur_style = self
-                    .caret_table_region()
-                    .map(|r| r.style)
-                    .unwrap_or_default();
-                use markdown_syntax::TableStyle as TS;
-                enum Row {
-                    Div,
-                    Item {
-                        glyph: &'static str,
-                        label: SharedString,
-                        action: TableMenuAction,
-                        red: bool,
-                        checked: bool,
-                    },
-                }
-                let item = |glyph, label, action| Row::Item {
-                    glyph,
-                    label,
-                    action,
-                    red: false,
-                    checked: false,
-                };
-                let specs = [
-                    item(
-                        "↑",
-                        self.labels.insert_row_above.clone(),
-                        TableMenuAction::InsertRowAbove,
-                    ),
-                    item(
-                        "↓",
-                        self.labels.insert_row_below.clone(),
-                        TableMenuAction::InsertRowBelow,
-                    ),
-                    item(
-                        "⧉",
-                        self.labels.duplicate_row.clone(),
-                        TableMenuAction::DuplicateRow,
-                    ),
-                    Row::Div,
-                    item(
-                        "←",
-                        self.labels.insert_column_left.clone(),
-                        TableMenuAction::InsertColLeft,
-                    ),
-                    item(
-                        "→",
-                        self.labels.insert_column_right.clone(),
-                        TableMenuAction::InsertColRight,
-                    ),
-                    Row::Div,
-                    Row::Item {
-                        glyph: "",
-                        label: self.labels.align_left.clone(),
-                        action: TableMenuAction::AlignLeft,
-                        red: false,
-                        checked: cur_align == Some(CellAlign::Left),
-                    },
-                    Row::Item {
-                        glyph: "",
-                        label: self.labels.align_center.clone(),
-                        action: TableMenuAction::AlignCenter,
-                        red: false,
-                        checked: cur_align == Some(CellAlign::Center),
-                    },
-                    Row::Item {
-                        glyph: "",
-                        label: self.labels.align_right.clone(),
-                        action: TableMenuAction::AlignRight,
-                        red: false,
-                        checked: cur_align == Some(CellAlign::Right),
-                    },
-                    Row::Div,
-                    Row::Item {
-                        glyph: "▦",
-                        label: self.labels.grid_style.clone(),
-                        action: TableMenuAction::SetStyle(None),
-                        red: false,
-                        checked: cur_style == TS::Grid,
-                    },
-                    Row::Item {
-                        glyph: "▤",
-                        label: self.labels.striped_style.clone(),
-                        action: TableMenuAction::SetStyle(Some("striped")),
-                        red: false,
-                        checked: cur_style == TS::Striped,
-                    },
-                    Row::Item {
-                        glyph: "▥",
-                        label: self.labels.header_style.clone(),
-                        action: TableMenuAction::SetStyle(Some("header")),
-                        red: false,
-                        checked: cur_style == TS::Header,
-                    },
-                    Row::Item {
-                        glyph: "─",
-                        label: self.labels.minimal_style.clone(),
-                        action: TableMenuAction::SetStyle(Some("minimal")),
-                        red: false,
-                        checked: cur_style == TS::Minimal,
-                    },
-                    Row::Div,
-                    item(
-                        "⊞",
-                        self.labels.copy_as_markdown.clone(),
-                        TableMenuAction::CopyTable,
-                    ),
-                    Row::Div,
-                    Row::Item {
-                        glyph: "✕",
-                        label: self.labels.delete_row.clone(),
-                        action: TableMenuAction::DeleteRow,
-                        red: true,
-                        checked: false,
-                    },
-                    Row::Item {
-                        glyph: "✕",
-                        label: self.labels.delete_column.clone(),
-                        action: TableMenuAction::DeleteColumn,
-                        red: true,
-                        checked: false,
-                    },
-                    Row::Item {
-                        glyph: "✕",
-                        label: self.labels.delete_table.clone(),
-                        action: TableMenuAction::DeleteTable,
-                        red: true,
-                        checked: false,
-                    },
-                ];
-                let n_items = specs
-                    .iter()
-                    .filter(|r| matches!(r, Row::Item { .. }))
-                    .count();
-                let n_divs = specs.len() - n_items;
-                let mut rows: Vec<gpui::AnyElement> = Vec::new();
-                for (i, spec) in specs.into_iter().enumerate() {
-                    match spec {
-                        Row::Div => rows.push(
-                            div()
-                                .flex_shrink_0()
-                                .h(px(1.))
-                                .my(px(4.))
-                                .mx(px(8.))
-                                .bg(divider)
-                                .into_any_element(),
-                        ),
-                        Row::Item {
-                            glyph,
-                            label,
-                            action,
-                            red,
-                            checked,
-                        } => {
-                            let fg = if red { danger } else { menu_fg };
-                            let mut glyph_c = fg;
-                            glyph_c.a *= 0.7;
-                            rows.push(
-                                div()
-                                    .id(("table-menu-row", i))
-                                    .flex_shrink_0()
-                                    .px(px(10.))
-                                    .py(px(3.))
-                                    .flex()
-                                    .flex_row()
-                                    .items_center()
-                                    .gap(px(6.))
-                                    .text_color(fg)
-                                    .hover(move |s| s.bg(hover))
-                                    .child(
-                                        div()
-                                            .w(px(16.))
-                                            .flex_none()
-                                            .text_color(glyph_c)
-                                            .child(glyph),
-                                    )
-                                    .child(div().flex_1().child(label))
-                                    .children(checked.then(|| div().text_color(glyph_c).child("✓")))
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            action.apply(editor, cx);
-                                        }),
-                                    )
-                                    .into_any_element(),
-                            );
-                        }
-                    }
-                }
-                // Scrollbar thumb, shown when the items overflow the cap — sized from
-                // the content height + positioned from the live scroll offset.
-                let rows_h = n_items as f32 * ROW_H + n_divs as f32 * DIV_H;
-                let view_h = MAX_H - 2.0 * PAD;
-                let thumb = (rows_h > view_h).then(|| {
-                    let scrolled =
-                        (-f32::from(self.table_menu_scroll.offset().y)).clamp(0.0, rows_h - view_h);
-                    let thumb_h = (view_h * view_h / rows_h).max(24.0);
-                    let thumb_top = PAD + scrolled / (rows_h - view_h) * (view_h - thumb_h);
-                    div()
-                        .absolute()
-                        .top(px(thumb_top))
-                        .right(px(2.))
-                        .w(px(6.))
-                        .h(px(thumb_h))
-                        .bg(thumb_c)
-                });
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div()
-                            .relative()
-                            .occlude()
-                            .min_w(px(190.))
-                            .cursor(CursorStyle::Arrow)
-                            .bg(menu_bg)
-                            .border_1()
-                            .border_color(menu_border)
-                            .overflow_hidden()
-                            .text_color(menu_fg)
-                            .text_size(px(13.))
-                            .on_mouse_down_out(cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                                editor.table_menu = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                // Inner scroll viewport: caps the height + scrolls the
-                                // overflow (max_h on a separate flex-col div, like the
-                                // suggestion menu — combining it with the styled box
-                                // above doesn't cap).
-                                div()
-                                    .id("table-menu")
-                                    .max_h(px(MAX_H))
-                                    .overflow_y_scroll()
-                                    .track_scroll(&self.table_menu_scroll)
-                                    .flex()
-                                    .flex_col()
-                                    .py(px(PAD))
-                                    .children(rows),
-                            )
-                            .children(thumb),
-                    ),
-                )
-            }))
-            // The image right-click menu: Word-style object actions on an inline
-            // image (Delete), anchored at the click. Chrome matches the table menu.
-            .children(self.prop_menu.map(|(row, anchor)| {
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                let item = |id: &'static str, label: SharedString| {
-                    div()
-                        .id(id)
-                        .px(px(10.))
-                        .py(px(3.))
-                        .hover(move |s| s.bg(hover))
-                        .child(label)
-                };
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div()
-                            .occlude()
-                            .min_w(px(160.))
-                            .cursor(CursorStyle::Arrow)
-                            .bg(menu_bg)
-                            .border_1()
-                            .border_color(menu_border)
-                            .overflow_hidden()
-                            .text_color(menu_fg)
-                            .text_size(px(13.))
-                            .py(px(4.))
-                            .on_mouse_down_out(cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                                editor.prop_menu = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                item("prop-menu-edit", self.labels.edit_properties.clone())
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            editor.prop_menu = None;
-                                            if let Some((range, source)) =
-                                                editor.property_block_at(row)
-                                            {
-                                                let block_row = row - editor.row_col(range.start).0;
-                                                cx.emit(EditorEvent::EditProperties {
-                                                    range,
-                                                    source,
-                                                    at_end: false,
-                                                    row: Some(block_row),
-                                                });
-                                            }
-                                        }),
-                                    ),
-                            )
-                            .child(
-                                item("prop-menu-delete", self.labels.delete_property.clone())
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            editor.prop_menu = None;
-                                            editor.delete_property_row(row, cx);
-                                        }),
-                                    ),
-                            ),
-                    ),
-                )
-            }))
-            .children(self.image_menu.map(|(line, anchor)| {
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div()
-                            .occlude()
-                            .min_w(px(140.))
-                            .cursor(CursorStyle::Arrow)
-                            .bg(menu_bg)
-                            .border_1()
-                            .border_color(menu_border)
-                            .overflow_hidden()
-                            .text_color(menu_fg)
-                            .text_size(px(13.))
-                            .py(px(4.))
-                            .on_mouse_down_out(cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                                editor.image_menu = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                div()
-                                    .id("image-menu-delete")
-                                    .px(px(10.))
-                                    .py(px(3.))
-                                    .hover(move |s| s.bg(hover))
-                                    .child(self.labels.delete_image.clone())
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            editor.image_menu = None;
-                                            editor.delete_image_row(line, cx);
-                                        }),
-                                    ),
-                            ),
-                    ),
-                )
-            }))
-            .children(self.code_lang_menu.map(|(row, anchor)| {
-                // The code block's language picker (Cditor-inspired): the host's
-                // highlighter languages, scrollable past the cap, current one
-                // checked. Selecting rewrites the opening fence (one undo step).
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                let mut thumb_c = st.map_or(rgba(0xffffff66).into(), |s| s.marker);
-                thumb_c.a = 0.5;
-                let current = self.code_block_at(row).map(|(l, _)| l).unwrap_or_default();
-                const ROW_H: f32 = 22.0;
-                const MAX_H: f32 = 260.0;
-                const PAD: f32 = 4.0;
-                let langs = self.code_langs.clone();
-                let rows_h = langs.len() as f32 * ROW_H;
-                let view_h = MAX_H - 2.0 * PAD;
-                let thumb = (rows_h > view_h).then(|| {
-                    let scrolled =
-                        (-f32::from(self.code_lang_scroll.offset().y)).clamp(0.0, rows_h - view_h);
-                    let thumb_h = (view_h * view_h / rows_h).max(24.0);
-                    let thumb_top = PAD + scrolled / (rows_h - view_h) * (view_h - thumb_h);
-                    div()
-                        .absolute()
-                        .top(px(thumb_top))
-                        .right(px(2.))
-                        .w(px(6.))
-                        .h(px(thumb_h))
-                        .bg(thumb_c)
-                });
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div()
-                            .relative()
-                            .occlude()
-                            .min_w(px(140.))
-                            .cursor(CursorStyle::Arrow)
-                            .bg(menu_bg)
-                            .border_1()
-                            .border_color(menu_border)
-                            .overflow_hidden()
-                            .text_color(menu_fg)
-                            .text_size(px(13.))
-                            .py(px(PAD))
-                            .on_mouse_down_out(cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                                editor.code_lang_menu = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                div()
-                                    .id("code-lang-list")
-                                    .max_h(px(MAX_H - 2.0 * PAD))
-                                    .overflow_y_scroll()
-                                    .track_scroll(&self.code_lang_scroll)
-                                    .children(langs.into_iter().enumerate().map(|(i, lang)| {
-                                        let is_current = *lang == current
-                                            || (current.is_empty() && *lang == *"text");
-                                        let label: SharedString = if is_current {
-                                            format!("{lang} ✓").into()
-                                        } else {
-                                            lang.clone()
-                                        };
-                                        div()
-                                            .id(("code-lang-row", i))
-                                            .flex_shrink_0()
-                                            .h(px(ROW_H))
-                                            .px(px(10.))
-                                            .py(px(2.))
-                                            .hover(move |s| s.bg(hover))
-                                            .child(label)
-                                            .on_mouse_down(
-                                                MouseButton::Left,
-                                                cx.listener(
-                                                    move |editor, _: &MouseDownEvent, _, cx| {
-                                                        cx.stop_propagation();
-                                                        editor.code_lang_menu = None;
-                                                        editor.set_code_lang(row, &lang, cx);
-                                                    },
-                                                ),
-                                            )
-                                            .into_any_element()
-                                    })),
-                            )
-                            .children(thumb),
-                    ),
-                )
-            }))
+            .children(self.editor_popup(window,cx))
+            .children(self.table_menu.map(|menu| self.render_table_menu(menu, window, cx)))
     }
 }
 
@@ -8045,8 +7051,7 @@ pub(crate) struct ScanData {
     math: Vec<markdown_syntax::MathRegion>,
     props: Vec<Range<usize>>,
     alert_folds: Vec<(Range<usize>, bool)>,
-    /// Whether each line STARTS inside a fenced code block (odd count of ```
-    /// fences above it).
+    /// Whether the line starts inside an open fence, accounting for its width.
     fence_odd: Vec<bool>,
 }
 

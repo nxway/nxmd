@@ -67,6 +67,7 @@ impl Workspace {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<()> {
+        ensure!(!self.explorer.revoked, "Reopen the vault first");
         let origin = &self.tabs.get(self.active).context("No active note")?.path;
         let raw = if wiki {
             raw

@@ -1598,7 +1598,7 @@ pub(crate) fn blockquote_prefix(line: &str) -> Option<usize> {
 
 /// If `line` is a list item, return `(prefix_len, indent, ordered, number)`.
 /// `prefix_len` is the byte length of the leading whitespace plus the marker
-/// (a bullet `-`/`*`/`+`, or digits then `.`/`)`) plus one space; `indent` is the
+/// (a bullet `-`/`*`/`+`, or digits then `.`/`)`) plus a space or tab; `indent` is the
 /// leading-whitespace length (nesting depth); `ordered`/`number` describe an
 /// ordered item. The editor hides this prefix and paints a bullet/number,
 /// revealing the raw prefix on caret.
@@ -1610,7 +1610,10 @@ pub(crate) fn list_prefix(line: &str) -> Option<(usize, usize, bool, u32)> {
     }
     let indent = i;
     // Unordered: `-`/`*`/`+` then a space.
-    if i < b.len() && matches!(b[i], b'-' | b'*' | b'+') && b.get(i + 1) == Some(&b' ') {
+    if i < b.len()
+        && matches!(b[i], b'-' | b'*' | b'+')
+        && matches!(b.get(i + 1), Some(b' ' | b'\t'))
+    {
         return Some((i + 2, indent, false, 0));
     }
     // Ordered: one or more digits, then `.` or `)`, then a space.
@@ -1618,7 +1621,10 @@ pub(crate) fn list_prefix(line: &str) -> Option<(usize, usize, bool, u32)> {
     while i < b.len() && b[i].is_ascii_digit() {
         i += 1;
     }
-    if i > ds && matches!(b.get(i), Some(b'.') | Some(b')')) && b.get(i + 1) == Some(&b' ') {
+    if i > ds
+        && matches!(b.get(i), Some(b'.') | Some(b')'))
+        && matches!(b.get(i + 1), Some(b' ' | b'\t'))
+    {
         let num = line[ds..i].parse::<u32>().unwrap_or(1);
         return Some((i + 2, indent, true, num));
     }
@@ -1681,19 +1687,23 @@ pub(crate) fn copy_source(content: &str, range: std::ops::Range<usize>) -> Strin
 }
 
 /// If `line` is a GFM task item — a list item whose body starts with `[ ]`,
-/// `[x]`, or `[X]` then a space — return `(prefix_len, indent, checked)`, where
+/// `[x]`, or `[X]` then whitespace or end of line — return `(prefix_len, indent, checked)`, where
 /// `prefix_len` covers the list marker plus the checkbox. The editor hides this
 /// prefix and paints a ☐/☑ box (parity with the reading view).
 pub(crate) fn task_prefix(line: &str) -> Option<(usize, usize, bool)> {
     let (list_len, indent, ..) = list_prefix(line)?;
     let rest = &line.as_bytes()[list_len..];
-    if rest.len() >= 4
+    if rest.len() >= 3
         && rest[0] == b'['
         && rest[2] == b']'
-        && rest[3] == b' '
+        && matches!(rest.get(3), None | Some(b' ' | b'\t'))
         && matches!(rest[1], b' ' | b'x' | b'X')
     {
-        return Some((list_len + 4, indent, matches!(rest[1], b'x' | b'X')));
+        return Some((
+            list_len + rest.len().min(4),
+            indent,
+            matches!(rest[1], b'x' | b'X'),
+        ));
     }
     None
 }
@@ -1702,8 +1712,8 @@ pub(crate) fn task_prefix(line: &str) -> Option<(usize, usize, bool)> {
 /// brackets (`[ ]`↔`[x]`). Returns the rewritten line, or `None` if `line` isn't
 /// a task item. The length is unchanged (one ASCII byte swapped).
 pub(crate) fn toggle_task_checkbox(line: &str) -> Option<String> {
-    let (prefix_len, _indent, checked) = task_prefix(line)?;
-    let box_byte = prefix_len - 3; // the char between `[` and `]`
+    let (_, _, checked) = task_prefix(line)?;
+    let box_byte = list_prefix(line)?.0 + 1;
     let mut out = line.to_string();
     out.replace_range(box_byte..box_byte + 1, if checked { " " } else { "x" });
     Some(out)
@@ -2191,7 +2201,7 @@ pub(crate) fn table_regions(content: &str) -> Vec<TableRegion> {
     let mut i = 0;
     while i + 1 < lines.len() {
         if is_table_row(lines[i])
-            && let Some(aligns) = separator_aligns(lines[i + 1])
+            && let Some(mut aligns) = separator_aligns(lines[i + 1])
         {
             let start = i;
             let mut end = i + 2; // header + separator
@@ -2224,6 +2234,15 @@ pub(crate) fn table_regions(content: &str) -> Vec<TableRegion> {
             // neutral under UAX #9). Once per scan, not per frame.
             let rtl =
                 zorite_markdown::syntax::base_direction(&lines[start..end].join("\n")).is_rtl();
+            // Bare dashes follow the grid direction. Keep an authored
+            // leading colon distinct so Align left works on RTL tables too.
+            if rtl {
+                for (align, source) in aligns.iter_mut().zip(table_cells(lines[start + 1])) {
+                    if !source.contains(':') {
+                        *align = Align::Right;
+                    }
+                }
+            }
             out.push(TableRegion {
                 lines: start..end,
                 aligns,

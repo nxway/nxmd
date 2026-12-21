@@ -678,3 +678,82 @@ fn preset_paint_preserves_live_source_geometry_and_undo(cx: &mut TestAppContext)
         original.as_bytes()
     );
 }
+
+#[gpui::test]
+fn editor_popups_keep_keyboard_and_source_ownership(cx: &mut TestAppContext) {
+    let source = "````python  keep=yes\r\npass\r\n````\r\n\r\nhttps://example.test/a_(b).";
+    let f = Fixture::new(cx, source);
+    let at = |cx: &mut TestAppContext| {
+        f.view
+            .update(cx, |_, _, cx| f.doc.read(cx).text().to_string())
+            .unwrap()
+    };
+    f.keys(cx, "ctrl-alt-l");
+    f.keys(cx, "end escape");
+    assert_eq!(at(cx), source);
+    f.keys(cx, "ctrl-alt-l");
+    f.keys(cx, "end enter");
+    assert_eq!(at(cx), source.replacen("python", "yaml", 1));
+    f.keys(cx, "ctrl-z");
+    assert_eq!(at(cx), source);
+    f.keys(cx, "ctrl-end home ctrl-shift-c");
+    assert_eq!(
+        cx.update(|cx| cx.read_from_clipboard().and_then(|i| i.text()))
+            .as_deref(),
+        Some("https://example.test/a_(b)")
+    );
+    f.keys(cx, "shift-f10");
+    f.keys(cx, "down enter");
+    assert_eq!(at(cx), source);
+    f.keys(cx, "ctrl-f");
+    f.keys(cx, "alt-up");
+    f.keys(cx, "escape");
+    assert_eq!(at(cx), source);
+}
+
+#[gpui::test]
+fn keyboard_table_actions_are_contextual(cx: &mut TestAppContext) {
+    let source = "| A | B |\n| --- | --- |\n| blue | green |\n";
+    let f = Fixture::new(cx, source);
+    f.view
+        .update(cx, |_, _, cx| {
+            f.doc
+                .update(cx, |e, cx| e.set_cursor(source.find("green").unwrap(), cx))
+        })
+        .unwrap();
+    f.keys(cx, "shift-f10");
+    f.keys(cx, "down tab shift-tab escape");
+    f.keys(cx, "shift-f10");
+    f.keys(cx, "home enter");
+    f.view
+        .update(cx, |_, _, cx| {
+            let text = f.doc.read(cx).text();
+            assert_eq!(text.lines().count(), 4);
+            assert!(text.ends_with("| blue | green |\n"), "{text:?}");
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-z");
+    f.view
+        .update(cx, |s, _, cx| {
+            assert_eq!(f.doc.read(cx).text(), source);
+            assert_eq!(s.tabs.len(), 1);
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn modified_enter_does_not_cut_a_selection(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx, "café");
+    f.keys(cx, "ctrl-end shift-left");
+    f.keys(cx, "shift-f10");
+    f.keys(cx, "ctrl-enter shift-enter escape");
+    f.view.update(cx, |s, _, cx| {
+        assert_eq!(f.doc.read(cx).text(), "café");
+        assert!(s.tabs[s.active].dirty.is_none());
+    }).unwrap();
+    f.keys(cx, "ctrl-c");
+    assert_eq!(
+        cx.update(|cx| cx.read_from_clipboard().and_then(|i| i.text())).as_deref(),
+        Some("é")
+    );
+}

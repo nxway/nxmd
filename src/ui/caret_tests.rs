@@ -820,3 +820,52 @@ fn viewport_pending_ownership(cx: &mut TestAppContext) {
         .unwrap();
     }
 }
+
+#[gpui::test]
+fn restored_visible_caret_survives_move_and_shrink_before_the_next_frame(cx: &mut TestAppContext) {
+    // The Windows driver places the restored client and takes 49 px off
+    // its height in one MoveWindow. Both messages can precede a paint.
+    let f = Fixture::new(cx);
+    let text = (0..100)
+        .map(|n| format!("Q{n} Ridge survey waypoint"))
+        .collect::<Vec<_>>()
+        .join("\r\n");
+    let offset = text.find("Q60").unwrap();
+    let (anchor, _) = save_view(&f, &text, offset, 223., cx);
+    let view = reopen(&f, cx);
+    paint_view(view, cx);
+    let before = view
+        .update(cx, |s, w, cx| {
+            let editor = s.tabs[s.active].editor().unwrap().clone();
+            let e = editor.read(cx);
+            assert!(e.view_matches(anchor, w));
+            assert!(e.focus_handle(cx).is_focused(w));
+            let bounds = s.document_scroll.bounds();
+            let caret = e.caret_screen_bounds().unwrap();
+            assert!(caret.top() >= bounds.top() && caret.bottom() <= bounds.bottom() + px(0.5));
+            assert!(caret.top() > bounds.bottom() - px(49.));
+            let before = e.selection_generation();
+            assert!(!s.history.available(false) && !s.history.available(true));
+            w.bounds_changed(cx);
+            w.resize(size(px(754.), px(311.)));
+            w.bounds_changed(cx);
+            before
+        })
+        .unwrap();
+    paint_view(view, cx);
+    view.update(cx, |s, _, cx| {
+        let e = s.tabs[s.active].editor().unwrap().read(cx);
+        let bounds = s.document_scroll.bounds();
+        let caret = e.caret_screen_bounds().unwrap();
+        assert!(
+            caret.top() >= bounds.top() && caret.bottom() <= bounds.bottom() + px(0.5),
+            "restored caret {caret:?} clipped by resized document {bounds:?}"
+        );
+        assert_eq!(before, e.selection_generation());
+        assert!(!s.history.available(false) && !s.history.available(true));
+        assert!(e.has_source_caret_at(offset));
+        assert_eq!(e.committed_text(), text);
+        assert!(s.tabs[s.active].dirty.is_none());
+    })
+    .unwrap();
+}

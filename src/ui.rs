@@ -1,10 +1,14 @@
 mod caret;
 mod explorer;
 mod find;
+mod menu;
 mod navigation;
+mod web;
+mod playback;
 mod quick_open;
 mod session;
 mod settings;
+mod tab_strip;
 mod vault_search;
 use crate::image_store::{ImageStore, Key as ImageKey, State as ImageState};
 use anyhow::Context as _;
@@ -21,6 +25,7 @@ use nxmd::{
     vault::{Document, Entry, Vault},
 };
 pub(crate) fn bind_workspace_keys(cx: &mut App) {
+    tab_strip::bind_keys(cx);
     quick_open::bind_keys(cx);
     find::bind_keys(cx);
     vault_search::bind_keys(cx);
@@ -32,11 +37,15 @@ pub(crate) fn bind_workspace_keys(cx: &mut App) {
         KeyBinding::new("ctrl-alt-right", HistoryForward, None),
         KeyBinding::new("f5", RefreshExplorer, None),
         KeyBinding::new("ctrl-shift-r", Recover, None),
-        KeyBinding::new("escape", DismissMenu, None),
+        KeyBinding::new("escape", DismissMenu, Some("!EditorPopup")),
         KeyBinding::new("ctrl-s", Save, None),
         KeyBinding::new("ctrl-w", CloseTab, None),
         KeyBinding::new("ctrl-shift-l", ToggleSidebar, None),
         KeyBinding::new("ctrl-o", OpenVault, None),
+        KeyBinding::new("ctrl-shift-o", RecentVaults, None),
+        KeyBinding::new("ctrl-shift-e", FocusExplorer, None),
+        KeyBinding::new("enter", ExplorerAccept, Some("ExplorerName > SingleLineInput")),
+        KeyBinding::new("escape", ExplorerCancel, Some("ExplorerName > SingleLineInput")),
         KeyBinding::new("ctrl-n", NewNote, None),
     ]);
 }
@@ -53,6 +62,10 @@ actions!(
         Save,
         Recover,
         OpenVault,
+        RecentVaults,
+        FocusExplorer,
+        ExplorerAccept,
+        ExplorerCancel,
         NewNote,
         CloseTab,
         ToggleSidebar,
@@ -102,6 +115,8 @@ impl MoveBlock {
 }
 
 struct Tab {
+    id: tab_strip::Id,
+    scroll: Point<Pixels>,
     caret: caret::State,
     path: PathBuf,
     content: TabContent,
@@ -142,14 +157,18 @@ pub struct Workspace {
     image_revision: u64,
     images: Rc<RefCell<ImageStore>>,
     image_task: Option<Task<()>>,
+    animation_wake: Option<(Instant, Task<()>)>,
     import_busy: bool,
     focus: FocusHandle,
-    menu: Option<(PathBuf, bool, Point<Pixels>)>,
+    menu: Option<menu::Menu>,
+    strip: tab_strip::Strip,
     creation_dir: Option<PathBuf>,
     sidebar_width: f32,
     resizing: bool,
     next_external_check: Instant,
     tree_scroll: UniformListScrollHandle,
+    tree_focus: FocusHandle,
+    panel_focus: FocusHandle,
     document_scroll: ScrollHandle,
     dialog_busy: bool,
     sidebar: bool,
@@ -197,6 +216,15 @@ impl Workspace {
             weak.update(cx, |this: &mut Self, cx| this.request_close(window, cx))
                 .unwrap_or(true)
         });
+        cx.observe_window_visibility(window, |this, visibility, _, cx| {
+            if visibility.is_visible() {
+                cx.notify();
+            } else {
+                this.images.borrow_mut().visible(&[], Instant::now());
+                this.animation_wake = None;
+            }
+        })
+        .detach();
         let timer = cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor()
@@ -239,14 +267,18 @@ impl Workspace {
             image_revision: 0,
             images: Rc::new(RefCell::new(ImageStore::default())),
             image_task: None,
+            animation_wake: None,
             import_busy: false,
             focus: cx.focus_handle(),
             menu: None,
+            strip: Default::default(),
             creation_dir: None,
             sidebar_width: session.sidebar_width.clamp(190., 380.),
             resizing: false,
             next_external_check: Instant::now(),
             tree_scroll: UniformListScrollHandle::default(),
+            tree_focus: cx.focus_handle(),
+            panel_focus: cx.focus_handle(),
             document_scroll: ScrollHandle::new(),
             dialog_busy: false,
             sidebar: session.sidebar_visible,
@@ -269,6 +301,12 @@ impl Workspace {
             checkpoint_busy: false,
             _timer: timer,
         };
+        cx.observe_window_activation(window, |s, w, cx| {
+            if !w.is_window_active() {
+                s.dismiss_menu(&DismissMenu, w, cx);
+            }
+        })
+        .detach();
         app.mount_explorer();
         app.scan_recovery();
         app.refresh();
@@ -343,9 +381,11 @@ impl Workspace {
                 0,
                 &mut self.entries,
             );
+            self.reveal_tree_selection();
         }
     }
     fn refresh_explorer(&mut self, _: &RefreshExplorer, _: &mut Window, cx: &mut Context<Self>) {
+        if self.folder_busy() || !self.check_vault(cx) { return; }
         self.images.borrow_mut().invalidate();
         self.refresh();
         cx.notify();
@@ -387,6 +427,8 @@ impl Workspace {
                 && let Some(v) = &self.vault {
                 v.bind_location(&mut doc);
             }
+            let workspace = cx.weak_entity();
+            let images = self.images.clone();
             let editor = cx.new(|cx| {
                 let mut e = EditorState::new(window, cx)
                     .with_source_navigation()
@@ -394,8 +436,22 @@ impl Workspace {
                     .with_viewport_scroll(self.document_scroll.clone())
                     .with_text(doc.text.clone());
                 e.set_markdown_style(crate::theme::palette(cx).markdown_style(), cx);
+                e.set_code_languages(
+                    ["text", "bash", "c", "cpp", "csharp", "css", "go", "html", "java",
+                     "javascript", "json", "kotlin", "lua", "markdown", "powershell", "python",
+                     "rust", "sql", "toml", "typescript", "xml", "yaml"]
+                        .into_iter().map(Into::into).collect(),
+                );
                 e.set_appearance(self.appearance.clone(), cx);
                 self.bind_note_images(&mut e, &path);
+                e.on_visible_images(move |ids, cx| {
+                    if images.borrow_mut().visible(ids, Instant::now()) {
+                        let workspace = workspace.clone();
+                        cx.defer(move |cx| {
+                            let _ = workspace.update(cx, |this, cx| this.arm_playback(cx));
+                        });
+                    }
+                });
                 e
             });
             caret = caret::State::new(editor.read(cx));
@@ -403,7 +459,7 @@ impl Workspace {
                 cx.subscribe_in(&editor, window, |this, ed, event: &EditorEvent, w, cx| {
                     if let EditorEvent::FollowLocalLink { target, wiki } = event {
                         if this.tabs.get(this.active).and_then(Tab::editor) == Some(ed) {
-                            if let Err(error) = this.follow_local_link(target, *wiki, w, cx) {
+                            if let Err(error) = this.follow_link(target, *wiki, w, cx) {
                                 this.status = format!("Cannot follow link: {error:#}");
                                 cx.notify();
                             }
@@ -433,6 +489,8 @@ impl Workspace {
             TabContent::Image
         };
         Tab {
+            id: tab_strip::Id::new(),
+            scroll: Point::default(),
             caret,
             path,
             content,
@@ -582,6 +640,10 @@ impl Workspace {
             self.tabs[i].issue = Some(self.status.clone());
             return false;
         }
+        if !self.check_vault(cx) {
+            self.tabs[i].issue = Some(self.status.clone());
+            return false;
+        }
         if let Some(block) = self.tabs[i].move_block {
             self.status = block.message();
             self.tabs[i].issue = Some(self.status.clone());
@@ -594,6 +656,13 @@ impl Workspace {
         let TabContent::Markdown { doc, editor, .. } = &mut t.content else {
             return true;
         };
+        if t.dirty.is_some()
+            && self.images.borrow().has_note(&t.path)
+            && editor.read(cx).source_revision().is_some()
+        {
+            let sources = editor.read(cx).image_references().into_iter().collect();
+            self.images.borrow_mut().retain_sources(&t.path, sources);
+        }
         doc.text = editor.read(cx).committed_text().to_owned();
         match v.save(doc) {
             Ok(()) => {
@@ -624,14 +693,19 @@ impl Workspace {
         }
     }
     fn tick(&mut self, cx: &mut Context<Self>) {
+        self.tick_tab_drag(cx);
+        if self.folder_busy() { return; }
         if !self.close_prompt && self.settings.is_none() {
             self.tick_caret(Instant::now(), cx);
         }
         if !self.close_prompt && self.publisher.tick(&self.portable, Instant::now()) {
             cx.notify();
         }
-        for image in self.images.borrow_mut().take_retired() {
-            cx.drop_image(image, None);
+        self.drop_retired_images(cx);
+        // F5, file changes and owner retirement can remove a player even
+        // when there is no replacement image to paint (or another tab).
+        if self.animation_wake.is_some() && self.images.borrow().deadline().is_none() {
+            self.animation_wake = None;
         }
         self.poll_images(cx);
         self.sync_vault_search(false, cx);
@@ -641,7 +715,7 @@ impl Workspace {
             self.next_external_check = Instant::now() + Duration::from_secs(2);
         }
         for i in 0..self.tabs.len() {
-            if check_external
+            if check_external && !self.explorer.revoked
                 && self.tabs[i].issue.is_none()
                 && let (Some(v), TabContent::Markdown { doc, .. }) =
                     (&self.vault, &self.tabs[i].content)
@@ -670,7 +744,8 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.find_field_focused(window, cx) || self.vault_query_focused(window, cx) {
+        if self.find_field_focused(window, cx) || self.vault_query_focused(window, cx)
+            || self.tree_focus.is_focused(window) {
             return;
         }
         if let Some(clip) = cx.read_from_clipboard() {
@@ -689,6 +764,7 @@ impl Workspace {
         cx.propagate();
     }
     fn insert_images(&mut self, inputs: Vec<(Vec<u8>, Option<PathBuf>)>, cx: &mut Context<Self>) {
+        if self.folder_busy() || !self.check_vault(cx) { return; }
         if inputs.len() > 16 {
             self.status = "Import at most 16 images at a time".into();
             cx.notify();
@@ -711,13 +787,21 @@ impl Workspace {
             return;
         };
         let note = tab.path.clone();
-        let original = editor.read(cx).text().to_owned();
-        let at = editor.read(cx).cursor();
+        let Some(revision) = editor.read(cx).source_revision() else {
+            self.status = "Finish composing text before importing an image".into();
+            cx.notify();
+            return;
+        };
+        let selection = editor.read(cx).selection_generation();
+        let owner = editor.entity_id();
+        let vault_id = self.vault_id;
+        let clipboard = matches!(inputs.as_slice(), [(_, None)]);
         self.import_busy = true;
         let task = cx.background_executor().spawn({
             let vault = vault.clone();
             let note = note.clone();
             let placement = self.preferences.attachments().clone();
+            let identity = self.explorer.identity.clone();
             async move {
                 inputs
                     .into_iter()
@@ -726,7 +810,9 @@ impl Workspace {
                             Some(p) => nxmd::images::read(&p)?,
                             None => nxmd::images::clipboard_bytes(&bytes)?,
                         };
-                        nxmd::attachments::import_with_settings(&vault, &note, &bytes, &placement)
+                        nxmd::attachments::import_for_vault(
+                            &vault, &note, &bytes, &placement, identity.as_deref(),
+                        )
                     })
                     .collect::<Vec<anyhow::Result<String>>>()
             }
@@ -735,7 +821,7 @@ impl Workspace {
             let result = task.await;
             let _ = this.update(cx, |this, cx| {
                 this.import_busy = false;
-                if this.vault.as_ref().map(|v| &v.root) != Some(&vault.root) {
+                if this.vault_id != vault_id || !this.check_vault(cx) {
                     return;
                 }
                 let mut references = Vec::new();
@@ -748,21 +834,22 @@ impl Workspace {
                 }
                 if !references.is_empty() {
                     let reference = references.join("\n");
-                    if let Some(tab) = this
+                    let inserted = this
                         .tabs
-                        .iter()
-                        .find(|t| t.editor() == Some(&editor) && t.path == note)
-                    {
-                        let editor = tab.editor().unwrap();
-                        // Do not insert at a stale byte offset if typing continued during decode.
-                        editor.update(cx, |e, cx| {
-                            let at = if e.text() == original { at } else { e.cursor() };
-                            e.replace_range(at..at, &format!("\n{reference}\n"), cx);
+                        .get(this.active)
+                        .filter(|t| t.path == note)
+                        .and_then(Tab::editor)
+                        .filter(|e| e.entity_id() == owner)
+                        .is_some_and(|editor| {
+                            editor.update(cx, |e, cx| {
+                                e.insert_attachment(revision, selection, &reference, clipboard, cx)
+                            })
                         });
+                    if inserted {
                         log::info!("image import completed: {reference}");
                     } else {
                         this.status = format!(
-                            "Attachment imported; note closed before insertion: {reference}"
+                            "Attachment imported. Note or selection changed before insertion: {reference}"
                         );
                     }
                     this.refresh();
@@ -784,6 +871,11 @@ impl Workspace {
         if snapshot.revision != self.catalog_revision {
             self.catalog_revision = snapshot.revision;
             self.restore_folders(self.vault_id, &snapshot);
+            if self.explorer.revoked {
+                self.dismiss_vault_search(cx);
+                cx.notify();
+                return;
+            }
             if let Some(picker) = &mut self.quick_open {
                 picker.refresh(&snapshot, cx, false);
             }
@@ -799,7 +891,11 @@ impl Workspace {
             if let Some(error) = &snapshot.error {
                 self.status = error.clone();
             } else if !snapshot.ready {
-                self.status = "Indexing local image filenames…".into();
+                // A restart after a folder action can publish a partial tree.
+                // Preserve its result, including refusals and recovery paths.
+                if matches!(self.status.as_str(), "Local Markdown · Live Preview" | "Saved locally") {
+                    self.status = "Indexing local image filenames…".into();
+                }
             } else if self.status == "Indexing local image filenames…" {
                 self.status = "Local Markdown · Live Preview".into();
             }
@@ -831,10 +927,7 @@ impl Workspace {
             if known.contains(&path) {
                 return Ok((path, None));
             }
-            let mut decoded = nxmd::images::decode(&nxmd::images::read(&path)?)?;
-            for pixel in decoded.rgba.chunks_exact_mut(4) {
-                pixel.swap(0, 2);
-            }
+            let decoded = Self::load_image(&path)?;
             Ok((path, Some(decoded)))
         });
         self.image_task = Some(cx.spawn(async move |this, cx| {
@@ -842,6 +935,7 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 this.image_task = None;
                 if !this.images.borrow().owns_load(generation, &key) {
+                    this.arm_playback(cx);
                     return;
                 }
                 if let Ok((_, Some(d))) = &result {
@@ -852,20 +946,28 @@ impl Workspace {
                         } else {
                             key.source.clone()
                         },
-                        d.original.0,
-                        d.original.1
+                        d.decoded.original.0,
+                        d.decoded.original.1
                     );
                 }
                 if let Err(error) = &result {
                     log::warn!("image unavailable: {}: {error}", key.source);
                 }
+                let active = this
+                    .tabs
+                    .get(this.active)
+                    .is_some_and(|t| t.path == key.note);
                 match result {
                     Ok((path, decoded)) => {
                         this.images.borrow_mut().complete_loaded(key, path, decoded)
                     }
                     Err(e) => this.images.borrow_mut().complete(key, Err(e)),
                 }
-                if let Some(error) = this.images.borrow().last_error.clone() {
+                this.arm_playback(cx);
+                if !active {
+                    return;
+                }
+                if let Some(error) = this.images.borrow_mut().last_error.take() {
                     this.status = error;
                 }
                 if let Some(editor) = this.tabs.get(this.active).and_then(Tab::editor) {
@@ -960,65 +1062,6 @@ impl Workspace {
     fn close_tab(&mut self, _: &CloseTab, window: &mut Window, cx: &mut Context<Self>) {
         self.close_index(self.active, window, cx);
     }
-    fn close_index(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy || index >= self.tabs.len() {
-            return;
-        }
-        if self.tabs[index].dirty.is_some() && !self.save_tab(index, cx) {
-            cx.notify();
-            return;
-        }
-        self.capture_caret(index, None, cx);
-        self.history.closing(&self.tabs[index], cx);
-        self.remove_tab(index, window, cx);
-        self.persist();
-        cx.notify();
-    }
-
-    // Close and Trash decide saving and history separately. Only hand off
-    // presentation once removal has succeeded, before publishing the session.
-    fn remove_tab(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        self.active = nxmd::tabs::active_after_close(self.active, index, self.tabs.len());
-        let closed = self.tabs.remove(index);
-        self.cancel_inactive_jump();
-        self.images.borrow_mut().close(&closed.path);
-        self.focus_active(window, cx);
-        self.restore_caret(window, cx);
-        self.menu = None;
-    }
-    fn dismiss_menu(&mut self, _: &DismissMenu, _: &mut Window, cx: &mut Context<Self>) {
-        self.menu = None;
-        cx.notify();
-    }
-    fn context_action(
-        &mut self,
-        action: usize,
-        path: PathBuf,
-        directory: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.menu = None;
-        if directory {
-            self.creation_dir = Some(path);
-            if action == 0 {
-                self.new_note(&NewNote, window, cx);
-            } else {
-                self.new_folder(window, cx);
-            }
-        } else {
-            if self.navigate(self.document(path), window, cx).is_ok()
-                && self.tabs[self.active].editor().is_some()
-            {
-                match action {
-                    0 => self.move_note(window, cx),
-                    1 => self.save_copy(window, cx),
-                    _ => self.trash_note(window, cx),
-                }
-            }
-        }
-        cx.notify();
-    }
     fn keep_close(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let i = self.active;
         if self.dialog_busy || i >= self.tabs.len() {
@@ -1029,13 +1072,12 @@ impl Workspace {
             cx.notify();
             return;
         }
-        self.tabs[i].dirty = None;
-        self.close_index(i, w, cx);
+        self.close_kept_draft(i, w, cx);
         self.scan_recovery();
         cx.notify();
     }
     fn reload_disk(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy {
+        if self.dialog_busy || !self.check_vault(cx) {
             return;
         }
         let i = self.active;
@@ -1084,7 +1126,7 @@ impl Workspace {
     }
 
     fn toggle_sidebar(&mut self, _: &ToggleSidebar, w: &mut Window, cx: &mut Context<Self>) {
-        if self.vault_search.is_some() {
+        if self.vault_search.is_some() || self.tree_focus.is_focused(w) {
             self.dismiss_vault_search(cx);
             self.focus_active(w, cx);
         }
@@ -1128,7 +1170,7 @@ impl Workspace {
         self.new_path(NewPath::Note, window, cx);
     }
     fn new_path(&mut self, kind: NewPath, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy {
+        if self.dialog_busy || !self.check_vault(cx) {
             return;
         }
         let Some(vault) = self.vault.clone() else {
@@ -1136,61 +1178,16 @@ impl Workspace {
             cx.notify();
             return;
         };
-        if matches!(kind, NewPath::Move) {
-            let Some(tab) = self.tabs.get(self.active) else {
-                return;
-            };
-            let TabContent::Markdown { doc, editor, .. } = &tab.content else {
-                return;
-            };
-            if editor.read(cx).source_revision().is_none() {
-                self.status = "Finish input before moving the note.".into();
-                cx.notify();
-                return;
-            }
-            // Only a new, explicit Move may clear a pre-rename dispute, and
-            // only after the actual original and saved bytes are back.
-            // A successful but unverified rename has no such retry path.
-            if tab.move_block == Some(MoveBlock::Unverified)
-                || vault.checked_move_source(doc).is_err()
-                || (tab.move_block == Some(MoveBlock::Source) && vault.verify(doc).is_err())
-                || !self.verified_explorer()
-            {
-                self.refuse_move_source(self.active);
-                cx.notify();
-                return;
-            }
-            self.tabs[self.active].move_block = None;
-            if !self.save_tab(self.active, cx) {
-                cx.notify();
-                return;
-            }
-            if self.publisher.remembers_views() && self.capture_caret(self.active, None, cx) {
-                self.persist();
-            }
-        }
+        let original = if matches!(kind, NewPath::Move) {
+            let Some(source) = self.prepare_note_move(&vault, cx) else { return };
+            Some(source)
+        } else { None };
         let tab = self.tabs.get(self.active);
         if matches!(kind, NewPath::Move | NewPath::Copy) && tab.and_then(Tab::editor).is_none() {
             return;
         }
         let old = tab.map(|t| t.path.clone());
         let vault_id = self.vault_id;
-        let original = if let (NewPath::Move, Some(tab)) = (kind, tab) {
-            let TabContent::Markdown { doc, .. } = &tab.content else {
-                return;
-            };
-            match vault.checked_move_source(doc) {
-                Ok(file) => Some((file, tab.editor().unwrap().clone(), tab.generation)),
-                Err(error) => {
-                    log::warn!("Cannot open source for Move: {error:#}");
-                    self.refuse_move_source(self.active);
-                    cx.notify();
-                    return;
-                }
-            }
-        } else {
-            None
-        };
         let text = tab
             .filter(|_| matches!(kind, NewPath::Copy))
             .and_then(Tab::editor)
@@ -1225,7 +1222,7 @@ impl Workspace {
                     let Some(path) = result? else {
                         return Ok(());
                     };
-                    if this.vault_id != vault_id {
+                    if this.vault_id != vault_id || !this.check_vault(cx) {
                         anyhow::bail!("Vault changed while dialog was open");
                     }
                     // Windows pickers can spell the vault root with a short
@@ -1271,61 +1268,7 @@ impl Workspace {
                             this.navigate(this.document(rel), window, cx)?;
                         }
                         NewPath::Move => {
-                            let (file, original_editor, generation) =
-                                original.as_ref().context("Missing move source")?;
-                            let i = this
-                                .tabs
-                                .iter()
-                                .position(|t| t.editor() == Some(original_editor))
-                                .context("Source tab closed")?;
-                            anyhow::ensure!(
-                                i == this.active && this.verified_explorer(),
-                                "Active tab or vault changed while choosing the destination"
-                            );
-                            let tab = &this.tabs[i];
-                            let TabContent::Markdown { doc, editor, .. } = &tab.content else {
-                                anyhow::bail!("Source tab is no longer a note");
-                            };
-                            // The entry to Move already saved this generation. Never
-                            // save again over a file replaced during the picker.
-                            anyhow::ensure!(
-                                tab.generation == *generation
-                                    && editor.read(cx).source_revision().is_some()
-                                    && editor.read(cx).text().as_bytes() == doc.baseline(),
-                                "Note changed while choosing the destination. Retry Move."
-                            );
-                            // A new filename cannot be canonicalized yet. Resolve its
-                            // parent before moving so the live tab has the same
-                            // identity that reopening the destination will produce.
-                            let rel = vault.move_destination(&rel)?;
-                            anyhow::ensure!(
-                                !this.tabs.iter().any(|t| t.path == rel),
-                                "Destination already has an open tab"
-                            );
-                            if tab.path.parent() != rel.parent() && editor.read(cx).text().contains("![") {
-                                let index = this.catalog.as_ref().context("Vault catalog unavailable")?.snapshot();
-                                for src in editor.read(cx).image_references() {
-                                    if let Ok(original) = nxmd::attachments::resolve_indexed(
-                                        &vault, &tab.path, src, &index.images,
-                                    ) {
-                                        anyhow::ensure!(
-                                            nxmd::attachments::resolve_indexed(&vault, &rel, src, &index.images).ok().as_ref() == Some(&original),
-                                            "Moving this note would change the image reference {src}. Use a vault-relative image path before moving."
-                                        );
-                                    }
-                                }
-                            }
-                            if let Err(error) = vault.move_document(doc, file, &rel) {
-                                if error.is::<nxmd::vault::UnverifiedMove>() {
-                                    log::error!("Unverified Move: {error:#}");
-                                    this.protect_unverified_move(i, cx);
-                                    this.refresh();
-                                } else if vault.checked_move_source(doc).is_err() {
-                                    this.refuse_move_source(i);
-                                }
-                                return Err(error);
-                            }
-                            this.retarget_moved_note(i, rel, window, cx)?;
+                            this.commit_note_move(&vault, rel, original.as_ref().context("Missing move source")?, window, cx)?;
                         }
                     }
                     this.refresh();
@@ -1373,6 +1316,7 @@ impl Workspace {
                         match vault.trash(&path) {
                             Ok(_) => {
                                 this.history.forget(&path);
+                                this.forget_closed_below(&path, None);
                                 this.remove_tab(i, w, cx);
                                 this.refresh();
                                 this.persist();
@@ -1388,7 +1332,7 @@ impl Workspace {
     }
 }
 impl Workspace {
-    fn tree_row(&self, index: usize, cx: &mut Context<Self>) -> AnyElement {
+    fn tree_row(&self, index: usize, w: &Window, cx: &mut Context<Self>) -> AnyElement {
         use crate::design::*;
         let colors = crate::theme::palette(cx);
         let epoch = self.vault_id;
@@ -1403,9 +1347,15 @@ impl Workspace {
             .to_string_lossy()
             .to_string();
         let tooltip: SharedString = path.to_string_lossy().to_string().into();
+        let selected = self.explorer.selected.as_deref() == Some(&path) && self.tree_focus.is_focused(w);
         let right = path.clone();
         div()
             .id(SharedString::from(format!("tree:{}", path.display())))
+            .role(Role::TreeItem).aria_label(name.clone()).aria_level(*depth + 1)
+            .aria_selected(selected)
+            .when(directory, |row| row.aria_expanded(expanded))
+            .when(selected, |row| row.aria_active_descendant())
+            .when(directory, |row| self.drag_folder(row, path.clone(), cx))
             .relative()
             .h(px(30.))
             .w(px(self.sidebar_width))
@@ -1416,7 +1366,8 @@ impl Workspace {
             .gap(px(6.))
             .pl(px(16. + *depth as f32 * 14.))
             .cursor_pointer()
-            .bg(rgb(if active { colors.tree_selected } else { colors.explorer }))
+            .bg(rgb(if selected || active { colors.tree_selected } else { colors.explorer }))
+            .when(selected, |d| d.child(div().absolute().inset_0().border_1().border_color(rgb(colors.focus))))
             .text_color(rgb(colors.text))
             .hover(|s| s.bg(rgb(colors.hover)))
             .when(active, |row| row.child(div().absolute().left_0().top_0().bottom_0().w(px(2.)).bg(rgb(colors.focus))))
@@ -1448,23 +1399,19 @@ impl Workspace {
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |s, e: &MouseDownEvent, w, cx| {
-                    let size = w.viewport_size();
-                    s.menu = Some((
-                        right.clone(),
-                        directory,
-                        point(
-                            e.position.x.min((size.width - px(240.)).max(px(0.))),
-                            e.position.y.min((size.height - px(180.)).max(px(0.))),
-                        ),
-                    ));
+                    if epoch != s.vault_id || s.dialog_busy { return; }
+                    s.explorer.selected = Some(right.clone());
+                    s.show_explorer_menu(right.clone(), directory, e.position, w, cx);
                     cx.stop_propagation();
                     cx.notify();
                 }),
             )
             .on_click(cx.listener(move |s, _, w, cx| {
-                if epoch != s.vault_id { return; }
+                if epoch != s.vault_id || s.dialog_busy { return; }
                 s.menu = None;
+                s.explorer.selected = Some(path.clone());
                 if directory {
+                    s.tree_focus.focus(w, cx);
                     let began = Instant::now();
                     s.toggle_directory(epoch, &path);
                     log::info!(
@@ -1482,70 +1429,26 @@ impl Workspace {
             }))
             .into_any_element()
     }
-    fn menu_view(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let colors = crate::theme::palette(cx);
-        let (path, directory, position) = self.menu.clone()?;
-        let names: Vec<&'static str> = if nxmd::images::supported(&path) && !directory {
-            vec!["Open image"]
-        } else if directory {
-            vec!["New note here", "New folder here"]
-        } else {
-            vec!["Rename / move…", "Save as copy…", "Move to trash…"]
+
+    fn save_label(&self) -> &'static str {
+        let Some(active) = self.tabs.get(self.active) else {
+            return "Local files · No account";
         };
-        let items = names
-            .into_iter()
-            .enumerate()
-            .map(|(i, label)| {
-                let target = path.clone();
-                div()
-                    .id(("menu-action", i))
-                    .h(px(32.))
-                    .px_3()
-                    .flex()
-                    .items_center()
-                    .cursor_pointer()
-                    .text_color(rgb(if !directory && i == 2 { colors.danger } else { colors.popup_text }))
-                    .hover(|s| s.bg(rgb(colors.popup_hover)))
-                    .child(label)
-                    .on_click(cx.listener(move |s, _, w, cx| {
-                        cx.stop_propagation();
-                        s.context_action(i, target.clone(), directory, w, cx);
-                    }))
-                    .into_any_element()
-            })
-            .collect::<Vec<_>>();
-        Some(
-            div()
-                .id("context-menu")
-                .absolute()
-                .left(position.x)
-                .top(position.y)
-                .w(px(228.))
-                .p(px(5.))
-                .bg(rgb(colors.popup))
-                .border_1()
-                .border_color(rgb(colors.popup_border))
-                .on_mouse_down_out(cx.listener(|s, _, _, cx| {
-                    s.menu = None;
-                    cx.notify();
-                }))
-                .child(
-                    div()
-                        .px_3()
-                        .py_2()
-                        .text_size(px(11.))
-                        .text_color(rgb(colors.muted))
-                        .text_ellipsis()
-                        .child(
-                            path.file_name()
-                                .unwrap_or_default()
-                                .to_string_lossy()
-                                .to_string(),
-                        ),
-                )
-                .children(items)
-                .into_any_element(),
-        )
+        if matches!(active.content, TabContent::Image) {
+            "Read-only image"
+        } else if active.issue.is_some() {
+            "Review file"
+        } else if active.dirty.is_some() {
+            "Saving…"
+        } else if self.publisher.saved()
+            && self.pending.is_empty()
+            && self.tabs.iter().all(|t| t.dirty.is_none() && t.issue.is_none())
+        {
+            "All changes saved"
+        } else {
+            // A bulk-close veto can leave a protected draft on an inactive tab.
+            "Note saved"
+        }
     }
 }
 impl Render for Workspace {
@@ -1562,27 +1465,12 @@ impl Render for Workspace {
             .and_then(|v| v.root.file_name())
             .map(|p| p.to_string_lossy().to_string())
             .unwrap_or_else(|| "Your workspace".into());
+        let strip = self.tab_strip(window, cx);
         let active = self.tabs.get(self.active);
         let active_path = active
             .map(|t| t.path.to_string_lossy().to_string())
             .unwrap_or_else(|| "No note selected".into());
-        let save_label = active
-            .map(|t| {
-                if matches!(t.content, TabContent::Image) {
-                    "Read-only image"
-                } else if t.issue.is_some() {
-                    "Review file"
-                } else if t.dirty.is_some() {
-                    "Saving…"
-                } else {
-                    if self.publisher.saved() {
-                        "All changes saved"
-                    } else {
-                        "Note saved"
-                    }
-                }
-            })
-            .unwrap_or("Local files · No account");
+        let save_label = self.save_label();
         let status_color = if active.is_some_and(|t| t.issue.is_some()) {
             colors.danger
         } else {
@@ -1600,96 +1488,27 @@ impl Render for Workspace {
         let image_path = active
             .filter(|t| matches!(t.content, TabContent::Image))
             .map(|t| t.path.clone());
-        let tabs = self
-            .tabs
-            .iter()
-            .enumerate()
-            .map(|(i, t)| {
-                let selected = i == self.active;
-                let request = self.document(t.path.clone()).focus_existing();
-                let title = t
-                    .path
-                    .file_name()
-                    .unwrap_or_default()
-                    .to_string_lossy()
-                    .to_string();
-                let tooltip: SharedString = t.path.to_string_lossy().to_string().into();
-                div()
-                    .id(("tab", i))
-                    .h(px(44.))
-                    .w(px(184.))
-                    .flex_shrink_0()
-                    .px(px(12.))
-                    .flex()
-                    .items_center()
-                    .gap(px(8.))
-                    .border_b_2()
-                    .border_color(rgb(if selected { colors.tab_indicator } else { colors.tab_strip }))
-                    .bg(rgb(if selected { colors.tab_active } else { colors.tab_strip }))
-                    .text_color(rgb(if selected { colors.text } else { colors.muted }))
-                    .cursor_pointer()
-                    .hover(|s| s.bg(rgb(colors.surface)))
-                    .tooltip(move |_, cx| tip(tooltip.clone(), cx))
-                    .child(
-                        icon(colors, if matches!(t.content, TabContent::Image) {
-                            "image"
-                        } else {
-                            "note"
-                        })
-                        .size(px(14.))
-                        .text_color(rgb(if selected {
-                            colors.accent
-                        } else {
-                            colors.muted
-                        })),
-                    )
-                    .child(div().flex_1().min_w_0().text_ellipsis().child(title))
-                    .child(
-                        div()
-                            .text_color(rgb(if t.issue.is_some() { colors.danger } else { colors.accent }))
-                            .child(if t.issue.is_some() {
-                                "!"
-                            } else if t.dirty.is_some() {
-                                "•"
-                            } else {
-                                ""
-                            }),
-                    )
-                    .child(
-                        button(colors, ("tab-close", i), "close", "Close tab · Ctrl+W")
-                            .size(px(22.))
-                            .on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(move |s, _, w, cx| {
-                                    cx.stop_propagation();
-                                    s.close_index(i, w, cx);
-                                }),
-                            ),
-                    )
-                    .on_mouse_down(
-                        MouseButton::Middle,
-                        cx.listener(move |s, _, w, cx| {
-                            cx.stop_propagation();
-                            s.close_index(i, w, cx);
-                        }),
-                    )
-                    .on_click(cx.listener(move |s, _, w, cx| {
-                        let _ = s.navigate(request.clone(), w, cx);
-                    }))
-                    .into_any_element()
-            })
-            .collect::<Vec<_>>();
-        let menu = self.menu_view(cx);
+        let menu = self.menu_view(window, cx);
         let tree = uniform_list(
             "file-tree",
             self.entries.len(),
-            cx.processor(|s, range: std::ops::Range<usize>, _, cx| {
-                range.map(|i| s.tree_row(i, cx)).collect::<Vec<_>>()
+            cx.processor(|s, range: std::ops::Range<usize>, w, cx| {
+                range.map(|i| s.tree_row(i, w, cx)).collect::<Vec<_>>()
             }),
         )
         .track_scroll(&self.tree_scroll)
         .flex_1()
         .min_h_0();
+        let tree = div().id("explorer-tree").role(Role::Tree).aria_label("Vault files")
+            .track_focus(&self.tree_focus)
+            .key_context("ExplorerTree")
+            .flex().flex_col().flex_1().min_h_0().child(tree)
+            .on_action(cx.listener(|s, _: &DismissMenu, w, cx| {
+                if !cx.stop_active_drag(w) && s.menu.is_none() { s.focus_active(w, cx); }
+                s.menu = None;
+                cx.notify();
+            }))
+            .on_key_down(cx.listener(Self::tree_key));
         let searching = self.vault_search.is_some();
         let search_view = self.search_sidebar(cx);
         let sidebar = div()
@@ -1711,6 +1530,11 @@ impl Render for Workspace {
                     .child(logo(34.))
                     .child(
                         div()
+                            .id("recent-vault-button").role(Role::Button).aria_label("Recent vaults")
+                            .aria_keyshortcuts("Control+Shift+O")
+                            .cursor_pointer().hover(|d| d.bg(rgb(colors.hover)))
+                            .tooltip(|_, cx| tip("Recent vaults · Ctrl+Shift+O".into(), cx))
+                            .on_click(cx.listener(|s, _, w, cx| s.show_recent_vaults(&RecentVaults, w, cx)))
                             .min_w_0()
                             .flex_1()
                             .child(
@@ -1724,7 +1548,7 @@ impl Render for Workspace {
                                 div()
                                     .text_size(px(10.))
                                     .text_color(rgb(colors.muted))
-                                    .child("LOCAL VAULT"),
+                                    .child("RECENT VAULTS"),
                             ),
                     )
                     .child(
@@ -1748,15 +1572,14 @@ impl Render for Workspace {
                             .child(
                                 div()
                                     .id("explorer-view")
+                                    .map(|row| self.folder_target(row, PathBuf::new(), cx))
+                                    .tooltip(|_, cx| tip("Focus Explorer · Ctrl+Shift+E · Drop a folder here to move to root".into(), cx))
                                     .text_size(px(10.))
                                     .text_color(rgb(if searching { colors.muted } else { colors.text }))
                                     .cursor_pointer()
                                     .child("EXPLORER")
                                     .on_click(cx.listener(|s, _, w, cx| {
-                                        if s.vault_search.is_some() {
-                                            s.dismiss_vault_search(cx);
-                                            s.focus_active(w, cx);
-                                        }
+                                        s.focus_explorer(&FocusExplorer, w, cx);
                                     })),
                             )
                             .child(
@@ -1836,6 +1659,17 @@ impl Render for Workspace {
                         f32::from(viewport.height) - 174.,
                     );
                     let (w, h) = nxmd::images::fit(size, available);
+                    let visible = window.is_visible() && w > 0. && h > 0.;
+                    let ids = [image.id];
+                    if self.images.borrow_mut().visible(
+                        if visible { &ids } else { &[] },
+                        Instant::now(),
+                    ) {
+                        let workspace = cx.weak_entity();
+                        cx.defer(move |cx| {
+                            let _ = workspace.update(cx, |this, cx| this.arm_playback(cx));
+                        });
+                    }
                     div()
                         .flex()
                         .flex_col()
@@ -1891,7 +1725,8 @@ impl Render for Workspace {
                 .min_h_0()
                 .overflow_y_scroll()
                 .px(px(padding))
-                .py(px(40.))
+                .pt(px(if editor.read(cx).starts_with_heading() { 20. } else { 40. }))
+                .pb(px(40.))
                 .child(
                     div()
                         .max_w(px(self.appearance.content_width.unwrap_or(760.)))
@@ -1969,8 +1804,11 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::open_vault_search))
             .on_action(cx.listener(Self::show_quick_open))
             .on_action(cx.listener(Self::open_vault))
+            .on_action(cx.listener(Self::show_recent_vaults))
+            .on_action(cx.listener(Self::focus_explorer))
             .when(self.quick_open.is_none(), |root| {
-                root.on_action(cx.listener(|s, _: &HistoryBack, w, cx| s.travel_history(false, w, cx)))
+                self.bind_tab_actions(root, cx)
+                    .on_action(cx.listener(|s, _: &HistoryBack, w, cx| s.travel_history(false, w, cx)))
                     .on_action(cx.listener(|s, _: &HistoryForward, w, cx| s.travel_history(true, w, cx)))
                     .on_action(cx.listener(Self::refresh_explorer))
                     .on_action(cx.listener(Self::close_tab))
@@ -1995,6 +1833,7 @@ impl Render for Workspace {
                     }))
             })
             .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| {
+                s.track_tab_drag(e, cx);
                 if s.resizing && e.pressed_button != Some(MouseButton::Left) {
                     s.resizing = false;
                     s.persist();
@@ -2067,16 +1906,7 @@ impl Render for Workspace {
                                             ),
                                         ),
                                     )
-                                    .child(
-                                        div()
-                                            .id("tabs")
-                                            .flex_1()
-                                            .min_w_0()
-                                            .h_full()
-                                            .overflow_x_scroll()
-                                            .flex()
-                                            .children(tabs),
-                                    )
+                                    .child(strip)
                                     .child(button(colors, "settings", "settings", "Settings · Ctrl+,")
                                         .on_click(cx.listener(|s, _, w, cx| s.open_settings(&OpenSettings, w, cx))))
                                     .children([false, true].map(|forward| {
@@ -2128,6 +1958,7 @@ impl Render for Workspace {
                                         .child(
                                             crate::review::action(colors, "disk", "Inspect disk").on_click(
                                                 cx.listener(|s, _, _, cx| {
+                                                    if !s.check_vault(cx) { return; }
                                                     let r = s
                                                         .vault
                                                         .as_ref()
@@ -2225,6 +2056,11 @@ impl Render for Workspace {
                         div()
                             .flex_1()
                             .min_w_0()
+                            .id("operation-status")
+                            .when(self.status != "Local Markdown · Live Preview" && self.status != "Saved locally", |d| {
+                                let message: SharedString = self.status.clone().into();
+                                d.tooltip(move |_, cx| tip(message.clone(), cx))
+                            })
                             .mx(px(20.))
                             .text_ellipsis()
                             .text_color(rgb(colors.muted))
@@ -2272,9 +2108,11 @@ impl Render for Workspace {
                     });
                 }).absolute().size(px(0.))
             })
-            .children(menu)
             .children(self.quick_open_panel(window, cx));
         // Sibling focus trees keep Settings keystrokes out of note and workspace actions.
-        div().relative().size_full().child(workspace).children(self.settings_panel(window, cx))
+        div().relative().size_full().child(workspace)
+            .children(menu)
+            .children(self.explorer_panel(window, cx))
+            .children(self.settings_panel(window, cx))
     }
 }

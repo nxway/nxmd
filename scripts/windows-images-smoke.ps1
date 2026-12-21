@@ -103,6 +103,23 @@ Wait-ImageCondition { (Active-ImagePath) -eq '0 Broken.png' -and (Image-Logs).Co
 if ((Get-FileHash $broken).Hash -ne $brokenHash) { throw 'Corrupt image viewer changed the file' }
 Remove-Item $broken
 # Restore a real image tab through a process restart, without a vault argument.
+# Auto-reveal scrolls the tab strip to the fifth tab on small desktops.
+# Bring the start back with the actual overflow arrow before the original
+# second-tab click. Scrolling by itself must leave the active file alone.
+$stripSession=Get-Content (Join-Path $config 'session.json') -Raw | ConvertFrom-Json
+if ($stripSession.tabs[1] -cne 'image-1.png') { throw 'Imported image left the second tab' }
+$clientWidth=[NativeSmoke]::ClientWidth($mainWindow)
+$available=$clientWidth-259-44-80 # default sidebar, toggle, settings/history
+$overflow=$stripSession.tabs.Count*184-$available
+if ($overflow -gt 0) {
+    $steps=[Math]::Ceiling(($overflow+48)/184)
+    for ($step=0;$step -lt $steps;$step++) {
+        [NativeSmoke]::Click($mainWindow,($clientWidth-80-36),22)
+        Start-Sleep -Milliseconds 100
+    }
+    $shot=Capture-Images 'image-strip-start.png';$shot.Dispose()
+    if ((Active-ImagePath) -cne '0 Broken.png') { throw 'Scrolling the tab strip selected another file' }
+}
 [NativeSmoke]::Click($mainWindow,550,22)
 Wait-ImageCondition { (Active-ImagePath) -eq 'image-1.png' } 'Cannot activate imported image before restart'
 if (!$process.CloseMainWindow() -or !$process.WaitForExit(15000) -or $process.ExitCode -ne 0) { throw 'Image-session close failed' }

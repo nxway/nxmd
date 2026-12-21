@@ -98,7 +98,18 @@ struct Job {
 #[derive(Default)]
 struct Queue {
     latest: Option<Job>,
+    running: usize,
+    retirement: Option<mpsc::Sender<()>>,
     shutdown: bool,
+}
+impl Queue {
+    fn signal_if_idle(&mut self) {
+        if self.running == 0
+            && let Some(done) = self.retirement.take()
+        {
+            let _ = done.send(());
+        }
+    }
 }
 #[derive(Default)]
 struct Dispatcher {
@@ -116,12 +127,15 @@ impl Dispatcher {
                 let Some(job) = queue.latest.take() else {
                     return;
                 };
+                if job.output.cancelled() {
+                    continue;
+                }
+                // Claim and count under one lock so retirement also covers a
+                // job that has left the queue but has yet to open its watcher.
+                queue.running += 1;
                 job
             };
             let id = job.output.id;
-            if job.output.cancelled() {
-                continue;
-            }
             let released = run(job);
             // notify on Windows and Linux sends a stop request from Drop.
             // Do not admit another watcher on this slot until the backend
@@ -137,6 +151,9 @@ impl Dispatcher {
                 }
             }
             log::info!("catalog {id} retired");
+            let mut queue = self.queue.lock().unwrap();
+            queue.running -= 1;
+            queue.signal_if_idle();
         }
     }
 }
@@ -173,17 +190,46 @@ impl Catalog {
         let (output, rx) = Endpoint::new(self.current.id + 1);
         self.install(Job { vault, output, rx });
     }
+    /// Stop serving this vault without joining workers on the UI thread.
+    pub fn revoke(&mut self) {
+        if !self.current.cancelled() {
+            log::info!("catalog {} cancel", self.current.id);
+            self.current.cancel();
+        }
+    }
+    /// Revoke publication and request release of *both* slots. An earlier
+    /// generation can still have open handles under the same vault. Only an
+    /// actual receipt means their scans and notify callbacks have retired.
+    /// Wait off the UI thread, keep the workspace fenced, then call replace
+    /// after the folder operation (including on timeout or refusal).
+    pub fn retire_for_folder_change(&mut self) -> mpsc::Receiver<()> {
+        self.revoke();
+        let (done, receipt) = mpsc::channel();
+        let mut queue = self.dispatcher.queue.lock().unwrap();
+        queue.latest = None;
+        queue.retirement = Some(done);
+        queue.signal_if_idle();
+        receipt
+    }
     fn install(&mut self, job: Job) {
-        log::info!("catalog {} cancel", self.current.id);
-        self.current.cancel();
+        let resuming = self.current.cancelled();
+        self.revoke();
         self.current = job.output.clone();
-        self.dispatcher.queue.lock().unwrap().latest = Some(job);
+        let busy = {
+            let mut queue = self.dispatcher.queue.lock().unwrap();
+            queue.retirement = None;
+            queue.latest = Some(job);
+            queue.running != 0
+        };
         self.dispatcher.wake.notify_one();
-        if self.workers.len() == 1 {
+        if self.workers.len() == 1 && (!resuming || busy) {
             self.add_worker();
         }
     }
     pub fn snapshot(&self) -> Arc<Snapshot> {
+        if self.current.cancelled() {
+            return Arc::default();
+        }
         self.current.snapshot.lock().unwrap().clone()
     }
     pub fn refresh(&self) {
@@ -197,6 +243,7 @@ impl Drop for Catalog {
         {
             let mut queue = self.dispatcher.queue.lock().unwrap();
             queue.shutdown = true;
+            queue.retirement = None;
             queue.latest = None;
         }
         self.dispatcher.wake.notify_all();

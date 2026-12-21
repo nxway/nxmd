@@ -885,3 +885,57 @@ fn oversized_table_scroll_clamps_after_resize(cx: &mut gpui::TestAppContext) {
         .unwrap();
     }
 }
+
+#[gpui::test]
+fn attachment_paste_replaces_owned_selection_in_one_command(cx: &mut gpui::TestAppContext) {
+    let source = "\u{feff}left 東京\r\n👩‍💻 right\r\n";
+    let range = source.find("東京").unwrap()..source.find(" right").unwrap();
+    let editor = cx.add_window(|w, cx| EditorState::new(w, cx).with_text(source));
+    let (events, _sub) = count_durable_events(editor, cx);
+    let link = "![](image-1.png)";
+    editor.update(cx, |e, _, cx| {
+        e.set_cursor(range.end, cx);
+        e.select_to(range.start, cx);
+        let rev = e.source_revision().unwrap();
+        let selection = e.selection_generation();
+        assert!(!e.insert_attachment(rev, selection, "", true, cx));
+        assert_eq!(e.selected_range, range);
+        assert!(e.insert_attachment(rev, selection, link, true, cx));
+        assert!(!e.insert_attachment(rev, selection, link, true, cx));
+        assert_eq!(e.text(), "\u{feff}left ![](image-1.png) right\r\n");
+        assert_eq!(e.cursor(), range.start + link.len());
+        assert_eq!(e.undo_stack.len(), 1);
+    }).unwrap();
+    assert_eq!(events.get(), 1);
+    editor.update(cx, |e, w, cx| {
+        e.undo(&Undo, w, cx);
+        assert_eq!(e.text(), source);
+        assert_eq!(e.selected_range, range);
+        assert!(e.selection_reversed);
+        e.redo(&Redo, w, cx);
+        assert_eq!(e.text(), "\u{feff}left ![](image-1.png) right\r\n");
+        assert_eq!(e.cursor(), range.start + link.len());
+    }).unwrap();
+    assert_eq!(events.get(), 3);
+}
+
+#[gpui::test]
+fn attachment_paste_cannot_take_a_later_selection_or_preedit(cx: &mut gpui::TestAppContext) {
+    with_editor(cx, |e, w, cx| {
+        e.set_text("plain", cx);
+        e.set_cursor(0, cx);
+        e.select_to(3, cx);
+        let rev = e.source_revision().unwrap();
+        let selection = e.selection_generation();
+        e.set_cursor(1, cx);
+        e.set_cursor(0, cx);
+        e.select_to(3, cx);
+        assert!(!e.insert_attachment(rev, selection, "![](a.png)", true, cx));
+        let current = e.selection_generation();
+        e.replace_and_mark_text_in_range(None, "文", None, w, cx);
+        assert!(!e.insert_attachment(rev, current, "![](a.png)", true, cx));
+        assert_eq!(e.committed_text(), "plain");
+        assert!(e.composition.is_some());
+        assert!(e.undo_stack.is_empty());
+    });
+}

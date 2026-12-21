@@ -173,7 +173,7 @@ pub(crate) fn identity(file: &fs::File) -> Result<(u64, u64)> {
 }
 
 #[cfg(windows)]
-fn rename_handle(file: &fs::File, dest: &Path) -> Result<()> {
+pub(crate) fn rename_handle(file: &fs::File, dest: &Path) -> Result<()> {
     use std::{
         mem::{offset_of, size_of, size_of_val},
         os::windows::{ffi::OsStrExt, io::AsRawHandle},

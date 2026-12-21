@@ -3584,6 +3584,7 @@ version = "0.4.0-alpha"
 dependencies = [
  "anyhow",
  "dunce",
+ "gif",
  "gpui-pre",
  "gpui-pre-platform",
  "image",
@@ -3596,6 +3597,7 @@ dependencies = [
  "sha2",
  "tempfile",
  "unicase",
+ "url",
  "windows-sys 0.61.2",
  "zorite-editor",
  "zorite-markdown",

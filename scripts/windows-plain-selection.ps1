@@ -54,7 +54,7 @@ public static class PlainSelection {
 [void][NativeSmoke]::SetForegroundWindow($mainWindow)
 Wait-SmokeForeground $mainWindow
 [void][PlainSelection]::MoveWindow($mainWindow,0,0,850,650,$true)
-# Start outside the editor so the six-dot row grip cannot join the text ink.
+# Start outside the editor so the contextual row grip cannot join the text ink.
 $park=[NativeSmoke]::ScreenPoint($mainWindow,20,20)
 $parked=[Drawing.Point]::new($park[0],$park[1])
 [System.Windows.Forms.Cursor]::Position=$parked
@@ -79,8 +79,38 @@ if ($TypedBreak) {
 }
 # Prove the hover transition on the actual first row. Keep the full scan
 # rectangle and original ink threshold, including all gutter pixels.
-$frame=Capture-Images "$SelectionEnding-parked.png"
-try { $parkedRows=[PlainSelection]::Ink($frame,$area) } finally { $frame.Dispose() }
+# Ctrl+End can still be queued while the previous first-line caret and
+# an old grip remain on screen. Require a presented final caret before
+# using the first row as the control. Retain the immediate frame too.
+$margin=[Drawing.Rectangle]::new($area.Left,$area.Top,[int](30*$scale),$area.Height)
+$parkState=@{frame=$null; samples=0}
+Wait-ImageCondition {
+    $parkState.samples++
+    $bmp=Capture-Images ''
+    try {
+        if ($parkState.samples -eq 1) {
+            $bmp.Save((Join-Path $resultDir.FullName "$SelectionEnding-parked-immediate.png"))
+        }
+        if (![System.Windows.Forms.Cursor]::Position.Equals($parked)) { throw 'Pointer left parked location' }
+        if ([PlainSelection]::Ink($bmp,$margin).Count) { return $false }
+        $ink=[PlainSelection]::Ink($bmp,$area)
+        if (!$ink.Count) { return $false }
+        $tail=$ink[-1]
+        $stroke=0
+        for ($y=$tail.Top; $y -lt $tail.Bottom; $y++) {
+            if ($bmp.GetPixel($tail.Right-1,$y).ToArgb() -eq [Drawing.Color]::White.ToArgb()) {
+                $stroke++
+                if ($stroke -ge 20*$scale) { $parkState.frame=$bmp; return $true }
+            } else { $stroke=0 }
+        }
+        return $false
+    } finally { if (!$parkState.frame) { $bmp.Dispose() } }
+} 'Final caret was not presented with the pointer parked'
+$frame=$parkState.frame
+try {
+    $frame.Save((Join-Path $resultDir.FullName "$SelectionEnding-parked.png"))
+    $parkedRows=[PlainSelection]::Ink($frame,$area)
+} finally { $frame.Dispose() }
 if (!$parkedRows.Count) { throw 'No text in parked selection fixture' }
 $line=$parkedRows[0]
 [System.Windows.Forms.Cursor]::Position=[Drawing.Point]::new(
@@ -113,6 +143,23 @@ if (($WrappedMarkdown -and $rows.Count -lt 5) -or (!$WrappedMarkdown -and $rows.
 function GlyphBoundary($Row,$Column,$Length) {
     [Drawing.Point]::new($Row.Left+[int]($Row.Width*$Column/$Length),$Row.Top+[int]($Row.Height/2))
 }
+# Clipboard dispatch and presentation can complete in different frames.
+# Calibrate on the actual three-ridge handle, entirely outside the text.
+# Down starts parked. Up starts at the opposite endpoint. Neither state
+# can satisfy the new endpoint witness.
+$gutter=$margin
+$calibration=[Drawing.Bitmap]::new((Join-Path $resultDir.FullName "$SelectionEnding-hover.png"))
+try { $grip=[PlainSelection]::Ink($calibration,$gutter) } finally { $calibration.Dispose() }
+if ($grip.Count -ne 3) { throw 'Expected three distinct grip ridges in the hover control' }
+function Test-EndpointGrip($Ridges,$Target) {
+    if ($Ridges.Count -ne 3) { return $false }
+    for ($i=0; $i -lt 3; $i++) {
+        $stripe=$Ridges[$i]
+        if ($stripe.Left -ne $grip[$i].Left -or $stripe.Right -ne $grip[$i].Right -or
+            $stripe.Top -lt $Target.Y-8*$scale -or $stripe.Bottom -gt $Target.Y+8*$scale) { return $false }
+    }
+    return $true
+}
 $first=GlyphBoundary $rows[0] 2 8
 $last=GlyphBoundary $rows[-1] 5 7
 $expected=@($fixtureRows[0].Substring(2), '', $fixtureRows[2], $fixtureRows[3], $fixtureRows[4].Substring(0,5)) -join $break
@@ -124,8 +171,26 @@ foreach ($direction in 'down','up') {
     [System.Windows.Forms.SendKeys]::SendWait('^c')
     Wait-ImageCondition { [System.Windows.Forms.Clipboard]::GetText() -cne 'pending copy' } 'Mouse drag produced no clipboard payload'
     $copied=[System.Windows.Forms.Clipboard]::GetText()
-    $frame=Capture-Images "$SelectionEnding-$direction.png"
+    # Keep the first sample, even if it still shows a preceding mouse move.
+    # Take the *first* frame with the grip on the release row. Never poll
+    # for the selection, word wrap, band widths or a passing ink count.
+    $endpoint=@{frame=$null; samples=0}
+    Wait-ImageCondition {
+        $endpoint.samples++
+        $bmp=Capture-Images ''
+        try {
+            if ($endpoint.samples -eq 1) {
+                $bmp.Save((Join-Path $resultDir.FullName "$SelectionEnding-$direction-immediate.png"))
+            }
+            if (![System.Windows.Forms.Cursor]::Position.Equals($to)) { throw 'Pointer left drag endpoint' }
+            if (!(Test-EndpointGrip ([PlainSelection]::Ink($bmp,$gutter)) $to)) { return $false }
+            $endpoint.frame=$bmp
+            return $true
+        } finally { if (!$endpoint.frame) { $bmp.Dispose() } }
+    } "Missing painted release-row grip for $direction"
+    $frame=$endpoint.frame
     try {
+        $frame.Save((Join-Path $resultDir.FullName "$SelectionEnding-$direction.png"))
         # Inline markers can reveal during selection. Observe the selected
         # frame's ink again when checking wrapped rows.
         $paintedRows=[PlainSelection]::Ink($frame,$area)
@@ -163,7 +228,7 @@ foreach ($direction in 'down','up') {
             }
             @{row=$i; y=$y; x=$band.X; width=$band.Width}
         }
-        @{ending=$SelectionEnding;direction=$direction;dpi=$dpi;from="$from";to="$to";source=$text;expected=$expected;clipboard=$copied;bands=$measurements} |
+        @{ending=$SelectionEnding;direction=$direction;dpi=$dpi;parkSamples=$parkState.samples;endpointSamples=$endpoint.samples;from="$from";to="$to";source=$text;expected=$expected;clipboard=$copied;bands=$measurements} |
             ConvertTo-Json -Depth 4 | Tee-Object (Join-Path $resultDir "$SelectionEnding-$direction.json")
     } finally { $frame.Dispose() }
     if ($copied -cne $expected) { $errors+="Wrong source range for $direction" }

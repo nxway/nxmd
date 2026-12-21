@@ -1521,3 +1521,63 @@ mod caret_tests;
 
 #[path = "retirement_tests.rs"]
 mod retirement_tests;
+
+#[gpui::test]
+fn explicit_browser_handoff_uses_test_platform(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        zorite_editor::bind_keys(cx);
+        super::super::bind_workspace_keys(cx);
+    });
+    let f = Fixture::new(cx);
+    let note = concat!(
+        "`https://no.test` [bad](file:///C:/test.md)\r\n",
+        "~~~md\r\nhttps://tilde.test\r\n~~~\r\n",
+        "````md\r\n```\r\nhttps://nested.test\r\n````\r\n",
+        "[open](https://example.test/東京_(1))\r\nSee http://reader.test/guide."
+    );
+    let p = f.dir.path().join("vault/one.md");
+    fs::write(&p, note).unwrap();
+    let editor = f.view.update(cx, |s,w,cx| {
+        s.navigate(s.document("one.md".into()), w, cx).unwrap();
+        s.tabs[s.active].editor().unwrap().clone()
+    }).unwrap();
+    let draw = |cx: &mut TestAppContext| {
+        cx.update_window(f.view.into(), |_, w, cx| {
+            w.refresh();
+            w.draw(cx).clear(cx);
+        }).unwrap();
+    };
+    for word in ["no.test", "bad", "tilde.test", "nested.test", "open"] {
+        assert!(cx.opened_url().is_none(), "{:?}", cx.opened_url());
+        f.view.update(cx, |_,_,cx| {
+            editor.update(cx, |e,cx| e.set_cursor(note.find(word).unwrap(), cx));
+        }).unwrap();
+        draw(cx);
+        cx.simulate_keystrokes(f.view.into(), "ctrl-enter");
+        cx.run_until_parked();
+    }
+    let keyboard_url = "https://example.test/%E6%9D%B1%E4%BA%AC_(1)";
+    assert_eq!(cx.opened_url().as_deref(), Some(keyboard_url));
+
+    // The test platform records URL dispatch without launching a browser.
+    for control in [false, true] {
+        draw(cx);
+        let hit = f.view.update(cx, |_,_,cx| {
+            editor.read(cx).bounds_for_offset(note.find("reader").unwrap()).unwrap().center()
+        }).unwrap();
+        gpui::VisualTestContext::from_window(f.view.into(), cx)
+            .simulate_click(hit, Modifiers { control, ..Default::default() });
+        cx.run_until_parked();
+        let expected = if control { "http://reader.test/guide" } else { keyboard_url };
+        assert_eq!(cx.opened_url().as_deref(), Some(expected));
+    }
+    f.view.update(cx, |s,_,cx| {
+        assert_eq!(s.tabs.len(), 1);
+        assert!(s.tabs[s.active].dirty.is_none());
+        assert_eq!(s.tabs[s.active].editor(), Some(&editor));
+        assert_eq!(editor.read(cx).text(), note);
+    }).unwrap();
+    assert_eq!(fs::read(&p).unwrap(), note.as_bytes());
+}
+#[path = "media_tests.rs"]
+mod media_tests;

@@ -36,9 +36,9 @@ Use the pinned desktop kit and original ZIP on two physical displays at unequal 
 
 | ID | Retained issue | Next check if scoped |
 | --- | --- | --- |
-| B04 | [Images](images.md) show first GIF/WebP frame. Paste inserts at caret. External file-drop coverage is incomplete. | Reverify physical Explorer drop, paste selection and animation requirements. |
-| B05 | Folder rename, move and delete, tab reordering and recent-vault picker | Product backlog, preserve containment and tab identity. |
-| B06 | Bullets, table controls, paragraph drag, dropdown feedback and spacing polish | [Heading spacing](s5-settings.md#editor) is adjustable in S5. Keep remaining interaction feedback for UX prioritization. |
+| B04 | [S6 playback and paste](images.md) cover GIF/WebP playback and selection replacement. | Keep physical Explorer file-drop coverage open. Preserve bounded decode, malformed input, retirement and attachment-byte checks. |
+| B05 | [S6 Explorer and tabs](s6.md#tabs-and-explorer) include recoverable folder changes, reordering and recent vaults. | Keep no-overwrite, references, watcher lifetime, live editor identity and bulk-close veto checks. [Folder limits](s6.md#before-moving-or-deleting-a-folder) apply. |
+| B06 | [S6 writing and menus](s6.md#writing) cover marker selection, list continuation, contextual tables, block movement, feedback and initial heading spacing. | Preserve source, keyboard, hit-test and resize assertions. Pointer comfort and accessibility beyond demonstrated controls remain unverified. |
 | B07 | Clean-machine Windows runtime, notices, broader DPI, IME and OS coverage | Check each release's [requirements](windows-release.md). Hosted evidence covers only the tested environment. |
 | B10 | P3 physical rapid typing on `5718e2f` briefly outran caret following | Monitor sustained input and catch-up on physical desktops. |
 | B11 | Open Vault rejects ancestors of portable data, possibly the drive root | Keep containment until separate protected-subtree design and validation. |
@@ -47,6 +47,10 @@ Use the pinned desktop kit and original ZIP on two physical displays at unequal 
 Physical follow-ups include S4.3 query focus, S4.4 discoverability, status prominence and pointer comfort, S4.5 navigation and v0.4 desktop coverage. Preserve hosted results without claiming physical approval. B08 Retry label spacing remains P3.
 
 The [candidate dialog receipts](document-caret.md#consolidated-windows-validation) retain a missing Save as Copy read and a separate unchanged replay PASS. The original file and timing discrepancy is unresolved.
+
+## Sprint 6 observations
+
+[Build history](s6-acceptance.md#earlier-builds-and-retained-failures) retains the image-poll timing observation, S5 and S6 two-pixel comparisons, stale-root rebind, bulk-save wording, clipped caret, rejected bounds shortcut, table byte-column and task marker failures, grip and recent-vault contrast, and both [premature selection samples](s6-acceptance.md#selection-presentation-on-windows). See the [interactive resize regression](s6-acceptance.md#resize-correction) and [measured F4 follow-up](s6-acceptance.md#resource-observations). No change to the viewport hold or B10.
 
 ## Runtime monitoring
 

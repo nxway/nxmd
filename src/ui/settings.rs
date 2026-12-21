@@ -396,7 +396,7 @@ impl Panel {
 }
 
 impl Workspace {
-    fn workspace_fields(&self) -> [Option<&Entity<EditorState>>; 4] {
+    pub(super) fn workspace_fields(&self) -> [Option<&Entity<EditorState>>; 4] {
         [
             self.tabs.get(self.active).and_then(Tab::editor),
             self.find.as_ref().map(|p| &p.field),

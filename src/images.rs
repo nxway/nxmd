@@ -1,4 +1,5 @@
-//! Bounded first-frame decoding shared by imports and native viewers.
+//! Bounded decoding shared by imports and native viewers.
+pub mod animation;
 use anyhow::{Context, Result, bail};
 use std::{
     io::{Cursor, Read},
@@ -29,7 +30,7 @@ pub fn read(path: &Path) -> Result<Vec<u8>> {
     }
     Ok(bytes)
 }
-fn decode_full(bytes: &[u8], clipboard: bool) -> Result<image::DynamicImage> {
+fn header(bytes: &[u8], clipboard: bool) -> Result<(image::ImageFormat, (u32, u32))> {
     if bytes.len() > MAX_ENCODED {
         bail!("Image exceeds 32 MiB encoded limit");
     }
@@ -44,12 +45,17 @@ fn decode_full(bytes: &[u8], clipboard: bool) -> Result<image::DynamicImage> {
     {
         bail!("Unsupported image format");
     }
-    let reader = || image::ImageReader::with_format(Cursor::new(bytes), format);
-    let (w, h) = reader().into_dimensions().context("Invalid image header")?;
+    let (w, h) = image::ImageReader::with_format(Cursor::new(bytes), format)
+        .into_dimensions()
+        .context("Invalid image header")?;
     if w == 0 || h == 0 || w > 8192 || h > 8192 || u64::from(w) * u64::from(h) > MAX_PIXELS {
         bail!("Image dimensions exceed the 8192-edge / 16-megapixel limit");
     }
-    let mut r = reader();
+    Ok((format, (w, h)))
+}
+fn decode_full(bytes: &[u8], clipboard: bool) -> Result<image::DynamicImage> {
+    let (format, _) = header(bytes, clipboard)?;
+    let mut r = image::ImageReader::with_format(Cursor::new(bytes), format);
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(8192);
     limits.max_image_height = Some(8192);
@@ -76,17 +82,22 @@ pub fn clipboard_bytes(bytes: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 pub fn decode(bytes: &[u8]) -> Result<Decoded> {
-    let image = decode_full(bytes, false)?;
+    // Import validation uses the viewer's first-frame bounds checks too,
+    // including the nested WebP bitstream dimensions.
+    Ok(animation::DisplayFrame::first(bytes)?.decoded)
+}
+
+fn preview(image: image::DynamicImage) -> Decoded {
     let (w, h) = (image.width(), image.height());
     let image = if w > PREVIEW_EDGE || h > PREVIEW_EDGE {
         image.thumbnail(PREVIEW_EDGE, PREVIEW_EDGE)
     } else {
         image
     };
-    Ok(Decoded {
+    Decoded {
         rgba: image.into_rgba8(),
         original: (w, h),
-    })
+    }
 }
 /// Fit without upscaling or aspect distortion, independent of window DPI.
 pub fn fit(original: (u32, u32), available: (f32, f32)) -> (f32, f32) {
