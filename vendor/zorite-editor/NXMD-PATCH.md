@@ -74,4 +74,3 @@ custom appearance in its geometry check. Defaults preserve the prior key.
 - Keep the existing source-navigation contract on resize. Preserve
   presentation-only animated image refresh, selection replacement on valid
   paste and the host's stale paste checks. See [the guide](../../docs/s6.md).
-
