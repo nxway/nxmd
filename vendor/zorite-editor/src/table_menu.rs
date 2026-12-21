@@ -329,9 +329,6 @@ impl EditorState {
             menu.active = menu.items(self).first().map(|item| item.command);
         }
         self.menu = None;
-        self.image_menu = None;
-        self.prop_menu = None;
-        self.code_lang_menu = None;
         self.selection_pointer = None;
         self.table_menu_scroll = ScrollHandle::new();
         self.table_menu = Some(menu);

@@ -33,7 +33,7 @@ pub(crate) fn bind_workspace_keys(cx: &mut App) {
         KeyBinding::new("ctrl-alt-right", HistoryForward, None),
         KeyBinding::new("f5", RefreshExplorer, None),
         KeyBinding::new("ctrl-shift-r", Recover, None),
-        KeyBinding::new("escape", DismissMenu, None),
+        KeyBinding::new("escape", DismissMenu, Some("!EditorPopup")),
         KeyBinding::new("ctrl-s", Save, None),
         KeyBinding::new("ctrl-w", CloseTab, None),
         KeyBinding::new("ctrl-shift-l", ToggleSidebar, None),
@@ -395,6 +395,12 @@ impl Workspace {
                     .with_viewport_scroll(self.document_scroll.clone())
                     .with_text(doc.text.clone());
                 e.set_markdown_style(crate::theme::palette(cx).markdown_style(), cx);
+                e.set_code_languages(
+                    ["text", "bash", "c", "cpp", "csharp", "css", "go", "html", "java",
+                     "javascript", "json", "kotlin", "lua", "markdown", "powershell", "python",
+                     "rust", "sql", "toml", "typescript", "xml", "yaml"]
+                        .into_iter().map(Into::into).collect(),
+                );
                 e.set_appearance(self.appearance.clone(), cx);
                 self.bind_note_images(&mut e, &path);
                 e

@@ -78,6 +78,24 @@ impl EditorState {
             }
         }
         let mut fences = fences.into_iter().peekable();
+        // Keep soft wraps and lazy continuation text with their paragraph.
+        // Explicit multi-line selections can still move a subset of prose.
+        let mut protected = vec![false; end];
+        for r in &spans {
+            protected.get_mut(r.clone())?.fill(true);
+        }
+        let plain = |row: usize| {
+            let text = line(row).trim();
+            !protected[row]
+                && !text.is_empty()
+                && !text.starts_with("![")
+                && !text.starts_with("<!--")
+                && !text.starts_with("$$")
+                && !matches!(text, "---" | "***" | "___")
+                && markdown_syntax::heading_level(text).is_none()
+                && markdown_syntax::list_prefix(text).is_none()
+                && markdown_syntax::blockquote_prefix(text).is_none()
+        };
         i = 0;
         while i < end {
             let start = i;
@@ -90,14 +108,13 @@ impl EditorState {
                     i += 1;
                 }
             } else if markdown_syntax::list_prefix(s).is_some() {
-                // Children and indented continuation paragraphs travel with
-                // their parent, even across a blank line. Peers remain separate.
                 let depth = s.len() - s.trim_start().len();
                 let mut next = i;
                 while next < end {
                     let child = line(next);
                     if !child.trim().is_empty() {
-                        if child.len() - child.trim_start().len() <= depth {
+                        let indented = child.len() - child.trim_start().len() > depth;
+                        if !(indented || next == i && plain(next)) {
                             break;
                         }
                         if fences.peek().is_some_and(|r| r.start == next) {
@@ -108,6 +125,18 @@ impl EditorState {
                         i = next + 1;
                     }
                     next += 1;
+                }
+            } else if self.selected_range.is_empty() && plain(start) {
+                while i < end && plain(i) {
+                    i += 1;
+                }
+                // Blank-delimited paragraphs move as one. In compact line
+                // sequences without a paragraph break (including adjacent
+                // widgets) retain the editor's existing per-line operation.
+                if (start == 0 || !line(start - 1).trim().is_empty())
+                    && (i == end || !line(i).trim().is_empty())
+                {
+                    continue;
                 }
             }
             if i > start + 1 {
@@ -401,6 +430,16 @@ mod tests {
     #[gpui::test]
     fn move_whole_structures_once(cx: &mut gpui::TestAppContext) {
         for (src, mark, after) in [
+            (
+                "first\nand still first\n\nnext",
+                "still",
+                "next\n\nfirst\nand still first",
+            ),
+            (
+                "- item\nlazy continuation\n- second",
+                "lazy",
+                "- second\n- item\nlazy continuation",
+            ),
             (
                 "\u{feff}# Ω\r\n\r\nnext\r\n",
                 "Ω",

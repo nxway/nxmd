@@ -44,7 +44,7 @@ pub(super) fn interactable(line: &str, explicit: bool) -> Vec<(Range<usize>, Lin
                 };
                 let start = span.start + split + 2;
                 let target = &line[start..span.end - 1];
-                if is_web(target.trim()) {
+                if is_web(target.trim().trim_start_matches('<')) {
                     // Ignore balanced parentheses within a web address.
                     let mut depth = 1usize;
                     for (i, b) in line.as_bytes()[start..].iter().enumerate() {
@@ -173,6 +173,7 @@ mod tests {
             ("HTTPS://пример.рф/Ёж！", "HTTPS://пример.рф/Ёж"),
             ("`https://no` ![x](http://no) [[Cat|kitty]]", "Cat"),
             ("[go](<https://a.test>)", "https://a.test"),
+            ("[go](<https://a.test/東京_(1)>)", "https://a.test/東京_(1)"),
             ("[local](../Moscow%20A.md#X)", "../Moscow%20A.md#X"),
         ] {
             let t = interactable(s, true);

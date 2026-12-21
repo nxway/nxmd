@@ -56,6 +56,7 @@ mod blocks;
 mod addresses;
 mod tables;
 mod table_menu;
+mod editor_menu;
 mod literal_find;
 pub use literal_find::LiteralMatches;
 mod source_navigation;
@@ -91,6 +92,8 @@ actions!(
         HardBreak,
         FollowLink,
         CopyLinkAddress,
+        ContextActions,
+        CodeLanguage,
         MoveBlockUp,
         MoveBlockDown,
         Paste,
@@ -145,6 +148,10 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("alt-down", MoveBlockDown, ctx),
         KeyBinding::new("ctrl-enter", FollowLink, ctx),
         KeyBinding::new("ctrl-shift-c", CopyLinkAddress, ctx),
+        KeyBinding::new("shift-f10", ContextActions, ctx),
+        KeyBinding::new("shift-f10", ContextActions, Some("SingleLineInput")),
+        KeyBinding::new("escape", Dismiss, Some("EditorPopup")),
+        KeyBinding::new("ctrl-alt-l", CodeLanguage, ctx),
         KeyBinding::new("enter", Newline, ctx),
         KeyBinding::new("shift-enter", HardBreak, ctx),
         KeyBinding::new("tab", Indent, ctx),
@@ -408,20 +415,6 @@ enum EditKind {
 pub struct Diagnostic {
     /// Byte range in the document.
     pub range: Range<usize>,
-}
-
-/// An open right-click suggestions menu for a diagnostic.
-#[derive(Clone)]
-struct DiagMenu {
-    /// Popup top-left, in window space (rendered on a deferred/anchored layer).
-    anchor: Point<Pixels>,
-    /// The diagnostic's byte range, replaced when a suggestion is chosen.
-    range: Range<usize>,
-    suggestions: Vec<SharedString>,
-    /// Scroll state of the (capped-height) list, so a thumb can track it.
-    scroll: ScrollHandle,
-    /// Whether the "Turn into" flyout is open (hover-opened; dies with the menu).
-    turn_into: bool,
 }
 
 /// A block kind the right-click "Turn into" menu converts between —
@@ -913,17 +906,11 @@ pub struct EditorState {
     /// default, localized through [`Self::set_labels`].
     labels: Labels,
     /// The open right-click suggestions menu, if any.
-    menu: Option<DiagMenu>,
+    menu: Option<editor_menu::Menu>,
     /// A target bound to the displayed source and current selection.
     table_menu: Option<table_menu::TableMenu>,
     /// Scroll state for the table menu, so its overflow scrolls + shows a thumb.
     table_menu_scroll: ScrollHandle,
-    /// The open image right-click menu, if any: the image's logical line + the
-    /// menu's anchor (window space). Offers Word-style object actions (Delete).
-    image_menu: Option<(usize, Point<Pixels>)>,
-    /// Right-clicked property-panel row: its source line + click position
-    /// (anchors the Edit/Delete property menu).
-    prop_menu: Option<(usize, Point<Pixels>)>,
     /// Supplies replacement suggestions for a flagged word, fetched lazily when
     /// the user right-clicks it. Set by the host via [`Self::on_suggest`];
     /// without it, the right-click menu has nothing to offer.
@@ -956,9 +943,6 @@ pub struct EditorState {
     block_math_em: Option<f32>,
     /// The hovered code block's first body line, if any (chrome shows there).
     code_chip_hover: Option<usize>,
-    /// Open language picker for a code block: `(opening fence row, anchor)`.
-    code_lang_menu: Option<(usize, Point<Pixels>)>,
-    code_lang_scroll: ScrollHandle,
     /// Languages the host's highlighter supports, offered in the code block's
     /// language picker. Empty (the default) disables the picker.
     code_langs: Vec<SharedString>,
@@ -1308,7 +1292,8 @@ impl EditorState {
             if !editor.layout_current(window) {
                 editor.refresh_layout(cx);
             }
-            if editor.cancel_block_drag() | editor.cancel_composition() {
+            if editor.cancel_block_drag() | editor.cancel_composition()
+                | editor.menu.take().is_some() | editor.table_menu.take().is_some() {
                 cx.notify();
             }
         });
@@ -1343,8 +1328,6 @@ impl EditorState {
             menu: None,
             table_menu: None,
             table_menu_scroll: ScrollHandle::new(),
-            image_menu: None,
-            prop_menu: None,
             suggest: None,
             block_image: None,
             block_chip: None,
@@ -1356,8 +1339,6 @@ impl EditorState {
             auto_replace: None,
             last_replaced: None,
             code_chip_hover: None,
-            code_lang_menu: None,
-            code_lang_scroll: ScrollHandle::new(),
             code_langs: Vec::new(),
             horizontal_drag: None,
             table_resize_hover: None,
@@ -3204,110 +3185,6 @@ impl EditorState {
         self.toggle_wrap("==", cx);
     }
 
-    /// One swatch row of the selection menu: `Text` draws an "A" in each
-    /// color, `Highlight` a filled box (first the theme tint — the plain
-    /// `==…==`); then clear (✕) and custom color (…, → `PickColor`).
-    fn color_row(
-        kind: ColorKind,
-        mark_bg: Option<Hsla>,
-        border: Hsla,
-        hover: Hsla,
-        cx: &mut Context<Self>,
-    ) -> gpui::Div {
-        let colors: &[u32] = match kind {
-            ColorKind::Text => &TEXT_COLORS,
-            ColorKind::Highlight => &HIGHLIGHT_COLORS,
-        };
-        let tag = match kind {
-            ColorKind::Text => "menu-text-color",
-            ColorKind::Highlight => "menu-highlight",
-        };
-        let cell = move |id: (&'static str, usize)| {
-            div()
-                .id(id)
-                .w(px(22.))
-                .h(px(22.))
-                .flex()
-                .items_center()
-                .justify_center()
-                .cursor_pointer()
-                .hover(move |s| s.bg(hover))
-        };
-        let box_swatch = move |fill: Hsla| {
-            div()
-                .w(px(14.))
-                .h(px(14.))
-                .bg(fill)
-                .border_1()
-                .border_color(border)
-        };
-        let mut row = div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .gap(px(2.))
-            .px(px(6.))
-            .py(px(3.));
-        if let Some(bg) = mark_bg {
-            row = row.child(cell((tag, 100)).child(box_swatch(bg)).on_mouse_down(
-                MouseButton::Left,
-                cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                    cx.stop_propagation();
-                    editor.menu = None;
-                    editor.highlight(&Highlight, window, cx);
-                }),
-            ));
-        }
-        for (i, &c) in colors.iter().enumerate() {
-            let fill: Hsla = rgba(c).into();
-            let swatch = match kind {
-                ColorKind::Text => div()
-                    .text_color(fill)
-                    .font_weight(FontWeight::BOLD)
-                    .text_size(px(14.))
-                    .child("A"),
-                ColorKind::Highlight => box_swatch(fill),
-            };
-            row = row.child(cell((tag, i)).child(swatch).on_mouse_down(
-                MouseButton::Left,
-                cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                    cx.stop_propagation();
-                    editor.menu = None;
-                    editor.color_selection(kind, Some(c), cx);
-                }),
-            ));
-        }
-        row.child(
-            cell((tag, 200))
-                .text_size(px(12.))
-                .child("\u{2715}")
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                        cx.stop_propagation();
-                        editor.menu = None;
-                        editor.color_selection(kind, None, cx);
-                    }),
-                ),
-        )
-        .child(
-            cell((tag, 201))
-                .text_size(px(12.))
-                .child("\u{2026}")
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                        cx.stop_propagation();
-                        let position = editor.menu.take().map(|m| m.anchor).unwrap_or_default();
-                        cx.emit(EditorEvent::PickColor {
-                            highlight: kind == ColorKind::Highlight,
-                            position,
-                        });
-                    }),
-                ),
-        )
-    }
-
     fn bold(&mut self, _: &Bold, _: &mut Window, cx: &mut Context<Self>) {
         self.toggle_wrap("**", cx);
     }
@@ -3846,8 +3723,6 @@ impl EditorState {
             self.selection_pointer = None;
             self.menu = None;
             self.table_menu = None;
-            self.image_menu = None;
-            self.prop_menu = None;
             cx.notify();
             return;
         }
@@ -3877,7 +3752,8 @@ impl EditorState {
                     self.write_clipboard(text, cx);
                 }
             } else if !self.code_langs.is_empty() {
-                self.code_lang_menu = Some((fence_row, event.position));
+                self.focus(window,cx);
+                self.show_menu(editor_menu::Page::Languages(fence_row),self.cursor_offset(),event.position,false,cx);
                 cx.notify();
             }
             return;
@@ -4113,9 +3989,6 @@ impl EditorState {
         let offset = self.source_at_point(event.position, window);
         self.menu = None;
         self.table_menu = None;
-        self.image_menu = None;
-        self.prop_menu = None;
-        self.code_lang_menu = None;
         self.goal_x = None;
         self.last_edit = EditKind::Other;
         match event.click_count {
@@ -4481,7 +4354,7 @@ impl EditorState {
             self.menu = None;
             self.table_menu = None;
             self.focus(window, cx);
-            self.image_menu = Some((line, event.position));
+            self.show_menu(editor_menu::Page::Image(line),self.cursor_offset(),event.position,false,cx);
             cx.notify();
             return;
         }
@@ -4495,9 +4368,8 @@ impl EditorState {
         {
             self.menu = None;
             self.table_menu = None;
-            self.image_menu = None;
             self.focus(window, cx);
-            self.prop_menu = Some((row, event.position));
+            self.show_menu(editor_menu::Page::Property(row),self.cursor_offset(),event.position,false,cx);
             cx.notify();
             return;
         }
@@ -4530,18 +4402,13 @@ impl EditorState {
         // selection, keep the selection and show the clipboard menu instead —
         // Cut/Copy act on it, like prose; the structure menu stays a
         // selection-free right-click away.
-        if let Some(offset) = self.table_offset_at(event.position, window) {
+        if matches!(self.table_hover_at(event.position), Some((_, Some(_), false)))
+            && let Some(offset) = self.table_offset_at(event.position, window) {
             self.menu = None;
             self.focus(window, cx);
             let sel = self.selected_range.clone();
             if !sel.is_empty() && offset >= sel.start && offset <= sel.end {
-                self.menu = Some(DiagMenu {
-                    anchor: event.position,
-                    range: offset..offset,
-                    suggestions: Vec::new(),
-                    scroll: ScrollHandle::new(),
-                    turn_into: false,
-                });
+                self.show_menu(editor_menu::Page::Text,offset,event.position,false,cx);
             } else {
                 self.move_to(offset, cx);
                 self.show_table_menu(event.position, table_menu::Scope::Cell, None, false, window, cx);
@@ -4561,24 +4428,7 @@ impl EditorState {
             self.move_to(offset, cx);
         }
         self.focus(window, cx);
-        // Suggestions when the click lands on a flagged word; the clipboard
-        // verbs (Cut / Copy / Paste) ride along either way.
-        let (range, suggestions) = match self.diagnostic_at(offset).map(|d| d.range.clone()) {
-            Some(range) => {
-                let word = self.content[range.clone()].to_string();
-                let suggestions = self.suggest.as_ref().map(|f| f(&word)).unwrap_or_default();
-                (range, suggestions)
-            }
-            None => (offset..offset, Vec::new()),
-        };
-        self.menu = Some(DiagMenu {
-            anchor,
-            range,
-            suggestions: suggestions.into_iter().map(SharedString::from).collect(),
-            scroll: ScrollHandle::new(),
-            turn_into: false,
-        });
-        cx.notify();
+        self.show_menu(editor_menu::Page::Text,offset,anchor,false,cx);
     }
 
     /// The diagnostic whose range contains `offset`, if any.
@@ -4592,9 +4442,6 @@ impl EditorState {
     fn dismiss(&mut self, _: &Dismiss, _: &mut Window, cx: &mut Context<Self>) {
         if self.cancel_block_drag() || self.menu.take().is_some()
             || self.table_menu.take().is_some()
-            || self.image_menu.take().is_some()
-            || self.prop_menu.take().is_some()
-            || self.code_lang_menu.take().is_some()
         {
             cx.notify();
         }
@@ -4999,6 +4846,8 @@ impl EditorState {
         self.table_menu = None;
         self.horizontal_drag = None;
         self.cancel_block_drag();
+        self.menu = None;
+        self.table_menu = None;
         self.selection_pointer = None;
         self.content_gen += 1;
         self.index.take();
@@ -5368,7 +5217,8 @@ impl EditorState {
         let &start = starts.get(fence_row)?;
         let fence_line = &self.content[start..self.line_end(fence_row)];
         let trimmed = fence_line.trim_start();
-        let lang = trimmed.strip_prefix("```")?.trim().to_string();
+        let lang = trimmed.strip_prefix("```")?.trim_start_matches('`')
+            .split_whitespace().next().unwrap_or("").to_string();
         let body_start = self.after_line(fence_row);
         let mut body_end = self.content.len();
         for (row, &row_start) in starts.iter().enumerate().skip(fence_row + 1) {
@@ -5410,12 +5260,15 @@ impl EditorState {
         if !trimmed.starts_with("```") {
             return;
         }
-        let indent = &line[..line.len() - trimmed.len()];
-        let new_line = format!("{indent}```{}", if lang == "text" { "" } else { lang });
-        // Seat the caret on the body so the opening fence stays hidden.
+        // Preserve the delimiter width, indent, metadata and original line ending.
+        let info = trimmed.trim_start_matches('`').trim_start();
+        let token = info.split_whitespace().next().unwrap_or("");
+        let from = end - info.len();
+        let next = if lang == "text" && info.trim_end()==token {""} else {lang};
+        if token==next { return; }
         self.commit_replacement(
-            start..end,
-            &new_line,
+            from..from+token.len(),
+            next,
             CommitPolicy::Command,
             |editor, _| editor.after_line(fence_row),
             cx,
@@ -6008,6 +5861,8 @@ impl Render for EditorState {
                     || self.editing_inline.is_some()
                 {
                     ""
+                } else if self.menu.is_some() || self.table_menu.is_some() || self.line_drag.is_some() {
+                    "EditorPopup"
                 } else if self.single_line {
                     "SingleLineInput"
                 } else {
@@ -6027,6 +5882,9 @@ impl Render for EditorState {
             .on_action(cx.listener(Self::select_left))
             .on_action(cx.listener(|s, _: &MoveBlockUp, _, cx| s.move_block(false, cx)))
             .on_action(cx.listener(|s, _: &MoveBlockDown, _, cx| s.move_block(true, cx)))
+            .on_action(cx.listener(|s, _: &ContextActions, w, cx| s.menu_keyboard_open(false,w,cx)))
+            .on_action(cx.listener(|s, _: &CodeLanguage, w, cx| s.menu_keyboard_open(true,w,cx)))
+            .on_key_down(cx.listener(Self::menu_key))
             .on_action(cx.listener(|s, _: &CopyLinkAddress, _, cx| {
                 s.copy_address(s.cursor_offset(),cx);
             }))
@@ -6080,607 +5938,8 @@ impl Render for EditorState {
             .children(self.embed_overlays(window))
             .children(self.editing_block_overlay())
             .children(self.editing_inline_overlay())
-            // Right-click suggestions menu, absolutely positioned over the
-            // editor (anchored at the click). `Option`'s `IntoIterator` renders
-            // zero or one popup; clicking a row replaces the misspelled span.
-            .children(self.menu.clone().map(|menu| {
-                let DiagMenu {
-                    anchor,
-                    range,
-                    suggestions,
-                    scroll,
-                    turn_into: menu_turn_into,
-                } = menu;
-                let count = suggestions.len();
-                // Menu chrome from the host's theme (fallbacks match the former
-                // hardcoded dark menu when no markdown style is set).
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                let mut thumb_c = st.map_or(rgba(0xffffff66).into(), |s| s.marker);
-                thumb_c.a = 0.5;
-                // Collected eagerly (not a lazy iterator) so `cx` is only
-                // borrowed here and stays free for the menu's own listeners below.
-                let rows: Vec<_> = suggestions
-                    .into_iter()
-                    .enumerate()
-                    .map(|(i, sugg)| {
-                        let range = range.clone();
-                        let replacement = sugg.to_string();
-                        div()
-                            // A stable per-row id so gpui tracks hover state and
-                            // repaints as the pointer moves between rows. Without
-                            // an id, the hover style only shows on a forced
-                            // repaint (e.g. while scrolling).
-                            .id(("suggestion-row", i))
-                            // Don't let the scroll container's max-height squeeze
-                            // the rows; they keep their height and overflow.
-                            .flex_shrink_0()
-                            .px(px(10.))
-                            .py(px(3.))
-                            // Highlight the row under the pointer.
-                            .hover(move |s| s.bg(hover))
-                            .child(sugg)
-                            .on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(move |editor, _: &MouseDownEvent, window, cx| {
-                                    // Keep the editor's own mouse-down from clearing
-                                    // the menu / moving the caret out from under us.
-                                    cx.stop_propagation();
-                                    editor.apply_suggestion(
-                                        range.clone(),
-                                        &replacement,
-                                        window,
-                                        cx,
-                                    );
-                                }),
-                            )
-                    })
-                    .collect();
-                // A thin scrollbar thumb, shown when the list overflows ~6 rows
-                // so the scroll affordance is visible. Sized from the row count
-                // (known now) and positioned from the live scroll offset — a
-                // wheel scroll calls window.refresh(), which re-renders this.
-                const ROW_H: f32 = 24.0;
-                const PAD: f32 = 4.0;
-                const MAX_H: f32 = 180.0;
-                let rows_h = count as f32 * ROW_H;
-                let view_h = MAX_H - 2.0 * PAD;
-                let thumb = (rows_h > view_h).then(|| {
-                    let scrolled = (-f32::from(scroll.offset().y)).clamp(0.0, rows_h - view_h);
-                    let thumb_h = (view_h * view_h / rows_h).max(24.0);
-                    let thumb_top = PAD + scrolled / (rows_h - view_h) * (view_h - thumb_h);
-                    div()
-                        .absolute()
-                        .top(px(thumb_top))
-                        .right(px(2.))
-                        .w(px(6.))
-                        .h(px(thumb_h))
-                        .bg(thumb_c)
-                });
-
-                // Cut / Copy need a selection; Paste always applies (the caret
-                // was seated at the click when it landed outside the selection).
-                let has_sel = !self.selected_range.is_empty();
-                let clip_item = |id: &'static str, label: SharedString| {
-                    div()
-                        .id(id)
-                        .flex_shrink_0()
-                        .px(px(10.))
-                        .py(px(3.))
-                        .hover(move |s| s.bg(hover))
-                        .child(label)
-                };
-                let mut clipboard = div().flex().flex_col().py(px(4.));
-                if has_sel {
-                    clipboard = clipboard
-                        .child(
-                            clip_item("menu-cut", self.labels.cut.clone()).on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                    cx.stop_propagation();
-                                    editor.menu = None;
-                                    editor.cut(&Cut, window, cx);
-                                }),
-                            ),
-                        )
-                        .child(
-                            clip_item("menu-copy", self.labels.copy.clone()).on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                    cx.stop_propagation();
-                                    editor.menu = None;
-                                    editor.copy(&Copy, window, cx);
-                                }),
-                            ),
-                        )
-                        // Plain-only: the raw markdown with no host flavors —
-                        // for pasting literal source into rich surfaces
-                        // (email, chat) where Copy's HTML flavor would win.
-                        .child(
-                            clip_item("menu-copy-md", self.labels.copy_as_markdown.clone())
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.copy_plain(window, cx);
-                                    }),
-                                ),
-                        );
-                }
-                let clipboard = clipboard.child(
-                    clip_item("menu-paste", self.labels.paste.clone()).on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                            cx.stop_propagation();
-                            editor.menu = None;
-                            editor.paste(&Paste, window, cx);
-                        }),
-                    ),
-                );
-
-                let clipboard = clipboard.child(
-                    clip_item("menu-insert-table", "Insert Table".into()).on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                            cx.stop_propagation();
-                            editor.menu = None;
-                            editor.insert_table(cx);
-                        }),
-                    ),
-                );
-
-                // Inline-format bar (Cditor-style): with a selection, a strip of
-                // B / I / S / <> buttons across the menu's top — each toggles its
-                // markdown wrap on the selection and closes the menu.
-                let fmt_btn = |id: &'static str| {
-                    div()
-                        .id(id)
-                        .w(px(28.))
-                        .h(px(24.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .hover(move |s| s.bg(hover))
-                };
-                let format_bar = has_sel.then(|| {
-                    div()
-                        .flex()
-                        .flex_row()
-                        .items_center()
-                        .gap(px(2.))
-                        .px(px(6.))
-                        .py(px(4.))
-                        .child(
-                            fmt_btn("menu-fmt-bold")
-                                .font_weight(FontWeight::BOLD)
-                                .child("B")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.bold(&Bold, window, cx);
-                                    }),
-                                ),
-                        )
-                        .child(
-                            fmt_btn("menu-fmt-italic")
-                                .italic()
-                                .child("I")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.italic(&Italic, window, cx);
-                                    }),
-                                ),
-                        )
-                        .child(
-                            fmt_btn("menu-fmt-underline")
-                                .underline()
-                                .child("U")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.underline(&Underline, window, cx);
-                                    }),
-                                ),
-                        )
-                        .child(
-                            fmt_btn("menu-fmt-strike")
-                                .line_through()
-                                .child("S")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.strike(&Strike, window, cx);
-                                    }),
-                                ),
-                        )
-                        .child(
-                            fmt_btn("menu-fmt-code")
-                                .font_family(
-                                    self.markdown_style
-                                        .as_ref()
-                                        .map(|s| s.mono.family.clone())
-                                        .unwrap_or_else(|| "monospace".into()),
-                                )
-                                .text_size(px(12.))
-                                .child("<>")
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(|editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.code(&Code, window, cx);
-                                    }),
-                                ),
-                        )
-                });
-
-                // Color swatches under the format bar: text colors, then
-                // highlights (theme tint first, then colored `<mark>`s).
-                let mark_bg = st.map_or(rgba(0xFFD60066).into(), |s| s.mark_bg);
-                let color_rows = has_sel.then(|| {
-                    div()
-                        .flex()
-                        .flex_col()
-                        .child(Self::color_row(
-                            ColorKind::Text,
-                            None,
-                            menu_border,
-                            hover,
-                            cx,
-                        ))
-                        .child(Self::color_row(
-                            ColorKind::Highlight,
-                            Some(mark_bg),
-                            menu_border,
-                            hover,
-                            cx,
-                        ))
-                });
-
-                // "Turn into" block conversion (Cditor-style): a row whose
-                // hover opens a kind-list flyout beside the menu, the caret
-                // block's current kind checked.
-                let cur_kind = self.block_kind_at(self.row_col(self.selected_range.start).0);
-                let turn_row = div()
-                    .id("menu-turn-into")
-                    .flex_shrink_0()
-                    .px(px(10.))
-                    .py(px(3.))
-                    .hover(move |s| s.bg(hover))
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .justify_between()
-                    .gap(px(16.))
-                    .child(self.labels.turn_into.clone())
-                    .child(div().text_size(px(10.)).child("\u{25b8}"))
-                    .on_hover(cx.listener(|editor, hovered: &bool, _, cx| {
-                        if *hovered
-                            && let Some(m) = editor.menu.as_mut()
-                            && !m.turn_into
-                        {
-                            m.turn_into = true;
-                            cx.notify();
-                        }
-                    }));
-                let turn_labels = self.labels.clone();
-                let turn_flyout = menu_turn_into.then(|| {
-                    let rows: Vec<_> = TurnKind::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(i, &k)| {
-                            let checked = k == cur_kind;
-                            div()
-                                .id(("turn-kind", i))
-                                .flex_shrink_0()
-                                .px(px(10.))
-                                .py(px(3.))
-                                .hover(move |s| s.bg(hover))
-                                .flex()
-                                .flex_row()
-                                .items_center()
-                                .gap(px(6.))
-                                .child(div().w(px(12.)).flex_shrink_0().child(if checked {
-                                    "\u{2713}"
-                                } else {
-                                    ""
-                                }))
-                                .child(k.label(&turn_labels))
-                                .on_mouse_down(
-                                    MouseButton::Left,
-                                    cx.listener(move |editor, _: &MouseDownEvent, window, cx| {
-                                        cx.stop_propagation();
-                                        editor.menu = None;
-                                        editor.turn_into(k, window, cx);
-                                    }),
-                                )
-                        })
-                        .collect();
-                    // An absolute sibling of the (overflow-clipped) menu box —
-                    // out of flow, so it can't inflate the anchored bounds and
-                    // re-trigger the window snap (the slash-flyout lesson).
-                    div()
-                        .absolute()
-                        .left(gpui::relative(1.))
-                        .bottom(px(0.))
-                        .ml(px(2.))
-                        .occlude()
-                        .min_w(px(140.))
-                        .cursor(CursorStyle::Arrow)
-                        .bg(menu_bg)
-                        .border_1()
-                        .border_color(menu_border)
-                        .text_color(menu_fg)
-                        .text_size(px(13.))
-                        .flex()
-                        .flex_col()
-                        .py(px(4.))
-                        .children(rows)
-                });
-
-                // Deferred + anchored to a window-space top layer with `.occlude()`,
-                // so it renders above the page chrome and captures the wheel — else a
-                // scroll over the popup scrolls the page behind it.
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div().relative().children(turn_flyout).child(
-                            div()
-                                .relative()
-                                .occlude()
-                                .min_w(px(150.))
-                                // Override the editor's I-beam — the menu is a normal
-                                // pointer surface (children inherit this hitbox's cursor).
-                                .cursor(CursorStyle::Arrow)
-                                .bg(menu_bg)
-                                .border_1()
-                                .border_color(menu_border)
-                                // Clip rows + thumb to the rounded box.
-                                .overflow_hidden()
-                                .text_color(menu_fg)
-                                .text_size(px(13.))
-                                // A click anywhere outside the menu dismisses it.
-                                .on_mouse_down_out(cx.listener(
-                                    |editor, _: &MouseDownEvent, _, cx| {
-                                        editor.menu = None;
-                                        cx.notify();
-                                    },
-                                ))
-                                .children(format_bar)
-                                .children(color_rows)
-                                .children(has_sel.then(|| div().h(px(1.)).bg(menu_border)))
-                                .children((count > 0).then(|| {
-                                    // The scroll viewport: shows ~6 rows, the rest scroll.
-                                    div()
-                                        .id("suggestion-menu")
-                                        .max_h(px(MAX_H))
-                                        .overflow_y_scroll()
-                                        .track_scroll(&scroll)
-                                        .flex()
-                                        .flex_col()
-                                        .py(px(PAD))
-                                        .children(rows)
-                                }))
-                                .children((count > 0).then(|| div().h(px(1.)).bg(menu_border)))
-                                .child(clipboard)
-                                .child(div().h(px(1.)).bg(menu_border))
-                                .child(div().flex().flex_col().py(px(4.)).child(turn_row))
-                                .children(thumb),
-                        ),
-                    ),
-                )
-            }))
+            .children(self.editor_popup(window,cx))
             .children(self.table_menu.map(|menu| self.render_table_menu(menu, window, cx)))
-            // The image right-click menu: Word-style object actions on an inline
-            // image (Delete), anchored at the click. Chrome matches the table menu.
-            .children(self.prop_menu.map(|(row, anchor)| {
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                let item = |id: &'static str, label: SharedString| {
-                    div()
-                        .id(id)
-                        .px(px(10.))
-                        .py(px(3.))
-                        .hover(move |s| s.bg(hover))
-                        .child(label)
-                };
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div()
-                            .occlude()
-                            .min_w(px(160.))
-                            .cursor(CursorStyle::Arrow)
-                            .bg(menu_bg)
-                            .border_1()
-                            .border_color(menu_border)
-                            .overflow_hidden()
-                            .text_color(menu_fg)
-                            .text_size(px(13.))
-                            .py(px(4.))
-                            .on_mouse_down_out(cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                                editor.prop_menu = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                item("prop-menu-edit", self.labels.edit_properties.clone())
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            editor.prop_menu = None;
-                                            if let Some((range, source)) =
-                                                editor.property_block_at(row)
-                                            {
-                                                let block_row = row - editor.row_col(range.start).0;
-                                                cx.emit(EditorEvent::EditProperties {
-                                                    range,
-                                                    source,
-                                                    at_end: false,
-                                                    row: Some(block_row),
-                                                });
-                                            }
-                                        }),
-                                    ),
-                            )
-                            .child(
-                                item("prop-menu-delete", self.labels.delete_property.clone())
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            editor.prop_menu = None;
-                                            editor.delete_property_row(row, cx);
-                                        }),
-                                    ),
-                            ),
-                    ),
-                )
-            }))
-            .children(self.image_menu.map(|(line, anchor)| {
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div()
-                            .occlude()
-                            .min_w(px(140.))
-                            .cursor(CursorStyle::Arrow)
-                            .bg(menu_bg)
-                            .border_1()
-                            .border_color(menu_border)
-                            .overflow_hidden()
-                            .text_color(menu_fg)
-                            .text_size(px(13.))
-                            .py(px(4.))
-                            .on_mouse_down_out(cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                                editor.image_menu = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                div()
-                                    .id("image-menu-delete")
-                                    .px(px(10.))
-                                    .py(px(3.))
-                                    .hover(move |s| s.bg(hover))
-                                    .child(self.labels.delete_image.clone())
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        cx.listener(move |editor, _: &MouseDownEvent, _, cx| {
-                                            cx.stop_propagation();
-                                            editor.image_menu = None;
-                                            editor.delete_image_row(line, cx);
-                                        }),
-                                    ),
-                            ),
-                    ),
-                )
-            }))
-            .children(self.code_lang_menu.map(|(row, anchor)| {
-                // The code block's language picker (Cditor-inspired): the host's
-                // highlighter languages, scrollable past the cap, current one
-                // checked. Selecting rewrites the opening fence (one undo step).
-                let st = self.markdown_style.as_ref().or_else(|| cx.try_global::<PlainMenu>().map(|m| &m.0));
-                let menu_bg = st.map_or(rgb(0x26262b).into(), |s| s.popover_bg);
-                let menu_border = st.map_or(rgb(0x45454c).into(), |s| s.popover_border);
-                let menu_fg = st.map_or(rgb(0xe6e6e6).into(), |s| s.popover_fg);
-                let hover = st.map_or(rgba(0x2f6fd628).into(), |s| s.popover_hover);
-                let mut thumb_c = st.map_or(rgba(0xffffff66).into(), |s| s.marker);
-                thumb_c.a = 0.5;
-                let current = self.code_block_at(row).map(|(l, _)| l).unwrap_or_default();
-                const ROW_H: f32 = 22.0;
-                const MAX_H: f32 = 260.0;
-                const PAD: f32 = 4.0;
-                let langs = self.code_langs.clone();
-                let rows_h = langs.len() as f32 * ROW_H;
-                let view_h = MAX_H - 2.0 * PAD;
-                let thumb = (rows_h > view_h).then(|| {
-                    let scrolled =
-                        (-f32::from(self.code_lang_scroll.offset().y)).clamp(0.0, rows_h - view_h);
-                    let thumb_h = (view_h * view_h / rows_h).max(24.0);
-                    let thumb_top = PAD + scrolled / (rows_h - view_h) * (view_h - thumb_h);
-                    div()
-                        .absolute()
-                        .top(px(thumb_top))
-                        .right(px(2.))
-                        .w(px(6.))
-                        .h(px(thumb_h))
-                        .bg(thumb_c)
-                });
-                gpui::deferred(
-                    gpui::anchored().position(anchor).snap_to_window().child(
-                        div()
-                            .relative()
-                            .occlude()
-                            .min_w(px(140.))
-                            .cursor(CursorStyle::Arrow)
-                            .bg(menu_bg)
-                            .border_1()
-                            .border_color(menu_border)
-                            .overflow_hidden()
-                            .text_color(menu_fg)
-                            .text_size(px(13.))
-                            .py(px(PAD))
-                            .on_mouse_down_out(cx.listener(|editor, _: &MouseDownEvent, _, cx| {
-                                editor.code_lang_menu = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                div()
-                                    .id("code-lang-list")
-                                    .max_h(px(MAX_H - 2.0 * PAD))
-                                    .overflow_y_scroll()
-                                    .track_scroll(&self.code_lang_scroll)
-                                    .children(langs.into_iter().enumerate().map(|(i, lang)| {
-                                        let is_current = *lang == current
-                                            || (current.is_empty() && *lang == *"text");
-                                        let label: SharedString = if is_current {
-                                            format!("{lang} ✓").into()
-                                        } else {
-                                            lang.clone()
-                                        };
-                                        div()
-                                            .id(("code-lang-row", i))
-                                            .flex_shrink_0()
-                                            .h(px(ROW_H))
-                                            .px(px(10.))
-                                            .py(px(2.))
-                                            .hover(move |s| s.bg(hover))
-                                            .child(label)
-                                            .on_mouse_down(
-                                                MouseButton::Left,
-                                                cx.listener(
-                                                    move |editor, _: &MouseDownEvent, _, cx| {
-                                                        cx.stop_propagation();
-                                                        editor.code_lang_menu = None;
-                                                        editor.set_code_lang(row, &lang, cx);
-                                                    },
-                                                ),
-                                            )
-                                            .into_any_element()
-                                    })),
-                            )
-                            .children(thumb),
-                    ),
-                )
-            }))
     }
 }
 
