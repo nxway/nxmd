@@ -408,15 +408,34 @@ fn delayed_confirmation_cannot_mutate_replaced_source_or_busy_workspace(cx: &mut
     let f = Fixture::new(cx);
     f.keys(cx, "ctrl-shift-e home delete");
     assert!(cx.has_pending_prompt());
+    // Create the external substitution while the dialog is still open.
+    // NTFS can refuse even this fixture rename with a watch on Field.
+    let retired = f
+        .view
+        .update(cx, |s, _, _| {
+            s.catalog.as_mut().unwrap().retire_for_folder_change()
+        })
+        .unwrap();
+    retired.recv_timeout(Duration::from_secs(5)).unwrap();
     fs::rename(f.root.join("00Draft"), f.root.join("Outside")).unwrap();
     fs::create_dir(f.root.join("00Draft")).unwrap();
     fs::write(f.root.join("00Draft/keep.md"), b"new").unwrap();
+    f.view
+        .update(cx, |s, _, _| {
+            let vault = s.vault.clone().unwrap();
+            s.replace_catalog(&vault);
+        })
+        .unwrap();
+    f.until(cx, |s| s.catalog.as_ref().unwrap().snapshot().ready);
     cx.simulate_prompt_answer("Move to trash");
-    f.until(cx, |s| !s.dialog_busy);
+    f.until(cx, |s| {
+        !s.dialog_busy && s.catalog.as_ref().unwrap().snapshot().ready
+    });
     assert_eq!(fs::read(f.root.join("00Draft/keep.md")).unwrap(), b"new");
     assert!(f.root.join("Outside/Task.md").is_file());
     f.view
         .update(cx, |s, w, cx| {
+            assert!(s.status.contains("replaced"), "{}", s.status);
             s.explorer.busy = true;
             assert!(!s.request_close(w, cx));
             assert!(matches!(

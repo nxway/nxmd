@@ -161,6 +161,63 @@ fn two_busy_slots_only_retain_latest_and_shutdown_joins() {
 }
 
 #[test]
+fn folder_retirement_waits_for_both_busy_slots_and_discards_the_pending_job() {
+    let (_a, a) = fixture("a.md");
+    let (_b, b) = fixture("b.md");
+    let (first, at_a, go_a) = gated(&a, 1, "enumerate", 2);
+    let (second, at_b, go_b) = gated(&b, 2, "images", 1);
+    let mut c = Catalog::start(first);
+    at_a.recv_timeout(LIMIT).unwrap();
+    c.install(second);
+    at_b.recv_timeout(LIMIT).unwrap();
+    c.replace(a.clone());
+    let pending = c.current.clone();
+    let retired = c.retire_for_folder_change();
+    assert!(pending.cancelled());
+    assert!(c.dispatcher.queue.lock().unwrap().latest.is_none());
+    go_b.send(()).unwrap();
+    until(|| c.dispatcher.queue.lock().unwrap().running == 1);
+    // The old A is still enumerating. A timeout cannot authorize a move.
+    assert_eq!(
+        retired.recv_timeout(Duration::from_millis(10)),
+        Err(mpsc::RecvTimeoutError::Timeout)
+    );
+    assert_eq!(fs::read(a.root.join("a.md")).unwrap(), b"exact\r\n");
+    go_a.send(()).unwrap();
+    retired.recv_timeout(LIMIT).unwrap();
+    assert_eq!(c.dispatcher.queue.lock().unwrap().running, 0);
+    fs::rename(a.root.join("a.md"), a.root.join("after.md")).unwrap();
+    c.replace(a);
+    assert_destination(&c, "after.md");
+    let restored = c.snapshot();
+    pending.commit(&Snapshot::default());
+    assert!(Arc::ptr_eq(&restored, &c.snapshot()));
+}
+
+#[test]
+fn folder_retirement_releases_nested_watches_and_resumes_a_single_worker() {
+    let (_dir, vault) = fixture("root.md");
+    fs::create_dir_all(vault.root.join("a/nested")).unwrap();
+    fs::write(vault.root.join("a/nested/child.md"), b"keep").unwrap();
+    let mut c = Catalog::new(vault.clone());
+    until(|| c.snapshot().ready);
+    assert!(c.snapshot().directories.contains_key(Path::new("a/nested")));
+    c.retire_for_folder_change().recv_timeout(LIMIT).unwrap();
+    fs::rename(vault.root.join("a"), vault.root.join("b")).unwrap();
+    c.replace(vault.clone());
+    assert_eq!(c.workers.len(), 1);
+    until(|| c.snapshot().ready);
+    let nested = Path::new("b/nested");
+    assert_eq!(c.snapshot().directories[nested].len(), 1);
+    assert_eq!(
+        fs::read(vault.root.join("b/nested/child.md")).unwrap(),
+        b"keep"
+    );
+    fs::write(vault.root.join("b/nested/added.md"), b"external").unwrap();
+    until(|| c.snapshot().directories[nested].len() == 2);
+}
+
+#[test]
 fn background_refresh_can_be_revoked_with_watcher_work_pending() {
     let (_a, a) = fixture("a.md");
     let (_b, b) = fixture("b.md");

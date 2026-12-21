@@ -878,7 +878,11 @@ impl Workspace {
             if let Some(error) = &snapshot.error {
                 self.status = error.clone();
             } else if !snapshot.ready {
-                self.status = "Indexing local image filenames…".into();
+                // A restart after a folder action can publish a partial tree.
+                // Preserve its result, including refusals and recovery paths.
+                if matches!(self.status.as_str(), "Local Markdown · Live Preview" | "Saved locally") {
+                    self.status = "Indexing local image filenames…".into();
+                }
             } else if self.status == "Indexing local image filenames…" {
                 self.status = "Local Markdown · Live Preview".into();
             }

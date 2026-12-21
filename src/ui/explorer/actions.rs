@@ -319,6 +319,12 @@ impl Workspace {
             all.into_iter().collect(),
         )?;
         let recovery = self.recovery_root();
+        let vault = self.vault.clone().context("Vault unavailable")?;
+        let retired = self
+            .catalog
+            .as_mut()
+            .context("Vault catalog unavailable")?
+            .retire_for_folder_change();
         self.navigation.take();
         self.dismiss_vault_search(cx);
         self.quick_open.take();
@@ -328,15 +334,21 @@ impl Workspace {
         self.status = "Checking folder, references and recovery…".into();
         cx.notify();
         let target = new.clone();
-        let job = cx
-            .background_executor()
-            .spawn(async move { source.relocate(target.as_deref(), &recovery) });
+        let job = cx.background_executor().spawn(async move {
+            // Windows can deny a rename while a descendant directory is
+            // being watched. Dropping notify only requests asynchronous stop.
+            retired
+                .recv_timeout(Duration::from_secs(5))
+                .context("Catalog still in use. Folder unchanged. Retry after indexing")?;
+            source.relocate(target.as_deref(), &recovery)
+        });
         cx.spawn_in(w, async move |this, cx| {
             let result = job.await;
             let _ = this.update_in(cx, |s, w, cx| {
                 if s.vault_id != epoch {
                     return;
                 }
+                s.replace_catalog(&vault);
                 s.dialog_busy = false;
                 s.explorer.busy = false;
                 s.tree_focus.focus(w, cx);
@@ -402,7 +414,7 @@ impl Workspace {
                         editor.update(cx, |ed, cx| ed.refresh_images(cx));
                     }
                 }
-                s.refresh();
+                s.rebuild_tree();
                 cx.notify();
             });
         })

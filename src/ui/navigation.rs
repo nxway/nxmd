@@ -204,6 +204,15 @@ impl fmt::Display for NavigationError {
 impl std::error::Error for NavigationError {}
 
 impl Workspace {
+    pub(super) fn replace_catalog(&mut self, vault: &Vault) {
+        match &mut self.catalog {
+            Some(catalog) => catalog.replace(vault.clone()),
+            None => self.catalog = Some(nxmd::catalog::Catalog::new(vault.clone())),
+        }
+        self.catalog_revision = 0;
+        self.image_revision = 0;
+    }
+
     pub(super) fn install_vault(
         &mut self,
         vault: Vault,
@@ -217,12 +226,7 @@ impl Workspace {
         self.quick_open.take();
         self.history = History::default();
         self.vault_id = VaultId::new();
-        match &mut self.catalog {
-            Some(catalog) => catalog.replace(vault.clone()),
-            None => self.catalog = Some(nxmd::catalog::Catalog::new(vault.clone())),
-        }
-        self.catalog_revision = 0;
-        self.image_revision = 0;
+        self.replace_catalog(&vault);
         self.images.borrow_mut().invalidate();
         self.vault = Some(vault);
         self.tabs.clear();
