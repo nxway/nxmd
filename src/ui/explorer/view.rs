@@ -510,6 +510,7 @@ impl Workspace {
         });
         let panel = div()
             .id("recent-vaults")
+            .key_context("RecentVaults")
             .track_focus(&self.panel_focus)
             .role(Role::ListBox)
             .aria_label("Recent vaults")

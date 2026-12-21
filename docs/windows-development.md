@@ -9,6 +9,23 @@ This is a test snapshot. Its application version may match a public prerelease. 
 - Follow a local link or wikilink with **Ctrl+click** or **Ctrl+Enter**. Use **Ctrl+Alt+Left** and **Ctrl+Alt+Right** for Back and Forward. History lasts only for this vault session.
 - Image tabs are read-only. Closing a tab leaves its file in place. Confirming Trash moves a Markdown note into a unique folder under `.nxmd-trash` in the vault. To recover it, close NXMD and copy the retained file to a free name. Check relative attachments before resuming edits.
 
+## Everyday editing in Sprint 6
+
+- In a list, **Home** goes to the text, then to the marker. Double-click a marker to select it or drag from a checkbox to select instead of toggling it. **Tab / Shift+Tab** indent or outdent. **Enter** continues an item, reduces an empty nested item or exits at the top level. **Shift+Enter** adds a continuation line.
+- Drag the small handle to the left of a block. Release at the insertion line, or press **Escape** to cancel. **Alt+Up / Down** moves a block or selected lines. **Ctrl+Z** reverses a move.
+- Right-click or use **Shift+F10** for editor and cell actions. Navigate with arrows, Enter and Escape. Use **Ctrl+Alt+L** inside a fenced code block to change the language label. This edits the Markdown fence.
+- In tables, hover near a cell and use the small row or column menu. Drag column dividers or double-click to fit. Table widths stay with the Markdown.
+- Use **Ctrl+click** or **Ctrl+Enter** on HTTP or HTTPS links to open the system browser. **Ctrl+Shift+C** copies the address. Merely reading the note makes no web requests.
+- Local GIF and WebP animations play in visible embeds and image tabs within the image limits. Pasting an image over a selection replaces it. Undo restores text. The imported file remains in the vault.
+
+## Organizing a vault
+
+Drag a tab to reorder. **Ctrl+Tab / Ctrl+Shift+Tab** switch tabs. **Ctrl+Shift+Page Up / Page Down** move the active tab. Right-click a tab or press **Alt+Shift+T** for bulk close and other actions. **Ctrl+Shift+T** reopens a recently closed file in this vault. Check the current file on disk before editing.
+
+Open recent vaults with **Ctrl+Shift+O**. Focus Explorer with **Ctrl+Shift+E**. Use the arrows, **Insert** for a note, **Shift+Insert** for a folder, **F2** to rename, **Ctrl+M** to move, or **Delete** for recoverable trash. For folders enter the complete vault-relative destination including the folder name. You can also drag a folder onto another folder or the Explorer heading, then confirm.
+
+Close affected files first. NXMD may refuse a folder change when it cannot verify references, recovery or the entire operation within its limits. It never rewrites links to compensate. For recovery, close NXMD and move the retained folder from `.nxmd-trash/deleted-…` to a free location. Check all references before editing. See the [Sprint 6 guide](s6.md).
+
 ## Customize NXMD
 
 Open the gear or press **Ctrl+,**. In Appearance, select Custom to edit colors. To share a palette, choose Import or Export and paste a full local JSON path. Export requires an unused name and creates the file immediately.

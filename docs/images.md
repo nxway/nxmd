@@ -12,9 +12,7 @@ run off the UI thread, validate data before publishing, allocate collision-safe
 (beside the receiving Markdown note by default), and insert note-relative
 Markdown references. Invalid batch entries report errors; successful entries still
 insert. Imports into a closed note remain real files and report that insertion was
-skipped. Pasting while another batch is running reports that it is busy. Image paste
-currently inserts at the caret (it does not replace selected text). No remote images
-are fetched, and vault metadata is excluded from discovery and attachment resolution.
+skipped. Pasting while another batch is running reports that it is busy. An image paste replaces the original selection in one Undo step. A stale selection or editor cancels insertion. Already imported files remain on disk. No remote images are fetched, and vault metadata is excluded from discovery and attachment resolution.
 
 Existing attachments stay at their original paths. A cross-directory note move checks currently resolved images before moving the file. If an image would become ambiguous, missing or point to another file, update its Markdown link before retrying. NXMD never moves the images as part of a note rename. Other Markdown tools may require an explicit relative path after a move when NXMD uses a unique vault basename.
 
@@ -48,9 +46,9 @@ limited to 32 MiB, dimensions to 8192 per edge and 16 megapixels, and decoder
 allocation requests to 64 MiB. Display rasters are reduced to at most 2048 per edge;
 original attachment bytes remain untouched. Windows bitmap clipboard data (CF_DIB,
 exposed by GPUI as BMP) is converted to full-resolution PNG on the background
-executor with the same decode limits. GIF and animated WebP use a first frame.
+executor with the same decode limits. Visible GIF and animated WebP images advance a composited canvas on the serial decoder. Frame metadata determines delay and looping. A zero delay gets 100 ms. GIF restore-to-previous and transparent clearing, WebP source-over or replacement, and transparent background disposal apply to the canvas. NXMD ignores the optional WebP background hint. Canonical aliases share playback. Hidden or inactive content stops requesting frames. A corrupt tail stops playback. A large animation can fall back to a still poster if the poster fits.
 
-The shared decoded cache admits at most 32 MiB of distinct raster pixels and 128
+The shared decoded cache admits at most 32 MiB of accounted image data (including animation bytes, metadata, canvases and display rasters) and 128
 reference entries, shares canonical-path aliases between notes and image tabs, and
 evicts inactive owners first. A single note exceeding that pixel budget displays a
 clear limit message rather than cycling through endless eviction/redecode. Close,
@@ -62,7 +60,7 @@ are additional transient/framework costs; 32 MiB is not a total-process RAM prom
 
 ## Deliberate limits
 
-- No animation, zoom, editing, or thumbnails.
+- No zoom, image editing or thumbnails.
 - No mixed-prose inline wiki image rendering or `|300` / `|300x200` sizing. Standard
   inline Markdown images retain the editor's existing behavior.
 - No automatic link rewriting on file moves. Move related files deliberately;

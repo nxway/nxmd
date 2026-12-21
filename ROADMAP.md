@@ -2,7 +2,7 @@
 
 Maintenance revision 179 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**Sprint 5 · DONE within the authorized scope.** [Windows development build](docs/s5-completion.md#integrated-build) · [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md). S6 is ACTIVE. The workspace holds below are independent.
+**Sprint 5 · DONE within the authorized scope.** [Windows development build](docs/s5-completion.md#integrated-build) · [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md). [S6](docs/s6.md) is ACTIVE. The workspace holds below are independent.
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
