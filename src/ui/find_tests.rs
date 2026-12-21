@@ -740,3 +740,20 @@ fn keyboard_table_actions_are_contextual(cx: &mut TestAppContext) {
         })
         .unwrap();
 }
+
+#[gpui::test]
+fn modified_enter_does_not_cut_a_selection(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx, "café");
+    f.keys(cx, "ctrl-end shift-left");
+    f.keys(cx, "shift-f10");
+    f.keys(cx, "ctrl-enter shift-enter escape");
+    f.view.update(cx, |s, _, cx| {
+        assert_eq!(f.doc.read(cx).text(), "café");
+        assert!(s.tabs[s.active].dirty.is_none());
+    }).unwrap();
+    f.keys(cx, "ctrl-c");
+    assert_eq!(
+        cx.update(|cx| cx.read_from_clipboard().and_then(|i| i.text())).as_deref(),
+        Some("é")
+    );
+}

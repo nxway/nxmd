@@ -346,7 +346,8 @@ impl EditorState {
             return;
         }
         let mods = &event.keystroke.modifiers;
-        if mods.control || mods.alt || mods.platform {
+        let commit = matches!(event.keystroke.key.as_str(), "enter" | "space");
+        if mods.control || mods.alt || mods.platform || (commit && (mods.shift || event.is_held)) {
             w.prevent_default();
             cx.stop_propagation();
             return;
