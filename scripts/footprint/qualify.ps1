@@ -1,6 +1,7 @@
-param([string]$Tool,[string]$Scratch,[string]$Raw)
+param([string]$Tool,[string]$Scratch,[string]$Raw,[string]$Result)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../windows-portable-procmon.ps1"
+. "$PSScriptRoot/coverage.ps1"
 $armTime=[DateTime]::UtcNow
 $reg="Software\nxmd-observer-test\$([guid]::NewGuid())"
 $record=[ordered]@{armUtc=$armTime.ToString('o');reg=$reg;root=$scratch;runnerImage=$env:ImageVersion;productLaunched=$false}
@@ -11,19 +12,27 @@ try {
     $pml=Join-Path $Raw 'fixture.pml'
     $launcher=Start-Process $Tool -ArgumentList "/AcceptEula /Quiet /Minimized /NoFilter /BackingFile `"$pml`"" -PassThru
     $owned=$true
+    $csv=Join-Path $raw 'fixture.csv'
     $record.launcher=$launcher.Id
     Invoke-MonitorCommand $Tool '/WaitForIdle' 30
+    Wait-RecordingWitness $record $scratch $pml ready
     $record.beforeWriterUtc=[DateTime]::UtcNow.ToString('o')
     $p=Start-Process (Get-Command pwsh).Source -ArgumentList "-NoProfile -File `"$PSScriptRoot/probe.ps1`" `"$scratch`" $reg" -PassThru
     $record.writer=$p.Id
     $record.writerPath=(Get-Command pwsh).Source
+    if ($p.MainModule.FileName -ine $record.writerPath) {throw 'Canary image mismatch'}
     $record.writerStart=$p.StartTime.ToUniversalTime().ToString('o')
     if (!$p.WaitForExit(30000) -or $p.ExitCode -ne 0) {throw 'Controlled writer failed'}
     $record.writerExit=$p.ExitTime.ToUniversalTime().ToString('o')
-    $csv=Join-Path $raw 'fixture.csv'
+    if ((Get-ItemPropertyValue -Path "HKCU:\$reg" -Name denied) -cne 'qualification') {throw 'Canary registry value differs'}
+    $markers=@('portable\data\allowed.txt','vault\Note.md','outside\denied.txt',"$([IO.Path]::GetFileName($reg))\denied")
+    Wait-RecordingWitness $record $scratch $pml terminal $markers
+    $record.stopRequested=[DateTime]::UtcNow.ToString('o')
     Invoke-MonitorCommand $Tool '/Terminate' 30
     $owned=$false
+    $record.stopped=[DateTime]::UtcNow.ToString('o')
     Invoke-MonitorCommand $Tool "/Quiet /OpenLog `"$pml`" /SaveAs `"$csv`"" 90
+    $record.exported=[DateTime]::UtcNow.ToString('o')
     $header=[IO.File]::OpenRead($pml)
     try { $header.Position=0x234; $record.pmlCount=([IO.BinaryReader]::new($header)).ReadUInt32() } finally { $header.Dispose() }
     $operations=@{}
@@ -51,12 +60,18 @@ try {
     }
     $record.registryWrites=@($writes|Where-Object {$_.Operation -eq 'RegSetValue' -and $_.Result -eq 'SUCCESS' -and $_.Path.EndsWith("\$reg\denied",[StringComparison]::OrdinalIgnoreCase)}).Count
     if (!$record.pmlCount -or $record.pmlCount -ne $record.csvRows -or !$record.positiveWrites -or @($record.destinations|Where-Object {$_.count -lt 1}).Count -or !$record.registryWrites) {throw 'Raw capture did not establish every required canary write'}
+    Confirm-Recording $record $raw $result qualification
     $record.qualified=$true
 } catch {
     $record.error=$_.Exception.Message
     throw
 } finally {
-    if ($owned) {try {Invoke-MonitorCommand $tool '/Terminate' 30} catch {$record.stopError=$_.Exception.Message}}
+    if ($owned) {
+        try {
+            Invoke-MonitorCommand $tool '/Terminate' 30
+            Invoke-MonitorCommand $tool "/Quiet /OpenLog `"$pml`" /SaveAs `"$csv`"" 90
+        } catch { $record.stopError=$_.Exception.Message }
+    }
     $record.finishUtc=[DateTime]::UtcNow.ToString('o')
     $record|ConvertTo-Json -Depth 6|Set-Content (Join-Path $raw 'receipt.json')
     Get-WinEvent -FilterHashtable @{LogName='System';StartTime=$armTime} -ErrorAction SilentlyContinue | Select-Object TimeCreated,Id,ProviderName,Message | Export-Csv (Join-Path $raw 'system.csv') -NoTypeInformation

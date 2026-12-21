@@ -34,11 +34,14 @@ function Start-PortableMonitor($Scratch,$Result,[string]$Config,[string]$Qualifi
         "Supplemental tracer unavailable: $_" | Set-Content (Join-Path $Result 'monitor-status.txt')
     }
 }
-function Save-PortableMonitor($Tool,$Scratch,$Result,$TargetPid,[switch]$Qualified) {
+function Save-PortableMonitor($Tool,$Scratch,$Result,$TargetPid,[switch]$Qualified,$Record) {
+    if ($Record) { $Record.stopRequested=[DateTime]::UtcNow.ToString('o') }
     Invoke-MonitorCommand $Tool '/Terminate' 30
+    if ($Record) { $Record.stopped=[DateTime]::UtcNow.ToString('o') }
     $pml=Join-Path $Scratch 'fixture.pml'
     $csv=Join-Path $Scratch 'fixture.csv'
     Invoke-MonitorCommand $Tool "/Quiet /OpenLog `"$pml`" /SaveAs `"$csv`"" 90
+    if ($Record) { $Record.exported=[DateTime]::UtcNow.ToString('o') }
     $writeOps='^(WriteFile|Set.*File|Reg(Set|Create|Delete|Rename)|FlushBuffersFile)'
     if ($Qualified) {
         # Retain integrity/namespace and registry hive operations as well as payload writes.

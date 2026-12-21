@@ -4,6 +4,7 @@ $ErrorActionPreference='Stop'
 . "$PSScriptRoot/windows-portable-copy.ps1"
 . "$PSScriptRoot/windows-snapshot.ps1"
 . "$PSScriptRoot/windows-portable-procmon.ps1"
+. "$PSScriptRoot/footprint/coverage.ps1"
 Add-Type -AssemblyName System.Windows.Forms
 $result=(New-Item -ItemType Directory -Force $ResultDirectory).FullName
 $scratch=Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
@@ -28,9 +29,11 @@ $monitor=$null
 try {
     if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {throw 'Qualified capture requires a disposable hosted runner'}
     $tool=& "$PSScriptRoot/footprint/get-tool.ps1" $scratch $canary
-    & "$PSScriptRoot/footprint/qualify.ps1" $tool (Join-Path $scratch 'canary') $canary
+    & "$PSScriptRoot/footprint/qualify.ps1" $tool (Join-Path $scratch 'canary') $canary $result
     $monitor=Start-PortableMonitor $raw $result -QualifiedTool $tool
     if (!$monitor) {throw 'Qualified observer did not start for the fixture'}
+    $pml=Join-Path $raw 'fixture.pml'
+    Wait-RecordingWitness $identity $scratch $pml ready
     # logman accepts one -p option. A provider file enables both kernel providers in one session.
     $providers=Join-Path $scratch 'providers.txt'
     @('Microsoft-Windows-Kernel-File 0xffffffffffffffff 5','Microsoft-Windows-Kernel-Registry 0xffffffffffffffff 5') |
@@ -41,6 +44,7 @@ try {
     $identity.targetPid=$p.Id
     $identity.processStart=$p.StartTime.ToUniversalTime().ToString("o")
     $identity.image=$p.MainModule.FileName
+    if ($identity.image -ine $exe -or $identity.sha256 -ne (Get-FileHash $Executable).Hash) {throw 'Traced executable mismatch'}
     $until=[DateTime]::UtcNow.AddSeconds(35)
     do {$p.Refresh();Start-Sleep -Milliseconds 100} until ($p.MainWindowHandle -ne 0 -or $p.HasExited -or [DateTime]::UtcNow -gt $until)
     if ($p.MainWindowHandle -eq 0) {throw 'Trace fixture failed to launch'}
@@ -66,11 +70,12 @@ try {
     if ($LASTEXITCODE) {throw 'ETW session failed to flush'}
     $started=$false
     if ($monitor) {
+        Wait-RecordingWitness $identity $scratch $pml terminal
         $tool=$monitor
         $monitor=$null
         $identity.monitorVersion=(Get-Item $tool).VersionInfo.FileVersion
         try {
-            Save-PortableMonitor $tool $raw $result $p.Id -Qualified
+            Save-PortableMonitor $tool $raw $result $p.Id -Qualified -Record $identity
             python "$PSScriptRoot/footprint/destinations.py" $result $data $vault
             if ($LASTEXITCODE) {throw 'Footprint destination verification failed'}
         } catch { $traceError=$_.Exception.Message }
@@ -93,6 +98,7 @@ try {
     @("PID=$($p.Id) data=$data vault=$vault", "ETW events retained=$($events.Count)",($rows|Group-Object provider|Select-Object Count,Name|Out-String)) |
         Set-Content (Join-Path $result 'trace-status.txt')
     if ($traceError) {throw $traceError}
+    Confirm-Recording $identity $raw $result product
 } catch {
     $identity.error=$_.Exception.Message
     throw
@@ -111,7 +117,7 @@ try {
     $identity.finished=[DateTime]::UtcNow.ToString("o")
     if (Test-Path -LiteralPath $note) {$identity.finalHex=[Convert]::ToHexString([IO.File]::ReadAllBytes($note))}
     $identity.monitorError=$traceError
-    $identity | ConvertTo-Json | Set-Content (Join-Path $result 'identity.json')
+    $identity | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $result 'identity.json')
     Copy-Item (Join-Path $result 'identity.json') $raw
     Remove-Item -LiteralPath $scratch -Recurse -Force
 }
