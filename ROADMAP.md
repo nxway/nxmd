@@ -1,6 +1,6 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 173 · 20 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 174 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **[Document viewport](docs/viewport-gdi.md) · INTEGRATED, closure BLOCKED.** The archived Windows package completed its functional gates. The [independent GDI review](docs/evidence/viewport/gdi-review.md#final-host-and-verdict) could not attribute the original growth. Hold closure and dependent integration.
 
@@ -62,7 +62,9 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 
 ## Decisions and work order
 
-**[H01 and H02](docs/h01-h02.md#integrated-package) · INTEGRATED, closure BLOCKED.** The independent reviewer accepted `99a2326` and fast-forwarded main to `c002deb`. General and focused native controls passed. Main footprint qualification failed before the traced launch. Aggregate failed and standalone dialogs remain ineligible. [Owner disposition required](docs/backlog.md#held-decisions). No waiver, retry or dependent integration. The separate viewport hold remains.
+**[H01 and H02](docs/h01-h02.md#integrated-package) · INTEGRATED, closure BLOCKED.** The independent reviewer accepted `99a2326` and fast-forwarded main to `c002deb`. General and focused native controls passed. [Attempt 1](https://github.com/nxway/nxmd/actions/runs/50630096172/attempts/1) failed qualification before tracing NXMD. [Attempt 2](https://github.com/nxway/nxmd/actions/runs/50630096172/attempts/2) and [dialogs](https://github.com/nxway/nxmd/actions/runs/50638279312) passed their automated checks. Independent review found the recording cut short before shutdown. The separate viewport hold remains.
+
+r174 authorizes a validation-only correction on r173 (`1e7dffa`). Require independent design review, rejection of incomplete historical and synthetic recordings, positive readiness, indexed lifecycle and post-exit witnesses, complete destination checks under unchanged policy and one new qualified acquisition on the original integrated [package](https://github.com/nxway/nxmd/actions/runs/50630096172/artifacts/17368107514). Only unconditional independent PASS permits validation infrastructure integration and closure. No rebuild, product changes, additional acquisitions, exceptions or successor work.
 
 **1. Main window.** Arrange the [physical mixed-DPI review](docs/backlog.md#main-window) or leave this candidate parked.
 Explorer and committed caret restoration are closed. Before any window integration reconcile the parked v3 candidate with main’s protected v5 session.
