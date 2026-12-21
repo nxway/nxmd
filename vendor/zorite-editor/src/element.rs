@@ -2492,6 +2492,9 @@ impl Element for EditorElement {
                 *sx > 0.
             });
             let previous_ink = editor.find_ink(window);
+            let resized = editor.layout.stamp.is_some_and(|previous| {
+                previous.viewport != prepaint.stamp.viewport
+            });
             editor.layout = PublishedLayout {
                 find_projection: prepaint.find_projection.take(),
                 stamp: Some(prepaint.stamp),
@@ -2532,6 +2535,7 @@ impl Element for EditorElement {
                 window.defer(cx, |w, _| w.refresh());
             }
             if let Some(before) = editor.resize_follow.take()
+                && resized
                 && editor.follow_caret.is_none()
                 && editor
                     .viewport_scroll

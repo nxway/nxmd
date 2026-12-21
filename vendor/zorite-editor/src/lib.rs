@@ -1299,16 +1299,9 @@ impl EditorState {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
         let bounds = cx.observe_window_bounds(window, |editor, window, cx| {
-            // GPUI reports moves and resizes through the same observer. A
-            // move at unchanged client size and scale can precede the size
-            // change without an intervening paint. Keep valid client-space
-            // geometry so the resize still knows which caret was visible.
-            if editor.layout_current(window) {
-                return;
-            }
-            // The scroll handle and painted caret still describe the old
-            // client. Do not recall a caret the reader already scrolled away
-            // from, borrow another editor's scroll, or replay a saved view.
+            // WM_MOVE and WM_SIZE can both arrive before the next paint.
+            // Retain eligibility on the first observation, but invalidate
+            // all hit testing immediately. Paint decides whether size changed.
             let keep = editor
                 .resize_follow
                 .or_else(|| editor.visible_before_resize(window));

@@ -124,8 +124,7 @@ impl EditorState {
         let viewport = scroll.bounds();
         let (offset, caret) = self.layout.caret?;
         let grid = PaintGrid(stamp.scale);
-        (stamp.viewport != window.viewport_size()
-            && self.focus_handle.is_focused(window)
+        (self.focus_handle.is_focused(window)
             && self.composition.is_none()
             && self.selection_pointer.is_none()
             && self.has_source_caret_at(offset)
