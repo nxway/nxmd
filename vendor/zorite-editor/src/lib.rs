@@ -54,6 +54,8 @@ mod table_layout;
 mod line_edit;
 mod blocks;
 mod addresses;
+#[cfg(test)]
+mod writing_tests;
 mod tables;
 mod table_menu;
 mod editor_menu;
@@ -381,6 +383,7 @@ struct Composition {
 enum CommitPolicy {
     NativeInput,
     Command,
+    SelectionCommand,
 }
 
 /// Placement after a committed edit. Table markers move around the active
@@ -881,6 +884,11 @@ pub struct EditorState {
     table_hover_cell: Option<(usize, Option<usize>, bool)>,
     table_handle_hot: bool,
     selection_pointer: Option<Point<Pixels>>,
+    // The first click can expose syntax under the second. Keep the actual
+    // source hit until the pointer series ends or its layout is withdrawn.
+    click_hit: Option<(LayoutStamp, usize)>,
+    // A drag beginning on a checkbox selects the item without toggling it.
+    checkbox_press: Option<(usize, Point<Pixels>)>,
     undo_stack: Vec<Snapshot>,
     redo_stack: Vec<Snapshot>,
     last_edit: EditKind,
@@ -988,6 +996,8 @@ pub struct EditorState {
     viewport_scroll: Option<ScrollHandle>,
     // Armed by an edit or deliberate caret movement, consumed after publication.
     follow_caret: Option<RevealProgress>,
+    /// Original live scroll offset while the next window size is being laid out.
+    resize_follow: Option<Point<Pixels>>,
     presentation_revision: u64,
     /// Bumped on every content mutation — cheap staleness key for caches
     /// (the UTF-16 conversion anchor below; a shape cache later).
@@ -1133,6 +1143,8 @@ struct PublishedLayout {
     /// Window-space bounds of each painted task checkbox, with its logical line —
     /// so a click on the box toggles `[ ]`↔`[x]` instead of placing the caret.
     checkbox_rects: Vec<(usize, Bounds<Pixels>)>,
+    /// Visible list rows and their exact indentation width before the glyph.
+    marker_indents: Vec<(usize, Pixels)>,
     /// Last-paint wide-table scroll thumbs (padded grab rects), so the thumb
     /// is mouse-draggable, not just an indicator.
     table_thumbs: Vec<TableThumb>,
@@ -1265,10 +1277,12 @@ impl EditorState {
 
     fn invalidate_presentation(&mut self) {
         self.horizontal_drag = None;
+        self.checkbox_press = None;
         self.invalidate_projection();
     }
 
     fn invalidate_projection(&mut self) {
+        self.resize_follow = None;
         self.presentation_revision = self.presentation_revision.wrapping_add(1);
         self.shape_memo.get_mut().take();
     }
@@ -1282,7 +1296,16 @@ impl EditorState {
 
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus_handle = cx.focus_handle();
-        let bounds = cx.observe_window_bounds(window, |editor, _, cx| editor.refresh_layout(cx));
+        let bounds = cx.observe_window_bounds(window, |editor, window, cx| {
+            // The scroll handle and painted caret still describe the old
+            // client. Do not recall a caret the reader already scrolled away
+            // from, borrow another editor's scroll, or replay a saved view.
+            let keep = editor
+                .resize_follow
+                .or_else(|| editor.visible_before_resize(window));
+            editor.refresh_layout(cx);
+            editor.resize_follow = keep;
+        });
         let focus = cx.on_focus(&focus_handle, window, |editor, window, cx| {
             if !editor.layout_current(window) {
                 editor.refresh_layout(cx);
@@ -1315,6 +1338,8 @@ impl EditorState {
             table_handle_hot: false,
             table_hover_cell: None,
             selection_pointer: None,
+            click_hit: None,
+            checkbox_press: None,
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
             last_edit: EditKind::Other,
@@ -1348,6 +1373,7 @@ impl EditorState {
             layout: PublishedLayout::default(),
             viewport_scroll: None,
             follow_caret: None,
+            resize_follow: None,
             presentation_revision: 0,
             shape_caches: ShapeCaches::default(),
             shape_band: std::cell::Cell::new(None),
@@ -1418,6 +1444,16 @@ impl EditorState {
     /// The current document text.
     pub fn text(&self) -> &str {
         &self.content
+    }
+
+    /// A leading heading already carries the line box of a larger font.
+    /// Use committed text so an IME preedit cannot move the whole document.
+    pub fn starts_with_heading(&self) -> bool {
+        let text = self.committed_text().trim_start_matches('\u{feff}');
+        // Only the first seven bytes can participate in an ATX marker.
+        let first = text.as_bytes();
+        let hashes = first.iter().take(7).take_while(|&&ch| ch == b'#').count();
+        (1..=6).contains(&hashes) && matches!(first.get(hashes), None | Some(b' ' | b'\r' | b'\n'))
     }
 
     /// The source available for save, export or recovery while IME text is displayed.
@@ -1498,11 +1534,13 @@ impl EditorState {
             if typing {
                 self.record_input_history(&range, text);
             } else {
-                // A native IME commit restores the original directional selection on
-                // undo. An independent command uses the ordinary collapsed snapshot.
-                let before = composition
-                    .filter(|_| policy == CommitPolicy::NativeInput)
-                    .map_or_else(|| self.snapshot(), |c| c.before);
+                // IME commits and commands on a selection restore the original
+                // directional range. Other commands keep the collapsed snapshot.
+                let before = match composition {
+                    Some(c) if policy == CommitPolicy::NativeInput => c.before,
+                    _ if policy == CommitPolicy::SelectionCommand => self.selection_snapshot(),
+                    _ => self.snapshot(),
+                };
                 self.push_undo(before);
             }
             self.content.replace_range(range.clone(), text);
@@ -2729,7 +2767,10 @@ impl EditorState {
         // the raw line start would reveal the marker and let typing break it.
         // A second Home (at or inside the prefix) goes to the true start.
         let plen = self.hidden_prefix_len(row);
-        if plen > 0 && col > plen {
+        if plen > 0
+            && col > plen
+            && !line_edit::fenced(&self.content[..starts[row]], self.line_str(row))
+        {
             starts[row] + plen
         } else {
             starts[row]
@@ -2784,6 +2825,17 @@ impl EditorState {
     }
 
     // --- Editing -------------------------------------------------------------
+
+    /// Internal deletion ranges already name UTF-8 bytes. Avoid changing
+    /// the selection before taking the undo snapshot or converting the
+    /// document to UTF-16 and back on every forward delete.
+    fn erase(&mut self, range: Range<usize>, cx: &mut Context<Self>) {
+        if self.cancel_composition() {
+            cx.notify();
+            return;
+        }
+        self.commit_replacement(range, "", CommitPolicy::NativeInput, |_, end| end, cx);
+    }
 
     fn backspace(&mut self, _: &Backspace, window: &mut Window, cx: &mut Context<Self>) {
         if self.selected_range.is_empty() {
@@ -2842,8 +2894,7 @@ impl EditorState {
             if off == prev {
                 return;
             }
-            self.select_to(prev, cx);
-            self.replace_text_in_range(None, "", window, cx);
+            self.erase(prev..off, cx);
             if join_into_props {
                 self.edit_properties_at_caret(true, cx);
             }
@@ -2898,8 +2949,9 @@ impl EditorState {
             if off == next {
                 return;
             }
-            self.select_to(next, cx);
-            self.replace_text_in_range(None, "", window, cx);
+            // Supply the range without first moving the selection. Undo
+            // should return to the original caret, not beyond the deletion.
+            self.erase(off..next, cx);
             if join_into_props {
                 self.edit_properties_at_caret(false, cx);
             }
@@ -2915,6 +2967,10 @@ impl EditorState {
         self.insert_break(true, window, cx);
     }
     fn insert_break(&mut self, hard: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.composition.is_some() {
+            cx.propagate();
+            return;
+        }
         // Inside a table, a raw newline would split the row's `| … |` markup.
         // Enter instead moves to the cell directly below (next row, same column,
         // spreadsheet-style); from the last row it exits onto a fresh line below
@@ -2956,10 +3012,15 @@ impl EditorState {
             hard,
             self.markdown_style.is_some(),
         );
-        // Pass an explicit replacement range so undo remembers the user's
-        // original selection, including a collapsed caret on an empty item.
-        let range = self.range_to_utf16(&range);
-        self.replace_text_in_range(Some(range), &text, window, cx);
+        // List exits can delete bytes, and CRLF is one grapheme. Keep
+        // both independent of preceding and subsequent typing runs.
+        self.commit_replacement(
+            range,
+            &text,
+            CommitPolicy::SelectionCommand,
+            |_, end| end,
+            cx,
+        );
     }
 
     /// Toggle an inline wrapping marker (`**` bold, `*` italic, `` ` `` code)
@@ -3206,89 +3267,118 @@ impl EditorState {
         self.toggle_wrap_pair("<u>", "</u>", cx);
     }
 
-    /// Tab: on a list/quote item, indent the whole item one level (`tab_indent`
-    /// spaces at the line start, caret shifts with it); elsewhere insert that many
-    /// spaces at the caret (replacing any selection).
-    fn indent(&mut self, _: &Indent, window: &mut Window, cx: &mut Context<Self>) {
-        // In a table, Tab moves to the next cell rather than indenting.
-        if self.caret_in_table() {
-            if let Some(offset) = self.table_cell_nav(true) {
-                self.move_to(offset, cx);
-            }
-            return;
-        }
-        let cursor = self.cursor_offset();
-        let line_start = self.content[..cursor].rfind('\n').map_or(0, |i| i + 1);
-        let line_end = self.content[line_start..]
-            .find('\n')
-            .map_or(self.content.len(), |i| line_start + i);
-        let line = &self.content[line_start..line_end];
-        let item = markdown_syntax::list_prefix(line);
-        let is_item = item.is_some() || markdown_syntax::blockquote_prefix(line).is_some();
-        let indent = " ".repeat(self.tab_indent);
-        if !is_item {
-            self.replace_text_in_range(None, &indent, window, cx);
-            return;
-        }
-        // Indenting an ordered item starts a NESTED list, so its number
-        // becomes the new list's start: rewrite it to 1. (Both views
-        // renumber the items after it, so only the start digit matters.)
-        let (range, new_text) = match item {
-            Some((_, ws, true, _)) => {
-                let de = ws + line[ws..].bytes().take_while(u8::is_ascii_digit).count();
-                (
-                    line_start..line_start + de,
-                    format!("{indent}{}1", &line[..ws]),
-                )
-            }
-            _ => (line_start..line_start, indent),
-        };
-        self.record_edit(&range, &new_text);
-        let delta = new_text.len() as isize - (range.end - range.start) as isize;
-        self.content.replace_range(range.clone(), &new_text);
-        let caret = (cursor as isize + delta).max(line_start as isize) as usize;
-        self.set_selected_range(caret..caret);
-        self.selection_reversed = false;
-        self.goal_x = None;
-        self.remap_diagnostics(&range, new_text.len());
-        cx.emit(EditorEvent::Changed);
-        cx.notify();
+    fn indent(&mut self, _: &Indent, _: &mut Window, cx: &mut Context<Self>) {
+        self.change_indent(true, cx);
     }
 
-    /// Shift+Tab: outdent the caret's line — remove up to `tab_indent` leading
-    /// spaces (or one leading tab) from the line start. No-op if there's none.
     fn outdent(&mut self, _: &Outdent, _: &mut Window, cx: &mut Context<Self>) {
-        // In a table, Shift+Tab moves to the previous cell rather than outdenting.
+        self.change_indent(false, cx);
+    }
+
+    /// Edit leading whitespace in one source transaction. A selection ending
+    /// at column zero excludes that row. Keep both endpoints and their direction
+    /// so repeated Tab / Shift+Tab operate on the same text.
+    fn change_indent(&mut self, indent: bool, cx: &mut Context<Self>) {
+        if self.composition.is_some() {
+            cx.propagate();
+            return;
+        }
         if self.caret_in_table() {
-            if let Some(offset) = self.table_cell_nav(false) {
+            if let Some(offset) = self.table_cell_nav(indent) {
                 self.move_to(offset, cx);
             }
             return;
         }
-        let cursor = self.cursor_offset();
-        let line_start = self.content[..cursor].rfind('\n').map_or(0, |i| i + 1);
-        let line = &self.content[line_start..];
-        let removed = if line.starts_with('\t') {
-            1
-        } else {
-            line.bytes()
-                .take(self.tab_indent)
-                .take_while(|b| *b == b' ')
-                .count()
-        };
-        if removed == 0 {
+        let selection = self.selected_range.clone();
+        let (first, _) = self.row_col(selection.start);
+        let (end, col) = self.row_col(selection.end);
+        let mut last = end - usize::from(end > first && col == 0);
+        let start = self.line_starts()[first];
+        let width = self.tab_indent;
+        let spaces = " ".repeat(width);
+        let line = self.line_str(first);
+        let markdown = self.markdown_style.is_some();
+        let item =
+            selection.is_empty() && markdown && line_edit::list_line(&self.content[..start], line);
+        if indent && selection.is_empty() && !item {
+            self.commit_replacement(selection, &spaces, CommitPolicy::Command, |_, end| end, cx);
             return;
         }
-        let range = line_start..line_start + removed;
-        self.record_edit(&range, "");
-        self.content.replace_range(range.clone(), "");
-        let caret = cursor.saturating_sub(removed).max(line_start);
-        self.set_selected_range(caret..caret);
-        self.selection_reversed = false;
-        self.goal_x = None;
-        self.remap_diagnostics(&range, 0);
-        cx.emit(EditorEvent::Changed);
-        cx.notify();
+
+        // A collapsed item owns its indented children and hanging paragraphs.
+        // Shift them by the parent's indentation change. An explicit
+        // selection touches only the selected lines.
+        let mut remove_limit = width;
+        let q = line_edit::indentation_point(line);
+        if item && let Some((prefix, base, ..)) = markdown_syntax::list_prefix(&line[q..]) {
+            remove_limit = line_edit::remove_indent(&line[q..], width);
+            if base == 0 && !indent {
+                return;
+            }
+            let mut loose = false;
+            for row in first + 1..self.line_starts().len() {
+                let child = self.line_str(row);
+                if child.trim().is_empty() {
+                    loose = true;
+                    continue;
+                }
+                let Some(body) = child.strip_prefix(&line[..q]) else {
+                    break;
+                };
+                let depth = line_edit::leading_bytes(body);
+                if depth <= base
+                    || (loose && depth < prefix && markdown_syntax::list_prefix(body).is_none())
+                {
+                    break;
+                }
+                loose = false;
+                last = row;
+            }
+        }
+
+        let range = start..self.line_end(last);
+        let mut replacement = String::with_capacity(range.len());
+        let mut mapped = selection.clone();
+        let mut copied = start;
+        for row in first..=last {
+            let text = self.line_str(row);
+            if first != last && text.trim().is_empty() {
+                continue;
+            }
+            let quote = if markdown {
+                line_edit::indentation_point(text)
+            } else {
+                0
+            };
+            let at = self.line_starts()[row] + quote;
+            let remove = if indent {
+                0
+            } else {
+                line_edit::remove_indent(&text[quote..], remove_limit)
+            };
+            let insert = if indent { spaces.as_str() } else { "" };
+            replacement.push_str(&self.content[copied..at]);
+            replacement.push_str(insert);
+            copied = at + remove;
+            let remap = |pos: usize, mapped: &mut usize| {
+                if pos >= at {
+                    *mapped = *mapped - remove.min(pos - at) + insert.len();
+                }
+            };
+            if selection.is_empty() || selection.start != at {
+                remap(selection.start, &mut mapped.start);
+            }
+            remap(selection.end, &mut mapped.end);
+        }
+        replacement.push_str(&self.content[copied..range.end]);
+        let reversed = self.selection_reversed && !mapped.is_empty();
+        self.commit_replacement(
+            range,
+            &replacement,
+            CommitPolicy::SelectionCommand,
+            |_, _| EditPlacement::Select(mapped, reversed),
+            cx,
+        );
     }
 
     fn paste(&mut self, _: &Paste, window: &mut Window, cx: &mut Context<Self>) {
@@ -3318,7 +3408,11 @@ impl EditorState {
                 // break the `| … |` row markup (Enter is guarded the same
                 // way): flatten newlines and escape pipes so the paste stays
                 // one cell's content.
-                if self.caret_in_table() && text.contains(['\n', '|']) {
+                if self.caret_in_table()
+                    && text.contains(['\n', '|'])
+                    && self.row_col(self.selected_range.start).0
+                        == self.row_col(self.selected_range.end).0
+                {
                     // Unescape-then-escape so text already carrying `\|`
                     // doesn't double up into `\\|` (an escaped backslash
                     // followed by a live separator).
@@ -3328,17 +3422,20 @@ impl EditorState {
                         .replace('\n', " ")
                         .replace("\\|", "|")
                         .replace('|', "\\|");
-                } else if self.markdown_style.is_some() && text.contains("$$") {
-                    // Words-attached `$$` fences / words-mixed pairs in pasted
-                    // text split onto their own lines (issue #54) — same
-                    // normalization typing gets.
-                    if let std::borrow::Cow::Owned(n) =
-                        zorite_markdown::syntax::normalize_math_fences(&text)
-                    {
-                        text = n;
-                    }
                 }
-                self.replace_text_in_range(None, &text, window, cx);
+                // Clipboard Markdown is source, including words adjoining
+                // math fences and original ordinals in pasted list items.
+                if self.single_line || self.composition.is_some() {
+                    self.replace_text_in_range(None, &text, window, cx);
+                } else {
+                    self.commit_replacement(
+                        self.selected_range.clone(),
+                        &text,
+                        CommitPolicy::SelectionCommand,
+                        |_, end| end,
+                        cx,
+                    );
+                }
             }
             None => cx.propagate(),
         }
@@ -3414,7 +3511,7 @@ impl EditorState {
             return;
         }
         if let Some(prev) = self.undo_stack.pop() {
-            self.redo_stack.push(self.snapshot());
+            self.redo_stack.push(self.selection_snapshot());
             self.restore(prev);
             self.follow_caret = Some(RevealProgress::default());
             self.last_edit = EditKind::Other;
@@ -3484,7 +3581,10 @@ impl EditorState {
     /// inserts (or a run of deletes) into one undo step so typing isn't undone
     /// one character at a time.
     fn record_input_history(&mut self, range: &Range<usize>, new_text: &str) {
-        let kind = if new_text.is_empty() {
+        let replacing_selection = !self.selected_range.is_empty() && *range == self.selected_range;
+        let kind = if replacing_selection {
+            EditKind::Other
+        } else if new_text.is_empty() {
             EditKind::Delete
         } else if range.start == range.end
             && new_text != "\n"
@@ -3500,7 +3600,12 @@ impl EditorState {
             _ => false,
         };
         if !coalesce {
-            self.push_undo(self.snapshot());
+            let before = if replacing_selection {
+                self.selection_snapshot()
+            } else {
+                self.snapshot()
+            };
+            self.push_undo(before);
         }
         self.last_edit = kind;
         // A keystroke is one typed grapheme (incl. typed over a selection — that's
@@ -3726,21 +3831,13 @@ impl EditorState {
             cx.notify();
             return;
         }
-        // A press on a task checkbox toggles it (☐↔☑) instead of placing the
-        // caret — the box sits in the gutter, so this never competes with editing
-        // the body text. Same length swap, so the caret/selection stay valid.
-        if let Some(row) = self.checkbox_at(event.position) {
-            let range = self.line_starts()[row]..self.line_end(row);
-            if let Some(new_line) =
-                markdown_syntax::toggle_task_checkbox(&self.content[range.clone()])
-            {
-                self.record_edit(&range, &new_line);
-                self.content =
-                    self.content[..range.start].to_owned() + &new_line + &self.content[range.end..];
-                self.remap_diagnostics(&range, new_line.len());
-                cx.emit(EditorEvent::Changed);
-                cx.notify();
-            }
+        self.checkbox_press = None;
+        if !event.modifiers.shift
+            && let Some(row) = self.checkbox_at(event.position)
+        {
+            self.checkbox_press = Some((row, event.position));
+            self.selection_pointer = None;
+            self.click_hit = None;
             return;
         }
         // A press on a code card's chrome: Copy writes the block's body to the
@@ -3986,7 +4083,16 @@ impl EditorState {
         }
         // A click on a table cell drops the caret inside the cell, not in the raw
         // `| … |` source.
-        let offset = self.source_at_point(event.position, window);
+        let offset = if event.click_count > 1
+            && let Some((old, byte)) = self.click_hit
+            && self.matches_document_layout(old)
+        {
+            byte
+        } else {
+            let at = self.source_at_point(event.position, window);
+            self.click_hit = Some((stamp, at));
+            at
+        };
         self.menu = None;
         self.table_menu = None;
         self.goal_x = None;
@@ -4004,6 +4110,7 @@ impl EditorState {
                 self.selection_pointer = None;
                 self.set_selected_range(self.word_range_at(offset).unwrap_or(offset..offset));
                 self.selection_reversed = false;
+                cx.emit(EditorEvent::SelectionChanged);
                 cx.notify();
             }
             // Triple-click (or more): select the whole logical line — except on
@@ -4015,8 +4122,9 @@ impl EditorState {
                 }
                 self.selection_pointer = None;
                 let start = self.line_starts()[row];
-                self.set_selected_range(start..self.line_end(row));
+                self.set_selected_range(start..self.after_line(row));
                 self.selection_reversed = false;
+                cx.emit(EditorEvent::SelectionChanged);
                 cx.notify();
             }
             // Single click: place the caret, or extend the selection with Shift.
@@ -4114,7 +4222,42 @@ impl EditorState {
         true
     }
 
+    fn track_checkbox(&mut self, pos: Point<Pixels>, released: bool, cx: &mut Context<Self>) {
+        let Some((row, down)) = self.checkbox_press else {
+            return;
+        };
+        if (pos.x - down.x).abs() > px(4.) || (pos.y - down.y).abs() > px(4.) {
+            self.checkbox_press = None;
+            self.move_to(self.line_starts()[row], cx);
+            self.selection_pointer = Some(down);
+        } else if released {
+            self.checkbox_press = None;
+            if self.checkbox_at(pos) == Some(row)
+                && let Some(line) = markdown_syntax::toggle_task_checkbox(self.line_str(row))
+            {
+                let range = self.line_starts()[row]..self.line_end(row);
+                let selection = self.selected_range.clone();
+                let reversed = self.selection_reversed;
+                self.commit_replacement(
+                    range,
+                    &line,
+                    CommitPolicy::SelectionCommand,
+                    |_, _| EditPlacement::Select(selection, reversed),
+                    cx,
+                );
+                // The change occurred under the pointer. The old caret may
+                // be many screens away from the toggled item.
+                self.follow_caret = None;
+            }
+        }
+    }
+
     fn on_mouse_up(&mut self, event: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.displayed_layout(window).is_some() {
+            self.track_checkbox(event.position, true, cx);
+        } else {
+            self.checkbox_press = None;
+        }
         self.finish_block_drag(event.position, window, cx);
         if self.track_horizontal_drag(event.position.x, window, cx)
             && let Some(drag) = self.horizontal_drag.take()
@@ -4180,6 +4323,7 @@ impl EditorState {
             self.track_block_drag(event, window, cx);
             return;
         }
+        self.track_checkbox(event.position, false, cx);
         if self.selection_pointer.is_some() {
             self.selection_pointer = Some(event.position);
             let offset = self.source_at_point(event.position, window);
@@ -4740,6 +4884,7 @@ impl EditorState {
     fn set_selected_range(&mut self, range: Range<usize>) {
         self.table_menu = None;
         self.selected_range = range;
+        self.resize_follow = None;
         self.selection_generation += 1;
         self.caret_owner = self.selection_generation;
     }
@@ -4850,6 +4995,9 @@ impl EditorState {
         self.table_menu = None;
         self.selection_pointer = None;
         self.content_gen += 1;
+        self.resize_follow = None;
+        self.click_hit = None;
+        self.checkbox_press = None;
         self.index.take();
         self.shape_memo.get_mut().take();
         self.search = None;
@@ -4962,7 +5110,9 @@ impl EditorState {
         // — robust to the row above having a different height (e.g. a heading),
         // since it doesn't depend on the current row's height.
         let target_y = if dir >= 0 {
-            global_y + cur_lh
+            // Stay inside the destination wrap despite fractional line
+            // heights and rounding at large document coordinates.
+            global_y + cur_lh + px(0.5)
         } else {
             global_y - px(1.)
         };
@@ -4985,14 +5135,7 @@ impl EditorState {
                 self.line_end(r)
             };
         }
-        let mut trow = last;
-        for i in 0..self.layout.wrapped.len() {
-            let h = self.line_h(i) * self.row_span(i) as f32;
-            if target_y < self.layout.line_tops[i] + h {
-                trow = i;
-                break;
-            }
-        }
+        let mut trow = self.row_at_y(target_y);
         // A reserved gutter gap (a table's top/bottom, a code block's pads) belongs
         // to no row, and the loop assigns it to the row *after* it — right going
         // down, but going up that strands the caret on the far side of the gap (e.g.
@@ -5044,8 +5187,8 @@ impl EditorState {
             }
         }
         let mut local_y = (target_y - self.layout.line_tops[trow]).max(px(0.));
-        if dir < 0 && self.appearance.has_spacing() {
-            // Up across a paragraph gap selects the preceding row. Keep its
+        if dir < 0 {
+            // Up across any padding gap selects the preceding row. Keep its
             // hit inside the last wrap or GPUI returns column zero.
             local_y = local_y.min(self.line_h(trow) * self.row_span(trow) as f32 - px(1.));
         }
@@ -5056,7 +5199,24 @@ impl EditorState {
             rel,
             self.line_h(trow),
         );
-        self.line_starts()[trow] + self.source_col(trow, col)
+        let source = self.line_starts()[trow] + self.source_col(trow, col);
+        let source = self.grapheme_at_or_before(source.min(self.line_end(trow)));
+        // GPUI assigns the byte exactly at a soft wrap to the end of
+        // the previous visual row. A goal at the left edge must still
+        // progress when moving down through consecutive wraps.
+        let wrap = (local_y / self.line_h(trow)) as usize;
+        let line = &self.layout.wrapped[trow];
+        if wrap > 0
+            && self.bidi_map(trow).is_none()
+            && let Some(b) = line.wrap_boundaries().get(wrap - 1)
+            && line.unwrapped_layout.runs[b.run_ix].glyphs[b.glyph_ix].index == col
+            && let Some(first) = self.content[source..self.line_end(trow)]
+                .graphemes(true)
+                .next()
+        {
+            return source + first.len();
+        }
+        source
     }
 
     /// The end of the next word at/after `offset` (⌥→ on macOS).
@@ -5077,19 +5237,42 @@ impl EditorState {
             .unwrap_or(0)
     }
 
-    /// The byte range of the word at `offset` (double-click); `None` in whitespace.
+    /// Select a source marker as a unit (including an ordered delimiter).
+    /// Work on the clicked row only. Emoji and punctuation that are not
+    /// Unicode words still select one complete grapheme.
     fn word_range_at(&self, offset: usize) -> Option<Range<usize>> {
+        let (row, col) = self.row_col(offset);
+        let start = self.line_starts()[row];
+        let line = self.line_str(row);
+        if self.markdown_style.is_some()
+            && let Some((prefix, indent, ..)) = markdown_syntax::list_prefix(line)
+            && col < prefix
+            && !self.scan_data().fence_odd[row]
+        {
+            return Some(if col < indent {
+                start..start + indent
+            } else {
+                start + indent..start + prefix - 1
+            });
+        }
         let mut ends_at = None;
-        for (i, w) in self.content.unicode_word_indices() {
-            let range = i..i + w.len();
-            if range.start <= offset && offset < range.end {
+        for (i, w) in line.unicode_word_indices() {
+            let range = start + i..start + i + w.len();
+            if range.contains(&offset) {
                 return Some(range);
             }
             if range.end == offset {
                 ends_at = Some(range);
             }
+            if i > col {
+                break;
+            }
         }
-        ends_at
+        ends_at.or_else(|| {
+            line.grapheme_indices(true)
+                .find(|(i, g)| i + g.len() > col || i + g.len() == line.len())
+                .map(|(i, g)| start + i..start + i + g.len())
+        })
     }
 
     fn word_left(&mut self, _: &WordLeft, _: &mut Window, cx: &mut Context<Self>) {
@@ -5119,29 +5302,21 @@ impl EditorState {
     }
 
     /// Delete back to the previous word start (or the selection, if any).
-    fn delete_word_left(
-        &mut self,
-        _: &DeleteWordLeft,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if self.selected_range.is_empty() {
-            self.select_to(self.prev_word(self.cursor_offset()), cx);
+    fn delete_word_left(&mut self, _: &DeleteWordLeft, _: &mut Window, cx: &mut Context<Self>) {
+        let mut range = self.selected_range.clone();
+        if range.is_empty() {
+            range.start = self.prev_word(range.end);
         }
-        self.replace_text_in_range(None, "", window, cx);
+        self.erase(range, cx);
     }
 
     /// Delete forward to the next word end (or the selection, if any).
-    fn delete_word_right(
-        &mut self,
-        _: &DeleteWordRight,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if self.selected_range.is_empty() {
-            self.select_to(self.next_word(self.cursor_offset()), cx);
+    fn delete_word_right(&mut self, _: &DeleteWordRight, _: &mut Window, cx: &mut Context<Self>) {
+        let mut range = self.selected_range.clone();
+        if range.is_empty() {
+            range.end = self.next_word(range.start);
         }
-        self.replace_text_in_range(None, "", window, cx);
+        self.erase(range, cx);
     }
 
     /// The `src` of a file chip on the row at window `position`, if that row is a
@@ -5352,31 +5527,44 @@ impl EditorState {
             return 0;
         };
         let rel = point(position.x - bounds.left(), position.y - bounds.top());
+        if rel.y < px(0.) {
+            return 0;
+        }
         // Which logical line, by the vertical band each occupies (variable height).
         let row = self.row_at_y(rel.y);
         let Some(&start) = self.line_starts().get(row) else {
             return self.content.len();
         };
+        if row + 1 == self.layout.wrapped.len()
+            && rel.y >= self.layout.line_tops[row] + self.line_h(row) * self.row_span(row) as f32
+        {
+            return self.content.len();
+        }
         // An inline-image row: clicking it puts the caret at the line start (the
         // line then shows its source — "raw on caret"), not a text column.
         if self.layout.widget_rows.get(row).copied().unwrap_or(false) {
             return start;
         }
-        // A click on a painted list marker enters its actual source. Clicks
-        // on later wraps still target the body. Checkboxes retain their toggle.
-        if rel.x < self.row_origin_x(row)
+        // A projected ordinal may have a different width and value than
+        // its source. Use the actual painted indentation and first wrap,
+        // mirrored for RTL, rather than estimating from character counts.
+        let x = if self.bidi_map(row).is_some() {
+            bounds.size.width - rel.x
+        } else {
+            rel.x
+        };
+        if x < self.line_inset(row)
             && rel.y >= self.layout.line_tops[row]
             && rel.y < self.layout.line_tops[row] + self.line_h(row)
-            && self.bidi_map(row).is_none()
-            && let Some((prefix, indent, ..)) = markdown_syntax::list_prefix(self.line_str(row))
-            && self
-                .layout
-                .offset_maps
-                .get(row)
-                .and_then(Option::as_ref)
-                .is_some_and(|map| map.first() == Some(&prefix))
+            && let Some((_, width)) = self.layout.marker_indents.iter().find(|(i, _)| *i == row)
+            && let Some((_, indent, ..)) = markdown_syntax::list_prefix(self.line_str(row))
         {
-            return start + indent;
+            let at = if *width > px(0.) && x < *width {
+                (f32::from(x.max(px(0.))) / f32::from(*width) * indent as f32).round() as usize
+            } else {
+                indent
+            };
+            return start + at.min(indent);
         }
         let x = (rel.x - self.row_origin_x(row)).max(px(0.));
         let line_rel = point(x, rel.y - self.layout.line_tops[row]);
@@ -5386,7 +5574,7 @@ impl EditorState {
             line_rel,
             self.line_h(row),
         );
-        self.caret_boundary((start + self.source_col(row, col)).min(self.line_end(row)))
+        self.grapheme_at_or_before((start + self.source_col(row, col)).min(self.line_end(row)))
     }
 
     /// Map a display byte column on `row` back to its source column. Identity
@@ -5615,6 +5803,23 @@ impl EditorState {
             None => del_start..del_end,
         };
         Some(line_start + range.start..line_start + range.end)
+    }
+
+    /// Shaping can expose scalar positions within a multi-codepoint
+    /// grapheme. Keep pointer and vertical hits on editable boundaries.
+    fn grapheme_at_or_before(&self, offset: usize) -> usize {
+        let offset = self.caret_boundary(offset);
+        let mut cursor =
+            unicode_segmentation::GraphemeCursor::new(offset, self.content.len(), true);
+        if cursor.is_boundary(&self.content, 0) == Ok(true) {
+            offset
+        } else {
+            cursor
+                .prev_boundary(&self.content, 0)
+                .ok()
+                .flatten()
+                .unwrap_or(offset)
+        }
     }
 
     fn previous_boundary(&self, offset: usize) -> usize {

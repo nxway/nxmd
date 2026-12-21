@@ -1898,7 +1898,8 @@ impl Render for Workspace {
                 .min_h_0()
                 .overflow_y_scroll()
                 .px(px(padding))
-                .py(px(40.))
+                .pt(px(if editor.read(cx).starts_with_heading() { 20. } else { 40. }))
+                .pb(px(40.))
                 .child(
                     div()
                         .max_w(px(self.appearance.content_width.unwrap_or(760.)))

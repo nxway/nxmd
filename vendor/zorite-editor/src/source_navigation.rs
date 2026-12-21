@@ -116,6 +116,35 @@ impl RevealProgress {
 }
 
 impl EditorState {
+    /// Called only on a native bounds observation, before withdrawing the
+    /// previous painted geometry. Reuse normal edit following at most once.
+    pub(super) fn visible_before_resize(&self, window: &Window) -> Option<Point<Pixels>> {
+        let stamp = self.layout.stamp?;
+        let scroll = self.viewport_scroll.as_ref()?;
+        let viewport = scroll.bounds();
+        let (offset, caret) = self.layout.caret?;
+        let grid = PaintGrid(stamp.scale);
+        (stamp.viewport != window.viewport_size()
+            && self.focus_handle.is_focused(window)
+            && self.composition.is_none()
+            && self.selection_pointer.is_none()
+            && self.has_source_caret_at(offset)
+            && self.has_current_rows()
+            && grid.contains_interval(
+                caret.top(),
+                caret.bottom(),
+                viewport.top(),
+                viewport.bottom(),
+            )
+            && grid.contains_interval(
+                caret.left(),
+                caret.left(),
+                viewport.left(),
+                viewport.right(),
+            ))
+        .then_some(scroll.offset())
+    }
+
     /// A live position is reusable only in this editor at this revision.
     /// Preedit has no committed-position token. Even a cancelled preedit
     /// conservatively invalidates tokens captured before it.

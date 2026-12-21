@@ -36,6 +36,9 @@ pub(crate) fn newline(
         return (range, eol.into());
     }
     let quote = blockquote_prefix(line).unwrap_or(0);
+    if range.start < start + quote {
+        return (range, eol.into());
+    }
     let body = &line[quote..];
     let mut insertion = String::new();
     if hard {
@@ -62,60 +65,44 @@ pub(crate) fn newline(
     let owner = if list_prefix(body).is_some() {
         Some(body)
     } else {
-        let ws = body.len() - body.trim_start_matches([' ', '\t']).len();
-        let mut owner = None;
-        let mut loose = false;
-        if ws > 0 {
-            for prior in source[..start].lines().rev() {
-                if prior.trim().is_empty() {
-                    loose = true;
-                    continue;
-                }
-                let Some(prior) = prior.strip_prefix(&line[..quote]) else {
-                    break;
-                };
-                if let Some((prefix, indent, ..)) = list_prefix(prior) {
-                    if ws >= prefix || (!loose && ws >= indent) {
-                        owner = Some(prior);
+        continuation_owner(&source[..start], &line[..quote], body)
+    };
+    if let Some((marker, (prefix, indent, ..))) = owner.and_then(|m| Some((m, list_prefix(m)?))) {
+        let content = task_prefix(marker).map_or(prefix, |(len, ..)| len);
+        let item = list_prefix(body).is_some();
+        if range.is_empty() && !hard && item && body[content..].trim().is_empty() {
+            // An empty child ends just its own level. Use the actual parent's
+            // marker (including a mixed list's delimiter), never a guessed
+            // number of spaces. A standalone indented item has no parent.
+            let mut next = String::new();
+            if indent > 0 {
+                for prior in source[..start].lines().rev() {
+                    let Some(prior) = prior.strip_prefix(&line[..quote]) else {
+                        break;
+                    };
+                    if prior.trim().is_empty() || leading_bytes(prior) >= indent {
+                        continue;
+                    }
+                    if list_prefix(prior).is_some() {
+                        next_marker(prior, &mut next);
                         break;
                     }
-                    if indent == 0 {
+                    if leading_bytes(prior) == 0 {
                         break;
                     }
-                    // The line may resume an outer item after a nested list.
-                } else if !prior.starts_with([' ', '\t']) {
-                    break;
                 }
             }
+            return (start + quote..start + line.len(), next);
         }
-        owner
-    };
-    if let Some((marker, (prefix, indent, ordered, number))) =
-        owner.and_then(|m| Some((m, list_prefix(m)?)))
-    {
-        let content = task_prefix(marker).map_or(prefix, |(len, ..)| len);
-        if range.is_empty()
-            && !hard
-            && list_prefix(body).is_some()
-            && body[content..].trim().is_empty()
-        {
-            return (start + quote..start + line.len(), String::new());
-        }
-        if list_prefix(body).is_none() || range.start >= start + quote + prefix {
-            insertion.push_str(&marker[..indent]);
+        // Splitting the marker itself must not invent a second checkbox.
+        if !item || range.start >= start + quote + content {
             if hard {
-                insertion.push_str(&" ".repeat(content - indent));
+                insertion.push_str(&marker[..indent]);
+                for byte in marker[indent..content].bytes() {
+                    insertion.push(if byte == b'\t' { '\t' } else { ' ' });
+                }
             } else {
-                if ordered {
-                    insertion.push_str(&number.saturating_add(1).to_string());
-                    insertion.push(marker.as_bytes()[prefix - 2] as char);
-                    insertion.push(' ');
-                } else {
-                    insertion.push_str(&marker[indent..prefix]);
-                }
-                if content != prefix {
-                    insertion.push_str("[ ] ");
-                }
+                next_marker(marker, &mut insertion);
             }
         }
     } else if hard {
@@ -124,7 +111,102 @@ pub(crate) fn newline(
     (range, insertion)
 }
 
-fn fenced(previous: &str, current: &str) -> bool {
+pub(crate) fn leading_bytes(text: &str) -> usize {
+    text.len() - text.trim_start_matches([' ', '\t']).len()
+}
+
+pub(crate) fn remove_indent(text: &str, width: usize) -> usize {
+    if text.starts_with('\t') {
+        1
+    } else {
+        text.bytes().take(width).take_while(|&b| b == b' ').count()
+    }
+}
+
+fn continuation_owner<'a>(previous: &'a str, quote: &str, body: &str) -> Option<&'a str> {
+    let ws = leading_bytes(body);
+    if ws == 0 {
+        return None;
+    }
+    let mut loose = false;
+    for prior in previous.lines().rev() {
+        if prior.trim().is_empty() {
+            loose = true;
+            continue;
+        }
+        let prior = prior.strip_prefix(quote)?;
+        if let Some((prefix, indent, ..)) = list_prefix(prior) {
+            if ws >= prefix || (!loose && ws >= indent) {
+                return Some(prior);
+            }
+            if indent == 0 {
+                break;
+            }
+        } else if !prior.starts_with([' ', '\t']) {
+            break;
+        }
+    }
+    None
+}
+
+fn next_marker(item: &str, out: &mut String) {
+    let Some((prefix, indent, ordered, _)) = list_prefix(item) else {
+        return;
+    };
+    let digits = &item[indent..prefix - 2];
+    // Preserve leading zeros, delimiter, separator and the existing item.
+    // Never use the scanner's display fallback for out-of-range ordinals.
+    if ordered
+        && let Ok(n) = digits.parse::<u32>()
+        && let Some(next) = n.checked_add(1)
+    {
+        out.push_str(&item[..indent]);
+        let next = next.to_string();
+        out.extend(std::iter::repeat_n(
+            '0',
+            digits.len().saturating_sub(next.len()),
+        ));
+        out.push_str(&next);
+        out.push_str(&item[prefix - 2..prefix]);
+    } else {
+        out.push_str(&item[..prefix]);
+    }
+    if let Some((end, ..)) = task_prefix(item) {
+        out.push_str("[ ]");
+        out.push(if item.as_bytes().get(end - 1) == Some(&b'\t') {
+            '\t'
+        } else {
+            ' '
+        });
+    }
+}
+
+/// A Tab inside a list affects the row, including its hanging paragraphs.
+/// A normal prose or code caret receives literal spaces at the insertion site.
+pub(crate) fn list_line(previous: &str, line: &str) -> bool {
+    if fenced(previous, line) {
+        return false;
+    }
+    let q = blockquote_prefix(line).unwrap_or(0);
+    let body = &line[q..];
+    q != 0
+        || list_prefix(body).is_some()
+        || continuation_owner(previous, &line[..q], body).is_some()
+}
+
+/// Return the indentation point within a line. Keep quoted lists inside
+/// their enclosing quote. Ordinary indentation stays at the line start.
+pub(crate) fn indentation_point(line: &str) -> usize {
+    let quote = blockquote_prefix(line).unwrap_or(0);
+    let body = &line[quote..];
+    if list_prefix(body).is_some() || body.starts_with([' ', '\t']) {
+        quote
+    } else {
+        0
+    }
+}
+
+pub(crate) fn fenced(previous: &str, current: &str) -> bool {
     let mut open = None;
     for line in previous.lines() {
         let Some((ch, len, suffix)) = fence_marker(line) else {
@@ -142,10 +224,7 @@ fn fenced(previous: &str, current: &str) -> bool {
 }
 
 fn fence_marker(line: &str) -> Option<(u8, usize, &str)> {
-    let trimmed = line.trim_start_matches(' ');
-    if line.len() - trimmed.len() > 3 {
-        return None;
-    }
+    let trimmed = line.trim_start_matches([' ', '\t']);
     let ch = *trimmed.as_bytes().first()?;
     if !matches!(ch, 96 | 126) {
         return None;
@@ -162,6 +241,30 @@ mod tests {
         out.replace_range(r, &t);
         out
     }
+    #[test]
+    fn nested_exits_and_marker_spelling() {
+        for (src, result) in [
+            ("- [x]", ""),
+            ("- parent\n    + [ ] ", "- parent\n- "),
+            ("007) [X] 東京\r\n    - ", "007) [X] 東京\r\n008) [ ] "),
+            ("7. root\n  * parent\n    - ", "7. root\n  * parent\n  * "),
+            ("> - [ ] one\n>     2. ", "> - [ ] one\n> - [ ] "),
+            ("099. note", "099. note\n100. "),
+            ("0009) task", "0009) task\n0010) "),
+            ("4294967296. big", "4294967296. big\n4294967296. "),
+            ("1)\t[X]\ttext", "1)\t[X]\ttext\n2)\t[ ]\t"),
+            ("    ~~~rs\n    - literal", "    ~~~rs\n    - literal\n"),
+        ] {
+            assert_eq!(end(src, false), result);
+        }
+        let src = "007) [X] first\r\n008) next";
+        assert_eq!(
+            newline(src, 10..12, false, true),
+            (10..12, "\r\n008) [ ] ".into())
+        );
+        assert_eq!(newline(src, 6..6, false, true), (6..6, "\r\n".into()));
+    }
+
     #[test]
     fn loose_nested_item_resumes_its_owning_list() {
         let source = "7. Outer\n   1. Inner\n\n   continued";

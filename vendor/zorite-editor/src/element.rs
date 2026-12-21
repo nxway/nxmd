@@ -1215,6 +1215,37 @@ impl Element for EditorElement {
                     }
                     continue;
                 }
+                // Keep list geometry stable across a multiblock selection
+                // while making the included source marker visibly selected.
+                // Partial marker selections reveal their literal source.
+                if show_breaks
+                    && a == 0
+                    && let Some(
+                        LineMark::List {
+                            bullet_x,
+                            text_inset,
+                            ..
+                        }
+                        | LineMark::Check {
+                            bullet_x,
+                            text_inset,
+                            ..
+                        },
+                    ) = marks[row]
+                {
+                    let x = if bidi(row).is_some() {
+                        bounds.size.width - text_inset
+                    } else {
+                        bullet_x
+                    };
+                    sels.push(fill(
+                        Bounds::new(
+                            to_screen(top, point(x, px(0.))),
+                            size(text_inset - bullet_x, lh),
+                        ),
+                        color,
+                    ));
+                }
                 let inset = row_x(row);
                 let display = disp_col(row, a)..disp_col(row, b);
                 let mut paint = |k: usize, l: Pixels, r: Pixels| {
@@ -1586,6 +1617,7 @@ impl Element for EditorElement {
         // Window-space box bounds of each painted task checkbox + its line, for the
         // next frame's click-to-toggle hit-testing (committed below).
         let mut checkbox_rects: Vec<(usize, Bounds<Pixels>)> = Vec::new();
+        let mut marker_indents = Vec::new();
         // A foldable callout's chevron bounds (from this paint), so a click can
         // flip its fold char — the checkbox-toggle pattern.
         let mut alert_fold_rects: Vec<(usize, Bounds<Pixels>)> = Vec::new();
@@ -1888,6 +1920,7 @@ impl Element for EditorElement {
                 ..
             }) = prepaint.marks.get(i).copied().flatten()
             {
+                marker_indents.push((i, bullet_x));
                 let glyph: SharedString = if ordered {
                     format!("{num}{delimiter}").into()
                 } else {
@@ -1932,6 +1965,7 @@ impl Element for EditorElement {
                 let bx = origin.x + checkbox_x(bullet_x, sz, content_w, rtl.is_some());
                 let by = origin.y + (*lh - sz) / 2.; // vertically centered on the line
                 let box_bounds = Bounds::new(point(bx, by), size(sz, sz));
+                marker_indents.push((i, bullet_x));
                 checkbox_rects.push((i, box_bounds));
                 if let Some(hb) = prepaint
                     .checkbox_grips
@@ -2459,6 +2493,7 @@ impl Element for EditorElement {
                 link_rects: std::mem::take(&mut prepaint.link_rects),
                 prop_row_rects,
                 checkbox_rects,
+                marker_indents,
                 table_thumbs: prepaint.table_thumbs.iter().map(|(t, _)| *t).collect(),
                 code_chip_rects,
                 table_col_resize_rects,
@@ -2476,6 +2511,15 @@ impl Element for EditorElement {
             if previous_ink != editor.find_ink(window) {
                 // Parent rendered before this publication. Refresh its status once.
                 window.defer(cx, |w, _| w.refresh());
+            }
+            if let Some(before) = editor.resize_follow.take()
+                && editor.follow_caret.is_none()
+                && editor
+                    .viewport_scroll
+                    .as_ref()
+                    .is_some_and(|s| s.offset() == before)
+            {
+                editor.follow_caret = Some(RevealProgress::default());
             }
             if let Some(mut progress) = editor.follow_caret.take()
                 && editor.reveal_active_endpoint(&mut progress, window, cx)
@@ -3571,14 +3615,14 @@ fn shape_document(
                 })
             })
             .collect();
-        // Gutter decoration (blockquote / list): a non-code/widget/table line with
-        // a `>` or list marker. The decoration (border / bullet, marker hidden,
-        // body inset) shows only while the caret is OFF the line; on the line it
-        // reads as plain source with the prefix revealed (a line-level reveal — the
-        // whole prefix shows wherever the caret sits, unlike inline #5).
-        // `bullet_x` = measured width of the leading whitespace (where the bullet
-        // paints); `text_inset` = measured width of the whole source prefix (where
-        // the body sits, matching the raw line so render + edit stay in sync).
+        // A deep list should still leave room to type after narrowing
+        // the viewport. Only the displayed indent gives way.
+        let fit_indent = |indent: Pixels, marker: Pixels| {
+            wrap_width.map_or(indent, |w| {
+                let room = w - marker - px(LIST_TEXT_GAP) - base_font_size * 2.;
+                indent.min(room.max(px(0.)))
+            })
+        };
         let gutter: Option<(usize, LineMark)> = if let Some(st) = md.filter(|_| {
             // A list-item image keeps its bullet: allow the List gutter even
             // though the row also carries an (inset) image widget.
@@ -3637,7 +3681,7 @@ fn shape_document(
                 let box_w = base_font_size * CHECKBOX_SCALE;
                 let level =
                     box_w + px(LIST_TEXT_GAP) + px(LIST_LEVEL_PER_SPACE) * tab_indent as f32;
-                let bullet_x = level * depth;
+                let bullet_x = fit_indent(level * depth, box_w);
                 let text_inset = bullet_x + box_w + px(LIST_TEXT_GAP);
                 Some((
                     plen,
@@ -3673,7 +3717,7 @@ fn shape_document(
                 let step = marker_w.max(px(7.))
                     + px(LIST_TEXT_GAP)
                     + px(LIST_LEVEL_PER_SPACE) * tab_indent as f32;
-                let bullet_x = step * depth;
+                let bullet_x = fit_indent(step * depth, glyph_w);
                 let text_inset = bullet_x + glyph_w + px(LIST_TEXT_GAP);
                 Some((
                     plen,
@@ -3765,6 +3809,7 @@ fn shape_document(
                     && [selection.0, selection.1]
                         .into_iter()
                         .any(|p| line_start < p && p < line_start + plen)
+                    || selection == (line_start, line_start + plen)
             });
         // A selection across a gutter line keeps the mark too: the whole-line
         // raw reveal made list rows renumber (source digits) and jump to raw
@@ -4187,7 +4232,10 @@ fn shape_document(
                             let mut h =
                                 (fs * ratio).max(math_h + px(INLINE_MATH_ROW_PAD));
                             // List items breathe like the reader's (LIST_ROW_GAP).
-                            if md.is_some() && markdown_syntax::list_prefix(line).is_some() {
+                            if md.is_some()
+                                && !is_code
+                                && markdown_syntax::list_prefix(line).is_some()
+                            {
                                 h += px(LIST_ROW_GAP);
                             }
                             h
