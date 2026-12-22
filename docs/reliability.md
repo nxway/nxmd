@@ -20,7 +20,7 @@ Main includes the [B08 correction](b08-publication.md). An unsaved workspace war
 
 If the workspace is still unsaved at exit, **Keep open** or Escape returns to the editor. **Retry** closes only on success. **Close without saving workspace** can bring back the previous tabs or vault next time. It cannot discard an unsaved note or override a failed checkpoint. Preserve the portable profile when investigating a session error.
 
-Undo retains up to 256 whole-source snapshots without a total byte budget (B01). External verification periodically rereads eligible note bytes (B02). Both costs were measured in F4. The upstream demo build issue B09 is separate from application and editor-library validation. [Measured limits and follow-up](backlog.md)
+Undo retains up to 256 transactions. Local edits use reversible splices. Whole-document fallback still has no aggregate byte cap (B01). External verification periodically rereads eligible note bytes (B02). Both costs were measured in F4. The upstream demo build issue B09 is separate from application and editor-library validation. [Measured limits and follow-up](backlog.md)
 
 ## Regression fixtures
 
