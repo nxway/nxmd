@@ -1714,6 +1714,17 @@ impl Render for Workspace {
             }
             div()
                 .id("document")
+                // A tracked child consumes the default focus action first.
+                // Padding has no source coordinate. Keep the current selection
+                // and prevent the outer workspace from taking keyboard input.
+                .on_mouse_down(MouseButton::Left, cx.listener(|s, _, w, cx| {
+                    if !w.default_prevented()
+                        && let Some(editor) = s.tabs.get(s.active).and_then(Tab::editor)
+                    {
+                        editor.update(cx, |e, cx| e.focus(w, cx));
+                        w.prevent_default();
+                    }
+                }))
                 .track_scroll(&self.document_scroll)
                 .on_scroll(cx.listener(|s, _, _, _| {
                     s.interrupt_restoration();

@@ -584,3 +584,58 @@ fn shared_explorer_menu_keeps_pointer_targets_and_does_not_edit_the_note(cx: &mu
         })
         .unwrap();
 }
+
+#[gpui::test]
+fn blank_document_padding_retains_editor_selection_and_accepts_input(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx, 1);
+    f.keys(cx, "x shift-left");
+    let (editor, generation) = f
+        .view
+        .update(cx, |s, w, cx| {
+            let e = s.tabs[0].editor().unwrap().clone();
+            let scroll = s.document_scroll.bounds();
+            assert_eq!(scroll.origin.y, px(82.));
+            w.focus(&s.tree_focus, cx);
+            (e.clone(), e.read(cx).selection_generation())
+        })
+        .unwrap();
+    f.draw(cx);
+    for position in [point(px(500.), px(111.)), point(px(271.), px(400.))] {
+        f.dispatch(
+            cx,
+            MouseDownEvent {
+                button: MouseButton::Left,
+                position,
+                click_count: 1,
+                ..Default::default()
+            },
+        );
+        f.dispatch(
+            cx,
+            MouseUpEvent {
+                button: MouseButton::Left,
+                position,
+                click_count: 1,
+                ..Default::default()
+            },
+        );
+        f.view
+            .update(cx, |_, w, cx| {
+                assert!(editor.read(cx).focus_handle(cx).is_focused(w));
+                assert_eq!(editor.read(cx).selection_generation(), generation);
+            })
+            .unwrap();
+    }
+    f.keys(cx, "y");
+    f.view
+        .update(cx, |_, _, cx| {
+            assert!(editor.read(cx).text().starts_with("y0"))
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-z");
+    f.view
+        .update(cx, |_, _, cx| {
+            assert!(editor.read(cx).text().starts_with("x0"))
+        })
+        .unwrap();
+}
