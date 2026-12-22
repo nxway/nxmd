@@ -1,0 +1,7 @@
+# Focused post-history lifetime check
+
+Two disposable Windows jobs. The first runs archived S5 then S6. The second runs S6 with diagnostic handle creation tracing and is excluded from all uninstrumented comparisons. No automatic retries.
+
+The earlier matched full histories triggered the +8 process handle investigation line after more than two minutes back at a neutral note. To isolate ownership this shorter probe repeats the return state after one no-edit control and three independently closed 256 KiB notes, each with 128 exact six-byte replacements. Clipboard acknowledgement requires a sequence change and a seventh byte from the source. A failed stage readback is recorded and can be verified one more time *before any input dispatch*. Never resend an edit. Require active session selection, exact saved bytes, full source inspection, draft retirement and clean shutdown. Preserve incomplete runs.
+
+Measure the final minute of 125 s neutral, each 125 s return, and another 210 s without interaction. Take target-only F4 class and thread censuses outside those windows. No kernel object paths are retained. The host type-name table is supplemental and valid only when independent process-handle observations agree. An unknown type stays unknown if the table is unavailable. Handle numbers can be reused. A stack where available gives a creation site, not a retaining owner. Shorter inputs, reduced owner concurrency, repeated inspections and the lack of history traversal limit attribution to the earlier workload.
