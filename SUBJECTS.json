@@ -1,0 +1,23 @@
+{
+  "current / raw S6 slot": {
+    "source": "308509763f63e8e81b9b9ce21e89a10ef72b608f",
+    "run": 51190120602,
+    "artifact": 17603374031,
+    "zip": "b42b20dc0f8924281432ded5baa0467866bac54bb77ee82ddcf7f89339069474",
+    "exe": "46803b2f23fd384a2553198bd1e2fb993c91dbd7840abd60fee37908cc306a58",
+    "attempt": 1
+  },
+  "prior / raw S5 slot": {
+    "source": "c11f89509a0046f52f94603afe9956ed5de67843",
+    "run": 50862510121,
+    "artifact": 17464774573,
+    "zip": "79763e05947472bffb56ee395f81e16247322d86b1f06cbee98caa0b89f42516",
+    "exe": "27cc291366d772395dcaceeb8ba2a3c9df355913ed97258305f5dbdad082524e",
+    "attempt": 1
+  },
+  "original scripts": {
+    "probe": "windows-ime-probe.ps1 through first 1800 ms disk and preedit assertions, extra snapshots after a miss before throwing. A S6, B main. Not a full IME gate."
+  },
+  "fault clipboard": "0f0e111",
+  "notes": "A=S6 reference; B=main first published ZIP job 158106739749, independent of aggregate attempt. One ABBA lane. Preserve original first deadline and both source assertions. FileSystemWatcher on the disposable root only records directory notifications, never opens files. QPC times measure callbacks, not I/O completion time. Require exact final disk text, no residual draft, matching return codes, authenticated foreground owners. Report any missing event boundaries as unverified. No retry."
+}
