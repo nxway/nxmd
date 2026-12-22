@@ -225,6 +225,7 @@ impl Workspace {
         let query = state.committed_text();
         let too_long = query.len() > QUERY_LIMIT;
         let query: Arc<str> = if too_long { "".into() } else { query.into() };
+        eprintln!("INVALIDATE force={force} snapshot={} prev={} live={}/{} err={:?}",snapshot.revision,p.versions.map(|p|p.1).unwrap_or_default(),p.live.len(),stamps.len(),snapshot.error);
         p.ticket.store(true, Ordering::Relaxed);
         p.ticket = Default::default();
         p.activation = None;
@@ -426,7 +427,7 @@ impl Workspace {
         let Some(p) = &mut self.vault_search else {
             return;
         };
-        if p.vault != self.vault_id || !p.accepts(ticket) {
+        eprintln!("GESTURE ok={} hits={}",p.accepts(ticket),p.hits.len()); if p.vault != self.vault_id || !p.accepts(ticket) {
             return;
         }
         let Some(hit) = p.hits.get(i) else { return };
@@ -515,7 +516,7 @@ impl Workspace {
         result: Result<Opened, NavigationError>,
         cx: &mut Context<Self>,
     ) {
-        match result {
+        eprintln!("OPENED {}",result.is_ok());match result {
             Ok(Opened {
                 tab,
                 jump: Some(receipt),

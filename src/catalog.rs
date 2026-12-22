@@ -351,7 +351,7 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
         } else {
             rx.recv().map_err(|_| mpsc::RecvTimeoutError::Disconnected)
         };
-        match message {
+        eprintln!("RECEIVE {} {:?}",output.id,match &message {Ok(Message::Event(e))=>Some(e),_=>None}); match message {
             Ok(Message::Stop) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
             Ok(Message::Refresh) => {
                 full = true;
@@ -577,7 +577,7 @@ fn remove(
         }
     }
 }
-fn publish(state: &mut Snapshot, output: &Endpoint, images_changed: bool) {
+fn publish(state: &mut Snapshot, output: &Endpoint, images_changed: bool) {eprintln!("PUBLISH {} revisions={} img={} err={:?}",output.id,state.revision,images_changed,state.error);
     if output.cancelled() {
         return;
     }
