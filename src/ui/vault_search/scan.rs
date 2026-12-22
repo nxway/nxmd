@@ -75,6 +75,9 @@ impl Batch {
         };
         self.counts.files += 1;
         self.counts.matches += m.len();
+        if m.is_empty() || self.hits.len() >= limit {
+            return;
+        }
         let mut line = 1;
         let mut previous = 0;
         let path = Arc::new(path.to_owned());

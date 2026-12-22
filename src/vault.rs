@@ -1,6 +1,6 @@
 //! Vault boundaries and optimistic, atomic persistence. No Markdown reserialization.
-use anyhow::{Context, Result, bail};
 pub use crate::note_move::UnverifiedMove;
+use anyhow::{Context, Result, bail};
 use std::{
     fs,
     io::{Read, Write},
@@ -114,8 +114,14 @@ impl Vault {
         while !parent.exists() {
             parent = parent.parent().context("Invalid path")?;
         }
-        let canonical_parent = dunce::canonicalize(parent)?;
-        let inside = canonical_parent
+        self.contained(parent)?;
+        Ok(path)
+    }
+    // Existing files need no search for a future parent. Use the same
+    // canonical path for the boundary decision and the caller's comparison.
+    fn contained(&self, path: &Path) -> Result<PathBuf> {
+        let canonical = dunce::canonicalize(path)?;
+        let inside = canonical
             .strip_prefix(&self.root)
             .context("Symlink escapes vault")?;
         if inside.components().any(|c| {
@@ -125,7 +131,7 @@ impl Vault {
         }) {
             bail!("Obsidian configuration is protected through filesystem aliases too");
         }
-        Ok(path)
+        Ok(canonical)
     }
     pub fn entries(&self, dir: &Path) -> Result<Vec<Entry>> {
         self.entries_until(dir, |_| false)?
@@ -167,7 +173,8 @@ impl Vault {
                 continue;
             }
             let directory = kind.is_dir();
-            let path = entry.path().strip_prefix(&self.root)?.to_path_buf();
+            let absolute = entry.path();
+            let path = absolute.strip_prefix(&self.root)?.to_path_buf();
             // Never enumerate reparse points (including Windows junctions), hidden
             // metadata, or aliases that cannot pass the normal vault boundary.
             #[cfg(windows)]
@@ -180,16 +187,15 @@ impl Vault {
             if cancel("resolve") {
                 return Ok(None);
             }
-            if self.resolve(&path).is_err() {
-                continue;
-            }
             if directory
                 || crate::images::supported(&path)
                 || path
                     .extension()
                     .is_some_and(|e| e.eq_ignore_ascii_case("md"))
             {
-                out.push(Entry { path, directory });
+                if validate_relative(&path).is_ok() && self.contained(&absolute).is_ok() {
+                    out.push(Entry { path, directory });
+                }
             }
         }
         drop(listing);
@@ -264,7 +270,8 @@ impl Vault {
     }
 
     fn read_snapshot(&self, relative: &Path, limit: Option<usize>) -> Result<(PathBuf, Vec<u8>)> {
-        let target = dunce::canonicalize(self.resolve(relative)?)?;
+        validate_relative(relative)?;
+        let target = self.contained(&self.root.join(relative))?;
         let path = target.strip_prefix(&self.root)?.to_owned();
         if limit.is_some() {
             anyhow::ensure!(
@@ -279,7 +286,14 @@ impl Vault {
             );
             anyhow::ensure!(target.is_file(), "Expected a regular note");
         }
-        let mut file = fs::File::open(self.resolve(&path)?)?;
+        // Preserve the fresh resolution immediately before open, including
+        // for non-catalog callers that started from an in-vault alias.
+        validate_relative(&path)?;
+        anyhow::ensure!(
+            self.contained(&target)? == target,
+            "Snapshot target changed"
+        );
+        let mut file = fs::File::open(&target)?;
         let metadata = file.metadata()?;
         anyhow::ensure!(metadata.is_file(), "Expected a regular note");
         let mut bytes = Vec::new();
@@ -295,7 +309,7 @@ impl Vault {
         } else {
             file.read_to_end(&mut bytes)?;
         }
-        let checked = dunce::canonicalize(self.resolve(&path)?)?;
+        let checked = self.contained(&target)?;
         anyhow::ensure!(
             checked == target
                 && crate::note_move::identity(&file)?
@@ -439,11 +453,20 @@ impl Vault {
         )
     }
     pub fn verify(&self, doc: &Document) -> Result<()> {
-        let path = self.resolve(&doc.path)?;
+        validate_relative(&doc.path)?;
+        let path = self.root.join(&doc.path);
+        self.contained(&path)
+            .with_context(|| format!("Cannot read {}", doc.path.display()))?;
         #[cfg(windows)]
         crate::windows_save::check_pending(&path)?;
-        let bytes =
-            fs::read(path).with_context(|| format!("Cannot read {}", doc.path.display()))?;
+        // Read every byte through EOF on a match. If an external writer
+        // replaces a small note with a huge file, one extra byte is enough
+        // to prove a conflict without allocating the size of its replacement.
+        let limit = doc.baseline.len() + 1;
+        let mut bytes = Vec::with_capacity(limit);
+        fs::File::open(path)
+            .and_then(|f| f.take(limit as u64).read_to_end(&mut bytes))
+            .with_context(|| format!("Cannot read {}", doc.path.display()))?;
         if bytes != doc.baseline {
             bail!("External change detected in {}", doc.path.display())
         }
@@ -611,6 +634,70 @@ mod tests {
         assert_eq!(fs::read_to_string(d.path().join("a.md"))?, "theirs");
         Ok(())
     }
+    #[test]
+    fn exact_existing_reads_do_not_trust_size_time_or_new_target() -> Result<()> {
+        let d = tempfile::tempdir()?;
+        let v = Vault::open(d.path())?;
+        let path = Path::new("Σ.md");
+        let absolute = v.root.join(path);
+        fs::write(&absolute, b"saved")?;
+        let stamp = fs::metadata(&absolute)?.modified()?;
+        let doc = v.load(path)?;
+        v.verify(&doc)?;
+        for version in [b"Saved".as_slice(), b"saveD", b"save", b"saved!", b""] {
+            fs::write(&absolute, version)?;
+            fs::File::options()
+                .write(true)
+                .open(&absolute)?
+                .set_modified(stamp)?;
+            assert_eq!(fs::metadata(&absolute)?.modified()?, stamp);
+            assert!(v.verify(&doc).is_err());
+            assert_eq!(fs::read(&absolute)?, version);
+        }
+        let other = v.root.join("before.md");
+        fs::rename(&absolute, &other)?;
+        assert!(v.verify(&doc).is_err());
+        fs::write(&absolute, b"saved")?;
+        fs::File::options()
+            .write(true)
+            .open(&absolute)?
+            .set_len(64 << 20)?;
+        assert!(v.verify(&doc).is_err());
+        assert_eq!(fs::metadata(&absolute)?.len(), 64 << 20);
+        assert!(v.read_catalog_snapshot(path, 8 << 20).is_err());
+        fs::write(&absolute, b"saved")?;
+        v.verify(&doc)?;
+        assert_eq!(
+            v.read_catalog_snapshot(path, 5)?,
+            (path.into(), b"saved".to_vec())
+        );
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn existing_path_rejects_external_and_protected_redirects() -> Result<()> {
+        let d = tempfile::tempdir()?;
+        let v = Vault::open(d.path())?;
+        let path = Path::new("safe.md");
+        let absolute = v.root.join(path);
+        fs::write(&absolute, b"base")?;
+        let doc = v.load(path)?;
+        fs::remove_file(&absolute)?;
+        let outside = tempfile::tempdir()?;
+        let hidden = v.root.join(".obsidian");
+        fs::create_dir(&hidden)?;
+        for dir in [outside.path(), hidden.as_path()] {
+            fs::write(dir.join("same.md"), b"base")?;
+            std::os::unix::fs::symlink(dir.join("same.md"), &absolute)?;
+            assert!(v.verify(&doc).is_err());
+            assert!(v.read_source_snapshot(path).is_err());
+            assert!(v.read_catalog_snapshot(path, 5).is_err());
+            fs::remove_file(&absolute)?;
+        }
+        Ok(())
+    }
+
     #[test]
     fn boundary_and_collision() -> Result<()> {
         let d = tempfile::tempdir()?;
