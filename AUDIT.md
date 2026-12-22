@@ -1,0 +1,7 @@
+# Owner-authorized post-S6 audit · December 22
+
+Main 5e075f7 (r181), exact executable source c11f895, S5 reference 30d9d52. This isolated branch records the work order outside accepted main. No product, policy, release or roadmap-status change.
+
+Authenticate the archived builds, retain every failed acquisition separately, and test disposable profiles. Use idle, steady-state, recovery and same-host paired measurements, the frozen F4 thresholds, exact bytes and session checkpoints, and separate independent review. Missing evidence remains unverified. Preserve VIEWPORT-VAL-02, physical mixed-DPI verification, PERF-03 and previous findings.
+
+For endurance require a compressed smoke pass covering a veto before dispatching two fresh jobs. Ten ordinary notes in a 1k vault, one PID for eight 30-minute blocks in each run, then three more in the longer allocation. GitHub-hosted jobs are limited to six hours. Ten minutes idle, ten minutes deterministic writing/save/Undo/check/close and search with refreshed files, animation and workspace switches through recent vaults, preview and cancel, minimize/resize, then five minutes at the initial set. Conflicts in 2 and 6. Freeze the post-warmup F4 slope and terminal tests on the first eight blocks and show additional measurements separately. Deliberate external writes to dormant field999 are distinct from the invariant 11 working notes. Compare W6 budgets without claiming the older workload verbatim. Bound the extended job below 360 minutes. Retain all counters on incomplete runs, no stitching or forced trimming.
