@@ -887,7 +887,7 @@ impl Workspace {
             }
             if snapshot.image_revision != self.image_revision {
                 self.image_revision = snapshot.image_revision;
-                self.images.borrow_mut().invalidate();
+                self.images.borrow_mut().refresh_active();
                 for tab in &self.tabs {
                     if let Some(editor) = tab.editor() {
                         editor.update(cx, |e, cx| e.refresh_images(cx));
@@ -980,6 +980,11 @@ impl Workspace {
                     editor.update(cx, |e, cx| e.refresh_images(cx));
                 }
                 cx.notify();
+                // Fill the now-free serial slot. Recheck the catalog and owner
+                // instead of queuing another decode against an old snapshot.
+                if !this.folder_busy() && !this.explorer.revoked {
+                    this.poll_images(cx);
+                }
             });
         }));
     }

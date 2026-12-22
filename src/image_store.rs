@@ -324,6 +324,18 @@ impl ImageStore {
         visible
     }
 
+    /// On a catalog image change, restart current requests without waiting
+    /// for a paint to rediscover every embed. Do not retain old pixels, paths
+    /// or cursors: even an unchanged basename can now be ambiguous.
+    pub fn refresh_active(&mut self) {
+        let current: Vec<_> = self.entries.iter()
+            .filter(|(k, _)| k.note == self.active)
+            .map(|(k, (_, used))| (k.clone(), *used))
+            .collect();
+        self.invalidate();
+        self.entries.extend(current.into_iter()
+            .map(|(key, used)| (key, (State::Queued, used))));
+    }
     pub fn invalidate(&mut self) {
         self.players.clear();
         self.retired
@@ -423,6 +435,24 @@ mod tests {
         cache.close(std::path::Path::new("viewer.png"));
         assert_eq!(cache.take_retired().len(), 1);
     }
+    #[test]
+    fn refresh_only_requeues_active_references_and_rejects_stale_loads() {
+        let mut store = ImageStore::default();
+        store.activate("a.md".into());
+        store.request(key("b.md", 3));
+        store.request(key("a.md", 1));
+        store.request(key("a.md", 2));
+        let generation = store.generation;
+        let old = store.next().unwrap();
+        store.refresh_active();
+        assert_eq!(store.next(), Some(old.clone()));
+        assert!(!store.owns_load(generation, &old));
+        assert!(store.known_paths().is_empty());
+        assert_eq!(store.next(), Some(key("a.md", 2)));
+        assert!(store.next().is_none());
+        assert!(!store.has_note(std::path::Path::new("b.md")));
+    }
+
     #[test]
     fn closed_inflight_request_does_not_retain_pixels() {
         let mut cache = ImageStore::default();
