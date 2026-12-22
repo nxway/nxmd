@@ -23,7 +23,8 @@ use windows_sys::Win32::{
     System::{
         IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED},
         Threading::{
-            CreateEventW, INFINITE, SetEvent, WaitForMultipleObjects, WaitForSingleObject,
+            CreateEventW, INFINITE, ResetEvent, SetEvent, WaitForMultipleObjects,
+            WaitForSingleObject,
         },
     },
 };
@@ -43,10 +44,7 @@ impl Drop for Watch {
     }
 }
 
-pub(super) fn watch(
-    root: &Path,
-    mut emit: impl FnMut(notify::Result<notify::Event>) + Send + 'static,
-) -> io::Result<Watch> {
+fn directory(root: &Path) -> io::Result<File> {
     let dir = OpenOptions::new()
         .access_mode(FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES | SYNCHRONIZE)
         .custom_flags(
@@ -57,18 +55,31 @@ pub(super) fn watch(
     if !meta.is_dir() || meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
         return Err(io::Error::other("Expected an ordinary vault directory"));
     }
+    Ok(dir)
+}
+
+fn manual_event() -> io::Result<OwnedHandle> {
     let raw = unsafe { CreateEventW(ptr::null(), 1, 0, ptr::null()) };
     if raw.is_null() {
         return Err(io::Error::last_os_error());
     }
-    let stop = Arc::new(unsafe { OwnedHandle::from_raw_handle(raw) });
+    Ok(unsafe { OwnedHandle::from_raw_handle(raw) })
+}
+
+pub(super) fn watch(
+    root: &Path,
+    mut emit: impl FnMut(notify::Result<notify::Event>) + Send + 'static,
+) -> io::Result<Watch> {
+    let dir = directory(root)?;
+    let stop = Arc::new(manual_event()?);
+    let complete = manual_event()?;
     let signal = stop.clone();
     let root = root.to_owned();
     let (armed, ready) = mpsc::sync_channel(1);
     let worker = thread::Builder::new()
         .name("vault-watch".into())
         .spawn(move || {
-            if let Err(e) = listen(&dir, &signal, &root, armed, &mut emit) {
+            if let Err(e) = listen(&dir, &signal, &complete, &root, armed, &mut emit) {
                 emit(Err(notify::Error::io(e)));
             }
         })?;
@@ -86,11 +97,13 @@ pub(super) fn watch(
 fn listen(
     dir: &File,
     stop: &OwnedHandle,
+    complete: &OwnedHandle,
     root: &Path,
     armed: mpsc::SyncSender<()>,
     emit: &mut impl FnMut(notify::Result<notify::Event>),
 ) -> io::Result<()> {
-    let handles = [stop.as_raw_handle(), dir.as_raw_handle()];
+    let handles = [stop.as_raw_handle(), complete.as_raw_handle()];
+    let directory = dir.as_raw_handle();
     let mut armed = Some(armed);
     // DWORD aligned, within the 64 KiB Windows network directory limit.
     let mut buffer = [0u32; 16384];
@@ -102,15 +115,22 @@ fn listen(
         | FILE_NOTIFY_CHANGE_CREATION
         | FILE_NOTIFY_CHANGE_SECURITY;
     loop {
-        // One request on a private handle. With hEvent null the directory is
-        // itself signalled. No frame or buffer escapes this loop iteration.
-        let mut operation = OVERLAPPED::default();
+        // A metadata query on a duplicate handle can clear the file object's
+        // signal between completion and our wait. Wait on this request's
+        // event. Reset it only after draining the previous request.
+        if unsafe { ResetEvent(handles[1]) } == 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let mut operation = OVERLAPPED {
+            hEvent: handles[1],
+            ..Default::default()
+        };
         let op = &raw mut operation;
         let size = size_of_val(&buffer);
         let mut used = 0;
         unsafe {
             if ReadDirectoryChangesW(
-                handles[1],
+                directory,
                 buffer.as_mut_ptr().cast(),
                 size as u32,
                 1,
@@ -133,15 +153,15 @@ fn listen(
                 let error = io::Error::last_os_error();
                 // Cancellation can race successful completion. In either
                 // case drain before releasing OVERLAPPED, buffer or handle.
-                CancelIoEx(handles[1], op);
-                GetOverlappedResult(handles[1], op, &mut used, 1);
+                CancelIoEx(directory, op);
+                GetOverlappedResult(directory, op, &mut used, 1);
                 return if wait == WAIT_OBJECT_0 {
                     Ok(())
                 } else {
                     Err(error)
                 };
             }
-            if GetOverlappedResult(handles[1], op, &mut used, 1) == 0 {
+            if GetOverlappedResult(directory, op, &mut used, 1) == 0 {
                 let error = io::Error::last_os_error();
                 if error.raw_os_error() != Some(ERROR_NOTIFY_ENUM_DIR as i32) {
                     return Err(error);
@@ -174,4 +194,69 @@ fn listen(
             tail = rest;
         }
     }
+}
+
+#[test]
+fn metadata_inspection_between_completion_and_wait_keeps_notifications() {
+    use std::{
+        fs,
+        time::{Duration, Instant},
+    };
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let dir = directory(root).unwrap();
+    let duplicate = dir.try_clone().unwrap();
+    let stop = manual_event().unwrap();
+    let complete = manual_event().unwrap();
+    let (armed, release) = mpsc::sync_channel(0);
+    let (tx, rx) = mpsc::channel();
+    let limit = Duration::from_secs(8);
+    thread::scope(|scope| {
+        let worker = scope.spawn(|| {
+            listen(&dir, &stop, &complete, root, armed, &mut |event| {
+                let _ = tx.send(event);
+            })
+        });
+        // The zero-capacity send holds the worker after issue and before
+        // its first wait. Drive a real completion, even on a slow scheduler.
+        let deadline = Instant::now() + limit;
+        let first = root.join("first.md");
+        let later = root.join("later.md");
+        let test = || -> io::Result<()> {
+            loop {
+                fs::write(&first, b"one")?;
+                if unsafe { WaitForSingleObject(complete.as_raw_handle(), 25) } == WAIT_OBJECT_0 {
+                    break;
+                }
+                if Instant::now() >= deadline {
+                    return Err(io::Error::other("no notification completion"));
+                }
+            }
+            duplicate.metadata()?;
+            if unsafe { WaitForSingleObject(complete.as_raw_handle(), 0) } != WAIT_OBJECT_0 {
+                return Err(io::Error::other("inspection cleared completion"));
+            }
+            release.recv_timeout(limit).map_err(io::Error::other)?;
+            for target in [&first, &later] {
+                if target == &later {
+                    fs::write(&later, b"two")?;
+                }
+                loop {
+                    let event = rx
+                        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+                        .map_err(io::Error::other)?
+                        .map_err(io::Error::other)?;
+                    if event.paths.contains(target) {
+                        break;
+                    }
+                }
+            }
+            Ok(())
+        };
+        let observed = test();
+        drop(release);
+        unsafe { SetEvent(stop.as_raw_handle()) };
+        worker.join().unwrap().unwrap();
+        observed.unwrap();
+    });
 }
