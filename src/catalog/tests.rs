@@ -322,3 +322,21 @@ fn changes_during_initial_scan_are_observed_without_refresh() {
     });
     assert!(c.snapshot().error.is_none());
 }
+
+#[test]
+fn unknown_parent_requires_reconciliation_without_traversal() {
+    let (_dir, vault) = fixture("root.md");
+    let c = Catalog::new(vault.clone());
+    until(|| c.snapshot().ready);
+    let initial = c.snapshot();
+    c.current
+        .tx
+        .send(Message::Event(Ok(
+            notify::Event::default().add_path(vault.root.join("UNKNOW~1/child.md"))
+        )))
+        .unwrap();
+    until(|| c.snapshot().image_revision > initial.image_revision);
+    assert_eq!(c.snapshot().directories, initial.directories);
+    assert!(c.snapshot().unreadable.is_empty());
+    assert!(c.snapshot().error.is_none());
+}

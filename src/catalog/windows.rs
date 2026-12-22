@@ -22,7 +22,9 @@ use windows_sys::Win32::{
     Storage::FileSystem::*,
     System::{
         IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED},
-        Threading::{CreateEventW, INFINITE, SetEvent, WaitForMultipleObjects},
+        Threading::{
+            CreateEventW, INFINITE, SetEvent, WaitForMultipleObjects, WaitForSingleObject,
+        },
     },
 };
 
@@ -153,6 +155,11 @@ fn listen(
         loop {
             let Some((name, rest)) = super::record(tail) else {
                 emit(Ok(rescan()));
+                // A broken provider can complete immediately and repeatedly
+                // without data. Wait one debounce period before rearming.
+                if unsafe { WaitForSingleObject(handles[0], 150) } == WAIT_OBJECT_0 {
+                    return Ok(());
+                }
                 break;
             };
             let name: Vec<_> = name

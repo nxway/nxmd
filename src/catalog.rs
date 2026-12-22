@@ -32,6 +32,7 @@ pub struct Snapshot {
 enum Message {
     Event(notify::Result<notify::Event>),
     Refresh,
+    Wake,
     Stop,
 }
 // A fresh endpoint per vault lifetime. The watcher callback receives only a
@@ -295,7 +296,11 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
             if matches!(event, Message::Event(Err(_))) {
                 failed_in_callback.store(true, Ordering::Relaxed);
             }
-            lost.store(true, Ordering::Release);
+            if !lost.swap(true, Ordering::Release) {
+                // The worker may have drained the last message before
+                // seeing the overflow bit. Wake it if it is now idle.
+                let _ = events.try_send(Message::Wake);
+            }
         }
     };
     #[cfg(windows)]
@@ -330,33 +335,35 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
     if root_watch.is_none() {
         let _ = output.tx.try_send(Message::Refresh);
     }
-    let queue_known = |pending: &mut BTreeSet<PathBuf>, state: &Snapshot| {
-        pending.extend(
-            state
-                .directories
-                .keys()
-                .take_while(|_| !output.cancelled())
-                .cloned(),
-        );
-    };
+    const DEBOUNCE: Duration = Duration::from_millis(150);
+    const RECOVERY: Duration = Duration::from_secs(5);
+    let mut full = false;
     let mut image_change = false;
     let mut last_event = Instant::now();
     let mut fallback = Instant::now();
     while !output.cancelled() {
-        match rx.recv_timeout(Duration::from_millis(100)) {
+        // No timer on a healthy idle catalog. Stop, refresh, loss and
+        // directory changes all wake the same bounded receiver.
+        let message = if full || !pending.is_empty() {
+            rx.recv_timeout(DEBOUNCE.saturating_sub(last_event.elapsed()))
+        } else if state.error.is_some() {
+            rx.recv_timeout(RECOVERY.saturating_sub(fallback.elapsed()))
+        } else {
+            rx.recv().map_err(|_| mpsc::RecvTimeoutError::Disconnected)
+        };
+        match message {
             Ok(Message::Stop) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
             Ok(Message::Refresh) => {
-                pending.insert(PathBuf::new());
-                queue_known(&mut pending, &state);
+                full = true;
                 last_event = Instant::now();
             }
-            Ok(Message::Event(Ok(event))) => {
-                if event.need_rescan() {
-                    overflow.store(true, Ordering::Relaxed);
-                }
-                if matches!(event.kind, notify::EventKind::Access(_)) {
-                    continue;
-                }
+            Ok(Message::Event(Ok(event))) if event.need_rescan() => {
+                full = true;
+                image_change = true;
+            }
+            Ok(Message::Event(Ok(event)))
+                if !matches!(event.kind, notify::EventKind::Access(_)) =>
+            {
                 for path in event.paths {
                     if output.cancelled() {
                         break;
@@ -370,15 +377,18 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
                     }) {
                         continue;
                     }
-                    // Events only authorize a rescan of catalogued parents.
-                    // Never enumerate a path from a subtree notification.
+                    last_event = Instant::now();
                     let parent = path.parent().unwrap_or(Path::new(""));
-                    if state.directories.contains_key(parent) {
-                        pending.insert(parent.to_path_buf());
-                        image_change |=
-                            images::supported(path) || state.directories.contains_key(path);
-                        last_event = Instant::now();
+                    // The Windows subtree notification can use short names
+                    // or an alternate spelling. Reconcile *known* directories
+                    // on uncertainty. Never traverse an event-supplied path.
+                    if !state.directories.contains_key(parent) {
+                        full = true;
+                        image_change = true;
+                        continue;
                     }
+                    pending.insert(parent.to_path_buf());
+                    image_change |= images::supported(path) || state.directories.contains_key(path);
                     if state.directories.contains_key(path) {
                         pending.insert(path.to_path_buf());
                     }
@@ -386,25 +396,35 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
             }
             Ok(Message::Event(Err(e))) => {
                 state.error = Some(format!("File watcher: {e}; refresh recovery enabled"));
-                queue_known(&mut pending, &state);
+                full = true;
                 image_change = true;
             }
-            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Ok(Message::Event(Ok(_)) | Message::Wake) | Err(mpsc::RecvTimeoutError::Timeout) => {}
         }
         if overflow.swap(false, Ordering::Acquire)
-            || (state.error.is_some() && fallback.elapsed() > Duration::from_secs(5))
+            || (state.error.is_some() && fallback.elapsed() >= RECOVERY)
         {
-            pending.insert(PathBuf::new());
-            queue_known(&mut pending, &state);
+            full = true;
             image_change = true;
-            fallback = Instant::now();
             if failed.swap(false, Ordering::Relaxed) {
                 state.error =
                     Some("File watcher failed under load; using periodic recovery scans".into());
             }
         }
-        if !pending.is_empty() && last_event.elapsed() >= Duration::from_millis(150) {
+        if (full || !pending.is_empty()) && last_event.elapsed() >= DEBOUNCE {
             log::info!("catalog {} refresh", output.id);
+            if full {
+                full = false;
+                pending.insert(PathBuf::new());
+                pending.extend(
+                    state
+                        .directories
+                        .keys()
+                        .take_while(|_| !output.cancelled())
+                        .cloned(),
+                );
+                fallback = Instant::now();
+            }
             let before = state.directories.clone();
             let unreadable = state.unreadable.clone();
             for dir in std::mem::take(&mut pending) {
