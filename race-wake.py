@@ -129,4 +129,5 @@ with tempfile.TemporaryDirectory() as td:
                 probe(Path(td),len(results),x,op,phase)
 Path("wake.json").write_text(json.dumps(dict(host=platform.platform(),image=os.environ.get("ImageVersion"),sha=os.environ.get("GITHUB_SHA"),run=os.environ.get("GITHUB_RUN_ID"),results=results),indent=2))
 assert all(row["valid"] for row in results)
-\nassert all((row["after"]==1 if row["phase"]=="completed" else row["after"]==row["concurrent"]==258) for row in results)\n
+
+assert all((row["after"]==1 if row["phase"]=="completed" else row["after"]==row["concurrent"]==258) for row in results)
