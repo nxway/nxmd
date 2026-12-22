@@ -3074,6 +3074,10 @@ fn shape_document(
     let regions: &[markdown_syntax::TableRegion] = if md.is_some() { &scan.tables } else { &[] };
     // Shared component of the per-line run-cache key (see `CachedLineRuns`).
     let run_epoch = line_run_epoch(base_font, base_color, md);
+    // A plain 8 KiB line already owns a 64 KiB usize map on x64. The
+    // ordinary entry-count limit can otherwise retain dozens of these per
+    // logical row, even when only the caret moved.
+    const LONG_ROW: usize = 8 * 1024;
     // Per-row content-key memo, valid for this (scan generation, epoch).
     let row_keys_epoch = {
         use std::hash::{Hash, Hasher};
@@ -3086,6 +3090,17 @@ fn shape_document(
         let mut rk = caches.row_keys.borrow_mut();
         if rk.0 != row_keys_epoch || rk.1.len() != starts.len() {
             *rk = (row_keys_epoch, vec![None; starts.len()]);
+            let mut runs = caches.line_runs.borrow_mut();
+            caches.long_runs.borrow_mut().retain(|&row, key| {
+                let bytes = starts.get(row).map_or(0, |from| {
+                    starts.get(row + 1).copied().unwrap_or(content.len()) - *from
+                });
+                if bytes < LONG_ROW || runs.get(key).is_none_or(|c| c.src.len() / 2 > bytes) {
+                    runs.remove(key);
+                    return false;
+                }
+                true
+            });
         }
     }
     // Keep intrinsic shaping separate from width allocation. Resizing a
@@ -4073,6 +4088,13 @@ fn shape_document(
                         std::rc::Rc::new(runs),
                         std::rc::Rc::new(m),
                     );
+                    if line.len() >= LONG_ROW
+                        && let Some(old) = caches.long_runs.borrow_mut().insert(idx, key)
+                    {
+                        // Only the memo is retired. Published rows retain their
+                        // own Rc handles until the new geometry takes over.
+                        caches.line_runs.borrow_mut().remove(&old);
+                    }
                     caches.line_runs.borrow_mut().insert(
                         key,
                         CachedLineRuns {
@@ -4382,6 +4404,7 @@ fn shape_document(
         let mut cache = caches.line_runs.borrow_mut();
         if cache.len() > starts.len() * 2 + 64 {
             cache.clear();
+            caches.long_runs.borrow_mut().clear();
         }
         let mut rows = caches.cell_rows.borrow_mut();
         if rows.len() > starts.len() * 2 + 64 {

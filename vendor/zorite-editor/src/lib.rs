@@ -6962,6 +6962,9 @@ struct ShapeCaches {
     #[cfg(test)]
     force_eager: std::cell::Cell<bool>,
     line_runs: std::cell::RefCell<std::collections::HashMap<u64, CachedLineRuns>>,
+    // Restrict heavyweight source/display maps to one cached insertion per
+    // long row. The line_runs values remain shared by identical rows.
+    long_runs: std::cell::RefCell<std::collections::HashMap<usize, u64>>,
     region_cols: std::cell::RefCell<RegionCols>,
     table_metrics: std::cell::RefCell<TableMeasurements>,
     cell_rows: std::cell::RefCell<std::collections::HashMap<u64, usize>>,

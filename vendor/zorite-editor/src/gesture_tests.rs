@@ -634,3 +634,39 @@ fn desktop_price_cell_stays_inside_grid_during_live_resize(cx: &mut gpui::TestAp
     v.update(cx, |e, _, _| assert!(e.layout.table_thumbs.is_empty()))
         .unwrap();
 }
+
+#[gpui::test]
+fn long_row_caret_variants_do_not_retain_old_maps(cx: &mut gpui::TestAppContext) {
+    let source = "a".repeat(256 * 1024);
+    let view = cx.open_window(size(px(820.), px(560.)), |w, cx| {
+        let mut editor = EditorState::new(w, cx).with_text(source.as_str());
+        editor.set_markdown_style(markdown_syntax::tests::test_style(), cx);
+        editor
+    });
+    let mut sizes = Vec::new();
+    for offset in 0..=8 {
+        view.update(cx, |e, w, cx| {
+            e.focus(w, cx);
+            e.set_cursor(offset, cx);
+        })
+        .unwrap();
+        cx.update_window(view.into(), |_, w, cx| {
+            w.refresh();
+            w.draw(cx).clear(cx);
+        })
+        .unwrap();
+        view.update(cx, |e, _, _| {
+            assert_eq!(e.content, source);
+            let cache = e.shape_caches.line_runs.borrow();
+            let size: usize = cache
+                .values()
+                .map(|c| c.src.capacity() + c.disp.len() + c.map.capacity() * size_of::<usize>())
+                .sum();
+            sizes.push((cache.len(), size));
+        })
+        .unwrap();
+    }
+    eprintln!("retained row entries and payload {sizes:?}");
+    assert!(sizes[0].1 >= source.len());
+    assert!(sizes.iter().all(|&(n, _)| n == 1));
+}
