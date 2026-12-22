@@ -1,6 +1,6 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 181 · 21 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 182 · 22 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **Sprint 5 · DONE within the authorized scope.** [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md).
 
@@ -12,6 +12,8 @@ Maintenance revision 181 · 21 December 2026 · [Engineering index](docs/README.
 The [administrative and CI phase](docs/repository.md#r156-verification) is complete. New feature scope still requires owner authorization.
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
+
+**r182 · [Performance and efficiency](docs/efficiency.md) · ACTIVE.** Owner authorized one coordinated campaign on S6 covering frame demand, B01, long lines, occlusion and media, B02 and watches, startup and search, empty-document clicks and matched native validation. Preserve F4, storage, IME and functional contracts. Independent PASS required for reviewer integration, followed by authenticated main validation. No PERF-03 resumption, S7, release, waiver or change to unrelated holds.
 
 ## Direction
 
@@ -63,7 +65,7 @@ ACTIVE, ACCEPTANCE and MERGED distinguish work in progress, independent review a
 | H01 and H02 | CLOSED · [Trash image activation and Windows development guides](docs/h01-h02.md) |
 | Main window | BLOCKED · physical display evidence outstanding |
 | Sprint 5 completion | DONE · [Settings, Custom, editor appearance and image destinations](docs/s5-completion.md). IA-01 through IA-05 CLOSED |
-| PERF-03 | DEFERRED · native acceptance incomplete, all performance production suspended |
+| PERF-03 | DEFERRED · native acceptance incomplete, no automatic resumption |
 | Sprint 6 | DONE · [Everyday editing, animated media, tabs and Explorer](docs/s6.md) · [Evidence](docs/s6-acceptance.md) |
 
 ## Decisions and work order
@@ -106,7 +108,7 @@ Historical observations enter scheduling through the ledger. They do not automat
 
 ## Reactivation conditions
 
-The [performance program](docs/performance-program.md) remains suspended, including earlier automatic progression.
+The earlier [performance program](docs/performance-program.md) has no automatic progression. Only the r182 work below is authorized.
 Keep all [measured limits, experiments and failures](docs/performance-program-report.md). Only renewed owner direction can restart production.
 For PERF-03 retain the frozen gates and all 13 resource flags.
 
