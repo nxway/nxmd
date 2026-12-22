@@ -1,0 +1,23 @@
+{
+  "current / raw S6 slot": {
+    "source": "308509763f63e8e81b9b9ce21e89a10ef72b608f",
+    "run": 51135075551,
+    "artifact": 17580358504,
+    "zip": "1bb944a1f854d7391ac7baa2e5f1d9004c1422da5183718301a1c43157ddf392",
+    "exe": "d75e44df726673dc4093238e21b5e826ab1a06c135e745af4c22cb6b9d1ada98",
+    "attempt": 1
+  },
+  "prior / raw S5 slot": {
+    "source": "c11f89509a0046f52f94603afe9956ed5de67843",
+    "run": 50862510121,
+    "artifact": 17464774573,
+    "zip": "79763e05947472bffb56ee395f81e16247322d86b1f06cbee98caa0b89f42516",
+    "exe": "27cc291366d772395dcaceeb8ba2a3c9df355913ed97258305f5dbdad082524e",
+    "attempt": 1
+  },
+  "original scripts": {
+    "line": "0a2e7494a778722bfe3849ed06e86b1af37bcb55"
+  },
+  "fault clipboard": "0f0e111",
+  "notes": "Preserve original slot labels. Source and digest receipts determine binary identity."
+}
