@@ -1,7 +1,7 @@
 name: Check private directory completion identity
 on:
   push:
-    branches: [validation/eff-independent-io-e64e0df]
+    branches: [validation/eff-independent-path-e64e0df]
 permissions:
   contents: read
 jobs:

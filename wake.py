@@ -60,7 +60,9 @@ def probe(td,index,dedicated,query):
         status('duplicate')
         if query=='name':
             s=C.create_unicode_buffer(1024)
-            assert name(q,s,len(s),0) and s.value.endswith(str(root))
+            z=name(q,s,len(s),0)
+            r["name"]=dict(z=z,error=C.get_last_error() if not z else None,ends=s.value.endswith(str(root)),leaf=Path(s.value).name)
+            resolved=s.value
         elif query=='metadata':
             assert metadata(q,data)
         status('queried')
@@ -101,9 +103,13 @@ def probe(td,index,dedicated,query):
     print(json.dumps(r),flush=True)
     Path('wake.json').write_text(json.dumps(dict(host=platform.platform(),image=os.environ.get('ImageVersion'),sha=os.environ.get('GITHUB_SHA'),run=os.environ.get('GITHUB_RUN_ID'),results=results),indent=2))
     r["valid"]=r["initial"]==258 and r.get("first")==trigger.name
+    if query=="name":
+        r["identityMatch"]=bool(z and os.path.samefile(root,resolved))
+        r["valid"] &= r["identityMatch"]
 with tempfile.TemporaryDirectory() as td:
     for x in [False,True]:
         for op in ['none','duplicate','name','metadata','name']:
             probe(Path(td),len(results),x,op)
 
+Path("wake.json").write_text(json.dumps(dict(host=platform.platform(),image=os.environ.get("ImageVersion"),sha=os.environ.get("GITHUB_SHA"),run=os.environ.get("GITHUB_RUN_ID"),results=results),indent=2))
 assert all(row["valid"] for row in results)
