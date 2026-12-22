@@ -60,8 +60,30 @@ pub(crate) fn selection_bands(
     let boundary = |b: &gpui::WrapBoundary| layout.runs[b.run_ix].glyphs[b.glyph_ix].index;
     // A match near the end of a long paragraph can start thousands of
     // visual rows down. The published boundaries already index those rows.
-    let first = line.wrap_boundaries.partition_point(|b| boundary(b) <= range.start);
-    let mut start = first.checked_sub(1).map_or(0, |i| boundary(&line.wrap_boundaries[i]));
+    let first = line
+        .wrap_boundaries
+        .partition_point(|b| boundary(b) <= range.start);
+    let mut start = first
+        .checked_sub(1)
+        .map_or(0, |i| boundary(&line.wrap_boundaries[i]));
+    // Match LineLayout::x_for_index (first glyph with index >= byte).
+    // For nondecreasing queries, glyphs skipped by an earlier query can
+    // never match. Scan once across soft wraps instead of starting at glyph
+    // zero three times per band. Even repeated clusters and reordered runs
+    // retain GPUI's first-match semantics. Rewind for a backwards boundary.
+    let glyphs = || layout.runs.iter().flat_map(|run| &run.glyphs).peekable();
+    let mut cursor = glyphs();
+    let mut previous = 0;
+    let mut x_for_index = |byte: usize| {
+        if byte < previous {
+            cursor = glyphs();
+        }
+        previous = byte;
+        while cursor.peek().is_some_and(|glyph| glyph.index < byte) {
+            cursor.next();
+        }
+        cursor.peek().map_or(layout.width, |glyph| glyph.position.x)
+    };
     for (row, end) in line.wrap_boundaries[first..]
         .iter()
         .map(boundary)
@@ -71,9 +93,9 @@ pub(crate) fn selection_bands(
         let a = range.start.max(start);
         let b = range.end.min(end);
         if a < b {
-            let origin = layout.x_for_index(start);
-            let x0 = layout.x_for_index(a) - origin;
-            let x1 = layout.x_for_index(b) - origin;
+            let origin = x_for_index(start);
+            let x0 = x_for_index(a) - origin;
+            let x1 = x_for_index(b) - origin;
             if x1 > x0 {
                 emit(first + row, x0, x1);
             }
@@ -160,6 +182,122 @@ mod tests {
                 cell_position(&line, source, px(24.)),
                 point(px(0.), px(row as f32 * 24.))
             );
+        }
+    }
+
+    // Compare every emitted interval with independent GPUI origin and
+    // endpoint lookups, including boundary affinity and clipped selections.
+    fn check_bands(line: &gpui::WrappedLineLayout, range: std::ops::Range<usize>) {
+        let layout = &line.unwrapped_layout;
+        let boundary = |b: &gpui::WrapBoundary| layout.runs[b.run_ix].glyphs[b.glyph_ix].index;
+        let mut edges = vec![0];
+        edges.extend(line.wrap_boundaries.iter().map(boundary));
+        edges.push(layout.len);
+        let mut expected = Vec::new();
+        let first = line
+            .wrap_boundaries
+            .partition_point(|b| boundary(b) <= range.start);
+        for (row, edge) in edges.windows(2).enumerate().skip(first) {
+            let from = range.start.max(edge[0]);
+            let to = range.end.min(edge[1]);
+            if from < to {
+                let x = layout.x_for_index(edge[0]);
+                let left = layout.x_for_index(from) - x;
+                let right = layout.x_for_index(to) - x;
+                if right > left {
+                    expected.push((row, left, right));
+                }
+            }
+            if edge[1] >= range.end {
+                break;
+            }
+        }
+        let mut actual = Vec::new();
+        selection_bands(line, range.clone(), |i, x, y| actual.push((i, x, y)));
+        assert_eq!(actual, expected, "{range:?}");
+    }
+
+    #[gpui::test]
+    fn wrapped_selection_matches_gpui_clusters(cx: &mut gpui::TestAppContext) {
+        use gpui::px;
+        let editor = cx.add_window(crate::EditorState::new);
+        editor
+            .update(cx, |_, w, _| {
+                let style = w.text_style();
+                for phrase in ["A", "mix 東京 e\u{301} 🦀 abc ", "مرحبا abc אבג ¡Sí! "]
+                {
+                    let text = phrase.repeat(96);
+                    let run = gpui::TextRun {
+                        len: text.len(),
+                        font: style.font(),
+                        color: style.color,
+                        background_color: None,
+                        underline: None,
+                        strikethrough: None,
+                    };
+                    for width in [3., 48., 180.] {
+                        let shaped = w
+                            .text_system()
+                            .shape_text(
+                                text.clone().into(),
+                                px(16.),
+                                std::slice::from_ref(&run),
+                                Some(px(width)),
+                                None,
+                            )
+                            .unwrap();
+                        let line = &shaped[0];
+                        check_bands(line, 0..text.len());
+                        check_bands(line, phrase.len()..text.len() - phrase.len());
+                        for (i, _) in text.char_indices().step_by(109) {
+                            check_bands(line, i..i);
+                            check_bands(line, i..text.len());
+                        }
+                    }
+                }
+            })
+            .unwrap();
+    }
+
+    #[test]
+    fn reordered_boundaries_and_repeated_glyph_indices_keep_first_match() {
+        use gpui::{
+            FontId, GlyphId, LineLayout, ShapedGlyph, ShapedRun, WrapBoundary, WrappedLineLayout,
+            point, px,
+        };
+        let line = WrappedLineLayout {
+            unwrapped_layout: std::sync::Arc::new(LineLayout {
+                len: 12,
+                width: px(96.),
+                runs: [[0, 0, 5, 6], [3, 4, 8, 10]]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(r, indices)| ShapedRun {
+                        font_id: FontId(r),
+                        glyphs: indices
+                            .into_iter()
+                            .enumerate()
+                            .map(|(i, index)| ShapedGlyph {
+                                id: GlyphId(0),
+                                index,
+                                is_emoji: false,
+                                position: point(px((r * 4 + i) as f32 * 12. + 0.25), px(0.)),
+                            })
+                            .collect(),
+                    })
+                    .collect(),
+                ..Default::default()
+            }),
+            wrap_width: Some(px(24.)),
+            wrap_boundaries: [(0, 2), (1, 0), (1, 2)]
+                .into_iter()
+                .map(|(run_ix, glyph_ix)| WrapBoundary { run_ix, glyph_ix })
+                .collect(),
+        };
+        for a in 0..=12 {
+            for b in a..=12 {
+                check_bands(&line, a..b);
+            }
         }
     }
 
