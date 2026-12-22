@@ -1,0 +1,31 @@
+{
+  "current / raw S6 slot": {
+    "source": "308509763f63e8e81b9b9ce21e89a10ef72b608f",
+    "run": 51135075551,
+    "artifact": 17580358504,
+    "zip": "1bb944a1f854d7391ac7baa2e5f1d9004c1422da5183718301a1c43157ddf392",
+    "exe": "d75e44df726673dc4093238e21b5e826ab1a06c135e745af4c22cb6b9d1ada98",
+    "attempt": 1
+  },
+  "prior / raw S5 slot": {
+    "source": "c11f89509a0046f52f94603afe9956ed5de67843",
+    "run": 50862510121,
+    "artifact": 17464774573,
+    "zip": "79763e05947472bffb56ee395f81e16247322d86b1f06cbee98caa0b89f42516",
+    "exe": "27cc291366d772395dcaceeb8ba2a3c9df355913ed97258305f5dbdad082524e",
+    "attempt": 1
+  },
+  "original scripts": {
+    "scaling": "6894f6347fc260781ffe66ba9c6975d737830459",
+    "dirs": "8a584cdce5180cf34908dcd39948de8c4b49e0db",
+    "cycles": "2c91a13fbf8f502eaa893b081322d7cf7913e738",
+    "media": "f887fcc8ac2a1065be37df2e05ad228ff5dbea3c",
+    "mixed": "b0570c3a057486db495069ae51bd90ecc413644e",
+    "resilience": "7e7a5c69451173459830d4f4b37d443163c0f05e",
+    "stress": "1e73d32e5b198f63dd305fb7b05f586cad65e3ad",
+    "timing": "568963f40702f5e955a9a36f5646f9e10eeac621",
+    "desk": "0ee51d765c72d1e2a3efa25ab068dfaeba46fcee"
+  },
+  "fault clipboard": "0f0e111",
+  "notes": "Preserve original slot labels. Source and digest receipts determine binary identity."
+}
