@@ -67,6 +67,39 @@ fn folds_expanded_and_contextual_unicode_forms() {
     }
 }
 
+#[test]
+fn parent_fold_never_masks_better_ranks_or_survives_a_sibling_group() {
+    let mut snapshot = Snapshot::default();
+    let rows = [
+        "Straße/a.md",
+        "Straße/b.md",
+        "Straße/STRASSE",
+        "other/a.md",
+        "other/strasse.md",
+        "other/zStraße.md",
+        "Straße/c.md",
+        "root.md",
+    ];
+    snapshot.directories.insert(
+        PathBuf::new(),
+        Arc::new(
+            rows.into_iter()
+                .map(|path| Entry {
+                    directory: false,
+                    path: path.into(),
+                })
+                .collect(),
+        ),
+    );
+    let results = matches(&snapshot, "STRASSE");
+    assert_eq!(results.total, 6);
+    assert_eq!(
+        results.paths,
+        [rows[2], rows[4], rows[5], rows[0], rows[1], rows[6]].map(PathBuf::from)
+    );
+    assert_eq!(matches(&snapshot, "SSE\\A").paths, [PathBuf::from(rows[0])]);
+}
+
 struct Fixture {
     _temp: tempfile::TempDir,
     root: PathBuf,

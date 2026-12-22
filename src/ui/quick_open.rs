@@ -31,6 +31,12 @@ fn matches(snapshot: &Snapshot, query: &str) -> Matches {
     let query = folded(&query.replace('\\', "/"));
     let mut best = BinaryHeap::with_capacity(LIMIT);
     let mut total = 0;
+    // A literal without '/' can only match inside one component. Cache
+    // just the last parent decision. Siblings share the Unicode fold and
+    // queries crossing a separator still use the full relative path.
+    let folder_query = query.contains('/');
+    let mut previous_parent = None;
+    let mut in_parent = false;
     for entry in snapshot
         .directories
         .values()
@@ -39,6 +45,15 @@ fn matches(snapshot: &Snapshot, query: &str) -> Matches {
     {
         let rank = if query.is_empty() {
             0
+        } else if folder_query {
+            let path = entry
+                .path
+                .to_string_lossy()
+                .replace(std::path::MAIN_SEPARATOR, "/");
+            if !folded(&path).contains(&query) {
+                continue;
+            }
+            3
         } else {
             let name = folded(&entry.path.file_name().unwrap_or_default().to_string_lossy());
             if name == query {
@@ -47,17 +62,16 @@ fn matches(snapshot: &Snapshot, query: &str) -> Matches {
                 1
             } else if name.contains(&query) {
                 2
-            } else if folded(
-                &entry
-                    .path
-                    .to_string_lossy()
-                    .replace(std::path::MAIN_SEPARATOR, "/"),
-            )
-            .contains(&query)
-            {
-                3
             } else {
-                continue;
+                let parent = entry.path.parent().unwrap_or(Path::new("")).as_os_str();
+                if previous_parent != Some(parent) {
+                    previous_parent = Some(parent);
+                    in_parent = folded(&parent.to_string_lossy()).contains(&query);
+                }
+                if !in_parent {
+                    continue;
+                }
+                3
             }
         };
         total += 1;
