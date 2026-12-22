@@ -4,6 +4,8 @@ mod find;
 mod menu;
 mod navigation;
 mod web;
+#[cfg(windows)]
+mod coverage;
 mod playback;
 mod quick_open;
 mod session;
@@ -157,6 +159,8 @@ pub struct Workspace {
     image_revision: u64,
     images: Rc<RefCell<ImageStore>>,
     image_task: Option<Task<()>>,
+    #[cfg(windows)]
+    coverage: coverage::Coverage,
     animation_wake: Option<(Instant, Task<()>)>,
     import_busy: bool,
     focus: FocusHandle,
@@ -267,6 +271,8 @@ impl Workspace {
             image_revision: 0,
             images: Rc::new(RefCell::new(ImageStore::default())),
             image_task: None,
+            #[cfg(windows)]
+            coverage: coverage::Coverage::new(window),
             animation_wake: None,
             import_busy: false,
             focus: cx.focus_handle(),

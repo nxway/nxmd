@@ -14,6 +14,15 @@ impl Workspace {
             return; // the worker completion will re-arm
         }
         let now = Instant::now();
+        // An occluded player keeps its current frame and original due time.
+        // Recheck with the existing single wake, only when a frame is due.
+        // Never delay an exposed frame or submit work for a retired player.
+        #[cfg(windows)]
+        let deadline = if deadline <= now && self.coverage.covered() {
+            now + Duration::from_millis(100)
+        } else {
+            deadline
+        };
         if deadline > now {
             if self
                 .animation_wake

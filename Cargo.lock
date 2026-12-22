@@ -3591,6 +3591,7 @@ dependencies = [
  "log",
  "notify",
  "percent-encoding",
+ "raw-window-handle",
  "rustix",
  "serde",
  "serde_json",
