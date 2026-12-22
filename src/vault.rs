@@ -455,8 +455,13 @@ impl Vault {
     pub fn verify(&self, doc: &Document) -> Result<()> {
         validate_relative(&doc.path)?;
         let path = self.root.join(&doc.path);
-        self.contained(&path)
-            .with_context(|| format!("Cannot read {}", doc.path.display()))?;
+        if let Err(error) = self.contained(&path) {
+            // If replacement removed the target, preserve the unresolved
+            // transaction warning after validating its surviving parent.
+            #[cfg(windows)]
+            crate::windows_save::check_pending(&self.resolve(&doc.path)?)?;
+            return Err(error).with_context(|| format!("Cannot read {}", doc.path.display()));
+        }
         #[cfg(windows)]
         crate::windows_save::check_pending(&path)?;
         // Read every byte through EOF on a match. If an external writer

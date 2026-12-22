@@ -389,6 +389,16 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
                     }
                     pending.insert(parent.to_path_buf());
                     image_change |= images::supported(path) || state.directories.contains_key(path);
+                    // NTFS can report a short leaf even when the parent
+                    // matches. Invalidate JPEG and WebP on 8.3 spellings
+                    // without admitting short extensions to the image index.
+                    if cfg!(windows)
+                        && path.extension().is_some_and(|ext| {
+                            ext.eq_ignore_ascii_case("jpe") || ext.eq_ignore_ascii_case("web")
+                        })
+                    {
+                        image_change = true;
+                    }
                     if state.directories.contains_key(path) {
                         pending.insert(path.to_path_buf());
                     }

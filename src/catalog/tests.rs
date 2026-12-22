@@ -340,3 +340,23 @@ fn unknown_parent_requires_reconciliation_without_traversal() {
     assert!(c.snapshot().unreadable.is_empty());
     assert!(c.snapshot().error.is_none());
 }
+
+#[cfg(windows)]
+#[test]
+fn short_image_events_invalidate_without_indexing_aliases() {
+    let (_dir, vault) = fixture("long picture.webp");
+    let c = Catalog::new(vault.clone());
+    until(|| c.snapshot().ready);
+    for alias in ["LONGPI~1.WEB", "LONGPI~1.JPE"] {
+        let initial = c.snapshot();
+        c.current
+            .tx
+            .send(Message::Event(Ok(
+                notify::Event::default().add_path(vault.root.join(alias))
+            )))
+            .unwrap();
+        until(|| c.snapshot().image_revision > initial.image_revision);
+        assert_eq!(c.snapshot().directories, initial.directories);
+        assert_eq!(c.snapshot().images, initial.images);
+    }
+}
