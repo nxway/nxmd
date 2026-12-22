@@ -1,0 +1,8 @@
+# Independent performance challenge
+
+Pinned archives. Each lane runs the same two releases on one runner, direction alternates by lane. No release or product changes. All trials use new disposable profiles. Evidence of non-completion is retained, no absent lane counts as passing.
+
+- Typing replays 594b19dd with sequence order balanced between builds on the two lanes. Six batches at one Hz for each contrast, 14 or 65 seconds of uninterrupted tail after each group. Count DXGI starts only within the tested PID, require no lost events. Distinguish starts from displayed frames. Exact source, selected substring, autosave and final session must agree.
+- Visibility replays 2d74fc63 with two extra 36-second controls for a partial opaque client and a full translucent layered overlay. Preserve 500 ms polling, foreground and black-grid checks on fully opaque cover and independent image evidence. Compare term CPU to matched static and minimized means. Sample visible pixels independently of the application. No inference of physical GPU behavior.
+- Owners uses the S6 256 KiB plaintext plus a three-byte terminal marker, 1,024 nested directories, and exact content observations for two externally added notes. Type 320 distinct transitions by replacing two terminal bytes. Copy three bytes after every transition. Hold after edit 256 and 320, replay all 256 Undo, one extra Undo, 256 Redo, one extra Redo and a new branch. Check exact source at full traversals, saved bytes and no drafts. Record private bytes including the whole process, handles and other counters. Settled samples here complement the longer original controls. No claims of physical file-read attribution.
+
