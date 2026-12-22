@@ -48,7 +48,7 @@ pub(super) fn watch(
     mut emit: impl FnMut(notify::Result<notify::Event>) + Send + 'static,
 ) -> io::Result<Watch> {
     let dir = OpenOptions::new()
-        .access_mode(FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES)
+        .access_mode(FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES | SYNCHRONIZE)
         .custom_flags(
             FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED | FILE_FLAG_OPEN_REPARSE_POINT,
         )
