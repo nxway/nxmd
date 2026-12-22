@@ -1,7 +1,7 @@
 name: Check private directory completion identity
 on:
   push:
-    branches: [validation/eff-independent-cross-e64e0df]
+    branches: [validation/eff-independent-race-e64e0df]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python cross-wake.py
+      - run: python race-wake.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
