@@ -52,6 +52,7 @@ pub use markdown_syntax::{AlertIcons, MathAlign, PropertyIconFn, SyntaxStyle};
 
 mod table_layout;
 mod line_edit;
+mod history;
 mod blocks;
 mod addresses;
 #[cfg(test)]
@@ -230,7 +231,7 @@ pub const HIGHLIGHT_COLORS: [u32; 7] = [
     0xffd54f80, 0xffab4080, 0xa5d6a780, 0x90caf980, 0xce93d880, 0xf48fb180, 0xbdbdbd80,
 ];
 
-/// Cap on undo history (full snapshots) to bound memory.
+/// Cap on retained undo transactions to bound memory.
 const UNDO_LIMIT: usize = 256;
 
 /// Default line height as a multiple of the font size. Derived from the editor's own
@@ -890,8 +891,8 @@ pub struct EditorState {
     click_hit: Option<(LayoutStamp, usize)>,
     // A drag beginning on a checkbox selects the item without toggling it.
     checkbox_press: Option<(usize, Point<Pixels>)>,
-    undo_stack: Vec<Snapshot>,
-    redo_stack: Vec<Snapshot>,
+    undo_stack: Vec<history::Entry>,
+    redo_stack: Vec<history::Entry>,
     last_edit: EditKind,
     /// Whether the last content edit was a single typed grapheme or a single-char
     /// backspace — the only edits auto-pairing should react to, so programmatic /
@@ -1415,6 +1416,7 @@ impl EditorState {
 
     /// Builder: start with the given text (caret at the start).
     pub fn with_text(mut self, text: impl Into<String>) -> Self {
+        self.materialize_neighbors();
         self.table_scroll_x.clear();
         self.shape_caches.region_cols.get_mut().take();
         *self.shape_caches.table_metrics.get_mut() = TableMeasurements::default();
@@ -1560,9 +1562,9 @@ impl EditorState {
         let range = self.committed_range(self.editable_range(range));
         let composition = self.composition.take();
         let had_preedit = composition.is_some();
-        if let Some(c) = &composition {
-            self.content.clone_from(&c.before.content);
-            self.set_selected_range(c.before.selection.clone());
+        if let Some(c) = composition {
+            self.content = c.before.content;
+            self.set_selected_range(c.before.selection);
             self.selection_reversed = c.before.reversed;
             self.diagnostics.clear();
             self.marked_range = None;
@@ -1579,12 +1581,9 @@ impl EditorState {
             } else {
                 // IME commits and commands on a selection restore the original
                 // directional range. Other commands keep the collapsed snapshot.
-                let before = match composition {
-                    Some(c) if policy == CommitPolicy::NativeInput => c.before,
-                    _ if policy == CommitPolicy::SelectionCommand => self.selection_snapshot(),
-                    _ => self.snapshot(),
-                };
-                self.push_undo(before);
+                let preserve = policy == CommitPolicy::SelectionCommand
+                    || (had_preedit && policy == CommitPolicy::NativeInput);
+                self.remember(&range, text.len(), preserve, false);
             }
             self.content.replace_range(range.clone(), text);
             self.remap_diagnostics(&range, text.len());
@@ -3566,9 +3565,9 @@ impl EditorState {
             cx.notify();
             return;
         }
-        if let Some(prev) = self.undo_stack.pop() {
-            self.redo_stack.push(self.selection_snapshot());
-            self.restore(prev);
+        if let Some(mut prev) = self.undo_stack.pop() {
+            prev.exchange(self);
+            self.redo_stack.push(prev);
             self.follow_caret = Some(RevealProgress::default());
             self.last_edit = EditKind::Other;
             cx.emit(EditorEvent::Changed);
@@ -3581,21 +3580,14 @@ impl EditorState {
             cx.notify();
             return;
         }
-        if let Some(next) = self.redo_stack.pop() {
-            self.undo_stack.push(self.selection_snapshot());
-            self.restore(next);
+        if let Some(mut next) = self.redo_stack.pop() {
+            next.exchange(self);
+            self.undo_stack.push(next);
             self.follow_caret = Some(RevealProgress::default());
             self.last_edit = EditKind::Other;
             cx.emit(EditorEvent::Changed);
             cx.notify();
         }
-    }
-
-    fn snapshot(&self) -> Snapshot {
-        let mut snapshot = self.selection_snapshot();
-        snapshot.selection.start = snapshot.selection.end;
-        snapshot.reversed = false;
-        snapshot
     }
 
     fn selection_snapshot(&self) -> Snapshot {
@@ -3606,19 +3598,15 @@ impl EditorState {
         }
     }
 
-    fn push_undo(&mut self, before: Snapshot) {
-        self.undo_stack.push(before);
-        if self.undo_stack.len() > UNDO_LIMIT {
-            self.undo_stack.remove(0);
-        }
-        self.redo_stack.clear();
+    fn restore(&mut self, s: Snapshot) {
+        self.content = s.content;
+        self.after_restore(s.selection, s.reversed);
     }
 
-    fn restore(&mut self, s: Snapshot) {
+    fn after_restore(&mut self, selection: Range<usize>, reversed: bool) {
         self.invalidate_content();
-        self.content = s.content;
-        self.set_selected_range(self.editable_range(s.selection));
-        self.selection_reversed = s.reversed;
+        self.set_selected_range(self.editable_range(selection));
+        self.selection_reversed = reversed;
         self.marked_range = None;
         self.last_edit_keystroke = false;
         // Spans index the old text; a restore can move every byte after the
@@ -3633,19 +3621,18 @@ impl EditorState {
         self.record_input_history(range, new_text);
     }
 
-    /// Snapshot the pre-edit state for undo, coalescing a run of single-grapheme
+    /// Remember the pre-edit state for undo, coalescing a run of single-grapheme
     /// inserts (or a run of deletes) into one undo step so typing isn't undone
     /// one character at a time.
     fn record_input_history(&mut self, range: &Range<usize>, new_text: &str) {
         let replacing_selection = !self.selected_range.is_empty() && *range == self.selected_range;
+        // Count only far enough to distinguish one grapheme from a paste.
+        let single = new_text != "\n" && new_text.graphemes(true).take(2).count() == 1;
         let kind = if replacing_selection {
             EditKind::Other
         } else if new_text.is_empty() {
             EditKind::Delete
-        } else if range.start == range.end
-            && new_text != "\n"
-            && new_text.graphemes(true).count() == 1
-        {
+        } else if range.is_empty() && single {
             EditKind::Insert(range.start + new_text.len())
         } else {
             EditKind::Other
@@ -3655,20 +3642,13 @@ impl EditorState {
             (EditKind::Delete, EditKind::Delete) => true,
             _ => false,
         };
-        if !coalesce {
-            let before = if replacing_selection {
-                self.selection_snapshot()
-            } else {
-                self.snapshot()
-            };
-            self.push_undo(before);
-        }
+        self.remember(range, new_text.len(), replacing_selection, coalesce);
         self.last_edit = kind;
         // A keystroke is one typed grapheme (incl. typed over a selection — that's
         // an auto-pair "wrap") or a single-char backspace. Multi-char edits (paste,
         // table ops, …) are not, so auto-pairing skips them.
-        self.last_edit_keystroke = (new_text != "\n" && new_text.graphemes(true).count() == 1)
-            || (new_text.is_empty() && self.content[range.clone()].graphemes(true).count() == 1);
+        self.last_edit_keystroke = single
+            || (new_text.is_empty() && self.content[range.clone()].graphemes(true).take(2).count() == 1);
     }
 
     // --- Mouse ---------------------------------------------------------------

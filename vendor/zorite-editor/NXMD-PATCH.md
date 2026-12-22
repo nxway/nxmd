@@ -74,3 +74,12 @@ custom appearance in its geometry check. Defaults preserve the prior key.
 - Keep the existing source-navigation contract on resize. Preserve
   presentation-only animated image refresh, selection replacement on valid
   paste and the host's stale paste checks. See [the guide](../../docs/s6.md).
+
+## Reversible editor history
+
+Retain S6's coalescing, caret and selection policies and 256-transaction
+limit. Local history exchanges exact UTF-8 ranges. Keep the provisional IME
+snapshot separate. Any new source mutation must record its exact range,
+reset both stacks or materialize adjacent history first. Retest formatting
+while composing, recovery, Undo/Redo direction, coalescence and branch
+replacement when rebasing.
