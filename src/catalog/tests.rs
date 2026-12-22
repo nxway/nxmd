@@ -257,3 +257,68 @@ fn inaccessible_root_does_not_inherit_the_previous_tree() {
     c.replace(a);
     assert_destination(&c, "visible.md");
 }
+
+#[test]
+fn counted_notification_records_and_overflow() {
+    // Two entries, the first DWORD padded. Lengths count bytes, not units.
+    let pair = [
+        16, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 4, 0, 0, 0, 61,
+        216, 1, 222,
+    ];
+    let (a, rest) = record(&pair).unwrap();
+    assert_eq!(a, &[65, 0]);
+    assert_eq!(record(rest), Some((&pair[28..], &[][..])));
+    assert!(record(&[]).is_none());
+    assert!(record(&pair[..16]).is_none());
+    assert!(record(&rest[..15]).is_none());
+    for (field, invalid) in [(0, 8), (0, 70), (8, 0), (8, 1), (8, 80)] {
+        let mut bad = pair;
+        bad[field] = invalid;
+        assert!(record(&bad).is_none());
+    }
+}
+
+#[test]
+fn lost_notifications_force_full_reconciliation_and_image_invalidation() {
+    let (_dir, vault) = fixture("root.md");
+    let child = Path::new("a/b");
+    fs::create_dir_all(vault.root.join(child)).unwrap();
+    let c = Catalog::new(vault.clone());
+    until(|| c.snapshot().ready);
+    let initial = c.snapshot();
+    c.current
+        .tx
+        .send(Message::Event(Ok(
+            notify::Event::default().set_flag(notify::event::Flag::Rescan)
+        )))
+        .unwrap();
+    until(|| c.snapshot().image_revision > initial.image_revision);
+    assert_eq!(c.snapshot().directories, initial.directories);
+    let nested = vault.root.join(child);
+    fs::write(nested.join("picture.jpg"), b"metadata only").unwrap();
+    until(|| c.snapshot().images.contains_key("picture.jpg"));
+    fs::rename(nested, vault.root.join(".hidden")).unwrap();
+    until(|| !c.snapshot().directories.contains_key(child));
+    assert!(c.snapshot().images.is_empty());
+    assert!(c.snapshot().error.is_none());
+}
+
+#[cfg(windows)]
+#[test]
+fn changes_during_initial_scan_are_observed_without_refresh() {
+    let (_dir, vault) = fixture("start.md");
+    fs::create_dir_all(vault.root.join("nested")).unwrap();
+    let (job, paused, go) = gated(&vault, 1, "images", 1);
+    let c = Catalog::start(job);
+    paused.recv_timeout(LIMIT).unwrap();
+    fs::write(vault.root.join("nested/added.md"), b"late").unwrap();
+    fs::write(vault.root.join("late.md"), b"late").unwrap();
+    go.send(()).unwrap();
+    until(|| {
+        let s = c.snapshot();
+        s.ready
+            && s.directories[Path::new("")].len() == 3
+            && s.directories[Path::new("nested")].len() == 1
+    });
+    assert!(c.snapshot().error.is_none());
+}

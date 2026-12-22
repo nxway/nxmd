@@ -5,6 +5,8 @@ use crate::{
     images,
     vault::{Entry, Vault},
 };
+#[cfg(windows)]
+mod windows;
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -137,7 +139,8 @@ impl Dispatcher {
             };
             let id = job.output.id;
             let released = run(job);
-            // notify on Windows and Linux sends a stop request from Drop.
+            // Windows drains the request before returning. Other notify
+            // backends may send an asynchronous stop request from Drop.
             // Do not admit another watcher on this slot until the backend
             // relinquishes the callback (including outstanding read requests).
             while let Err(mpsc::RecvTimeoutError::Timeout) =
@@ -256,20 +259,59 @@ impl Drop for Catalog {
     }
 }
 
+// FILE_NOTIFY_INFORMATION has a 12-byte header with a counted UTF-16
+// name. An empty, truncated or malformed notification means lost coverage.
+#[cfg(any(windows, test))]
+fn record(bytes: &[u8]) -> Option<(&[u8], &[u8])> {
+    let next = u32::from_le_bytes(bytes.get(..4)?.try_into().ok()?) as usize;
+    let length = u32::from_le_bytes(bytes.get(8..12)?.try_into().ok()?) as usize;
+    if length == 0 || !length.is_multiple_of(2) {
+        return None;
+    }
+    let name = bytes[12..].get(..length)?;
+    let tail = if next == 0 {
+        &[]
+    } else if next >= 12 + length && next < bytes.len() {
+        &bytes[next..]
+    } else {
+        return None;
+    };
+    Some((name, tail))
+}
+
 fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
     let (ownership, released) = mpsc::channel();
     let events = output.tx.clone();
     let overflow = Arc::new(AtomicBool::new(false));
     let lost = overflow.clone();
+    let failed = Arc::new(AtomicBool::new(false));
+    let failed_in_callback = failed.clone();
     let mut state = Snapshot::default();
-    let mut watcher = notify::recommended_watcher(move |event| {
+    let callback = move |event: notify::Result<notify::Event>| {
         let _owned = &ownership;
-        if events.try_send(Message::Event(event)).is_err() {
-            lost.store(true, Ordering::Relaxed);
+        // A full queue must neither stall retirement nor lose the fact
+        // that periodic recovery scans are now necessary.
+        if let Err(mpsc::TrySendError::Full(event)) = events.try_send(Message::Event(event)) {
+            if matches!(event, Message::Event(Err(_))) {
+                failed_in_callback.store(true, Ordering::Relaxed);
+            }
+            lost.store(true, Ordering::Release);
         }
-    })
-    .map_err(|e| state.error = Some(format!("File watcher: {e}; using periodic recovery scans")))
-    .ok();
+    };
+    #[cfg(windows)]
+    let root_watch = windows::watch(&vault.root, callback)
+        .map_err(|e| {
+            state.error = Some(format!("File watcher: {e}; using periodic recovery scans"))
+        })
+        .ok();
+    #[cfg(windows)]
+    let mut watcher = None;
+    #[cfg(not(windows))]
+    let mut watcher = notify::recommended_watcher(callback)
+        .map_err(|e| {
+            state.error = Some(format!("File watcher: {e}; using periodic recovery scans"))
+        })
+        .ok();
     log::info!("catalog {} initial", output.id);
     scan(
         &vault,
@@ -284,6 +326,10 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
         log::info!("catalog {} ready", output.id);
     }
     let mut pending = BTreeSet::new();
+    #[cfg(windows)]
+    if root_watch.is_none() {
+        let _ = output.tx.try_send(Message::Refresh);
+    }
     let queue_known = |pending: &mut BTreeSet<PathBuf>, state: &Snapshot| {
         pending.extend(
             state
@@ -305,6 +351,9 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
                 last_event = Instant::now();
             }
             Ok(Message::Event(Ok(event))) => {
+                if event.need_rescan() {
+                    overflow.store(true, Ordering::Relaxed);
+                }
                 if matches!(event.kind, notify::EventKind::Access(_)) {
                     continue;
                 }
@@ -315,19 +364,25 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
                     let Ok(path) = path.strip_prefix(&vault.root) else {
                         continue;
                     };
-                    if path
-                        .components()
-                        .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
-                    {
+                    if path.components().any(|c| {
+                        !matches!(c, std::path::Component::Normal(_))
+                            || c.as_os_str().to_string_lossy().starts_with('.')
+                    }) {
                         continue;
                     }
-                    image_change |= images::supported(path) || state.directories.contains_key(path);
-                    pending.insert(path.parent().unwrap_or(Path::new("")).to_path_buf());
+                    // Events only authorize a rescan of catalogued parents.
+                    // Never enumerate a path from a subtree notification.
+                    let parent = path.parent().unwrap_or(Path::new(""));
+                    if state.directories.contains_key(parent) {
+                        pending.insert(parent.to_path_buf());
+                        image_change |=
+                            images::supported(path) || state.directories.contains_key(path);
+                        last_event = Instant::now();
+                    }
                     if state.directories.contains_key(path) {
                         pending.insert(path.to_path_buf());
                     }
                 }
-                last_event = Instant::now();
             }
             Ok(Message::Event(Err(e))) => {
                 state.error = Some(format!("File watcher: {e}; refresh recovery enabled"));
@@ -336,13 +391,17 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {}
         }
-        if overflow.swap(false, Ordering::Relaxed)
+        if overflow.swap(false, Ordering::Acquire)
             || (state.error.is_some() && fallback.elapsed() > Duration::from_secs(5))
         {
             pending.insert(PathBuf::new());
             queue_known(&mut pending, &state);
             image_change = true;
             fallback = Instant::now();
+            if failed.swap(false, Ordering::Relaxed) {
+                state.error =
+                    Some("File watcher failed under load; using periodic recovery scans".into());
+            }
         }
         if !pending.is_empty() && last_event.elapsed() >= Duration::from_millis(150) {
             log::info!("catalog {} refresh", output.id);
@@ -352,7 +411,10 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
                 if output.cancelled() {
                     break;
                 }
-                scan(&vault, &dir, &mut state, &mut watcher, &output, false);
+                // An earlier parent scan in this batch may have removed it.
+                if dir.as_os_str().is_empty() || state.directories.contains_key(&dir) {
+                    scan(&vault, &dir, &mut state, &mut watcher, &output, false);
+                }
             }
             if output.cancelled() {
                 break;
@@ -430,17 +492,19 @@ fn scan(
     state
         .unreadable
         .retain(|p| p.parent() != Some(dir) || children.contains(p));
-    let stale: Vec<_> = state
-        .directories
-        .keys()
-        .filter(|p| p.parent() == Some(dir) && !children.contains(*p))
-        .cloned()
-        .collect();
-    for path in stale {
-        if output.cancelled() {
-            return;
+    if !new {
+        let stale: Vec<_> = state
+            .directories
+            .keys()
+            .filter(|p| p.parent() == Some(dir) && !children.contains(*p))
+            .cloned()
+            .collect();
+        for path in stale {
+            if output.cancelled() {
+                return;
+            }
+            remove(v, &path, state, watcher, output);
         }
-        remove(v, &path, state, watcher, output);
     }
     state
         .directories

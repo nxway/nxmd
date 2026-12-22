@@ -18,9 +18,14 @@ Existing attachments stay at their original paths. A cross-directory note move c
 
 ## Synchronization and lookup
 
-A `notify` 8 native watcher runs for the active vault (ReadDirectoryChangesW on
-Windows, inotify on Linux). Only safe, non-hidden, non-reparse directories are
-watched, individually and non-recursively. A worker scans filename metadata once to
+On Windows the active vault owns one recursive ReadDirectoryChangesW subscription.
+It is armed on the plain root before the initial scan. This removes the per-directory
+handle pair and the second startup scan. The shared buffer can report excluded
+names. Events only invalidate existing catalog entries or parents and never grant
+authority to traverse or read a path. Missing or malformed records trigger full
+reconciliation. Retirement signals cancellation, drains the last request and joins
+the watcher off the UI thread before the slot can be reused. Other platforms keep
+the nonrecursive `notify` 8 watches and startup reconciliation. A worker scans filename metadata once to
 build the basename index; root rows publish before that index completes. There is no
 image decoding during discovery. Events are batched for 150 ms, then affected parent
 directories are reconciled; new directory subtrees are indexed, deleted subtrees and

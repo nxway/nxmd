@@ -315,7 +315,7 @@ impl Workspace {
         .detach();
         app.mount_explorer();
         app.scan_recovery();
-        app.refresh();
+        app.initial_tree();
         for (i, path) in paths.into_iter().enumerate() {
             let request = app.document(path).restore();
             if let Ok(open) = app.navigate(request, window, cx)
@@ -354,6 +354,14 @@ impl Workspace {
         } else {
             window.focus(&self.focus, cx);
         }
+    }
+    fn initial_tree(&mut self) {
+        // On Windows a single subtree watch starts before the first
+        // listing. Other backends still need the registration-gap scan.
+        #[cfg(windows)]
+        self.rebuild_tree();
+        #[cfg(not(windows))]
+        self.refresh();
     }
     fn refresh(&mut self) {
         if let Some(catalog) = &self.catalog {
@@ -1034,7 +1042,7 @@ impl Workspace {
                                     this.session.recent.retain(|r| r != p);
                                     this.session.recent.insert(0, p.clone());
                                     this.session.recent.truncate(10);
-                                    this.refresh();
+                                    this.initial_tree();
                                     this.persist();
                                 }
                                 Err(e) => {

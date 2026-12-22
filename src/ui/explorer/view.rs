@@ -427,7 +427,7 @@ impl Workspace {
                 self.session.recent.retain(|p| p != &path);
                 self.session.recent.insert(0, path);
                 self.session.recent.truncate(10);
-                self.refresh();
+                self.initial_tree();
                 self.persist();
             }
             Err(e) => {
