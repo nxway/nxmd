@@ -7,8 +7,8 @@
 | ID | Classification and evidence | Disposition and check |
 | --- | --- | --- |
 | Large EOF | **Two P2 observations.** [2× scale receipt](https://github.com/nxway/nxmd/blob/a406b7b20a8688ea2730d486eb8d80a2aef67a16/docs/perf04-eof.md) failed on snapped adjacent coordinates. At 96 DPI Ctrl+End on a 4 MiB plain fixture could leave the head painted after 17 s until Left. | Keep the strict assertion and [native paint comparison](perf02-exact-row-capacity.md#historical-eof-behavior) separate. Neither is resolved by the allocation changes. Recheck on affected packages before scheduling. |
-| B01 | [Measured debt](f4-resumed-audit-results.md). Up to 256 whole-source Undo snapshots, no total byte cap. Up to 294.1 MiB incremental private on the 1 MiB cell. | Keep source and Undo oracles. Hybrid history is research only. |
-| B02 | [Measured debt](f4-resumed-audit-results.md). Eligible external bytes are reread every two seconds. | Keep conflict protection. Measure against eligible bytes before considering a polling change. |
+| B01 | [Local history corrected](efficiency.md#results) on 3085097. 256 exact transactions, reversible local splices. [Snapshot baseline](f4-resumed-audit-results.md) retained. | Large replacements and IME can still hold whole values. No total byte cap. Preserve source, selection, Undo and IME oracles. |
+| B02 | [Reduced metadata work](efficiency.md#results). One Windows recursive subscription per catalog. Eligible bytes still checked every two seconds. | Keep conflict protection. The 100-tab pair both read 44.53 MiB in 120 seconds. [Historical evidence](f4-resumed-audit-results.md). |
 | B03 | Legacy edit paths and optional vendor overlays | Reproduce an actual contract failure before scheduling changes. |
 | B09 | P3 vendor example build debt on Linux. Missing `os_spellcheck` import at demo.rs:16 on `08a4182` and `d33f638`. | Recheck with `cargo test --locked --no-run -p zorite-editor --example demo`. Separate from application and editor library results. |
 
@@ -29,6 +29,8 @@ Use the pinned desktop kit and original ZIP on two physical displays at unequal 
 - The owner superseded the native theme-transfer requirement only. [Settings](s5-settings.md) uses local path fields for JSON. [Independent controls](s5-completion.md#corrected-candidate) verified the replacement, protected storage and closure of IA-03 through IA-05 on the accepted product. Any recording-specific risk decision is separate. No implicit exception, registry repair, policy change, allowlist expansion or new picker trial without a specific hypothesis or supported guidance. The Windows Shell support draft stays private and unsent.
 
 ### Performance
+
+[Efficiency campaign and F4 review](efficiency.md#results) · EFF-IA-01 closed. Retain the +8 Semaphore step, one unidentified net object per long run, a late +5 handle change, matched thread thresholds, CRLF Undo CPU, loading labels, redacted workspace warnings, two-pixel Dark variation and original mixed preview failure. No retroactive explanation of earlier observations. Whole-value rewrites, large scans and dense visible media remain costly. No change to F4 conditions, acceptance policy or independent holds.
 
 **PERF-03 DEFERRED**, with production suspended across packages. [Native evidence](performance-program-report.md) retains the one-pixel geometry differences, incomplete matched launches, two clipboard threshold crossings, zero complete replay pairs and all 13 resource flags. Preserve the savings, publication equivalence, release, footprint and dialog evidence on that candidate. [Reactivation conditions](../ROADMAP.md#reactivation-conditions) require a qualified environment, exact geometry, complete paired timings and independent acceptance. No automatic successor.
 
@@ -97,6 +99,10 @@ The [r156 CI checks](repository.md#r156-verification) passed the default gate. R
 - [PERF-01](perf01-selection-timing.md) closed with 12 diagnostic gestures and an unchanged standalone replay. The first selection-paint anomaly remains unexplained. [S5.1](s5-visual-independent.md) independently qualified the distinct gutter-grip observation. Do not transfer that explanation.
 
 ## Change control
+
+- **EFF-VAL-04 · copy close observation** · [Standalone session sample](efficiency.md#integrated-verification) at 3085097. Copy payloads correct. First saved-state read still selected Z-copy. Later frame showed the two expected tabs with Smoke active. No second read in the failing process. Four matched controls preserved all first and later checks. Original cause and final disk state unknown. Keep the 300 ms assertion.
+- **EFF-VAL-03 · selection timing retained** · [First standalone failure and matched review](efficiency.md#integrated-verification) at 3085097. Clipboard exact, first frame 0 qualifying pixels, exception frame 7,448. No recurrence in 16 sampled gestures or separate standalone continuation. Cause and original latency unresolved. Preserve the immediate assertion and the earlier [PERF-01 record](perf01-selection-timing.md).
+- **EFF-VAL-02 · original IME deadline retained** · [Main verification](efficiency.md#integrated-verification) at 3085097. Exact か in editor and draft but original bytes on disk at the 1.8 s post-Enter observation. First attempt remains failed. The paired diagnostic, independent check and unchanged full continuation passed. Cause and eventual publication in the first process unknown. Retain the original deadline and trace through retirement on recurrence.
 
 For a new issue record ID, observed behavior, severity, affected SHA and milestone, reproduction or uncertainty, impact, decision and acceptance test. Verify current behavior before scheduling. Preserve evidence and return to interrupted work only after blocker acceptance.
 

@@ -1,6 +1,6 @@
 # Working on NXMD
 
-Read [ROADMAP.md](ROADMAP.md) first. It controls scope and order. Check [the engineering index](docs/README.md), applicable contracts and any narrower instructions. Archived mandates describe earlier decisions. Implementation is limited to the roadmap's authorized campaign. Performance production is limited to the authorized r182 scope.
+Read [ROADMAP.md](ROADMAP.md) first. It controls scope and order. Check [the engineering index](docs/README.md), applicable contracts and any narrower instructions. Archived mandates describe earlier decisions. Implementation is limited to the roadmap's authorized campaign. The r182 efficiency authorization is complete. Further production work requires owner direction.
 
 ## Before editing
 

@@ -1,6 +1,6 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 182 · 22 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 183 · 22 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
 **Sprint 5 · DONE within the authorized scope.** [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md).
 
@@ -13,7 +13,7 @@ The [administrative and CI phase](docs/repository.md#r156-verification) is compl
 The [complete revision 152](ROADMAP-152.md) preserves the decision history, failed runs, review links and original requirements.
 Branch-local revision numbers can overlap. Use the commit and the branch to identify a decision.
 
-**r182 · [Performance and efficiency](docs/efficiency.md) · ACTIVE.** Owner authorized one coordinated campaign on S6 covering frame demand, B01, long lines, occlusion and media, B02 and watches, startup and search, empty-document clicks and matched native validation. Preserve F4, storage, IME and functional contracts. Independent PASS required for reviewer integration, followed by authenticated main validation. No PERF-03 resumption, S7, release, waiver or change to unrelated holds.
+**r182–183 · [Performance and efficiency](docs/efficiency.md#results) · DONE.** Independent PASS, fast-forward and integrated validation on [3085097](https://github.com/nxway/nxmd/commit/308509763f63e8e81b9b9ce21e89a10ef72b608f). Compound-input CPU, local Undo storage, long-line selection, animation, background watches, search and document padding focus. EFF-IA-01 closed. Keep [monitoring and limits](docs/backlog.md). Further work requires owner direction.
 
 ## Direction
 
@@ -37,6 +37,7 @@ No browser UI, required account, cloud, background service or network loader.
 | Validated caret and Move baseline | [0239c2301da831cd9a5a9533caf7d5610f9ae757](docs/windows-move-safety.md#integrated-main), Windows x64 [test artifact 16880470113](https://github.com/nxway/nxmd/actions/runs/49539334830/artifacts/16880470113) |
 | Validated S5 integration | [30d9d52](docs/s5-completion.md#integrated-build) · [Windows x64 development artifact 17439781793](https://github.com/nxway/nxmd/actions/runs/50803123948/artifacts/17439781793) |
 | Validated S6 integration | [c11f895](https://github.com/nxway/nxmd/commit/c11f89509a0046f52f94603afe9956ed5de67843) · [Windows x64 development artifact 17464774573](https://github.com/nxway/nxmd/actions/runs/50862510121/artifacts/17464774573) · [SHA-256](docs/s6-acceptance.md#integrated-build) |
+| Efficiency integration | [3085097](docs/efficiency.md#results) · [Windows x64 development artifact 17603374031](https://github.com/nxway/nxmd/actions/runs/51190120602/artifacts/17603374031) · [Independent review](docs/evidence/efficiency/acceptance.md) |
 | Public download | [v0.4.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha) from [e510d16](docs/release04-validation.md), CONDITIONAL PASS |
 
 The public prerelease predates S5.1, B08, protected Explorer restoration, B13, persistent carets and the Windows Move correction.
@@ -108,7 +109,7 @@ Historical observations enter scheduling through the ledger. They do not automat
 
 ## Reactivation conditions
 
-The earlier [performance program](docs/performance-program.md) has no automatic progression. Only the r182 work below is authorized.
+The earlier [performance program](docs/performance-program.md) has no automatic progression. The bounded r182 work is complete.
 Keep all [measured limits, experiments and failures](docs/performance-program-report.md). Only renewed owner direction can restart production.
 For PERF-03 retain the frozen gates and all 13 resource flags.
 

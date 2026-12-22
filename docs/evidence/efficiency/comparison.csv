@@ -1,0 +1,33 @@
+subject,control,unit,measure,pairs,s6,new,delta,pct,detail
+candidate,8 KiB compound input,ms CPU/action,median,2,2781.2500,156.2500,-2625.0000,-94.3820,12 gestures per cell
+candidate,1024 KiB compound input,ms CPU/action,median,2,2544.2708,262.3698,-2281.9010,-89.6878,12 gestures per cell
+candidate,1024 KiB local edits,peak private MiB,median,2,335.3106,73.9766,-261.3340,-77.9379,320 edits
+candidate,4096 KiB local edits,peak private MiB,median,2,284.9883,162.3242,-122.6641,-43.0418,32 edits
+candidate,256 KiB unbroken redo,ms,median,2,2360.6128,180.2812,-2180.3316,-92.3629,Through verified copy
+candidate,256 KiB crlf redo,ms,median,2,160.4756,207.1669,46.6913,29.0956,Through verified copy
+candidate,animated-covered,percent of one core,median,3,34.6718,1.0287,-33.6431,-97.0331,Software-rendered desktop
+candidate,static-covered,percent of one core,median,3,0.8024,0.8640,0.0616,7.6716,Software-rendered desktop
+candidate,animated-focused,percent of one core,median,3,34.1029,22.6280,-11.4749,-33.6478,Software-rendered desktop
+candidate,animated-minimized,percent of one core,median,3,0.6291,0.8576,0.2286,36.3314,Software-rendered desktop
+candidate,files-100000 scanObservedMs,scanObservedMs,median,2,41461.3445,30118.7605,-11342.5840,-27.3570,Whole-process cell or complete scan
+candidate,files-100000 scanFirstBatchMs,scanFirstBatchMs,median,2,101.5000,95.0000,-6.5000,-6.4039,Whole-process cell or complete scan
+candidate,dirs-2000 handles,handles,median,2,4354.0000,353.0000,-4001.0000,-91.8925,Whole-process cell or complete scan
+candidate,dirs-2000 settledMiB,settledMiB,median,2,71.4375,36.5156,-34.9219,-48.8845,Whole-process cell or complete scan
+candidate,tabs-100 settledMiB,settledMiB,median,1,40.1680,40.0273,-0.1407,-0.3503,Whole-process cell or complete scan
+candidate,Document padding,misses,total,32,12.0000,0.0000,-12.0000,-100.0000,Plain and heading
+integrated,8 KiB compound input,ms CPU/action,median,2,3605.4688,322.9167,-3282.5521,-91.0437,12 gestures per cell
+integrated,1024 KiB compound input,ms CPU/action,median,2,2842.4479,420.5729,-2421.8750,-85.2038,12 gestures per cell
+integrated,1024 KiB local edits,peak private MiB,median,1,333.0508,72.9180,-260.1328,-78.1060,320 edits
+integrated,4096 KiB local edits,peak private MiB,median,1,289.7227,157.0195,-132.7032,-45.8035,32 edits
+integrated,256 KiB unbroken redo,ms,median,2,1144.0791,193.6694,-950.4097,-83.0720,Through verified copy
+integrated,256 KiB crlf redo,ms,median,2,168.9809,190.2740,21.2931,12.6009,Through verified copy
+integrated,animated-covered,percent of one core,median,2,29.4249,0.8489,-28.5759,-97.1149,Software-rendered desktop
+integrated,static-covered,percent of one core,median,2,0.8380,0.8376,-0.0004,-0.0471,Software-rendered desktop
+integrated,animated-focused,percent of one core,median,2,29.4596,18.2917,-11.1679,-37.9092,Software-rendered desktop
+integrated,animated-minimized,percent of one core,median,2,0.8431,0.8006,-0.0425,-5.0380,Software-rendered desktop
+integrated,files-100000 scanObservedMs,scanObservedMs,median,1,71630.7320,49714.6270,-21916.1050,-30.5960,Whole-process cell or complete scan
+integrated,files-100000 scanFirstBatchMs,scanFirstBatchMs,median,1,126.0000,109.0000,-17.0000,-13.4921,Whole-process cell or complete scan
+integrated,dirs-2000 handles,handles,median,1,4353.0000,352.0000,-4001.0000,-91.9136,Whole-process cell or complete scan
+integrated,dirs-2000 settledMiB,settledMiB,median,1,71.7617,36.4258,-35.3359,-49.2406,Whole-process cell or complete scan
+integrated,tabs-100 settledMiB,settledMiB,median,1,40.0273,39.9609,-0.0664,-0.1659,Whole-process cell or complete scan
+integrated,Document padding,misses,total,32,12.0000,0.0000,-12.0000,-100.0000,Plain and heading

@@ -1,0 +1,44 @@
+run,attempt,stage,workflow,outcome,workflow_sha,branch,link
+51116815749,1,development,Windows release,cancelled,25c2cf5b7ebb853eebccd744781407fd66c2bdaf,performance/efficiency-overhaul,https://github.com/nxway/nxmd/actions/runs/51116815749/attempts/1
+51117423621,1,development,Windows release,failure,ca3f2bd5460663a19a60bfc432f05af6530f6ad1,performance/efficiency-overhaul,https://github.com/nxway/nxmd/actions/runs/51117423621/attempts/1
+51118894663,1,development,Isolate Windows search tickets,success,b0ed49a0c242fd84f2d2b9cea6ccc14673512b48,validation/efficiency-search-watch,https://github.com/nxway/nxmd/actions/runs/51118894663/attempts/1
+51121928805,1,development,Windows release,success,e64e0df4669623b353619f04d36572e26baf49ab,performance/efficiency-overhaul,https://github.com/nxway/nxmd/actions/runs/51121928805/attempts/1
+51124014503,1,development,Efficiency checks native,cancelled,686e54ae229b32a65b57bcb6dc490b6f9f2b922c,validation/efficiency-native,https://github.com/nxway/nxmd/actions/runs/51124014503/attempts/1
+51124308715,1,independent,Independent efficiency challenge,failure,b60de69542b74703a483d5e421ff50d075e32cba,validation/eff-independent-e64e0df,https://github.com/nxway/nxmd/actions/runs/51124308715/attempts/1
+51124575131,1,development,Efficiency checks stress,failure,6c4ac1a4fbb3565788ea00838a146f9f7ba0e84a,validation/efficiency-stress,https://github.com/nxway/nxmd/actions/runs/51124575131/attempts/1
+51124798084,1,development,Efficiency checks reading,success,93405bf2bcf35188b2d083e55993f9be6ef972dc,validation/efficiency-reading,https://github.com/nxway/nxmd/actions/runs/51124798084/attempts/1
+51127235183,1,development,Windows dialog regression,success,e64e0df4669623b353619f04d36572e26baf49ab,performance/efficiency-overhaul,https://github.com/nxway/nxmd/actions/runs/51127235183/attempts/1
+51127261690,1,development,Efficiency checks paired,success,fa76a9f788174289d056719751f5e5316ecac14d,validation/efficiency-paired,https://github.com/nxway/nxmd/actions/runs/51127261690/attempts/1
+51128361297,1,development,Efficiency checks mixedprobe,success,5be98aa2b86d791bda100f1c74e1be08012ed240,validation/efficiency-mixedprobe,https://github.com/nxway/nxmd/actions/runs/51128361297/attempts/1
+51128450574,1,independent,Independent efficiency challenge,success,2be3c969ceae1082a448ddd36d1c22f910d6cea0,validation/eff-independent-controls-e64e0df,https://github.com/nxway/nxmd/actions/runs/51128450574/attempts/1
+51129263132,1,development,Efficiency checks geometry,success,8d6a79502e4b9cc868c7508d0dabc02120c28e5e,validation/efficiency-geometry,https://github.com/nxway/nxmd/actions/runs/51129263132/attempts/1
+51129407898,1,development,Efficiency checks remaining,success,f4e9c152d1abd54c110f80b04aef2f29e9512611,validation/efficiency-remaining,https://github.com/nxway/nxmd/actions/runs/51129407898/attempts/1
+51133337600,1,independent,Check private directory completion identity,failure,739bb1ed1887a5f0a691d7a8f21f6bf189832ea7,validation/eff-independent-io-e64e0df,https://github.com/nxway/nxmd/actions/runs/51133337600/attempts/1
+51133553122,1,independent,Check private directory completion identity,success,23a7466865bf1de5f4b0bf67e2bd528c07b5062f,validation/eff-independent-path-e64e0df,https://github.com/nxway/nxmd/actions/runs/51133553122/attempts/1
+51133888655,1,independent,Check private directory completion identity,failure,091b7eb02e16577d956df7713df0bb591935026f,validation/eff-independent-cross-e64e0df,https://github.com/nxway/nxmd/actions/runs/51133888655/attempts/1
+51134318522,1,independent,Check private directory completion identity,failure,8463891fbc83aa6208d189327c359d059b3d3a60,validation/eff-independent-race-e64e0df,https://github.com/nxway/nxmd/actions/runs/51134318522/attempts/1
+51135075551,1,accepted candidate,Windows release,success,308509763f63e8e81b9b9ce21e89a10ef72b608f,performance/efficiency-overhaul,https://github.com/nxway/nxmd/actions/runs/51135075551/attempts/1
+51137745917,1,accepted candidate,Efficiency checks corrected,success,d13f4265de12ff6f552d8cf2358c776288a2cdf6,validation/efficiency-corrected,https://github.com/nxway/nxmd/actions/runs/51137745917/attempts/1
+51137853682,1,independent,Independent efficiency challenge,failure,d8198230b8cfc57291e7a1167ce193bd91ee8302,validation/eff-independent-3085097,https://github.com/nxway/nxmd/actions/runs/51137853682/attempts/1
+51138476760,1,accepted candidate,Efficiency checks repeat,success,97b3ef9c8e6a75b62f439a4c47d404070f9d99ff,validation/efficiency-repeat,https://github.com/nxway/nxmd/actions/runs/51138476760/attempts/1
+51140415854,1,accepted candidate,Windows dialog regression,success,308509763f63e8e81b9b9ce21e89a10ef72b608f,performance/efficiency-overhaul,https://github.com/nxway/nxmd/actions/runs/51140415854/attempts/1
+51140441231,1,accepted candidate,Efficiency checks core,success,c9bbf17ee0dbc4ce4173e6afc9d0f2b639a45def,validation/efficiency-core,https://github.com/nxway/nxmd/actions/runs/51140441231/attempts/1
+51140493920,1,accepted candidate,Efficiency checks bidi,success,a76c3a0d4a2756d04ee61ccfa24d86fc2bf1f95b,validation/efficiency-bidi,https://github.com/nxway/nxmd/actions/runs/51140493920/attempts/1
+51142115097,1,independent,Independent efficiency challenge,success,761eb09fa82db877f2796a3bbb023c8c9b976b31,validation/eff-independent-owner-3085097,https://github.com/nxway/nxmd/actions/runs/51142115097/attempts/1
+51148829766,1,accepted candidate,Efficiency checks contrast,success,a4ebcca25caf4a5eb9d7dcbdecbf705ef8a68d35,validation/efficiency-contrast,https://github.com/nxway/nxmd/actions/runs/51148829766/attempts/1
+51190120602,1,integration,Windows release,failure,308509763f63e8e81b9b9ce21e89a10ef72b608f,main,https://github.com/nxway/nxmd/actions/runs/51190120602/attempts/1
+51190120602,2,integration,Windows release,success,308509763f63e8e81b9b9ce21e89a10ef72b608f,main,https://github.com/nxway/nxmd/actions/runs/51190120602/attempts/2
+51192271489,1,integration,Efficiency checks mainDriver,success,3f9edd72b2b330d6cded471e7d49f6bbca3cefd2,validation/efficiency-mainDriver,https://github.com/nxway/nxmd/actions/runs/51192271489/attempts/1
+51195416954,1,integration,Efficiency checks imecheck,failure,82b455ce5dd69bc48e4123d546863b7dc36d9c25,validation/efficiency-imecheck,https://github.com/nxway/nxmd/actions/runs/51195416954/attempts/1
+51195591726,1,integration,Efficiency checks imeclock,success,e6a54ceec7e5af82f1ef4482d9b113a24516e465,validation/efficiency-imeclock,https://github.com/nxway/nxmd/actions/runs/51195591726/attempts/1
+51196340016,1,independent,Efficiency checks ia-ime-events,failure,1c0b204710ce1b2066eac707b82e798ad0a02300,validation/efficiency-ia-ime-events,https://github.com/nxway/nxmd/actions/runs/51196340016/attempts/1
+51196698693,1,independent,Efficiency checks ia-ime-verified,success,d743c02813d1d50d1eb01a58f92062858ca51e10,validation/efficiency-ia-ime-verified,https://github.com/nxway/nxmd/actions/runs/51196698693/attempts/1
+51198043056,1,integration,Windows dialog regression,failure,308509763f63e8e81b9b9ce21e89a10ef72b608f,main,https://github.com/nxway/nxmd/actions/runs/51198043056/attempts/1
+51198062090,1,integration,Efficiency checks mainPair,success,76362e661ae2b3bbc2098bea3550c28c6c59b264,validation/efficiency-mainPair,https://github.com/nxway/nxmd/actions/runs/51198062090/attempts/1
+51199156266,1,integration,Efficiency checks paint,success,ecd28dee61f29e34c89199bdb1b9ce2a9538b74f,validation/efficiency-paint,https://github.com/nxway/nxmd/actions/runs/51199156266/attempts/1
+51199427182,1,integration,Efficiency checks drift,success,f5d241cd63c56281c2c3cdcdc3a7093f35c6399d,validation/efficiency-drift,https://github.com/nxway/nxmd/actions/runs/51199427182/attempts/1
+51200154545,1,integration,Windows dialog regression,failure,308509763f63e8e81b9b9ce21e89a10ef72b608f,main,https://github.com/nxway/nxmd/actions/runs/51200154545/attempts/1
+51201125176,1,integration,Efficiency checks copydiag,success,b9daff2bc7754b19078bd47256fd2f4a8ec30a1a,validation/efficiency-copydiag,https://github.com/nxway/nxmd/actions/runs/51201125176/attempts/1
+51201492807,1,integration,Efficiency checks clipdiag,failure,91f614df21d6ebc424a127e95f04af3c9e84b7c1,validation/efficiency-clipdiag,https://github.com/nxway/nxmd/actions/runs/51201492807/attempts/1
+51201608412,1,integration,Windows dialog regression,success,308509763f63e8e81b9b9ce21e89a10ef72b608f,main,https://github.com/nxway/nxmd/actions/runs/51201608412/attempts/1
+51201679685,1,integration,Efficiency checks cliptime,success,08a0edda07ec4fcaedc13b8712c2f810cc04f67e,validation/efficiency-cliptime,https://github.com/nxway/nxmd/actions/runs/51201679685/attempts/1
