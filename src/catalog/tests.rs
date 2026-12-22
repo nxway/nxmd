@@ -294,6 +294,7 @@ fn lost_notifications_force_full_reconciliation_and_image_invalidation() {
         .unwrap();
     until(|| c.snapshot().image_revision > initial.image_revision);
     assert_eq!(c.snapshot().directories, initial.directories);
+    assert!(c.snapshot().listing_revision > initial.listing_revision);
     let nested = vault.root.join(child);
     fs::write(nested.join("picture.jpg"), b"metadata only").unwrap();
     until(|| c.snapshot().images.contains_key("picture.jpg"));
@@ -337,6 +338,7 @@ fn unknown_parent_requires_reconciliation_without_traversal() {
         .unwrap();
     until(|| c.snapshot().image_revision > initial.image_revision);
     assert_eq!(c.snapshot().directories, initial.directories);
+    assert!(c.snapshot().listing_revision > initial.listing_revision);
     assert!(c.snapshot().unreadable.is_empty());
     assert!(c.snapshot().error.is_none());
 }
@@ -357,6 +359,36 @@ fn short_image_events_invalidate_without_indexing_aliases() {
             .unwrap();
         until(|| c.snapshot().image_revision > initial.image_revision);
         assert_eq!(c.snapshot().directories, initial.directories);
+        assert!(c.snapshot().listing_revision > initial.listing_revision);
         assert_eq!(c.snapshot().images, initial.images);
     }
+}
+
+#[test]
+fn unchanged_directory_notification_keeps_search_ticket_but_refreshes_images() {
+    let (_dir, vault) = fixture("root.md");
+    let left = vault.root.join("left");
+    fs::create_dir(&left).unwrap();
+    fs::write(left.join("A.md"), "Straße").unwrap();
+    let c = Catalog::new(vault);
+    until(|| c.snapshot().ready);
+    let initial = c.snapshot();
+    let notify = || {
+        c.current
+            .tx
+            .send(Message::Event(Ok(
+                notify::Event::default().add_path(left.clone())
+            )))
+            .unwrap();
+    };
+    notify();
+    until(|| c.snapshot().image_revision > initial.image_revision);
+    let next = c.snapshot();
+    assert_eq!(next.directories, initial.directories);
+    assert!(next.revision > initial.revision);
+    assert_eq!(next.listing_revision, initial.listing_revision);
+    fs::write(left.join("B.md"), "New").unwrap();
+    notify();
+    until(|| c.snapshot().directories[Path::new("left")].len() == 2);
+    assert!(c.snapshot().listing_revision > initial.listing_revision);
 }

@@ -24,6 +24,9 @@ pub struct Snapshot {
     pub directories: BTreeMap<PathBuf, Arc<Vec<Entry>>>,
     pub images: Arc<ImageIndex>,
     pub revision: u64,
+    /// Search freshness. A redundant notice for a known directory may
+    /// invalidate image bytes without changing the catalog being searched.
+    pub listing_revision: u64,
     pub image_revision: u64,
     pub ready: bool,
     pub unreadable: BTreeSet<PathBuf>,
@@ -326,7 +329,7 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
         &output,
         true,
     );
-    publish(&mut state, &output, true);
+    publish(&mut state, &output, true, true);
     if !output.cancelled() {
         log::info!("catalog {} ready", output.id);
     }
@@ -339,6 +342,7 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
     const RECOVERY: Duration = Duration::from_secs(5);
     let mut full = false;
     let mut image_change = false;
+    let mut directories_only = true;
     let mut last_event = Instant::now();
     let mut fallback = Instant::now();
     while !output.cancelled() {
@@ -388,7 +392,9 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
                         continue;
                     }
                     pending.insert(parent.to_path_buf());
-                    image_change |= images::supported(path) || state.directories.contains_key(path);
+                    let directory = state.directories.contains_key(path);
+                    directories_only &= directory;
+                    image_change |= images::supported(path) || directory;
                     // NTFS can report a short leaf even when the parent
                     // matches. Invalidate JPEG and WebP on 8.3 spellings
                     // without admitting short extensions to the image index.
@@ -399,7 +405,7 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
                     {
                         image_change = true;
                     }
-                    if state.directories.contains_key(path) {
+                    if directory {
                         pending.insert(path.to_path_buf());
                     }
                 }
@@ -423,6 +429,8 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
         }
         if (full || !pending.is_empty()) && last_event.elapsed() >= DEBOUNCE {
             log::info!("catalog {} refresh", output.id);
+            let revalidate = full || !directories_only;
+            directories_only = true;
             if full {
                 full = false;
                 pending.insert(PathBuf::new());
@@ -450,8 +458,18 @@ fn run(Job { vault, output, rx }: Job) -> mpsc::Receiver<()> {
                 break;
             }
             let changed = state.directories != before;
-            if changed || unreadable != state.unreadable || image_change || state.error.is_some() {
-                publish(&mut state, &output, image_change || changed);
+            let listing_changed =
+                changed || unreadable != state.unreadable || state.error.is_some();
+            if listing_changed || image_change {
+                // Initial enumeration can generate directory notices on NTFS.
+                // Honor media invalidation, but don't lose a search gesture on
+                // an identical tree. Full/uncertain scans retain the old fence.
+                publish(
+                    &mut state,
+                    &output,
+                    image_change || changed,
+                    listing_changed || revalidate,
+                );
             }
             log::info!("catalog {} refreshed", output.id);
             image_change = false;
@@ -542,6 +560,7 @@ fn scan(
     if root_partial {
         // Root rows become available before the background basename index finishes.
         state.revision += 1;
+        state.listing_revision = state.revision;
         output.commit(state);
     }
     for child in children {
@@ -577,7 +596,7 @@ fn remove(
         }
     }
 }
-fn publish(state: &mut Snapshot, output: &Endpoint, images_changed: bool) {
+fn publish(state: &mut Snapshot, output: &Endpoint, images_changed: bool, revalidate: bool) {
     if output.cancelled() {
         return;
     }
@@ -605,6 +624,9 @@ fn publish(state: &mut Snapshot, output: &Endpoint, images_changed: bool) {
     }
     state.ready = true;
     state.revision += 1;
+    if revalidate {
+        state.listing_revision = state.revision;
+    }
     output.commit(state);
 }
 

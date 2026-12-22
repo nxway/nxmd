@@ -197,7 +197,7 @@ impl Workspace {
         let Some(catalog) = &self.catalog else { return };
         let snapshot = catalog.snapshot();
         let state = p.field.read(cx);
-        let versions = (state.source_revision(), snapshot.revision);
+        let versions = (state.source_revision(), snapshot.listing_revision);
         let live = self.tabs.iter().filter_map(|tab| {
             let e = tab.editor()?;
             let rev = e.read(cx).source_revision();
