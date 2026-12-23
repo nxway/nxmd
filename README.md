@@ -13,7 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nxway/nxmd/releases"><strong>Download 0.5 Beta for Windows x64</strong></a><br>
+  <a href="https://github.com/nxway/nxmd/releases/download/v0.5.0-beta/nxmd-0.5-beta-windows-x64.zip"><strong>Download 0.5 Beta for Windows x64 · ZIP · 7.47 MiB</strong></a><br>
+  <a href="https://github.com/nxway/nxmd/releases/tag/v0.5.0-beta">Release notes and checksums</a> ·
   <a href="docs/windows-install.md">Install or upgrade</a> · <a href="docs/beta/gallery.md">See it in action</a>
 </p>
 
@@ -48,7 +49,7 @@ The Windows x64 download is **7.47 MiB**. Local edits store reversible changes f
 
 ## Getting started
 
-1. On the [releases page](https://github.com/nxway/nxmd/releases), choose **NXMD 0.5 Beta** and download `nxmd-0.5-beta-windows-x64.zip` and `SHA256SUMS.txt`.
+1. From the [NXMD 0.5 Beta release](https://github.com/nxway/nxmd/releases/tag/v0.5.0-beta), download `nxmd-0.5-beta-windows-x64.zip` and `SHA256SUMS.txt`.
 2. [Verify the checksums](docs/windows-install.md), extract the whole archive into a new writable folder and run `nxmd.exe`.
 3. Press **Ctrl+O** and choose a folder. An empty folder works. Press **Ctrl+N** to create your first note.
 
