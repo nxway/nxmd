@@ -1581,6 +1581,16 @@ pub(crate) fn alert_fold_regions(content: &str) -> Vec<(Range<usize>, bool)> {
     out
 }
 
+/// The editor normalizes both drag directions to a half-open source range.
+/// Touching a line break or starting at the first body byte excludes the mark.
+pub(crate) fn selects_quote_prefix(
+    (start, end): (usize, usize),
+    line_start: usize,
+    prefix: usize,
+) -> bool {
+    start < end && end > line_start && start < line_start + prefix
+}
+
 pub(crate) fn blockquote_prefix(line: &str) -> Option<usize> {
     let b = line.as_bytes();
     if b.first() != Some(&b'>') {
@@ -3266,6 +3276,35 @@ pub(super) mod tests {
         assert_eq!(alert_kind("[!NOTE] text after"), Some(AlertKind::Note));
         for s in ["[!note]", "[!NOTEXT]", "note", ""] {
             assert_eq!(alert_kind(s), None, "{s:?}");
+        }
+    }
+
+    #[test]
+    fn selected_quote_prefix_uses_exact_source_and_body_only_keeps_the_gutter() {
+        let font = gpui::font("Helvetica");
+        let (c, st) = (Hsla::default(), test_style());
+        for line in [
+            "> a **b**", ">> nested", "> > 日本語 e\u{301}", ">[link](file.md)", "> ", ">",
+            "> [!NOTE] title", ">no space", "> العربية",
+        ] {
+            let begin = 12;
+            let end = begin + line.len();
+            let prefix = blockquote_prefix(line).unwrap();
+            let reveal = |range| selects_quote_prefix(range, begin, prefix);
+            assert!(!reveal((0, begin)));
+            assert!(!reveal((begin, begin)));
+            assert!(!reveal((begin + prefix, end + 1)));
+            assert!(reveal((0, end + 1)));
+            assert!(reveal((begin, end)));
+            assert!(reveal((begin, begin + 1)));
+            assert!(reveal((begin + prefix - 1, end)));
+            let full = prefix + alert_prefix(&line[prefix..]).map_or(0, |(_, len, _)| len);
+            let (display, _, _) = hidden_runs(line, &font, c, &[], None, full, 0, true, &st);
+            assert_eq!(display, line);
+            assert_eq!(copy_source(line, 0..prefix), &line[..prefix]);
+            assert_eq!(copy_source(line, prefix..line.len()), &line[prefix..]);
+            let (body, _, _) = hidden_runs(line, &font, c, &[], None, 0, full, true, &st);
+            assert_eq!(body, line[full..]);
         }
     }
 

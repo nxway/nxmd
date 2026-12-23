@@ -1,16 +1,16 @@
-# NXMD for Windows x64
+# NXMD 0.5 Beta · Windows x64
 
-Development builds include the C1.1 icon and Graphite, Dark and Bright palettes. Run `nxmd.exe` for Graphite, or pass `--theme=dark` or `--theme=bright` before an optional vault path. No setting is written. Keep the executable name and portable folder structure unchanged. These changes are newer than the v0.4.0-alpha release. Verify the commit and executable digest in `package.json` for the exact build.
+[First launch, upgrading and backups](windows-install.md) · [Beta notes](beta-notes.md) · [Portable storage](portable.md)
 
-Development archives include [build notes](windows-development.md) with the exact source and executable hash, [installation instructions](windows-install.md) and [portable guidance](portable.md). Keep historical release notes tied to their own public archive.
+The unsigned package includes C1.1 at every tile size, Settings, protected workspace v5 and the source and executable identities. Run `nxmd.exe` normally for saved preferences. The optional `--theme=dark` or `--theme=bright` before a vault path applies only to that launch.
 
 ## Windows release validation
 
-Download the `nxmd-windows-x64-v0.4.0-alpha-<commit>` artifact from a completed **Windows release** GitHub Actions run, extract the ZIP, and run `nxmd.exe`. Use a copy of your vault for initial testing. This unsigned pre-release application may trigger a Windows SmartScreen reputation warning. Check the trusted download source and compare the published archive hash and executable hash before deciding whether to run it. Follow local security policy.
+Use `nxmd-windows-x64-v0.5.0-beta-<commit>` from **Windows release**. Authenticate the original Actions ZIP, package.json, source commit, executable and guides. Require the complete aggregate, including independent functional and indexed footprint results, then the separate same-run authenticated dialog workflow. Artifact availability alone does not establish acceptance.
 
-The artifact is uploaded after tests, release compilation and dependency inspection, before the GUI smoke test. Check the smoke-test step and the separate `nxmd-windows-validation-<commit>` artifact before treating the run as validated. A downloadable executable does not imply the entire workflow passed.
+For publication after approval, preserve the original ZIP bytes under `nxmd-0.5-beta-windows-x64.zip`. Use an annotated `v0.5.0-beta` tag at the exact source SHA. Supply `SHA256SUMS.txt` with both ZIP and EXE hashes. Verify the published assets by downloading them again.
 
-For the public prerelease, use the [Windows x64 ZIP and SHA256SUMS.txt](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha). Compare both the archive and extracted nxmd.exe with the published hashes. Check package.json for the version, source commit, architecture and executable hash. Preserve the original Actions archive byte for byte when publishing. The default policy requires the portable footprint check and a separate native dialog run on each exact executable.
+## Historical decision
 
 **CONDITIONAL PASS — owner-accepted, portable footprint verification deferred.** For v0.4.0-alpha only, the owner authorized publication of the archived executable with SHA-256 `8609615c1d909eff6a34ec3ae90301e2111a47618c560228eecb8d5eba5e9e2b`. Native dialogs passed. Footprint is UNVERIFIED because observer qualification failed before the traced workload. The prior PERF-02 exception remains separate. Every subsequent executable requires the default check. See the [release record](release04-validation.md).
 

@@ -41,7 +41,7 @@ pub fn copy_to(path: &Path, text: &str) -> anyhow::Result<()> {
         !parent
             .components()
             .any(|c| c.as_os_str().eq_ignore_ascii_case(".obsidian")),
-        "Obsidian configuration is protected"
+        "Protected configuration directory."
     );
     Vault::open(parent)?.save_copy(
         Path::new(

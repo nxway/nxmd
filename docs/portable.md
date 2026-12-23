@@ -23,7 +23,7 @@ Close NXMD and back up the entire installation, including pending recovery recor
 
 ## Remembering Explorer folders
 
-These instructions apply to [viewport-enabled builds](document-viewport.md), after the public v0.4.0-alpha. New installations use workspace v5. Existing profiles keep their current format and behavior, including v4 carets. To upgrade, choose **Remember positions…** at the bottom of Explorer and confirm **Upgrade workspace**. This also enables folders on six-field profiles and carets on pre-v4 profiles. With NXMD closed, you can instead run `Start-Process .\nxmd.exe -ArgumentList --upgrade-session -Wait -PassThru` in the installation directory. The command needs an existing older session and exits after the upgrade. Check for exit code zero.
+NXMD 0.5 Beta supports [reading positions](document-viewport.md). New installations use workspace v5. Existing profiles keep their current format and behavior, including v4 carets. To upgrade, choose **Remember positions…** at the bottom of Explorer and confirm **Upgrade workspace**. This also enables folders on six-field profiles and carets on pre-v4 profiles. With NXMD closed, you can instead run `Start-Process .\nxmd.exe -ArgumentList --upgrade-session -Wait -PassThru` in the installation directory. The command needs an existing older session and exits after the upgrade. Check for exit code zero.
 
 Make a copy of the entire installation before upgrading. The upgrade also preserves the original session bytes in the matching file under `data/profile`, named `session.v1.backup.json` for six-field sessions, `session.v2.backup.json` for Explorer sessions, `session.v3.backup.json` for placement profiles or `session.v4.backup.json` for caret profiles. Window data is preserved without applying it. NXMD refuses to replace a different backup. If interrupted, keep the files together and check which session is present. If the older session and backup still match, repeat the explicit command. A completed upgrade opens normally. The backup cannot recover later edits or drafts.
 
@@ -51,7 +51,7 @@ Open Vault records the selected directory in NXMD's portable session history. Re
 
 The vault owns notes, attachments, recoverable `.nxmd-trash` entries and same-directory save, import and displaced-file transaction evidence. Preserve such evidence when resolving conflicts. NXMD uses explicit same-directory temporary files for these operations. The image cache and vendored editor operate in memory. The Windows GPUI backend uses COM shell dialogs, Windows text services, Direct3D and system fonts. NXMD does not configure a registry settings store, install services or request persistent jump-list updates. Windows shell history, Prefetch, WER and driver-managed caches have independent lifecycles.
 
-Each development executable requires its own qualified footprint capture and separate native dialogs. A trace only covers the tested workload and observed interval. Workspace publication uses bounded automatic retries for transient failures. If publication remains blocked, protect your notes and drafts and inspect the warning before closing.
+Each executable requires its own qualified footprint capture and separate native dialogs. A trace only covers the tested workload and observed interval. Workspace publication uses bounded automatic retries for transient failures. If publication remains blocked, protect your notes and drafts and inspect the warning before closing.
 
 ### Historical validation example · earlier builds only
 

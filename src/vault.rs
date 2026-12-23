@@ -58,7 +58,7 @@ pub(crate) fn validate_relative(relative: &Path) -> Result<()> {
             .to_string_lossy()
             .eq_ignore_ascii_case(".obsidian")
     }) {
-        bail!("Obsidian configuration is protected");
+        bail!("Protected configuration directory.");
     }
     for component in relative.components() {
         if let Component::Normal(name) = component {
@@ -129,7 +129,7 @@ impl Vault {
                 .to_string_lossy()
                 .eq_ignore_ascii_case(".obsidian")
         }) {
-            bail!("Obsidian configuration is protected through filesystem aliases too");
+            bail!("Protected configuration directory. This path points to it through an alias.");
         }
         Ok(canonical)
     }

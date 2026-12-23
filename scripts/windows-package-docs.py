@@ -1,4 +1,4 @@
-"""Assemble the development guides and check them again after ZIP extraction."""
+"""Assemble the beta guides and check them again after ZIP extraction."""
 import argparse
 import hashlib
 import json
@@ -9,7 +9,7 @@ import tomllib
 
 GUIDES = {
     "windows-install.md": "README-WINDOWS.md",
-    "windows-development.md": "RELEASE-NOTES.md",
+    "beta-notes.md": "RELEASE-NOTES.md",
     "portable.md": "PORTABLE.md",
 }
 
@@ -26,6 +26,11 @@ def main():
     manifest = json.loads((root / "package.json").read_text(encoding="utf-8-sig"))
     if (manifest["commit"], manifest["version"], manifest["executable_sha256"]) != (commit, version, digest):
         raise SystemExit("Documentation must match the packaged source, version and executable")
+
+    if (version, manifest["release_title"], manifest["archive"], manifest["authenticode"]) != (
+        "0.5.0-beta", "NXMD 0.5 Beta", "nxmd-0.5-beta-windows-x64.zip", "NotSigned"
+    ):
+        raise SystemExit("Incorrect beta identity or signing status")
 
     def link(match):
         name = match[1]
@@ -46,16 +51,16 @@ def main():
         if not args.check:
             path.write_bytes(text.encode("utf-8"))
         if path.read_bytes() != text.encode("utf-8"):
-            raise SystemExit(f"Wrong development guide in extracted package: {name}")
+            raise SystemExit(f"Wrong beta guide in extracted package: {name}")
 
     notes = (root / "RELEASE-NOTES.md").read_text(encoding="utf-8")
-    for required in ("development build", "protected workspace v5", "bounded automatic retries",
-                     "Ctrl+Shift+R", "Close without saving workspace", "no release approval"):
+    for required in ("NXMD 0.5 Beta", "unsigned prerelease", "protected workspace v5", "bounded automatic retries",
+                     "Ctrl+Shift+R", "Close without saving workspace", "No prior footprint exception", "Ctrl+,", "upgrading from 0.4"):
         if required not in notes:
-            raise SystemExit(f"Missing development guidance: {required}")
+            raise SystemExit(f"Missing beta guidance: {required}")
     if "UNVERIFIED for this build" in notes or "no automatic retry" in notes:
-        raise SystemExit("Historical release guidance in development package")
-    print(f"Verified three development guides for {commit} ({version}, {digest})")
+        raise SystemExit("Historical release guidance in beta package")
+    print(f"Verified three beta guides for {commit} ({version}, {digest})")
 
 
 if __name__ == "__main__":

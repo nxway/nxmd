@@ -3858,7 +3858,14 @@ fn shape_document(
                         .any(|p| line_start < p && p < line_start + plen)
                     || selection == (line_start, line_start + plen)
             });
-        // A selection across a gutter line keeps the mark too: the whole-line
+        // A quote bar cannot show which source characters were selected.
+        // Use the normal raw-prefix layout and its existing mapping/cache key.
+        let reveal_marker = caret_in_prefix
+            || gutter.is_some_and(|(len, mark)| {
+                matches!(mark, LineMark::Quote { .. } | LineMark::Alert { .. })
+                    && markdown_syntax::selects_quote_prefix(selection, line_start, len)
+            });
+        // A selection across a list line keeps the mark: the whole-line
         // raw reveal made list rows renumber (source digits) and jump to raw
         // indent mid-select. The BODY still reveals its inline markers (see
         // `reveal_inline` below) so what's highlighted is what's copied.
@@ -3868,14 +3875,14 @@ fn shape_document(
             md.map(|st| LineMark::Rule(st.rule))
         } else {
             gutter
-                .filter(|_| !caret_in_prefix && !full_source)
+                .filter(|_| !reveal_marker && !full_source)
                 .map(|(_, m)| m)
         };
         let reveal_prefix = gutter
-            .filter(|_| caret_in_prefix)
+            .filter(|_| reveal_marker)
             .map_or(0, |(plen, _)| plen);
         let hide_prefix = gutter
-            .filter(|_| !caret_in_prefix)
+            .filter(|_| !reveal_marker)
             .map_or(0, |(plen, _)| plen);
         // Footnote definitions (`[^1]: …`) and raw-HTML lines render muted, the way
         // the reading view shows them — a whole-line color, no hidden markers.

@@ -15,13 +15,14 @@ with TemporaryDirectory() as tmp:
         # the two central cuts and the stem gap to whole device pixels.
         shape = '<path' + mark + '/>'
         if size <= 32:
-            gap = 76 / size
+            gap = 96 / size
             shape = shape.replace('H12V35', f'H{14-gap}V35')
             shape = shape.replace('51', str(52-gap/2)).replace('53', str(52+gap/2))
             shape = shape.replace('16.5', str(17.5-gap)).replace('18.5', '17.5')
-        # Large Explorer views use the dark tile of the desktop reference.
-        side = 96 if size >= 48 else 76
-        plate = '<rect width="96" height="96" rx="14" fill="#171717"/>' if side == 96 else ''
+        # Render the same graphite tile directly at every device size.
+        side = 96
+        radius = 22 if size == 16 else 18  # leave all four exterior pixels clear
+        plate = f'<rect width="96" height="96" rx="{radius}" fill="#191A1C"/>'
         src = Path(tmp) / 'icon.svg'
         src.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}" '
                        f'width="{size}" height="{size}">{plate}<g transform="translate('

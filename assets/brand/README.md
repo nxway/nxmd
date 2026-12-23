@@ -24,7 +24,7 @@ The six closed polygons use solid #C02F36. The empty channels are transparent. T
 ## Production resources
 
 - [c11.svg](c11.svg) is the source. The program embeds it directly. The transparent mark is also suitable for a repository header.
-- [nxmd.ico](nxmd.ico) contains six independent PNG frames. At 16, 24 and 32 px the mark occupies the width of the transparent square. The generator optically widens the two central cuts and stem gap to one device pixel. Fractional coverage remains along diagonals. At 48, 64 and 256 px the master is centered on the dark desktop tile from the reference, with a 10-unit horizontal inset in a 96-unit square. The tile is an icon treatment only.
+- [nxmd.ico](nxmd.ico) contains six independent PNG frames. Every frame centers the master on a graphite rounded tile with transparent exterior corners and a 10-unit horizontal inset in a 96-unit square. At 16, 24 and 32 px the generator optically widens the two central cuts and stem gap to one device pixel. Fractional coverage remains along diagonals. The tile is an icon treatment only.
 - Regenerate from the repository root with Python 3 and Inkscape 1.4 using `python scripts/brand-icons.py`. Review the six frames if editing the path. The small-frame substitutions depend on its coordinates. Commit the ICO so the regular build does not depend on these tools.
 - On x64 MSVC desktop builds, [build.rs](../../build.rs) uses Windows SDK rc.exe and [app.rc](app.rc). The pinned Windows backend requests resource group 1 and registers the resulting HICON on the native window class. The shell selects frames for its own surfaces and may cache old icon associations. Windows version strings track Cargo metadata.
 

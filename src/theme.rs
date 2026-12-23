@@ -307,6 +307,14 @@ mod tests {
             let start = u32::from_le_bytes(entry[12..].try_into().unwrap()) as usize;
             let png = &data[start..][..len];
             assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+            let frame = image::load_from_memory(png).unwrap().to_rgba8();
+            for x in [0, size - 1] {
+                for y in [0, size - 1] {
+                    assert_eq!(frame.get_pixel(x, y)[3], 0);
+                }
+            }
+            assert_eq!(frame.get_pixel(size / 2, size / 6).0, [25, 26, 28, 255]);
+            assert!(frame.pixels().any(|p| p[0] > 150 && p[1] < 65 && p[3] == 255));
             for d in [16, 20] {
                 assert_eq!(&png[d..d + 4], &size.to_be_bytes());
             }

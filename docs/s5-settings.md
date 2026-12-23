@@ -14,7 +14,7 @@ In Custom, select **Export JSON** and type or paste a full path such as `D:\Them
 
 Choose **Import JSON**, paste the path to an existing theme and press **Enter**. Save to keep the preview. Escape from the path field cancels the transfer. Import and export use an in-app field, with no Windows Shell file chooser. Other file dialogs retain their own contracts.
 
-Theme files use version 1 with `base` and a complete `colors` map. A theme contains no paths, note data or editor preferences. Inputs are limited to 64 KiB. Use a normal drive path, outside portable `data`, `.obsidian` and `.nxmd-trash`. Avoid aliases, redirected directories, device and share paths. The field accepts a pair of enclosing quotes from Copy as path.
+Theme files use version 1 with `base` and a complete `colors` map. A theme contains no paths, note data or editor preferences. Inputs are limited to 64 KiB. Use a normal drive path, outside portable `data`, protected configuration folders and `.nxmd-trash`. Avoid aliases, redirected directories, device and share paths. The field accepts a pair of enclosing quotes from Copy as path.
 
 ## Editor
 

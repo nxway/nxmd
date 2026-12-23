@@ -511,10 +511,10 @@ fn about(c: Palette) -> Div {
         .flex_col()
         .gap_3()
         .child(title("About"))
-        .child(row().mt_3().child(logo(52.)).child(title("NXMD")))
+        .child(row().mt_3().child(logo(52.)).child(title("NXMD 0.5 Beta")))
         .child(small(
             c,
-            format!("Version {} · Portable", env!("CARGO_PKG_VERSION")),
+            "Portable · Windows x64",
         ))
         .child("Your notes. Your files. Your machine.")
         .child(small(

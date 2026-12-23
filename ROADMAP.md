@@ -102,7 +102,7 @@ Require independent folder safety review, exact source and workspace checks, bou
 
 r180 · [S6 candidate](docs/s6-acceptance.md) `57ab400` received [independent acceptance](docs/evidence/s6/independent.md). r181 · The reviewer integrated [`c11f895`](https://github.com/nxway/nxmd/commit/c11f89509a0046f52f94603afe9956ed5de67843). Locked suites, [Windows, footprint, native workflows and dialogs](docs/s6-acceptance.md#integrated-build) passed on main. [Independent verification](docs/evidence/s6/integrated.md) covers closure. Keep earlier failures and holds separate. No public release.
 
-**5. Next alpha.** Agree scope, holds, version and release authority separately. Ship only accepted work.
+**5. NXMD 0.5 Beta.** Prepare the unsigned candidate. Only the owner may authorize integration, tagging and public distribution.
 Check the locked build, functional and storage coverage, native runtime, footprint, redistribution notices, upgrade and rollback.
 Authenticate the tested ZIP, EXE, stamp, annotated source tag and published downloads. Preserve prior releases.
 

@@ -149,7 +149,7 @@ impl Portable {
         let relative = path.strip_prefix(root)?;
         ensure!(
             !protected(relative),
-            "Choose a file outside .obsidian and .nxmd-trash"
+            "Choose a file outside protected configuration and trash directories."
         );
         // Use the same Windows name, device, stream and traversal rules as notes.
         ensure!(

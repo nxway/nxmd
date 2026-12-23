@@ -32,10 +32,12 @@ if (!$version) { throw 'Missing nxmd package version' }
 $display = (Get-Item artifacts/nxmd.exe).VersionInfo
 if ($display.ProductName -cne 'NXMD' -or $display.ProductVersion -cne $version) {throw 'Expected NXMD version resource'}
 $signature = (Get-AuthenticodeSignature artifacts/nxmd.exe).Status.ToString()
-if ($signature -ne 'NotSigned') { throw "Unexpected Authenticode status for this alpha: $signature" }
+if ($signature -ne 'NotSigned') { throw "Unexpected Authenticode status for this beta: $signature" }
 @{
     product = 'nxmd'
     display_name = 'NXMD'
+    release_title = 'NXMD 0.5 Beta'
+    archive = 'nxmd-0.5-beta-windows-x64.zip'
     version = $version
     target = 'x86_64-pc-windows-msvc'
     commit = (git rev-parse HEAD).Trim()
@@ -43,7 +45,7 @@ if ($signature -ne 'NotSigned') { throw "Unexpected Authenticode status for this
     authenticode = $signature
 } | ConvertTo-Json | Set-Content artifacts/package.json
 python scripts/windows-package-docs.py artifacts
-if ($LASTEXITCODE -ne 0) { throw 'Development package documentation failed' }
+if ($LASTEXITCODE -ne 0) { throw 'Beta package documentation failed' }
 if ($env:GITHUB_OUTPUT) { "version=$version" >> $env:GITHUB_OUTPUT }
 Get-FileHash artifacts/nxmd.exe -Algorithm SHA256 | Format-List | Out-String | Set-Content artifacts/SHA256.txt
 $report = @(
