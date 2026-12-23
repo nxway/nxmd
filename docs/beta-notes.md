@@ -10,7 +10,7 @@ This is an unsigned prerelease. Verify the source and checksums before use. See 
 
 - Open Settings with **Ctrl+,**. Try Graphite, Dark, Bright or Custom. Preview changes to type, spacing and colors, then Save or Cancel. Exchange complete palettes with theme JSON files.
 - Select across a quote to see the Markdown `>` prefix. Selecting just the body leaves the quote bar in place. Press **Home** twice from the body to edit the marker directly.
-- Drag tabs to reorder them. Resume saved work with the protected workspace v5 option below. Review conflicts before replacing any file.
+- Drag tabs to reorder them. With protected workspace v5, NXMD remembers which folders you expanded in each vault. Reopen an unchanged saved note to return to your caret and approximate reading position. See the upgrade steps below.
 - The red NX monogram now sits on a graphite tile at all Windows icon sizes. Windows may temporarily display a cached icon.
 
 ## Working with notes
