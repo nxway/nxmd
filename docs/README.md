@@ -4,9 +4,9 @@
 
 Use the roadmap for current status. A verdict in a dated report concerns its own subject, executable and workload. Read the later disposition even if an earlier submission says “blocked” or requests acceptance. The [frozen main roadmap](../ROADMAP-152.md) preserves the complete decision trail and original links.
 
-## Release preparation
+## Windows release
 
-[NXMD 0.5 Beta](beta-notes.md) · [Install and upgrade](windows-install.md) · [Native gallery](beta/gallery.md) · [Measurements](beta/checks.md) · [Candidate validation](beta/validation.md) · [Independent review](beta/independent.md). The owner authorized publication of the exact reviewed ZIP. The [0.4 alpha release](release04-validation.md) remains available.
+[NXMD 0.5 Beta](beta-notes.md) · [Install and upgrade](windows-install.md) · [Native gallery](beta/gallery.md) · [Measurements](beta/checks.md) · [Candidate validation](beta/validation.md) · [Independent review](beta/independent.md). [Published prerelease](https://github.com/nxway/nxmd/releases/tag/v0.5.0-beta) · [Release record](windows-release.md#publication) · [Independent public verification](beta/publication.md). The [0.4 alpha release](release04-validation.md) remains available.
 
 ## Contracts on main
 

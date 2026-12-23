@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 188 · 23 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 189 · 23 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**[NXMD 0.5 Beta](docs/windows-release.md) · PUBLICATION AUTHORIZED · [source 442a9de and validation history](docs/beta/validation.md).** r184 authorized `release/v0.5.0-beta` from `ffde3bf7837002ec547d273bf9c0d13dcae50243` (optimized source `3085097`). r185 added the [native presentation](docs/beta/gallery.md) after the icon and quote corrections. r186 records the authenticated Windows aggregate, dialogs, additional monitoring and staged assets. r187 records [independent acceptance of the prepared candidate](docs/beta/independent.md) at presentation commit `38f65a0`. r188 records owner approval to integrate `4b12955`, tag the exact build source, correct the release copy, download link and About text, and publish existing draft `494247765` as a prerelease. Verify both original assets and public access. No rebuild or external announcements. No S7, new exceptions or changes to existing holds.
+**[NXMD 0.5 Beta](https://github.com/nxway/nxmd/releases/tag/v0.5.0-beta) · PUBLISHED · Windows x64 prerelease.** r184–187 cover [preparation](docs/beta/validation.md), [native presentation](docs/beta/gallery.md) and [independent acceptance](docs/beta/independent.md). r188 approved integration of `4b12955` and publication of the original ZIP. r189 records [independent public verification](docs/beta/publication.md) and the [release record](docs/windows-release.md#publication). The repository About edit still requires administrative access. No new milestone, risk exception or change to existing holds.
 
 **Sprint 5 · DONE within the authorized scope.** [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md).
 
@@ -40,9 +40,10 @@ No browser UI, required account, cloud, background service or network loader.
 | Validated S5 integration | [30d9d52](docs/s5-completion.md#integrated-build) · [Windows x64 development artifact 17439781793](https://github.com/nxway/nxmd/actions/runs/50803123948/artifacts/17439781793) |
 | Validated S6 integration | [c11f895](https://github.com/nxway/nxmd/commit/c11f89509a0046f52f94603afe9956ed5de67843) · [Windows x64 development artifact 17464774573](https://github.com/nxway/nxmd/actions/runs/50862510121/artifacts/17464774573) · [SHA-256](docs/s6-acceptance.md#integrated-build) |
 | Efficiency integration | [3085097](docs/efficiency.md#results) · [Windows x64 development artifact 17603374031](https://github.com/nxway/nxmd/actions/runs/51190120602/artifacts/17603374031) · [Independent review](docs/evidence/efficiency/acceptance.md) |
-| Public download | [v0.4.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha) from [e510d16](docs/release04-validation.md), CONDITIONAL PASS |
+| Public download | [NXMD 0.5 Beta](https://github.com/nxway/nxmd/releases/download/v0.5.0-beta/nxmd-0.5-beta-windows-x64.zip) from [442a9de](https://github.com/nxway/nxmd/commit/442a9de2110228f7edb67f953f91d04af7d1cb40) · [SHA-256](https://github.com/nxway/nxmd/releases/download/v0.5.0-beta/SHA256SUMS.txt) |
+| Previous prerelease | [v0.4.0-alpha](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha) from [e510d16](docs/release04-validation.md), CONDITIONAL PASS |
 
-The public prerelease predates S5.1, B08, protected Explorer restoration, B13, persistent carets and the Windows Move correction.
+The 0.4 alpha predates S5.1, B08, protected Explorer restoration, B13, persistent carets and the Windows Move correction.
 The [two executable-specific footprint decisions](docs/backlog.md#footprint-exceptions) leave those recordings UNVERIFIED. Neither transfers to another build.
 
 ## Milestones

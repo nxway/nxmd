@@ -10,7 +10,15 @@ The unsigned package includes C1.1 at every tile size, Settings, protected works
 
 Use `nxmd-windows-x64-v0.5.0-beta-<commit>` from **Windows release**. Authenticate the original Actions ZIP, package.json, source commit, executable and guides. Require the complete aggregate, including independent functional and indexed footprint results, then the separate same-run authenticated dialog workflow. Artifact availability alone does not establish acceptance.
 
-For publication after approval, preserve the original ZIP bytes under `nxmd-0.5-beta-windows-x64.zip`. Use an annotated `v0.5.0-beta` tag at the exact source SHA. Supply `SHA256SUMS.txt` with both ZIP and EXE hashes. Verify the published assets by downloading them again.
+## Publication
+
+[NXMD 0.5 Beta](https://github.com/nxway/nxmd/releases/tag/v0.5.0-beta) was published as a GitHub prerelease on 23 December 2026 at 09:21:46 UTC. [Windows x64 ZIP, 7.47 MiB](https://github.com/nxway/nxmd/releases/download/v0.5.0-beta/nxmd-0.5-beta-windows-x64.zip) · [SHA256SUMS.txt](https://github.com/nxway/nxmd/releases/download/v0.5.0-beta/SHA256SUMS.txt) · [Independent public verification and digests](beta/publication.md)
+
+The independent reviewer fast-forwarded main from `ffde3bf` through the owner-approved `4b12955` and the documentation correction at [d91e466](https://github.com/nxway/nxmd/commit/d91e466869543d3b96d55340ffaa3e98e940dbd1). The annotated tag `v0.5.0-beta` points to [442a9de](https://github.com/nxway/nxmd/commit/442a9de2110228f7edb67f953f91d04af7d1cb40), the exact build source. Production, tests, workflows, packaging and embedded resources match. The [automatic tag run](https://github.com/nxway/nxmd/actions/runs/51296626969) was cancelled before release compilation. All acceptance evidence belongs to the original build.
+
+Release 494247765 kept both staged assets. The release notes distinguish new per-vault Explorer and reading-position restoration from navigation already shipped in 0.4. After an anonymous download matched the approved ZIP, [643263b](https://github.com/nxway/nxmd/commit/643263b8434646e058e6f9a63769ac8f65972846) enabled the direct README download. All earlier release asset IDs, sizes and digests were preserved. The [preparation record](beta/validation.md) and [original verdict](beta/independent.md) describe the period before publication.
+
+GitHub parsed all three issue forms without errors. Filing issues requires sign-in. GitHub denied permission to update the About description through the release integration. This metadata task remains separate from the verified distribution.
 
 ## Historical decision
 
