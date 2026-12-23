@@ -6,6 +6,8 @@ The unsigned package includes C1.1 at every tile size, Settings, protected works
 
 ## Windows release validation
 
+[Beta evidence and checksums](beta/validation.md) · [Captured examples](beta/gallery.md)
+
 Use `nxmd-windows-x64-v0.5.0-beta-<commit>` from **Windows release**. Authenticate the original Actions ZIP, package.json, source commit, executable and guides. Require the complete aggregate, including independent functional and indexed footprint results, then the separate same-run authenticated dialog workflow. Artifact availability alone does not establish acceptance.
 
 For publication after approval, preserve the original ZIP bytes under `nxmd-0.5-beta-windows-x64.zip`. Use an annotated `v0.5.0-beta` tag at the exact source SHA. Supply `SHA256SUMS.txt` with both ZIP and EXE hashes. Verify the published assets by downloading them again.
@@ -34,9 +36,9 @@ cargo test --locked --release --bin nxmd
 ./scripts/windows-smoke.ps1 -Executable ./target/release/nxmd.exe
 ```
 
-The smoke test uses a temporary vault and a disposable portable executable directory. It checks native window creation, responsiveness, typing and selection undo/redo, targeted context actions, mouse/middle tab closing, external-conflict close protection, unchanged note bytes and graceful exit. It also exercises native bitmap clipboard import, automatic image discovery, image tabs and restart, corrupt-image errors, standard/Obsidian image painting, source preservation and a large image directory. It does not certify IME, Windows shell drag-and-drop or exhaustive editing correctness. No personal vault is used.
+The smoke test uses a temporary vault and a disposable portable executable directory. It checks native window creation, responsiveness, typing and selection undo/redo, targeted context actions, mouse/middle tab closing, external-conflict close protection, unchanged note bytes and graceful exit. It also exercises native bitmap clipboard import, automatic image discovery, image tabs and restart, corrupt-image errors, Markdown and wiki-style image painting, source preservation and a large image directory. It does not certify IME, Windows shell drag-and-drop or exhaustive editing correctness. No personal vault is used.
 
-`artifacts/` contains the executable, its SHA-256 digest, commit, compiler/runner details, native import report and Windows Rust dependency tree. Workflow logs contain compilation and test output. The package includes the application license, modified-fork and embedded-component notices, the transitive Windows license index and the Rust standard-library copyright file. The packaging check records Authenticode status and release identity in package.json. The application version comes from Cargo and appears in its startup log. See RELEASE-NOTES.md in the ZIP for development scope and limitations.
+`artifacts/` contains the executable, its SHA-256 digest, commit, compiler/runner details, native import report and Windows Rust dependency tree. Workflow logs contain compilation and test output. The package includes the application license, modified-fork and embedded-component notices, the transitive Windows license index and the Rust standard-library copyright file. The packaging check records Authenticode status and release identity in package.json. The application version comes from Cargo and appears in its startup log. See RELEASE-NOTES.md in the ZIP for features and limitations.
 
 ## Dialog crash fix and diagnostics
 

@@ -4,6 +4,10 @@
 
 Use the roadmap for current status. A verdict in a dated report concerns its own subject, executable and workload. Read the later disposition even if an earlier submission says “blocked” or requests acceptance. The [frozen main roadmap](../ROADMAP-152.md) preserves the complete decision trail and original links.
 
+## Release preparation
+
+[NXMD 0.5 Beta](beta-notes.md) · [Install and upgrade](windows-install.md) · [Native gallery](beta/gallery.md) · [Measurements](beta/checks.md) · [Candidate validation](beta/validation.md). Publication and integration are reserved for the owner. The [0.4 alpha release](release04-validation.md) remains available.
+
 ## Contracts on main
 
 [Everyday editing and organization](s6.md) · [Sprint 6 engineering record](s6-acceptance.md) · [Folder safety](evidence/s6/folder-design-review.md) · [Independent candidate review](evidence/s6/independent.md) · [Integrated verification](evidence/s6/integrated.md)

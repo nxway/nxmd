@@ -1,0 +1,36 @@
+name: Bug report
+description: Something did not work as expected.
+body:
+- type: markdown
+  attributes:
+    value: Issues are public. Use a short synthetic example. Omit private note contents, real paths, names and unedited logs
+      or screenshots.
+- type: textarea
+  id: field-1
+  attributes:
+    label: What happened?
+    description: Describe what you expected and what you saw instead.
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: How can we reproduce this?
+    description: Use invented Markdown and a disposable folder. If a save failed, protect the original and any drafts before
+      doing anything else.
+  validations:
+    required: true
+- type: input
+  id: field-3
+  attributes:
+    label: Environment
+    description: NXMD version, Windows version, display scale and keyboard layout if relevant.
+  validations:
+    required: false
+- type: textarea
+  id: field-4
+  attributes:
+    label: Additional context
+    description: Frequency, last working version and whether it happens with a clean portable copy.
+  validations:
+    required: false

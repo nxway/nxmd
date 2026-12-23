@@ -5,6 +5,13 @@ round-trip Markdown through a parser or serializer. The vendored Zorite scanner
 produces styled runs and display-byte-to-source-byte maps; GPUI still owns native
 text shaping, input, clipboard integration and GPU rendering.
 
+## Quote selections in 0.5 Beta
+
+A quote stays formatted while you read or select its body. A selection that includes
+the source prefix shows the literal marker. Copy preserves exactly the selected
+Markdown. Press Home once from the body for the first text character and again for
+the marker. Leaving the prefix restores the bar.
+
 ## Fixes
 
 - Ordered lists start at their first source ordinal, independently at each nesting
@@ -53,7 +60,7 @@ adjacent formatting, literal code, escapes, inline-only table interpretation,
 Unicode mapping, syntax reveal, table cell ranges and width allocation.
 
 The storage suite saves and reopens LF and BOM/CRLF fixtures containing YAML,
-nonsequential lists, tables, escaped delimiters, unsupported syntax and Obsidian
+nonsequential lists, tables, escaped delimiters, unsupported syntax and wiki-style
 embeds. Both unchanged saves and isolated edits compare exact bytes.
 
 `windows-editor-smoke.ps1` runs inside the existing full Windows smoke test. It
@@ -80,7 +87,7 @@ not a single sample.
 
 Full document virtualization is not implemented. Scanning and some table layout
 work can still scale with document size. The scanner supports a focused Markdown
-subset, not every CommonMark/Obsidian extension; tables require leading pipes.
+subset, not every Markdown extension. Tables require leading pipes.
 Unsupported syntax is preserved in source. Complex bidirectional wrapped text,
 physical dead-key layouts and Windows IME composition still need manual testing;
 clipboard Unicode coverage does not certify those input methods. No new public

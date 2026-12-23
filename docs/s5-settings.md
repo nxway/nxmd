@@ -1,4 +1,4 @@
-# Settings in the Windows development build
+# Settings in NXMD 0.5 Beta
 
 Open **Settings** with **Ctrl+,** or the gear next to the history arrows. The gear remains available when Explorer is hidden. Select a section on the left. Use **Tab** and **Shift+Tab** to move between controls, then Enter or Space to activate a focused button. Use **Ctrl+Tab** and **Ctrl+Shift+Tab** to change sections. **Ctrl+S** saves preferences while Settings owns focus. **Cancel** or **Escape** discards the preview. If a font list or transfer field is open, Escape dismisses it first. Commit or cancel a composition before leaving its field.
 

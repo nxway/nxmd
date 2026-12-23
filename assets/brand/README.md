@@ -21,6 +21,10 @@ The supplied 336 × 756 image was inspected at its displayed scale. Coordinates 
 
 The six closed polygons use solid #C02F36. The empty channels are transparent. The window and welcome surfaces preserve the 76:35 aspect ratio and use the same red even on neutral presets. Keep the executable name and storage identifier lowercase.
 
+## Public lettering
+
+Use the uppercase horizontal lockup for [light backgrounds](nxmd-light.svg) or [dark backgrounds](nxmd-dark.svg). Both use the C1.1 mark and outlined letters without external fonts. The adjacent PNGs are for surfaces without SVG support.
+
 ## Production resources
 
 - [c11.svg](c11.svg) is the source. The program embeds it directly. The transparent mark is also suitable for a repository header.

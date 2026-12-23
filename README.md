@@ -1,66 +1,94 @@
-# <img src="assets/brand/c11.svg" width="54" alt=""> NXMD
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/nxmd-dark.svg">
+    <img alt="NXMD" width="300" src="assets/brand/nxmd-light.svg">
+  </picture>
+</p>
 
-**Your notes. Your files. Your machine.**
+<h3 align="center">Your notes. Your files. Your machine.</h3>
 
-Native Rust Markdown editor using GPUI and zorite-editor. Local Markdown files are the storage format. No browser UI, account or cloud service.
+<p align="center">
+  A lightweight, fully portable Markdown editor for Windows, built with Rust.<br>
+  <strong>No installation. No accounts. No cloud.</strong>
+</p>
 
-Open a folder of Markdown files as a vault. Edit in Live Preview, follow local links, search across notes and use Back and Forward to retrace your steps. Your files stay on your machine.
+<p align="center">
+  <a href="https://github.com/nxway/nxmd/releases"><strong>Download 0.5 Beta for Windows x64</strong></a><br>
+  <a href="docs/windows-install.md">Install or upgrade</a> · <a href="docs/beta/gallery.md">See it in action</a>
+</p>
 
-## v0.4.0-alpha portable prerelease
+![NXMD in Graphite with an open field journal, local illustration and task list](docs/beta/hero.png)
 
-[Download for Windows x64](https://github.com/nxway/nxmd/releases/download/v0.4.0-alpha/nxmd-v0.4.0-alpha-windows-x64.zip) · [Release notes and checksums](https://github.com/nxway/nxmd/releases/tag/v0.4.0-alpha)
+Open a folder of Markdown files and start writing. Live Preview formats the note as you work. Move into a link or select the start of a quote to see the Markdown behind it. Your files stay readable in any text editor.
 
-Extract the entire Windows x64 ZIP into a writable folder and run **nxmd.exe**. Press Ctrl+O to choose a local vault. Keep the executable and its adjacent `data` directory together. The unsigned alpha targets Windows 10/11 x64 desktops. The automated Windows environment is Server 2025 x64. See the runtime guide for the Microsoft VC++ x64 runtime requirement and verify the SHA-256 checksums before running. [What’s new and known limitations](docs/search-navigation-alpha.md) · [Runtime and verification](docs/windows-release.md) · [Upgrading an existing installation](docs/portable.md)
+## Inside NXMD
 
-**v0.4.0-alpha limitation.** Portable footprint verification is deferred for this executable. The tracing tool failed qualification before the application workload, leaving complete file and registry write destinations unverified. [Validation details](docs/release04-validation.md)
+| Tools | What you can do |
+| --- | --- |
+| **Write** | Style text inline, check off tasks and edit headings, lists, quotes and code blocks. Drag paragraphs into place or use the keyboard. Undo and redo edits. |
+| **Work with tables** | Edit cells directly, drag a divider to resize or open the row and column controls. |
+| **Organize** | Create notes and folders, reorder tabs and reopen recent vaults. Resume saved work with your tabs, sidebar and expanded folders. |
+| **Navigate** | Jump to a file with Quick Open. Find text in one note or search your vault. Follow Markdown links and wiki links, then go back. |
+| **Illustrate** | Paste an image, choose an attachment folder, embed a local file or open the viewer. Animated GIF and WebP files play within the [media limits](docs/images.md). |
+| **Customize** | Pick Graphite, Dark or Bright, or edit all 61 Custom colors. Exchange themes as JSON. Choose a local font and adjust line height, spacing, padding and reading width. |
 
-| Shortcut | Action |
-|---|---|
-| Ctrl+O / Ctrl+N | Open a vault / create a note |
-| Ctrl+Shift+F | Search Markdown contents in the active vault. Use the arrow keys and Enter to open a result. |
-| Ctrl+F | Find in the active Markdown note. Enter advances, Shift+Enter goes back, and Escape closes Find. |
-| Ctrl+Alt+Left / Ctrl+Alt+Right | Back / Forward through document locations |
-| Ctrl+P | Quick Open a note or image by name or relative path |
-| Ctrl+click / Ctrl+Enter | Follow a local Markdown link or wikilink under the pointer / caret |
-| Ctrl+S / Ctrl+W | Save / close the active tab |
-| Ctrl+Shift+R / F5 | Review recovery drafts / refresh the explorer |
-| Ctrl+Shift+L | Show or hide the sidebar |
-| Ctrl+A / Ctrl+C / Ctrl+X / Ctrl+V | Select all / copy / cut / paste |
-| Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y | Undo / redo |
-| Ctrl+B / Ctrl+I / Ctrl+E | Bold / italic / inline code |
-| Ctrl+Home / Ctrl+End | Move to the start / end of the document. Add Shift to select. |
+[![Editing a note in Live Preview](docs/beta/writing.gif)](docs/beta/gallery.md)
 
-Vault Search keeps focus in the query when you open a result. Click the note to edit it. Search runs locally without a persistent index. [Search limits](docs/s4-vault-search.md) · [Large-note memory measurements](docs/performance-program-report.md)
+[Watch the short demos](docs/beta/gallery.md) · [Editing guide](docs/s6.md) · [Personalize NXMD](docs/s5-settings.md)
 
-## Working with a vault
+## Fully portable
 
-The vault argument is optional. NXMD otherwise opens the last published workspace. Resize the sidebar by dragging its divider. Close tabs with ×, middle-click or Ctrl+W. Right-click a Markdown file to move, rename, save a copy or delete it recoverably. These actions target the clicked file.
+Take your editor with you. Extract the complete ZIP to a writable folder on your desktop, an external drive or a USB stick. NXMD keeps preferences, your custom theme, workspace and recovery drafts in `data` alongside `nxmd.exe`. Close the app before moving the folder or ejecting a drive.
 
-* Live Preview covers heading styles, inline emphasis/code, lists, tasks, quotes, rules, links and tables with caret-aware source reveal.
-* Debounced autosave, explicit save, UTF-8 loading, source-text persistence, external-change conflict detection and close prevention on failed dirty saves.
-* Recent vaults, tab paths, active tab and sidebar preferences are stored outside the vault. If workspace saving fails in v0.4, restart can reopen older tabs or a previous vault.
-* Paste or import PNG, JPEG, GIF and WebP images. NXMD copies them beside the note under unused names such as `image-1.png`. Image links resolve relative to the note with a vault-root fallback. Open images read-only in Explorer. Press F5 to refresh the tree manually.
-* Folder creation, sidebar toggle and safe tab closing.
-* Moving or renaming a note never replaces another file. Deleting a note keeps a recovery copy in `.nxmd-trash`.
+Your vault is an independent folder of ordinary Markdown files and attachments. Back it up separately. If a drive letter or path changes, open the folder again with **Ctrl+O**. You can edit offline without a subscription. Windows and its dialogs may keep their own history.
 
-Crash recovery, conflict review, retained backups and separate-copy recovery are described in [Saving and recovery on Windows](docs/reliability.md).
+## Lightweight and efficient
 
-See [image behavior, safety limits and validation](docs/images.md) for Obsidian block embeds, background loading, cache limits and watcher behavior.
+The Windows x64 download is **7.47 MiB**. Local edits store reversible changes for Undo. NXMD watches your vault for changes and checks open files for conflicts. Large rewrites, many open notes and animated images can use more resources. [How we measured](docs/beta/checks.md)
 
-## Alpha limitations
+## Getting started
 
-Back up the vault and portable folder before upgrading. Large notes with deep Undo history can use substantial memory. Leaving a vault during a very large directory scan can briefly stall input. Image paste inserts at the caret even with a selection. Animated GIF and WebP files show the first frame. Physical file drops, IME combinations, displays and graphics drivers have limited coverage.
+1. On the [releases page](https://github.com/nxway/nxmd/releases), choose **NXMD 0.5 Beta** and download `nxmd-0.5-beta-windows-x64.zip` and `SHA256SUMS.txt`.
+2. [Verify the checksums](docs/windows-install.md), extract the whole archive into a new writable folder and run `nxmd.exe`.
+3. Press **Ctrl+O** and choose a folder. An empty folder works. Press **Ctrl+N** to create your first note.
 
-## Building from main
+### Keyboard shortcuts
 
-Main includes changes after v0.4.0-alpha. Graphite is the default. Launch `nxmd.exe --theme=dark` or `nxmd.exe --theme=bright` to change the palette for one process. Main also retries [workspace publication](docs/reliability.md) and can [remember Explorer folders and saved-note carets](docs/portable.md#remembering-explorer-folders). These builds verify a moved note before updating its tab. See [Windows Move safety](docs/reliability.md#moving-a-note-on-windows). **Back up before opting in. Older builds cannot read the upgraded workspace.** Use **Ctrl+,** for [Settings](docs/s5-settings.md), including custom colors, typography and destinations for new image attachments. Automatic window placement remains separate. See [Sprint 6](docs/s6.md) for list editing, block and table actions, GIF and WebP playback, web links, tab reordering and guarded folder changes in the development build.
+| Action | Shortcut |
+| --- | --- |
+| Open a vault · New note · Save now | Ctrl+O · Ctrl+N · Ctrl+S |
+| Quick Open · Find · Search vault | Ctrl+P · Ctrl+F · Ctrl+Shift+F |
+| Follow a link · Back · Forward | Ctrl+Enter · Ctrl+Alt+Left · Ctrl+Alt+Right |
+| Move a block · Open context actions | Alt+Up or Down · Shift+F10 |
+| Next tab · Reopen a closed tab | Ctrl+Tab · Ctrl+Shift+T |
+| Toggle sidebar · Settings | Ctrl+Shift+L · Ctrl+, |
+| Review recovery drafts | Ctrl+Shift+R |
 
-Install Rust stable with the `x86_64-pc-windows-msvc` toolchain, Visual Studio 2022 C++ Build Tools and Windows SDK. From this directory:
+## System requirements
 
-```powershell
-cargo test --locked --no-default-features
-cargo build --locked --release
-.\target\release\nxmd.exe C:\Notes
-```
+Windows 10 or 11 x64, a Direct3D-compatible graphics driver and writable storage with file locks and atomic renames. Some systems need the [Microsoft Visual C++ v14 x64 runtime](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist). No NXMD installer or Rust installation is needed.
 
-Keep the executable and adjacent data together. See [local link rules](docs/s4-local-links.md), [engineering documentation](docs/README.md), [roadmap](ROADMAP.md) and [working instructions](AGENTS.md).
+**This beta is unsigned.** SmartScreen may warn about an unfamiliar application. Verify the source and hashes. If unsure, stop and follow your local security policy.
+
+## Updating and backups
+
+Coming from **v0.4.0-alpha**? Review pending drafts, close NXMD and back up your installation and vaults. Extract the beta into a separate folder. Copy your old `data` into the fresh folder **before first launch**. Keep the original installation.
+
+New installations use workspace v5. Existing users can choose **Remember positions… → Upgrade workspace** in Explorer. Earlier versions cannot read an upgraded workspace. [Read the upgrade and rollback steps](docs/windows-install.md#upgrading-from-v040-alpha) before switching.
+
+## Known beta limitations
+
+- Local autosave and recovery checkpoints help protect changes. The last keystrokes may be missing after an interruption. If NXMD detects a conflict, keep both versions and compare them before replacing a file.
+- Reading positions are approximate. Reflow, an external edit or an image loading can change where a note opens. Very long notes can be slow to reveal the end.
+- A folder move can be refused if links or recovery records would be unsafe. NXMD does not rewrite links automatically.
+- Windows graphics resource growth with repeated folder dialogs remains under investigation on one configuration. [Known issues](docs/backlog.md)
+
+## Documentation and feedback
+
+[Windows guide](docs/windows-install.md) · [Portable data and recovery](docs/portable.md) · [Beta notes](docs/beta-notes.md) · [Engineering index](docs/README.md) · [Roadmap](ROADMAP.md)
+
+[Report a bug, suggest a feature or share a performance issue](https://github.com/nxway/nxmd/issues/new/choose). Include your Windows version and a small example made with disposable notes. Remove private text, file paths and personal information before posting.
+
+## License
+
+Open source under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY.md) for bundled components.
