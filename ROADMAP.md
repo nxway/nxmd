@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 185 · 23 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 186 · 23 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**[NXMD 0.5 Beta](docs/windows-release.md) · ACCEPTANCE · [candidate 442a9de and validation history](docs/beta/validation.md).** r184 authorized release preparation. Branch `release/v0.5.0-beta` from `ffde3bf7837002ec547d273bf9c0d13dcae50243` (optimized source `3085097`). r185 records the two corrections, public identity, unsigned package and [native presentation](docs/beta/gallery.md). Require locked suites, exact-package native, upgrade, resource, indexed footprint and separate dialog evidence plus independent review. Hold integration, tag, publication and announcements for the owner. No S7, new exceptions or changes to existing holds.
+**[NXMD 0.5 Beta](docs/windows-release.md) · ACCEPTANCE · [source 442a9de and validation history](docs/beta/validation.md).** r184 authorized `release/v0.5.0-beta` from `ffde3bf7837002ec547d273bf9c0d13dcae50243` (optimized source `3085097`). r185 added the [native presentation](docs/beta/gallery.md) after the icon and quote corrections. r186 records the authenticated Windows aggregate, dialogs, additional monitoring and staged assets. Require independent release review. Hold integration, tag, publication and announcements for the owner. No S7, new exceptions or changes to existing holds.
 
 **Sprint 5 · DONE within the authorized scope.** [Settings guide](docs/s5-settings.md) · [Independent verification](docs/evidence/s5/integrated.md).
 
