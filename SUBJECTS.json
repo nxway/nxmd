@@ -1,0 +1,19 @@
+{
+  "prior/S5": {
+    "source": "308509763f63e8e81b9b9ce21e89a10ef72b608f",
+    "run": 51190120602,
+    "artifact": 17603374031,
+    "zip": "b42b20dc0f8924281432ded5baa0467866bac54bb77ee82ddcf7f89339069474",
+    "exe": "46803b2f23fd384a2553198bd1e2fb993c91dbd7840abd60fee37908cc306a58",
+    "attempt": 2
+  },
+  "current/S6": {
+    "source": "442a9de2110228f7edb67f953f91d04af7d1cb40",
+    "run": 51278702363,
+    "artifact": 17638979619,
+    "zip": "27500d7083c52117662870487504224405778402d64d81a24503b7985a94e34b",
+    "exe": "daad7119cb472fb05c67e6a449fc60dd1ac89feca227bf597370d73d46dae2cd",
+    "attempt": 2
+  },
+  "notes": "The legacy driver slots now compare integrated efficiency to 0.5 Beta."
+}
