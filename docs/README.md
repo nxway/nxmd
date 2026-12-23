@@ -6,7 +6,7 @@ Use the roadmap for current status. A verdict in a dated report concerns its own
 
 ## Release preparation
 
-[NXMD 0.5 Beta](beta-notes.md) · [Install and upgrade](windows-install.md) · [Native gallery](beta/gallery.md) · [Measurements](beta/checks.md) · [Candidate validation](beta/validation.md). Publication and integration are reserved for the owner. The [0.4 alpha release](release04-validation.md) remains available.
+[NXMD 0.5 Beta](beta-notes.md) · [Install and upgrade](windows-install.md) · [Native gallery](beta/gallery.md) · [Measurements](beta/checks.md) · [Candidate validation](beta/validation.md) · [Independent review](beta/independent.md). Publication and integration are reserved for the owner. The [0.4 alpha release](release04-validation.md) remains available.
 
 ## Contracts on main
 
