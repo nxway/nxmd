@@ -579,6 +579,9 @@ impl Workspace {
         cx: &App,
     ) -> anyhow::Result<(nxmd::recovery::Slot, nxmd::recovery::Draft)> {
         let t = &mut self.tabs[i];
+        if t.single.is_some() {
+            self.publisher.check_recovery_owner(&self.portable)?;
+        }
         // Draft scope describes this one file for manual recovery. It never mounts a vault.
         let root_path = t.single.as_ref().and_then(|f| f.path().parent())
             .or_else(|| self.vault.as_ref().map(|v| v.root.as_path())).context("Missing document owner")?;
@@ -624,6 +627,9 @@ impl Workspace {
     fn checkpoint_now(&mut self, i: usize, cx: &App) -> anyhow::Result<()> {
         let t = &self.tabs[i];
         if t.generation == t.checkpoint {
+            if t.single.is_some() && t.slot.is_some() {
+                self.publisher.check_recovery_owner(&self.portable)?;
+            }
             return Ok(());
         }
         let (slot, d) = self.snapshot(i, cx)?;
@@ -1971,8 +1977,6 @@ impl Render for Workspace {
                                         ),
                                     )
                                     .child(strip)
-                                    .child(button(colors, "open-file", "note", "Open file · Ctrl+Alt+O")
-                                        .on_click(cx.listener(|s, _, w, cx| s.prompt_path(false, w, cx))))
                                     .child(button(colors, "settings", "settings", "Settings · Ctrl+,")
                                         .on_click(cx.listener(|s, _, w, cx| s.open_settings(&OpenSettings, w, cx))))
                                     .children([false, true].map(|forward| {
@@ -2006,6 +2010,12 @@ impl Render for Workspace {
                                             .text_ellipsis()
                                             .child(active_path.clone()),
                                     )
+                                    .when(find_panel.is_none(), |el| {
+                                        el.child(crate::review::action(colors, "open-file", "Open File…")
+                                            .mr_2()
+                                            .tooltip(|_, cx| tip("Open file · Ctrl+Alt+O".into(), cx))
+                                            .on_click(cx.listener(|s, _, w, cx| s.prompt_path(false, w, cx))))
+                                    })
                                     .when(find_panel.is_none() && self.is_single(), |el| {
                                         el.child(crate::review::action(colors, "single-copy", "Save a Copy…")
                                             .on_click(cx.listener(|s, _, w, cx| s.save_copy(w, cx))))

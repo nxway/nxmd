@@ -44,6 +44,16 @@ struct Preview {
     index: usize,
 }
 
+// Compare the painted line edges directly. Reconstructing the canvas width
+// from an intersection can lose a fractional pixel at non-integer DPI.
+fn preview_fits(row: Bounds<Pixels>, mask: Bounds<Pixels>, width: Pixels) -> bool {
+    width <= row.size.width
+        && row.left() >= mask.left()
+        && row.left() + width <= mask.right()
+        && row.top() >= mask.top()
+        && row.bottom() <= mask.bottom()
+}
+
 struct Replacement {
     field: Entity<EditorState>,
     scroll: ScrollHandle,
@@ -546,8 +556,7 @@ impl Workspace {
                         .shape_line(value.into(), px(12.), &[run], None)
                 };
                 let line = shape(preview);
-                let fits = line.width() <= bounds.size.width
-                    && bounds.intersect(&w.content_mask().bounds) == bounds;
+                let fits = preview_fits(bounds, w.content_mask().bounds, line.width());
                 let line = if fits || stamp.is_none() {
                     line
                 } else {

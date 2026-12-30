@@ -394,6 +394,14 @@ impl Publisher {
         Ok(())
     }
 
+    /// A single file does not establish a vault recovery boundary. Check
+    /// the held profile and instance lease before using its recovery slots.
+    pub fn check_recovery_owner(&self, owner: &Portable) -> Result<()> {
+        self.check_owner(owner)?;
+        plain(&owner.recovery_root(), true)?;
+        Ok(())
+    }
+
     fn check(&self, owner: &Portable) -> Result<()> {
         self.check_owner(owner)?;
         let current = snapshot(&owner.session_path())?;

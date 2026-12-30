@@ -966,3 +966,17 @@ fn replace_identical_does_not_edit_and_requires_new_paint_to_repeat(cx: &mut Tes
         })
         .unwrap();
 }
+
+#[test]
+fn replace_preview_checks_every_text_edge_at_fractional_scale() {
+    let row = Bounds::new(point(px(271.2), px(107.2)), size(px(326.4), px(20.)));
+    let mask = Bounds::new(point(px(267.2), px(107.2)), size(px(334.39996), px(20.)));
+    assert!(preview_fits(row, mask, px(93.59999)));
+    assert!(!preview_fits(row, mask, px(326.401)));
+    let exact = Bounds::new(row.origin, size(px(99.), px(20.)));
+    assert!(preview_fits(row, exact, px(99.)));
+    for (x, y) in [(-0.01, 0.), (0.01, 0.), (0., -0.01), (0., 0.01)] {
+        let shifted = Bounds::new(exact.origin + point(px(x), px(y)), exact.size);
+        assert!(!preview_fits(row, shifted, px(99.)));
+    }
+}

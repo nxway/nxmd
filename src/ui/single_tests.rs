@@ -109,3 +109,52 @@ fn direct_launch_conflict_keeps_previous_workspace_and_protects_draft(cx: &mut T
     })
     .unwrap();
 }
+
+#[gpui::test]
+fn closing_standalone_returns_to_vault_selection_instead_of_physical_neighbor(
+    cx: &mut TestAppContext,
+) {
+    let (dir, view) = setup(cx, true);
+    view.update(cx, |s, w, cx| {
+        let path = dir.path().join("Same.md");
+        s.open_file(&dir.path().join("Vault/Same.md"), w, cx)
+            .unwrap();
+        assert_eq!(s.active, 0);
+        let id = s.tabs[0].id;
+        s.open_file(&path, w, cx).unwrap();
+        assert_eq!(s.active, 2);
+        s.close_index(2, w, cx);
+        assert_eq!(s.tabs[s.active].id, id);
+        assert_eq!(s.session.active, 0);
+        assert_eq!(s.tabs.len(), 2);
+    })
+    .unwrap();
+}
+
+#[cfg(unix)]
+#[gpui::test]
+fn redirected_portable_profile_blocks_standalone_checkpoint_and_close(cx: &mut TestAppContext) {
+    let (dir, view) = setup(cx, false);
+    let path = dir.path().join("Same.md");
+    view.update(cx, |s, w, cx| {
+        s.file_launch = true;
+        s.open_file(&path, w, cx).unwrap();
+        s.tabs[0]
+            .editor()
+            .unwrap()
+            .update(cx, |ed, cx| ed.replace_range(0..0, "mine ", cx));
+    })
+    .unwrap();
+    let profile = dir.path().join("data/profile");
+    let other = dir.path().join("elsewhere");
+    fs::create_dir(&other).unwrap();
+    fs::rename(&profile, dir.path().join("saved")).unwrap();
+    std::os::unix::fs::symlink(&other, &profile).unwrap();
+    view.update(cx, |s, w, cx| {
+        assert!(!s.request_close(w, cx));
+        assert!(s.tabs[0].dirty.is_some() && s.tabs[0].issue.is_some());
+        assert_eq!(fs::read(path).unwrap(), b"outside\r\n");
+        assert!(fs::read_dir(&other).unwrap().next().is_none());
+    })
+    .unwrap();
+}
