@@ -67,6 +67,7 @@ impl Workspace {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Result<()> {
+        ensure!(!self.is_single(), "Open the folder as a vault (Ctrl+O) to follow note links");
         ensure!(!self.explorer.revoked, "Reopen the vault first");
         let origin = &self.tabs.get(self.active).context("No active note")?.path;
         let raw = if wiki {
@@ -110,7 +111,7 @@ impl Workspace {
                 .flat_map(|entries| entries.iter())
                 .filter(|e| !e.directory)
                 .map(|e| &e.path)
-                .chain(self.tabs.iter().map(|t| &t.path))
+                .chain(self.tabs.iter().filter(|t| t.single.is_none()).map(|t| &t.path))
                 .filter(|p| p.file_name() == Some(filename));
             let first = candidates.next().context("No matching note")?;
             ensure!(

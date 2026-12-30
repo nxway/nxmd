@@ -198,7 +198,7 @@ impl Workspace {
         let snapshot = catalog.snapshot();
         let state = p.field.read(cx);
         let versions = (state.source_revision(), snapshot.listing_revision);
-        let live = self.tabs.iter().filter_map(|tab| {
+        let live = self.tabs.iter().filter(|t| t.single.is_none()).filter_map(|tab| {
             let e = tab.editor()?;
             let rev = e.read(cx).source_revision();
             ((tab.dirty.is_some() || rev.is_none()) && eligible(&tab.path)).then_some((

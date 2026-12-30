@@ -62,6 +62,11 @@ impl LiteralMatches {
     pub fn range(&self, i: usize) -> Option<Range<usize>> {
         (i < self.count).then(|| self.starts.get(i)..self.lasts.get(i) + 1)
     }
+    /// Resume after the inserted bytes, even if they contain the query again.
+    pub fn starting_at_or_after(&self, offset: usize) -> Option<usize> {
+        let i = self.starts.before(offset, self.count);
+        (i < self.count).then_some(i)
+    }
     pub(super) fn intersecting(&self, range: Range<usize>) -> Range<usize> {
         self.lasts.before(range.start, self.count)..self.starts.before(range.end, self.count)
     }

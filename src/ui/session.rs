@@ -16,13 +16,14 @@ impl Workspace {
     }
 
     pub(super) fn current_session(&self) -> bool {
+        if self.file_launch && self.vault.is_none() { return true; }
         self.session.vault.as_ref() == self.vault.as_ref().map(|v| &v.root)
             && self
                 .session
                 .tabs
                 .iter()
-                .eq(self.tabs.iter().map(|t| &t.path))
-            && self.session.active == self.active
+                .eq(self.tabs.iter().filter(|t| t.single.is_none()).map(|t| &t.path))
+            && self.session.active == self.vault_selection()
             && self.session.sidebar_width == self.sidebar_width
             && self.session.sidebar_visible == self.sidebar
     }

@@ -1,0 +1,111 @@
+use super::*;
+use core::prelude::v1::test;
+use std::fs;
+
+fn setup(cx: &mut TestAppContext, vault: bool) -> (tempfile::TempDir, WindowHandle<Workspace>) {
+    let dir = tempfile::tempdir().unwrap();
+    let owner = Rc::new(nxmd::portable::Portable::acquire(dir.path().join("data")).unwrap());
+    owner.prepare().unwrap();
+    let root = dir.path().join("Vault");
+    fs::create_dir(&root).unwrap();
+    fs::write(root.join("Same.md"), "inside").unwrap();
+    fs::write(root.join("Other.md"), "other").unwrap();
+    fs::write(dir.path().join("Same.md"), "outside\r\n").unwrap();
+    let mut session = Session::default();
+    session.vault = Some(root.clone());
+    session.tabs = vec!["Same.md".into(), "Other.md".into()];
+    session.active = 1;
+    let v = vault.then(|| Vault::open(root).unwrap());
+    let view = cx.open_window(size(px(780.), px(360.)), |w, cx| {
+        Workspace::from_session(w, cx, session, v, owner)
+    });
+    (dir, view)
+}
+
+#[gpui::test]
+fn external_and_in_vault_reuse_dirty_editors_without_serializing_external_paths(
+    cx: &mut TestAppContext,
+) {
+    let (dir, view) = setup(cx, true);
+    let path = dir.path().join("Same.md");
+    let (inside, outside) = view
+        .update(cx, |s, w, cx| {
+            let inside = s.tabs[1].editor().unwrap().clone();
+            inside.update(cx, |ed, cx| ed.replace_range(0..0, "changed ", cx));
+            s.open_file(&path, w, cx).unwrap();
+            assert_eq!(s.active, 2);
+            let outside = s.tabs[2].editor().unwrap().clone();
+            outside.update(cx, |ed, cx| ed.replace_range(0..0, "外 ", cx));
+            (inside, outside)
+        })
+        .unwrap();
+    view.update(cx, |s, w, cx| {
+        assert!(s.tabs[1].dirty.is_some() && s.tabs[2].dirty.is_some());
+        s.open_file(&path, w, cx).unwrap();
+        assert_eq!(s.tabs.len(), 3);
+        assert!(s.is_single());
+        assert_eq!(s.tabs[2].editor().unwrap(), &outside);
+        assert_eq!(s.session.active, 1);
+        assert_eq!(
+            s.session.tabs,
+            vec![PathBuf::from("Same.md"), "Other.md".into()]
+        );
+        assert!(s.current_session());
+        let (_, draft) = s.snapshot(2, cx).unwrap();
+        assert_eq!(draft.text, "外 outside\r\n");
+        assert_eq!(
+            draft.vault.join(draft.note),
+            dunce::canonicalize(&path).unwrap()
+        );
+        s.open_file(&dir.path().join("Vault/Other.md"), w, cx)
+            .unwrap();
+        assert_eq!(s.active, 1);
+        assert_eq!(s.tabs.len(), 3);
+        assert_eq!(s.tabs[1].editor().unwrap(), &inside);
+        assert_eq!(inside.read(cx).committed_text(), "changed other");
+        assert!(s.save_tab(2, cx), "{}", s.status);
+        assert_eq!(fs::read(&path).unwrap(), "外 outside\r\n".as_bytes());
+        assert_eq!(
+            fs::read(dir.path().join("Vault/Other.md")).unwrap(),
+            b"other"
+        );
+    })
+    .unwrap();
+}
+
+#[gpui::test]
+fn direct_launch_conflict_keeps_previous_workspace_and_protects_draft(cx: &mut TestAppContext) {
+    let (dir, view) = setup(cx, false);
+    let path = dir.path().join("Same.md");
+    view.update(cx, |s, w, cx| {
+        assert!(s.tabs.is_empty());
+        let file = SingleFile::select(&s.portable, &path).unwrap();
+        let doc = file.load(&s.portable).unwrap();
+        // Exercise the cold launch without binding the process-level IPC endpoint.
+        s.file_launch = true;
+        s.append_file(file, doc, w, cx).unwrap();
+        assert!(s.catalog.is_none() && s.vault.is_none());
+        s.tabs[0]
+            .editor()
+            .unwrap()
+            .update(cx, |ed, cx| ed.replace_range(0..0, "mine ", cx));
+    })
+    .unwrap();
+    view.update(cx, |s, w, cx| {
+        fs::write(&path, "theirs").unwrap();
+        assert!(!s.request_close(w, cx));
+        assert!(s.tabs[0].slot.is_some() && s.tabs[0].dirty.is_some());
+        let copy = dir.path().join("Copy.md");
+        let stamp = (s.tabs[0].id, s.tabs[0].generation);
+        s.copy_file(&copy, stamp, cx).unwrap();
+        assert!(s.copy_file(&copy, stamp, cx).is_err());
+        assert_eq!(fs::read(copy).unwrap(), b"mine outside\r\n");
+        assert_eq!(fs::read(&path).unwrap(), b"theirs");
+        assert_eq!(s.session.active, 1);
+        assert_eq!(s.session.tabs.len(), 2);
+        assert!(s.current_session());
+        assert!(s.catalog.is_none());
+        assert_eq!(s.tabs.len(), 1);
+    })
+    .unwrap();
+}

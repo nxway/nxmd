@@ -227,6 +227,7 @@ impl Workspace {
             .and_then(Tab::editor)
             .into_iter()
             .chain(self.find.as_ref().map(|p| &p.field))
+            .chain(self.find.as_ref().and_then(|p| p.replacement_field()))
             .chain(self.vault_search.as_ref().map(|p| &p.field))
             .all(|e| e.read(cx).source_revision().is_some())
     }

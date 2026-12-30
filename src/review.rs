@@ -4,7 +4,7 @@ use crate::ui::Save;
 use gpui::*;
 use nxmd::{
     recovery::{Candidate, Draft, Slot},
-    vault::Vault,
+    portable::{Portable, SingleFile},
 };
 use std::{
     path::{Path, PathBuf},
@@ -26,30 +26,6 @@ pub fn action(
         .hover(move |s| s.bg(rgb(colors.hover)))
         .active(move |s| s.bg(rgb(colors.pressed)))
         .child(label)
-}
-pub fn copy_to(path: &Path, text: &str) -> anyhow::Result<()> {
-    anyhow::ensure!(
-        path.extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("md")),
-        "Choose a new .md filename"
-    );
-    let parent = dunce::canonicalize(
-        path.parent()
-            .ok_or_else(|| anyhow::anyhow!("Missing directory"))?,
-    )?;
-    anyhow::ensure!(
-        !parent
-            .components()
-            .any(|c| c.as_os_str().eq_ignore_ascii_case(".obsidian")),
-        "Protected configuration directory."
-    );
-    Vault::open(parent)?.save_copy(
-        Path::new(
-            path.file_name()
-                .ok_or_else(|| anyhow::anyhow!("Missing name"))?,
-        ),
-        text,
-    )
 }
 pub fn inspect(text: String, cx: &mut App) -> anyhow::Result<()> {
     cx.open_window(
@@ -78,7 +54,7 @@ impl Render for Disk {
             .child(self.0.clone())
     }
 }
-pub fn open(candidate: Candidate, cx: &mut App) -> anyhow::Result<()> {
+pub fn open(candidate: Candidate, owner: std::rc::Rc<Portable>, cx: &mut App) -> anyhow::Result<()> {
     cx.open_window(
         WindowOptions {
             titlebar: Some(TitlebarOptions {
@@ -87,11 +63,12 @@ pub fn open(candidate: Candidate, cx: &mut App) -> anyhow::Result<()> {
             }),
             ..Default::default()
         },
-        |w, cx| cx.new(|cx| Review::new(candidate, w, cx)),
+        |w, cx| cx.new(|cx| Review::new(candidate, owner, w, cx)),
     )?;
     Ok(())
 }
 struct Review {
+    owner: std::rc::Rc<Portable>,
     draft: Draft,
     slot: Slot,
     editor: Entity<EditorState>,
@@ -104,7 +81,7 @@ struct Review {
     _timer: Task<()>,
 }
 impl Review {
-    fn new(c: Candidate, w: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(c: Candidate, owner: std::rc::Rc<Portable>, w: &mut Window, cx: &mut Context<Self>) -> Self {
         let scroll = ScrollHandle::new();
         let ed = cx.new(|cx| {
             EditorState::new(w, cx)
@@ -149,8 +126,8 @@ impl Review {
             }
         });
         ed.update(cx, |e, cx| e.focus(w, cx));
-        let disk_status = Vault::open(&c.draft.vault)
-            .and_then(|v| v.load(&c.draft.note))
+        let disk_status = SingleFile::select(&owner, &c.draft.vault.join(&c.draft.note))
+            .and_then(|file| file.load(&owner))
             .map_or_else(
                 |e| format!("Original unavailable ({e})"),
                 |disk| {
@@ -162,6 +139,7 @@ impl Review {
                 },
             );
         Self {
+            owner,
             generation: c.draft.generation,
             slot: c.slot,
             draft: c.draft,
@@ -218,11 +196,12 @@ impl Review {
                 s.busy = false;
                 let result = (|| -> anyhow::Result<()> {
                     let Some(p) = r?? else { return Ok(()) };
+                    let p = SingleFile::copy_destination(&s.owner, &p)?;
                     anyhow::ensure!(
                         !same_destination(&original, &p),
                         "Choose a different filename"
                     );
-                    copy_to(&p, &text)?;
+                    SingleFile::save_copy(&s.owner, &p, &text)?;
                     if s.generation == snapshot_generation {
                         s.slot.retire(snapshot_generation)?;
                         w.remove_window();
@@ -240,7 +219,7 @@ impl Review {
         .detach();
     }
 }
-fn same_destination(a: &Path, b: &Path) -> bool {
+pub(crate) fn same_destination(a: &Path, b: &Path) -> bool {
     let normalize = |p: &Path| -> PathBuf {
         p.parent()
             .and_then(|x| dunce::canonicalize(x).ok())

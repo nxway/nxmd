@@ -396,10 +396,12 @@ impl Panel {
 }
 
 impl Workspace {
-    pub(super) fn workspace_fields(&self) -> [Option<&Entity<EditorState>>; 4] {
+    pub(super) fn workspace_fields(&self) -> [Option<&Entity<EditorState>>; 6] {
         [
             self.tabs.get(self.active).and_then(Tab::editor),
+            self.file_prompt.as_ref().map(|p| &p.field),
             self.find.as_ref().map(|p| &p.field),
+            self.find.as_ref().and_then(|p| p.replacement_field()),
             self.quick_open.as_ref().map(|p| &p.field),
             self.vault_search.as_ref().map(|p| &p.field),
         ]

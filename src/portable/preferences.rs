@@ -75,7 +75,7 @@ fn publish(
 // Reject special namespaces before even looking up a user-supplied path.
 // A drive letter alone does not exclude a mapped network share.
 #[cfg(windows)]
-fn local_drive(path: &Path) -> bool {
+pub(super) fn local_drive(path: &Path) -> bool {
     use std::path::{Component, Prefix};
     use windows_sys::Win32::Storage::FileSystem::GetDriveTypeW;
     let Some(Component::Prefix(prefix)) = path.components().next() else {
@@ -131,6 +131,10 @@ impl Portable {
     // The Settings field takes exactly one absolute local filename. No shell
     // expansion, directory creation, link traversal or implicit extension.
     fn theme_path(&self, path: &Path) -> Result<PathBuf> {
+        self.local_target(path, "json")
+    }
+
+    pub(super) fn local_target(&self, path: &Path, extension: &str) -> Result<PathBuf> {
         ensure!(
             path.is_absolute()
                 && path.to_str().is_some_and(|s| {
@@ -140,8 +144,8 @@ impl Portable {
                 })
                 && path
                     .extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case("json")),
-            "Enter a full local path ending in .json"
+                    .is_some_and(|e| e.eq_ignore_ascii_case(extension)),
+            "Enter a full local path ending in .{extension}"
         );
         #[cfg(windows)]
         ensure!(local_drive(path), "Choose a file on a local drive");

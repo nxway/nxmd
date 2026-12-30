@@ -70,6 +70,7 @@ impl Workspace {
     pub(super) fn tick_caret(&mut self, now: Instant, cx: &mut Context<Self>) {
         if self.publisher.remembers_carets()
             && let Some(tab) = self.tabs.get_mut(self.active)
+            && tab.single.is_none()
             && tab.dirty.is_none()
             && tab.issue.is_none()
             && let Some(editor) = tab.editor()
@@ -100,7 +101,7 @@ impl Workspace {
         ) else {
             return false;
         };
-        if !self.publisher.remembers_carets() || tab.dirty.is_some() || tab.issue.is_some() {
+        if tab.single.is_some() || !self.publisher.remembers_carets() || tab.dirty.is_some() || tab.issue.is_some() {
             return false;
         }
         let TabContent::Markdown { doc, editor, .. } = &tab.content else {
