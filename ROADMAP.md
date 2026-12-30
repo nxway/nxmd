@@ -1,8 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 190 · 30 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 191 · 30 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**Sprint 7 · ACTIVE · [Everyday Markdown editing](docs/s7-plan.md).** r190 authorizes implementation from `487c957` on `feature/s7-everyday-editing`, renewal of the evidence recipient, independent review and integration only after all mandatory gates pass. Direct Windows and in-app file opening, single-owner routing, safe editing and in-note Replace. Keep v5, recovery, storage, performance and existing holds. Require locked suites, authenticated Windows controls, corrected footprint, standalone dialogs, independent PASS and fresh integrated validation. Deliver a development ZIP only. No public release.
+**Sprint 7 · ACCEPTANCE · [Everyday Markdown editing](docs/s7-plan.md).** r190 authorized direct Markdown file opening, single-owner routing, in-note Replace, certificate renewal and gated integration from `487c957`. r191 records [unconditional independent PASS](docs/s7-independent.md) on `7d031b2` and the [complete candidate checks](docs/s7-validation.md). Require a fresh integrated Windows package, its own verification and independent confirmation before closure. [Development guide](docs/everyday.md). Public distribution remains unchanged.
 
 **[NXMD 0.5 Beta](https://github.com/nxway/nxmd/releases/tag/v0.5.0-beta) · PUBLISHED · Windows x64 prerelease.** r184–187 cover [preparation](docs/beta/validation.md), [native presentation](docs/beta/gallery.md) and [independent acceptance](docs/beta/independent.md). r188 approved integration of `4b12955` and publication of the original ZIP. r189 records [independent public verification](docs/beta/publication.md) and the [release record](docs/windows-release.md#publication). The repository About edit still requires administrative access. No new milestone, risk exception or change to existing holds.
 
