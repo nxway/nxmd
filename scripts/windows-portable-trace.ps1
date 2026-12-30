@@ -6,15 +6,24 @@ $ErrorActionPreference='Stop'
 . "$PSScriptRoot/windows-portable-procmon.ps1"
 . "$PSScriptRoot/footprint/coverage.ps1"
 Add-Type -AssemblyName System.Windows.Forms
+. "$PSScriptRoot/s7-crash.ps1"
+$package=Get-Content 'smoke-results/package.json' -Raw | ConvertFrom-Json
+if ($package.driver -cne $env:GITHUB_SHA -or (Get-FileHash $Executable).Hash -ne $package.exe_sha256) {
+    throw 'Unauthenticated S7 executable'
+}
 $result=(New-Item -ItemType Directory -Force $ResultDirectory).FullName
 $scratch=Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
 $exe=Copy-PortableExecutable $Executable (Join-Path $scratch 'trace-install')
 $data=Join-Path (Split-Path $exe) 'data'
-$vault=(New-Item -ItemType Directory (Join-Path $scratch 'test-vault')).FullName
+$vault=(New-Item -ItemType Directory (Join-Path $scratch 'loose notes')).FullName
 $config=(New-Item -ItemType Directory -Force (Join-Path $data 'profile')).FullName
-$note=Join-Path $vault 'Trace.md'
+$note=Join-Path $vault 'Trace note.MD'
 [IO.File]::WriteAllText($note,'controlled')
-@{vault=$vault;tabs=@('Trace.md');active=0} | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $config 'session.json')
+# This fixture directory is only a trace boundary, never installed as a vault.
+for ($i=0; $i -lt 10000; $i++) {
+    [IO.File]::WriteAllText((Join-Path $vault "sibling-$i.md"),"private-$i")
+}
+$crash=[ordered]@{complete=$false;leases=@();sha256=$null}
 $prior=$env:LOCALAPPDATA
 $env:LOCALAPPDATA=(New-Item -ItemType Directory (Join-Path $scratch 'isolated-localappdata')).FullName
 $name='nxmd-f2-'+[Guid]::NewGuid().ToString('N')
@@ -30,6 +39,9 @@ try {
     if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {throw 'Qualified capture requires a disposable hosted runner'}
     $tool=& "$PSScriptRoot/footprint/get-tool.ps1" $scratch $canary
     & "$PSScriptRoot/footprint/qualify.ps1" $tool (Join-Path $scratch 'canary') $canary $result
+    New-CrashRecord $crash
+    $identity.crash=$crash
+    $identity.siblings=10000
     $monitor=Start-PortableMonitor $raw $result -QualifiedTool $tool
     if (!$monitor) {throw 'Qualified observer did not start for the fixture'}
     $pml=Join-Path $raw 'fixture.pml'
@@ -40,7 +52,8 @@ try {
         Set-Content -Encoding ascii $providers
     & logman start $name -ets -o $etl -f bincirc -max 256 -bs 256 -nb 32 128 -pf $providers *> (Join-Path $result 'trace-start.txt')
     $started=($LASTEXITCODE -eq 0)
-    $p=Start-Process $exe -WorkingDirectory $scratch -PassThru
+    if ((Get-FileHash $exe).Hash -ne $package.exe_sha256) { throw 'Wrong restart executable' }
+    $p=Start-Process $exe -ArgumentList ('"'+$note+'"') -WorkingDirectory $scratch -PassThru
     $identity.targetPid=$p.Id
     $identity.processStart=$p.StartTime.ToUniversalTime().ToString("o")
     $identity.image=$p.MainModule.FileName
@@ -51,6 +64,7 @@ try {
     Start-Sleep -Seconds 1
     $shell=New-Object -ComObject WScript.Shell
     if (!$shell.AppActivate($p.Id)) {throw 'Could not focus trace fixture'}
+    Confirm-Recovery $p $crash
     $identity.inputUtc=[DateTime]::UtcNow.ToString("o")
     [Windows.Forms.SendKeys]::SendWait('^{END}')
     [Windows.Forms.SendKeys]::SendWait('x')
@@ -60,6 +74,8 @@ try {
     if (!$p.CloseMainWindow() -or !$p.WaitForExit(15000) -or $p.ExitCode) {throw 'Traced native close failed'}
     if ([Convert]::ToHexString([IO.File]::ReadAllBytes($note)) -cne [Convert]::ToHexString([Text.Encoding]::UTF8.GetBytes('controlledx'))) {throw 'Final source bytes differ after close'}
     if (Test-Path (Join-Path $env:LOCALAPPDATA 'nxmd')) {throw 'Found unexpected application profile'}
+    Confirm-Retained $crash
+    Confirm-Lease $crash $false
     $identity.verifiedBytesUtc=[DateTime]::UtcNow.ToString("o")
     $identity.exitUtc=$p.ExitTime.ToUniversalTime().ToString("o")
     if (!$started) {
@@ -99,6 +115,8 @@ try {
         Set-Content (Join-Path $result 'trace-status.txt')
     if ($traceError) {throw $traceError}
     Confirm-Recording $identity $raw $result product
+    python -B "$PSScriptRoot/s7-audit.py" $result $raw
+    if ($LASTEXITCODE) {throw 'Standalone scope or checkpoint verification failed'}
 } catch {
     $identity.error=$_.Exception.Message
     throw
