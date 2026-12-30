@@ -158,3 +158,86 @@ fn redirected_portable_profile_blocks_standalone_checkpoint_and_close(cx: &mut T
     })
     .unwrap();
 }
+
+#[gpui::test]
+fn pointer_file_actions_restore_editor_after_refusal_cancel_and_success(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        zorite_editor::bind_keys(cx);
+        super::super::bind_workspace_keys(cx);
+    });
+    let (dir, view) = setup(cx, false);
+    let note = dir.path().join("Same.md");
+    let other = dir.path().join("Vault/Other.md");
+    let copy = dir.path().join("Copy.md");
+    let editor = view
+        .update(cx, |s, w, cx| {
+            s.file_launch = true;
+            s.open_file(&note, w, cx).unwrap();
+            s.tabs[0].editor().unwrap().clone()
+        })
+        .unwrap();
+    let draw = |cx: &mut TestAppContext| {
+        cx.update_window(view.into(), |_, w, cx| {
+            w.refresh();
+            w.draw(cx).clear(cx);
+        })
+        .unwrap();
+    };
+    for (offset, dest, submit) in [
+        (64., Some(&other), false),
+        (146., None, false),
+        (64., Some(&copy), true),
+    ] {
+        draw(cx);
+        view.update(cx, |_, w, cx| {
+            assert!(editor.read(cx).focus_handle(cx).is_focused(w))
+        })
+        .unwrap();
+        gpui::VisualTestContext::from_window(view.into(), cx)
+            .simulate_click(point(px(780. - offset), px(63.)), Modifiers::default());
+        draw(cx);
+        view.update(cx, |s, w, cx| {
+            let p = s
+                .file_prompt
+                .as_ref()
+                .expect("path prompt opened from breadcrumb");
+            assert_eq!(p.copy.is_some(), offset == 64.);
+            assert!(p.field.read(cx).focus_handle(cx).is_focused(w));
+        })
+        .unwrap();
+        if let Some(path) = dest {
+            cx.update(|cx| {
+                cx.write_to_clipboard(ClipboardItem::new_string(path.display().to_string()))
+            });
+            cx.simulate_keystrokes(view.into(), "ctrl-v enter");
+            draw(cx);
+            if !submit {
+                view.update(cx, |s, _, _| {
+                    assert!(s.file_prompt.as_ref().unwrap().error.is_some())
+                })
+                .unwrap();
+                assert_eq!(fs::read(path).unwrap(), b"other");
+            }
+        }
+        if !submit {
+            cx.simulate_keystrokes(view.into(), "escape");
+        }
+        draw(cx);
+        view.update(cx, |s, w, cx| {
+            assert!(s.file_prompt.is_none());
+            assert!(
+                editor.read(cx).focus_handle(cx).is_focused(w),
+                "editor must own input after pointer action offset {offset}, submit {submit}"
+            );
+        })
+        .unwrap();
+        cx.simulate_keystrokes(view.into(), "ctrl-a ctrl-c");
+        cx.update(|cx| {
+            assert_eq!(
+                cx.read_from_clipboard().unwrap().text().unwrap(),
+                "outside\r\n"
+            )
+        });
+    }
+    assert_eq!(fs::read(copy).unwrap(), fs::read(note).unwrap());
+}

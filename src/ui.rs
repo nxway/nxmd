@@ -2011,13 +2011,17 @@ impl Render for Workspace {
                                             .child(active_path.clone()),
                                     )
                                     .when(find_panel.is_none(), |el| {
+                                        // Keep the invoking field focused until the prompt records
+                                        // it. Otherwise the enclosing workspace takes focus first.
                                         el.child(crate::review::action(colors, "open-file", "Open File…")
+                                            .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
                                             .mr_2()
                                             .tooltip(|_, cx| tip("Open file · Ctrl+Alt+O".into(), cx))
                                             .on_click(cx.listener(|s, _, w, cx| s.prompt_path(false, w, cx))))
                                     })
                                     .when(find_panel.is_none() && self.is_single(), |el| {
                                         el.child(crate::review::action(colors, "single-copy", "Save a Copy…")
+                                            .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
                                             .on_click(cx.listener(|s, _, w, cx| s.save_copy(w, cx))))
                                     })
                                     .when(find_panel.is_none() && !self.is_single(), |el| {
@@ -2052,6 +2056,7 @@ impl Render for Workspace {
                                         )
                                         .child(
                                             crate::review::action(colors, "conf-copy", "Save as copy…")
+                                                .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
                                                 .on_click(
                                                     cx.listener(|s, _, w, cx| s.save_copy(w, cx)),
                                                 ),
