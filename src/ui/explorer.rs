@@ -54,7 +54,9 @@ impl Workspace {
         self.menu = None;
         self.explorer = Restore::default();
         if let Some(vault) = &self.vault
-            && let Ok(key) = vault.explorer_identity()
+            && let Ok(key) = vault.explorer_identity().inspect_err(|error| {
+                log::warn!("Cannot verify vault identity: {error:#}");
+            })
         {
             if let Some(saved) = self.publisher.expansion(&vault.root, &key) {
                 self.explorer.pending.extend(saved.iter().cloned());

@@ -590,3 +590,21 @@ fn recent_vault_modal_does_not_consume_modified_keys_as_bare_actions(cx: &mut Te
         assert!(s.explorer.recents.is_none());
     }).unwrap();
 }
+
+#[gpui::test]
+fn unavailable_initial_identity_is_not_a_changed_vault(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx);
+    f.view.update(cx, |s, _, _| {
+        s.explorer.identity = None;
+    }).unwrap();
+    f.keys(cx, "ctrl-shift-e home shift-insert");
+    f.name(cx, "53. Studio Notes");
+    f.view.update(cx, |s, _, _| {
+        let message = s.explorer.inline.as_ref().unwrap().error.as_deref().unwrap();
+        assert!(message.contains("Cannot verify"), "{message}");
+        assert!(!message.contains("Vault changed"), "{message}");
+        assert!(!s.explorer.revoked);
+    }).unwrap();
+    assert!(!f.root.join("00Draft/53. Studio Notes").exists());
+    assert_eq!(fs::read(f.root.join("Inbox.md")).unwrap(), b"Unrelated");
+}

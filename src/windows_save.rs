@@ -59,8 +59,32 @@ pub(crate) fn commit(
     temp: tempfile::NamedTempFile,
     baseline: &[u8],
     editor: &[u8],
+    witness: &mut Option<fs::File>,
 ) -> Result<()> {
-    transact(path, temp, baseline, editor, replace)
+    // The temp can change exFAT entry twice (journal, then target).
+    // Keep a metadata-only witness across both renames. Release it before
+    // cleaning up a retryable refusal, or release the displaced witness
+    // before removing the backup on success.
+    let pending = if witness.is_some() {
+        let id = crate::note_move::identity(temp.as_file())?;
+        Some(id.witness(temp.path())?.context("Save volume changed")?)
+    } else {
+        None
+    };
+    transact(path, temp, baseline, editor, |path, stage, backup| {
+        replace(path, stage, backup)?;
+        *witness = pending;
+        if let Some(live) = witness {
+            let check = || -> Result<bool> {
+                let named = crate::portable::publication::open(path, false, false)?;
+                Ok(crate::note_move::identity(live)? == crate::note_move::identity(&named)?)
+            };
+            if !matches!(check(), Ok(true)) {
+                return Err(std::io::Error::other("Cannot verify installed note"));
+            }
+        }
+        Ok(())
+    })
 }
 fn transact(
     path: &Path,

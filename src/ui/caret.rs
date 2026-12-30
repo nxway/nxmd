@@ -93,7 +93,7 @@ impl Workspace {
     }
 
     /// The caller publishes this along with the latest *current* workspace.
-    pub(super) fn capture_caret(&mut self, i: usize, moved: Option<&Path>, cx: &App) -> bool {
+    pub(super) fn capture_caret(&mut self, i: usize, moved: Option<(&Path, Option<&str>)>, cx: &App) -> bool {
         let (Some(tab), Some(vault), Some(key)) = (
             self.tabs.get_mut(i),
             &self.vault,
@@ -140,6 +140,8 @@ impl Workspace {
         {
             return false;
         }
+        let previous_file = moved.and_then(|m| m.1).unwrap_or(file);
+        let moved = moved.map(|m| m.0);
         let value = if eligible {
             offset
         } else {
@@ -147,7 +149,7 @@ impl Workspace {
             let Some(previous) = moved.and_then(|path| self.publisher.caret(key, path)) else {
                 return false;
             };
-            if previous.file != file
+            if previous.file != previous_file
                 || previous.sha256 != doc.baseline_digest()
                 || !e.accepts_source_offset(previous.offset)
             {
@@ -162,7 +164,7 @@ impl Workspace {
             self.publisher
                 .caret(key, old)
                 .filter(|c| {
-                    c.offset == value && c.file == file && c.sha256 == doc.baseline_digest()
+                    c.offset == value && c.file == previous_file && c.sha256 == doc.baseline_digest()
                 })
                 .and_then(|c| c.view)
         } else if i == self.active && self.publisher.remembers_views() && self.navigation.is_none()

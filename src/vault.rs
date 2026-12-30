@@ -10,6 +10,9 @@ use std::{
 #[derive(Clone)]
 pub struct Vault {
     pub root: PathBuf,
+    // Keep the original directory alive across all clones of this vault.
+    #[cfg(windows)]
+    root_witness: std::sync::Arc<std::sync::OnceLock<fs::File>>,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
@@ -23,6 +26,8 @@ pub struct Document {
     digest: std::sync::OnceLock<String>,
     // Optional presentation identity. Never grants authority to save or open.
     location: Option<String>,
+    #[cfg(windows)]
+    exfat: Option<fs::File>,
 }
 impl Document {
     pub fn from_bytes(path: PathBuf, baseline: Vec<u8>) -> Result<Self> {
@@ -33,8 +38,35 @@ impl Document {
             baseline,
             digest: Default::default(),
             location: None,
+            #[cfg(windows)]
+            exfat: None,
         })
     }
+    #[cfg(windows)]
+    fn check_witness(&self, named: &fs::File) -> Result<()> {
+        if let Some(live) = &self.exfat {
+            let key = presentation_id(live)?;
+            anyhow::ensure!(
+                self.location() == Some(&key) && key == presentation_id(named)?,
+                "Note moved or replaced. Save a copy and reopen the note."
+            );
+        }
+        Ok(())
+    }
+
+    /// Only after a verified handle rename. Retain the old key for moving
+    /// a committed bookmark, never use it to identify the new directory entry.
+    pub fn follow_move(&mut self, _destination: &Path) -> Result<Option<String>> {
+        #[cfg(windows)]
+        if let Some(live) = &self.exfat {
+            let key = presentation_id(live)?;
+            let named = crate::portable::publication::open(_destination, false, false)?;
+            anyhow::ensure!(presentation_id(&named)? == key, "Moved note replaced");
+            return Ok(self.location.replace(key));
+        }
+        Ok(None)
+    }
+
     pub fn location(&self) -> Option<&str> {
         self.location.as_deref()
     }
@@ -105,7 +137,11 @@ impl Vault {
         if !root.is_dir() {
             bail!("Vault must be a directory");
         }
-        Ok(Self { root })
+        Ok(Self {
+            root,
+            #[cfg(windows)]
+            root_witness: Default::default(),
+        })
     }
     pub fn resolve(&self, relative: &Path) -> Result<PathBuf> {
         validate_relative(relative)?;
@@ -215,21 +251,38 @@ impl Vault {
         Ok(())
     }
     pub fn load(&self, path: &Path) -> Result<Document> {
-        let mut file = fs::File::open(self.resolve(path)?)?;
+        let source = self.resolve(path)?;
+        let mut file = fs::File::open(&source)?;
         let mut bytes = Vec::new();
         file.read_to_end(&mut bytes)?;
         let mut doc = Document::from_bytes(path.into(), bytes)?;
-        doc.location = presentation_id(&file).ok();
+        if let Ok(id) = crate::note_move::identity(&file) {
+            #[cfg(windows)]
+            {
+                doc.exfat = id.witness(&source)?;
+            }
+            doc.location = presentation_key(&file, id).ok();
+        }
         Ok(doc)
     }
 
     /// Prepared navigation snapshots and newly replaced files have no reusable
     /// read handle. Bind one time against the exact saved bytes.
     pub fn bind_location(&self, doc: &mut Document) {
-        doc.location = self.checked_location(doc, true).ok();
+        doc.location = self.inspect_location(doc, true).and_then(|(key, _file)| {
+            #[cfg(windows)]
+            {
+                doc.exfat = crate::note_move::identity(&_file)?.witness(&self.resolve(&doc.path)?)?;
+            }
+            Ok(key)
+        }).ok();
     }
 
     pub fn checked_location(&self, doc: &Document, verify_bytes: bool) -> Result<String> {
+        Ok(self.inspect_location(doc, verify_bytes)?.0)
+    }
+
+    fn inspect_location(&self, doc: &Document, verify_bytes: bool) -> Result<(String, fs::File)> {
         let path = self.resolve(&doc.path)?;
         let mut component = self.root.clone();
         for part in doc.path.iter() {
@@ -238,6 +291,8 @@ impl Vault {
         }
         anyhow::ensure!(dunce::canonicalize(&path)? == path, "Indirect note path");
         let mut file = fs::File::open(&path)?;
+        #[cfg(windows)]
+        doc.check_witness(&file)?;
         let key = presentation_id(&file)?;
         if verify_bytes {
             let mut data = Vec::new();
@@ -250,7 +305,7 @@ impl Vault {
                 "Note replaced"
             );
         }
-        Ok(key)
+        Ok((key, file))
     }
 
     /// Read through the resolved pathname, keeping the read handle live until
@@ -341,14 +396,22 @@ impl Vault {
         if fs::read(&path)? != doc.baseline {
             bail!("External change detected during save");
         }
+        #[cfg(windows)]
+        if doc.exfat.is_some() {
+            doc.check_witness(&fs::File::open(&path)?)?;
+        }
         before_replace(doc, temp.as_file())?;
         #[cfg(windows)]
-        crate::windows_save::commit(&path, temp, &doc.baseline, doc.text.as_bytes())?;
+        crate::windows_save::commit(&path, temp, &doc.baseline, doc.text.as_bytes(), &mut doc.exfat)?;
         #[cfg(not(windows))]
         temp.persist(&path).map_err(|e| e.error)?;
         doc.baseline = doc.text.as_bytes().to_vec();
         doc.digest.take();
         doc.location = None;
+        #[cfg(windows)]
+        if let Some(live) = &doc.exfat {
+            doc.location = Some(presentation_id(live)?);
+        }
         Ok(())
     }
     /// Move into a newly allocated recovery directory; no destructive deletion.
@@ -480,8 +543,11 @@ impl Vault {
         // to prove a conflict without allocating the size of its replacement.
         let limit = doc.baseline.len() + 1;
         let mut bytes = Vec::with_capacity(limit);
-        fs::File::open(path)
-            .and_then(|f| f.take(limit as u64).read_to_end(&mut bytes))
+        let file = fs::File::open(path)
+            .with_context(|| format!("Cannot read {}", doc.path.display()))?;
+        #[cfg(windows)]
+        doc.check_witness(&file)?;
+        file.take(limit as u64).read_to_end(&mut bytes)
             .with_context(|| format!("Cannot read {}", doc.path.display()))?;
         if bytes != doc.baseline {
             bail!("External change detected in {}", doc.path.display())
@@ -760,7 +826,14 @@ impl Vault {
                 "Vault is a reparse point"
             );
         }
-        presentation_id(&file)
+        let id = crate::note_move::identity(&file)?;
+        let key = presentation_key(&file, id)?;
+        #[cfg(windows)]
+        if id.is_exfat() || self.root_witness.get().is_some() {
+            let original = self.root_witness.get_or_init(|| file);
+            anyhow::ensure!(crate::note_move::identity(original)? == id, "Vault replaced");
+        }
+        Ok(key)
     }
 
     /// A filtered or inaccessible path is not a deletion. Never walk through
@@ -782,16 +855,19 @@ impl Vault {
 
 // Volume, OS file ID and creation instant. Missing evidence disables reuse.
 pub(crate) fn presentation_id(file: &fs::File) -> Result<String> {
+    presentation_key(file, crate::note_move::identity(file)?)
+}
+
+fn presentation_key(file: &fs::File, id: crate::note_move::Id) -> Result<String> {
     let metadata = file.metadata()?;
-    let (volume, id) = crate::note_move::identity(file)?;
-    #[cfg(unix)]
-    let id = id.to_le_bytes();
     let birth = metadata
         .created()?
         .duration_since(std::time::UNIX_EPOCH)?
         .as_nanos();
-    let mut bytes = volume.to_le_bytes().to_vec();
-    bytes.extend(id);
+    #[cfg(unix)]
+    let mut bytes = [id.0.to_le_bytes(), id.1.to_le_bytes()].concat();
+    #[cfg(windows)]
+    let mut bytes = id.bytes();
     bytes.extend(birth.to_le_bytes());
     Ok(crate::recovery::fingerprint(&bytes))
 }

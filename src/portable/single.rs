@@ -163,8 +163,16 @@ impl SingleFile {
             // The replacement is a *new* file. A subsequent foreign
             // replacement, even byte-identical, cannot acquire this tab.
             let installed = open(&self.path, false, false)?;
+            let same = identity(&installed)? == expected;
+            #[cfg(windows)]
+            let same = if expected.is_exfat() {
+                // commit followed the live stage through both renames.
+                doc.location() == Some(presentation_id(&installed)?.as_str())
+            } else {
+                same
+            };
             ensure!(
-                identity(&installed)? == expected,
+                same,
                 "Cannot verify saved file. Keep the draft and inspect disk."
             );
             let next = Self::select(owner, &self.path)?;

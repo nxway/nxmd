@@ -143,26 +143,23 @@ fn verify_rename(file: &fs::File, dest: &Path, expected: Option<&[u8]>) -> Resul
     Ok(())
 }
 
-// Both handles stay live through comparison, preventing reuse of an old file ID.
 #[cfg(windows)]
-pub(crate) fn identity(file: &fs::File) -> Result<(u64, [u8; 16])> {
-    use std::os::windows::io::AsRawHandle;
-    use windows_sys::Win32::Storage::FileSystem::{
-        FILE_ID_INFO, FileIdInfo, GetFileInformationByHandleEx,
-    };
-    let mut id = FILE_ID_INFO::default();
-    if unsafe {
-        GetFileInformationByHandleEx(
-            file.as_raw_handle(),
-            FileIdInfo,
-            (&raw mut id).cast(),
-            size_of::<FILE_ID_INFO>() as u32,
-        )
-    } == 0
-    {
-        return Err(std::io::Error::last_os_error()).context("Cannot verify file identity");
+mod windows_id;
+#[cfg(windows)]
+pub(crate) use windows_id::{Id, identity};
+#[cfg(unix)]
+pub(crate) type Id = (u64, u64);
+
+/// Verify the name against the still-open stage, even when exFAT assigned
+/// it a new directory entry during publication. Stable IDs must not change.
+pub(crate) fn installed(before: Id, witness: &fs::File, named: Id) -> Result<bool> {
+    let current = identity(witness)?;
+    #[cfg(windows)]
+    if let Id::ExFat { serial, .. } = before {
+        return Ok(current == named
+            && matches!(current, Id::ExFat { serial: live, .. } if serial == live));
     }
-    Ok((id.VolumeSerialNumber, id.FileId.Identifier))
+    Ok(current == before && current == named)
 }
 
 #[cfg(unix)]

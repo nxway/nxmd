@@ -142,12 +142,14 @@ pub fn import_for_vault(
             continue;
         }
         match temp.persist_noclobber(&target) {
-            Ok(_file) => {
+            Ok(published) => {
                 let path = expected.join(&name);
                 portable::plain(&path, false)?;
                 ensure!(
                     dunce::canonicalize(&path)? == path
-                        && staged == crate::note_move::identity(&fs::File::open(&path)?)?,
+                        && crate::note_move::installed(
+                            staged, &published, crate::note_move::identity(&fs::File::open(&path)?)?
+                        )?,
                     "Cannot verify the imported image"
                 );
                 return Ok(format!("![]({prefix}{name})"));

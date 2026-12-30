@@ -616,6 +616,18 @@ impl Workspace {
     ) -> Result<Opened, NavigationError> {
         self.navigation.take();
         let old_path = self.tabs[index].path.clone();
+        let TabContent::Markdown { doc, .. } = &mut self.tabs[index].content else {
+            return Err(NavigationError::Unsupported);
+        };
+        let vault = self.vault.as_ref().ok_or(NavigationError::PreviousVault)?;
+        let prior_key = match doc.follow_move(&vault.root.join(&path)) {
+            Ok(key) => key,
+            Err(error) => {
+                self.protect_unverified_move(index, cx);
+                self.refresh();
+                return Err(NavigationError::Load(error.context(nxmd::vault::UnverifiedMove)));
+            }
+        };
         self.forget_closed_below(&old_path, Some(&path));
         let tab = &mut self.tabs[index];
         let TabContent::Markdown { doc, editor, .. } = &mut tab.content else {
@@ -631,7 +643,7 @@ impl Workspace {
             self.bind_note_images(e, &path);
             e.refresh_images(cx);
         });
-        if !self.capture_caret(index, Some(&old_path), cx)
+        if !self.capture_caret(index, Some((&old_path, prior_key.as_deref())), cx)
             && let Some(key) = self.explorer.identity.as_deref()
         {
             self.publisher.forget_moved_carets(key, &old_path, &path);

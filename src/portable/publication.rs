@@ -14,18 +14,28 @@ use std::{
     time::{Duration, Instant},
 };
 
-#[cfg(unix)]
-pub(crate) type Id = (u64, u64);
-#[cfg(windows)]
-pub(crate) type Id = (u64, [u8; 16]);
+pub(crate) use crate::note_move::Id;
 
-// Keep original bytes as well as identity. Never keep session.json open
-// across replacement on Windows, even with delete sharing.
+// Keep original bytes as well as identity. No read-data handles across
+// replacement on Windows. Local exFAT needs a metadata-only witness to
+// distinguish a recycled directory entry from the original session.
 struct Snapshot {
     id: Id,
     bytes: Vec<u8>,
     #[cfg(unix)]
     _pin: File, // an unlinked inode must not be recycled during the comparison
+    #[cfg(windows)]
+    exfat: Option<File>,
+}
+
+impl Snapshot {
+    fn check_live(&self) -> Result<()> {
+        #[cfg(windows)]
+        if let Some(live) = &self.exfat {
+            ensure!(identity(live)? == self.id, "Session file was moved or replaced");
+        }
+        Ok(())
+    }
 }
 
 pub(crate) fn open(path: &Path, directory: bool, read_data: bool) -> Result<File> {
@@ -86,7 +96,7 @@ fn snapshot(path: &Path) -> Result<Option<Snapshot>> {
     let id = identity(&file)?;
     let bytes = config::read_limited(&file)?;
     ensure!(
-        identity(&open(path, false, false)?)? == id,
+        identity(&file)? == id && identity(&open(path, false, false)?)? == id,
         "Session changed during read"
     );
     Ok(Some(Snapshot {
@@ -94,6 +104,8 @@ fn snapshot(path: &Path) -> Result<Option<Snapshot>> {
         bytes,
         #[cfg(unix)]
         _pin: file,
+        #[cfg(windows)]
+        exfat: id.witness(path)?,
     }))
 }
 
@@ -405,6 +417,9 @@ impl Publisher {
     fn check(&self, owner: &Portable) -> Result<()> {
         self.check_owner(owner)?;
         let current = snapshot(&owner.session_path())?;
+        if let Some(original) = &self.baseline {
+            original.check_live()?;
+        }
         let key = |s: &Snapshot| s.id;
         ensure!(
             current.as_ref().map(key) == self.baseline.as_ref().map(key)
@@ -621,7 +636,7 @@ impl Publisher {
         let id = identity(tmp.as_file())?;
         let staging = tmp.path().to_owned();
         // Keep this object alive through cleanup, including failed persist.
-        let _pin = tmp.as_file().try_clone()?;
+        let pin = tmp.as_file().try_clone()?;
         let attempt = (|| -> Result<Option<Snapshot>> {
             if !backup {
                 step(Step::Created, self)?;
@@ -642,10 +657,11 @@ impl Publisher {
             self.check_owner(owner)?;
             let stage = snapshot(&staging)?.context("Missing session stage")?;
             ensure!(
-                stage.id == id && stage.bytes == raw,
+                identity(&pin)? == id && stage.id == id && stage.bytes == raw,
                 "Session stage changed"
             );
             if let Some(expected) = evidence {
+                expected.check_live()?;
                 let current = snapshot(&path.with_file_name(self.backup))?
                     .context("Missing session backup")?;
                 ensure!(
@@ -677,7 +693,7 @@ impl Publisher {
             self.check_owner(owner)?;
             let saved = snapshot(path)?.context("Cannot confirm session replacement")?;
             ensure!(
-                saved.id == id && saved.bytes == raw,
+                crate::note_move::installed(id, &pin, saved.id)? && saved.bytes == raw,
                 "Session changed after publication"
             );
             Ok(Some(saved))
@@ -688,7 +704,7 @@ impl Publisher {
             let cleanup = (|| -> Result<()> {
                 self.check_owner(owner)?;
                 ensure!(
-                    identity(&open(&staging, false, false)?)? == id,
+                    identity(&pin)? == id && identity(&open(&staging, false, false)?)? == id,
                     "Foreign stage"
                 );
                 fs::remove_file(&staging)?;

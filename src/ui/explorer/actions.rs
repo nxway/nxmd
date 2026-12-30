@@ -605,6 +605,10 @@ impl Workspace {
                     .join(value)
             };
             folder::visible_path(&target)?;
+            ensure!(
+                self.explorer.identity.is_some() || self.explorer.revoked,
+                "Cannot verify vault identity"
+            );
             ensure!(self.verified_explorer(), "Vault changed. Reopen the vault");
             let vault = self.vault.clone().context("Open a vault first")?;
             ensure!(

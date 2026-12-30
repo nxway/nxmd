@@ -342,6 +342,7 @@ pub fn create(vault: &Vault, key: &str, path: &Path, directory: bool) -> Result<
     let mut pins = DirectoryPins::default();
     let parent = pin(&mut pins, vault, path.parent().unwrap())?;
     let dest = parent.join(path.file_name().unwrap());
+    ensure!(vault.explorer_identity()? == key, "Vault changed");
     if directory {
         fs::create_dir(&dest)?;
     } else {
