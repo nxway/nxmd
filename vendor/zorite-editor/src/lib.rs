@@ -1875,6 +1875,37 @@ impl EditorState {
         cx.notify();
         true
     }
+    /// Only the host's currently published literal hit may be replaced. Retain the
+    /// user's directional selection for Undo, without selecting the match first.
+    pub fn replace_find_match(
+        &mut self,
+        revision: u64,
+        range: Range<usize>,
+        text: &str,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let Some(SearchMatches {
+            ranges: SearchRanges::Literal(matches),
+            active: Some(index),
+        }) = &self.search
+        else {
+            return false;
+        };
+        if self.source_revision() != Some(revision)
+            || matches.range(*index) != Some(range.clone())
+            || range.is_empty()
+            || !self.accepts_source_offset(range.start)
+            || !self.accepts_source_offset(range.end)
+            || self.editable_range(range.clone()) != range
+        {
+            return false;
+        }
+        if self.content[range.clone()] != *text {
+            self.commit_replacement(range, text, CommitPolicy::SelectionCommand, |_, end| end, cx);
+        }
+        true
+    }
+
     pub fn clear_find(&mut self, cx: &mut Context<Self>) {
         if self.search.take().is_some() {
             cx.notify();

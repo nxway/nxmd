@@ -8,6 +8,8 @@ pub mod publication;
 
 use crate::{config::Session, recovery, vault::Vault};
 mod preferences;
+mod single;
+pub use single::SingleFile;
 
 pub fn data_root() -> Result<PathBuf> {
     let exe = dunce::canonicalize(std::env::current_exe()?)?;

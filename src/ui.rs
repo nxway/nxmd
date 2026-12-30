@@ -9,6 +9,7 @@ mod coverage;
 mod playback;
 mod quick_open;
 mod session;
+mod single;
 mod settings;
 mod tab_strip;
 mod vault_search;
@@ -27,6 +28,7 @@ use nxmd::{
     vault::{Document, Entry, Vault},
 };
 pub(crate) fn bind_workspace_keys(cx: &mut App) {
+    single::bind_keys(cx);
     tab_strip::bind_keys(cx);
     quick_open::bind_keys(cx);
     find::bind_keys(cx);
@@ -117,6 +119,7 @@ impl MoveBlock {
 }
 
 struct Tab {
+    single: Option<nxmd::portable::SingleFile>,
     id: tab_strip::Id,
     scroll: Point<Pixels>,
     caret: caret::State,
@@ -193,6 +196,10 @@ pub struct Workspace {
     close_prompt: bool,
     pending: Vec<nxmd::recovery::Candidate>,
     checkpoint_busy: bool,
+    file_prompt: Option<single::Prompt>,
+    #[cfg(windows)]
+    receiver: Option<crate::instance::Receiver>,
+    file_launch: bool,
     _timer: Task<()>,
 }
 impl Workspace {
@@ -229,17 +236,21 @@ impl Workspace {
             }
         })
         .detach();
-        let timer = cx.spawn(async move |this, cx| {
+        let timer = cx.spawn_in(window, async move |this, cx| {
             loop {
                 cx.background_executor()
                     .timer(Duration::from_millis(100))
                     .await;
-                if this.update(cx, |this, cx| this.tick(cx)).is_err() {
+                if this.update_in(cx, |this, _w, cx| {
+                    this.tick(cx);
+                    #[cfg(windows)]
+                    this.receive_file(_w, cx);
+                }).is_err() {
                     break;
                 }
             }
         });
-        let paths = if vault.as_ref().map(|v| &v.root)
+        let paths = if vault.is_some() && vault.as_ref().map(|v| &v.root)
             == session
                 .vault
                 .as_ref()
@@ -305,6 +316,10 @@ impl Workspace {
             close_prompt: false,
             pending: vec![],
             checkpoint_busy: false,
+            file_prompt: None,
+            #[cfg(windows)]
+            receiver: None,
+            file_launch: false,
             _timer: timer,
         };
         cx.observe_window_activation(window, |s, w, cx| {
@@ -335,10 +350,17 @@ impl Workspace {
         }
         app
     }
+    fn vault_selection(&self) -> usize {
+        let active = self.tabs.get(self.active).filter(|t| t.single.is_none()).map(|t| &t.path)
+            .or_else(|| self.session.tabs.get(self.session.active));
+        self.tabs.iter().filter(|t| t.single.is_none())
+            .position(|t| Some(&t.path) == active).unwrap_or(0)
+    }
     fn persist(&mut self) {
+        if self.file_launch && self.vault.is_none() { return; }
+        self.session.active = self.vault_selection();
         self.session.vault = self.vault.as_ref().map(|v| v.root.clone());
-        self.session.tabs = self.tabs.iter().map(|t| t.path.clone()).collect();
-        self.session.active = self.active;
+        self.session.tabs = self.tabs.iter().filter(|t| t.single.is_none()).map(|t| t.path.clone()).collect();
         self.session.sidebar_width = self.sidebar_width;
         self.session.sidebar_visible = self.sidebar;
         self.publisher.change(&self.portable, &self.session);
@@ -457,7 +479,7 @@ impl Workspace {
                         .into_iter().map(Into::into).collect(),
                 );
                 e.set_appearance(self.appearance.clone(), cx);
-                self.bind_note_images(&mut e, &path);
+                if path.is_relative() { self.bind_note_images(&mut e, &path); }
                 e.on_visible_images(move |ids, cx| {
                     if images.borrow_mut().visible(ids, Instant::now()) {
                         let workspace = workspace.clone();
@@ -503,6 +525,7 @@ impl Workspace {
             TabContent::Image
         };
         Tab {
+            single: None,
             id: tab_strip::Id::new(),
             scroll: Point::default(),
             caret,
@@ -542,7 +565,7 @@ impl Workspace {
         }
         if !self.pending.is_empty() {
             let candidate = self.pending.remove(0);
-            if let Err(e) = crate::review::open(candidate, cx) {
+            if let Err(e) = crate::review::open(candidate, self.portable.clone(), cx) {
                 self.status = e.to_string();
             }
         } else {
@@ -555,11 +578,13 @@ impl Workspace {
         i: usize,
         cx: &App,
     ) -> anyhow::Result<(nxmd::recovery::Slot, nxmd::recovery::Draft)> {
-        let vault = self
-            .vault
-            .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("Vault unavailable"))?;
         let t = &mut self.tabs[i];
+        if t.single.is_some() {
+            self.publisher.check_recovery_owner(&self.portable)?;
+        }
+        // Draft scope describes this one file for manual recovery. It never mounts a vault.
+        let root_path = t.single.as_ref().and_then(|f| f.path().parent())
+            .or_else(|| self.vault.as_ref().map(|v| v.root.as_path())).context("Missing document owner")?;
         let TabContent::Markdown { doc, editor, .. } = &t.content else {
             anyhow::bail!("Expected Markdown")
         };
@@ -569,18 +594,18 @@ impl Workspace {
                 .parent()
                 .ok_or_else(|| anyhow::anyhow!("Missing recovery parent"))?;
             anyhow::ensure!(
-                !parent.starts_with(&vault.root),
+                t.single.is_some() || !parent.starts_with(root_path),
                 "Recovery directory is inside this vault"
             );
             std::fs::create_dir_all(parent)?;
             let actual = dunce::canonicalize(parent)?.join("recovery-v1");
             anyhow::ensure!(
-                !actual.starts_with(&vault.root),
+                t.single.is_some() || !actual.starts_with(root_path),
                 "Recovery directory is inside this vault"
             );
             if actual.exists() {
                 anyhow::ensure!(
-                    !dunce::canonicalize(&actual)?.starts_with(&vault.root),
+                    t.single.is_some() || !dunce::canonicalize(&actual)?.starts_with(root_path),
                     "Recovery directory resolves inside vault"
                 );
             }
@@ -590,8 +615,8 @@ impl Workspace {
             t.slot.clone().unwrap(),
             nxmd::recovery::Draft {
                 version: 1,
-                vault: vault.root.clone(),
-                note: t.path.clone(),
+                vault: root_path.to_owned(),
+                note: doc.path.clone(),
                 generation: t.generation,
                 baseline: doc.baseline_digest().to_owned(),
                 text: editor.read(cx).committed_text().into(),
@@ -602,6 +627,9 @@ impl Workspace {
     fn checkpoint_now(&mut self, i: usize, cx: &App) -> anyhow::Result<()> {
         let t = &self.tabs[i];
         if t.generation == t.checkpoint {
+            if t.single.is_some() && t.slot.is_some() {
+                self.publisher.check_recovery_owner(&self.portable)?;
+            }
             return Ok(());
         }
         let (slot, d) = self.snapshot(i, cx)?;
@@ -654,7 +682,7 @@ impl Workspace {
             self.tabs[i].issue = Some(self.status.clone());
             return false;
         }
-        if !self.check_vault(cx) {
+        if self.tabs[i].single.is_none() && !self.check_vault(cx) {
             self.tabs[i].issue = Some(self.status.clone());
             return false;
         }
@@ -663,9 +691,6 @@ impl Workspace {
             self.tabs[i].issue = Some(self.status.clone());
             return false;
         }
-        let Some(v) = &self.vault else {
-            return false;
-        };
         let t = &mut self.tabs[i];
         let TabContent::Markdown { doc, editor, .. } = &mut t.content else {
             return true;
@@ -678,10 +703,14 @@ impl Workspace {
             self.images.borrow_mut().retain_sources(&t.path, sources);
         }
         doc.text = editor.read(cx).committed_text().to_owned();
-        match v.save(doc) {
+        let result = match &mut t.single {
+            Some(file) => file.save(&self.portable, doc),
+            None => self.vault.as_ref().context("Missing vault").and_then(|v| v.save(doc)),
+        };
+        match result {
             Ok(()) => {
                 if t.dirty.is_some() {
-                    if doc.location().is_none() {
+                    if t.single.is_none() && doc.location().is_none() && let Some(v) = &self.vault {
                         v.bind_location(doc);
                     }
                     t.caret.saved_edit(editor.read(cx));
@@ -729,11 +758,13 @@ impl Workspace {
             self.next_external_check = Instant::now() + Duration::from_secs(2);
         }
         for i in 0..self.tabs.len() {
-            if check_external && !self.explorer.revoked
+            if check_external && (self.tabs[i].single.is_some() || !self.explorer.revoked)
                 && self.tabs[i].issue.is_none()
-                && let (Some(v), TabContent::Markdown { doc, .. }) =
-                    (&self.vault, &self.tabs[i].content)
-                && let Err(e) = v.verify(doc)
+                && let TabContent::Markdown { doc, .. } = &self.tabs[i].content
+                && let Err(e) = match &self.tabs[i].single {
+                    Some(f) => f.verify(&self.portable, doc),
+                    None => self.vault.as_ref().context("Missing vault").and_then(|v| v.verify(doc)),
+                }
             {
                 let message = format!("{e:#}");
                 self.tabs[i].issue = Some(message.clone());
@@ -778,6 +809,11 @@ impl Workspace {
         cx.propagate();
     }
     fn insert_images(&mut self, inputs: Vec<(Vec<u8>, Option<PathBuf>)>, cx: &mut Context<Self>) {
+        if self.is_single() {
+            self.status = "Open the folder as a vault (Ctrl+O) to add images".into();
+            cx.notify();
+            return;
+        }
         if self.folder_busy() || !self.check_vault(cx) { return; }
         if inputs.len() > 16 {
             self.status = "Import at most 16 images at a time".into();
@@ -1096,7 +1132,7 @@ impl Workspace {
         cx.notify();
     }
     fn reload_disk(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy || !self.check_vault(cx) {
+        if self.dialog_busy || (!self.is_single() && !self.check_vault(cx)) {
             return;
         }
         let i = self.active;
@@ -1105,8 +1141,7 @@ impl Workspace {
             cx.notify();
             return;
         }
-        let path = self.tabs[i].path.clone();
-        match self.vault.as_ref().unwrap().load(&path) {
+        match self.read_disk(i) {
             Ok(doc) => {
                 if let Err(e) = self.checkpoint_now(i, cx) {
                     self.status = e.to_string();
@@ -1158,7 +1193,11 @@ impl Workspace {
         self.new_path(NewPath::Folder, window, cx);
     }
     fn save_copy(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.new_path(NewPath::Copy, window, cx);
+        if self.is_single() {
+            self.prompt_path(true, window, cx);
+        } else {
+            self.new_path(NewPath::Copy, window, cx);
+        }
     }
     fn refuse_move_source(&mut self, i: usize) {
         let block = *self.tabs[i].move_block.get_or_insert(MoveBlock::Source);
@@ -1183,7 +1222,7 @@ impl Workspace {
     }
 
     fn move_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.new_path(NewPath::Move, window, cx);
+        if !self.is_single() { self.new_path(NewPath::Move, window, cx); }
     }
     fn new_note(&mut self, _: &NewNote, window: &mut Window, cx: &mut Context<Self>) {
         self.new_path(NewPath::Note, window, cx);
@@ -1303,7 +1342,7 @@ impl Workspace {
         .detach();
     }
     fn trash_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog_busy || self.tabs.is_empty() || !self.save_tab(self.active, cx) {
+        if self.is_single() || self.dialog_busy || self.tabs.is_empty() || !self.save_tab(self.active, cx) {
             return;
         }
         let path = self.tabs[self.active].path.clone();
@@ -1833,6 +1872,7 @@ impl Render for Workspace {
             .map(|el| self.bind_find_actions(el, cx))
             .on_action(cx.listener(Self::open_vault_search))
             .on_action(cx.listener(Self::show_quick_open))
+            .on_action(cx.listener(|s, _: &single::OpenFile, w, cx| s.prompt_path(false, w, cx)))
             .on_action(cx.listener(Self::open_vault))
             .on_action(cx.listener(Self::show_recent_vaults))
             .on_action(cx.listener(Self::focus_explorer))
@@ -1945,7 +1985,7 @@ impl Render for Workspace {
                                         } else {
                                             ("history-back", "Back · Ctrl+Alt+Left", "←")
                                         };
-                                        let enabled = self.history.available(forward) && self.quick_open.is_none();
+                                        let enabled = !self.is_single() && self.history.available(forward) && self.quick_open.is_none();
                                         div().id(id).w(px(26.)).text_center().child(arrow)
                                             .text_color(rgb(if enabled { colors.text } else { colors.muted }))
                                             .tooltip(move |_, cx| tip(label.into(), cx))
@@ -1955,9 +1995,9 @@ impl Render for Workspace {
                             )
                             .child(
                                 div()
-                                    .h(px(38.))
+                                    .h(px(if self.replacing() { 96. } else { 38. }))
                                     .flex_shrink_0()
-                                    .px(px(32.))
+                                    .px(px(if self.replacing() { 8. } else { 32. }))
                                     .flex()
                                     .items_center()
                                     .justify_between()
@@ -1971,6 +2011,20 @@ impl Render for Workspace {
                                             .child(active_path.clone()),
                                     )
                                     .when(find_panel.is_none(), |el| {
+                                        // Keep the invoking field focused until the prompt records
+                                        // it. Otherwise the enclosing workspace takes focus first.
+                                        el.child(crate::review::action(colors, "open-file", "Open File…")
+                                            .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
+                                            .mr_2()
+                                            .tooltip(|_, cx| tip("Open file · Ctrl+Alt+O".into(), cx))
+                                            .on_click(cx.listener(|s, _, w, cx| s.prompt_path(false, w, cx))))
+                                    })
+                                    .when(find_panel.is_none() && self.is_single(), |el| {
+                                        el.child(crate::review::action(colors, "single-copy", "Save a Copy…")
+                                            .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
+                                            .on_click(cx.listener(|s, _, w, cx| s.save_copy(w, cx))))
+                                    })
+                                    .when(find_panel.is_none() && !self.is_single(), |el| {
                                         el.child(div().text_color(rgb(colors.accent)).child(if is_image {
                                             "IMAGE"
                                         } else {
@@ -1986,26 +2040,25 @@ impl Render for Workspace {
                                         .flex()
                                         .gap_2()
                                         .child(
-                                            crate::review::action(colors, "disk", "Inspect disk").on_click(
-                                                cx.listener(|s, _, _, cx| {
-                                                    if !s.check_vault(cx) { return; }
-                                                    let r = s
-                                                        .vault
-                                                        .as_ref()
-                                                        .unwrap()
-                                                        .load(&s.tabs[s.active].path)
-                                                        .and_then(|d| {
-                                                            crate::review::inspect(d.text, cx)
-                                                        });
-                                                    if let Err(e) = r {
-                                                        s.status = format!("{e:#}");
-                                                        cx.notify();
-                                                    }
-                                                }),
-                                            ),
+                                            crate::review::action(colors, "disk", "Inspect disk")
+                                                .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
+                                                .on_click(
+                                                    cx.listener(|s, _, _, cx| {
+                                                        if !s.is_single() && !s.check_vault(cx) { return; }
+                                                        let r = s.read_disk(s.active)
+                                                            .and_then(|d| {
+                                                                crate::review::inspect(d.text, cx)
+                                                            });
+                                                        if let Err(e) = r {
+                                                            s.status = format!("{e:#}");
+                                                            cx.notify();
+                                                        }
+                                                    }),
+                                                ),
                                         )
                                         .child(
                                             crate::review::action(colors, "conf-copy", "Save as copy…")
+                                                .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
                                                 .on_click(
                                                     cx.listener(|s, _, w, cx| s.save_copy(w, cx)),
                                                 ),
@@ -2144,5 +2197,6 @@ impl Render for Workspace {
             .children(menu)
             .children(self.explorer_panel(window, cx))
             .children(self.settings_panel(window, cx))
+            .children(self.file_panel(cx))
     }
 }

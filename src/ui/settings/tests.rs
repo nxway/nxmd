@@ -833,9 +833,10 @@ pub(super) mod window {
                 s.apply_palette(s.preferences.active(), cx);
             })
             .unwrap();
+        let owner = f.view.update(cx, |s, _, _| s.portable.clone()).unwrap();
         cx.update(|cx| {
             crate::review::inspect("disk".into(), cx).unwrap();
-            crate::review::open(candidate, cx).unwrap();
+            crate::review::open(candidate, owner, cx).unwrap();
         });
         let aux = cx
             .windows()

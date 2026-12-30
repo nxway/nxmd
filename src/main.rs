@@ -2,6 +2,8 @@
 mod design;
 mod diagnostics;
 mod image_store;
+#[cfg(windows)]
+mod instance;
 mod review;
 mod theme;
 pub mod ui;
@@ -46,9 +48,28 @@ fn run() -> Result<()> {
         diagnostics::init(&root)?;
         panic!("nxmd diagnostic self-test");
     }
+    let file = arg
+        .as_deref()
+        .map(std::path::Path::new)
+        .map(portable::SingleFile::file_argument)
+        .transpose()?
+        .flatten();
+    if file.is_some() {
+        anyhow::ensure!(args.next().is_none(), "Open one Markdown file at a time");
+    }
+    let acquired = portable::Portable::acquire(root.clone());
+    #[cfg(windows)]
+    if let (Some(path), Err(error)) = (&file, &acquired)
+        && matches!(
+            error.downcast_ref::<std::fs::TryLockError>(),
+            Some(std::fs::TryLockError::WouldBlock)
+        )
+    {
+        anyhow::ensure!(preset.is_none(), "A theme override requires a fresh launch");
+        return instance::forward(path);
+    }
     let owner = std::rc::Rc::new(
-        portable::Portable::acquire(root.clone())
-            .with_context(|| format!("Cannot use portable data at {}", root.display()))?,
+        acquired.with_context(|| format!("Cannot use portable data at {}", root.display()))?,
     );
     if arg.as_deref() == Some(std::ffi::OsStr::new("--migrate-legacy")) {
         let base =
@@ -76,7 +97,16 @@ fn run() -> Result<()> {
         );
         return Ok(());
     }
+    let selected = file
+        .as_deref()
+        .map(|path| {
+            let file = portable::SingleFile::select(&owner, path)?;
+            let doc = file.load(&owner)?;
+            Ok::<_, anyhow::Error>((file, doc))
+        })
+        .transpose()?;
     let vault = match arg.map(PathBuf::from) {
+        _ if selected.is_some() => None,
         Some(path) => Some(owner.open_vault(&path)?),
         None => session
             .vault
@@ -110,7 +140,10 @@ fn run() -> Result<()> {
                 },
                 move |w, cx| {
                     cx.new(|cx| {
-                        ui::Workspace::start(w, cx, session, vault, workspace_owner, publisher)
+                        let mut app =
+                            ui::Workspace::start(w, cx, session, vault, workspace_owner, publisher);
+                        app.start_files(selected, w, cx);
+                        app
                     })
                 },
             )

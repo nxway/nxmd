@@ -45,6 +45,10 @@ pub(super) struct Restore {
 }
 
 impl Workspace {
+    pub(super) fn explorer_prompt(&self) -> bool {
+        self.explorer.inline.is_some() || self.explorer.recents.is_some()
+    }
+
     pub(super) fn mount_explorer(&mut self) {
         self.expanded.clear();
         self.menu = None;

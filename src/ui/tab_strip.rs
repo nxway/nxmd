@@ -86,6 +86,7 @@ impl Workspace {
         !self.dialog_busy
             && !self.close_prompt
             && self.settings.is_none()
+            && self.file_prompt.is_none()
             && self.quick_open.is_none()
             && self.menu.is_none()
             && self
@@ -252,7 +253,7 @@ impl Workspace {
         }
         for i in targets.into_iter().rev() {
             let tab = self.take_tab(i);
-            if tab.issue.is_none() {
+            if tab.single.is_none() && tab.issue.is_none() {
                 self.strip.remember(tab.path, i);
             }
         }
@@ -274,8 +275,14 @@ impl Workspace {
         self.finish_removal(replacing, w, cx);
     }
     fn take_tab(&mut self, index: usize) -> Tab {
+        let leaving_file = index == self.active && self.tabs[index].single.is_some();
         self.active = nxmd::tabs::active_after_close(self.active, index, self.tabs.len());
         let tab = self.tabs.remove(index);
+        if leaving_file && let Some(previous) = self.session.tabs.get(self.session.active)
+            && let Some(i) = self.tabs.iter().position(|t| t.single.is_none() && &t.path == previous)
+        {
+            self.active = i;
+        }
         self.images.borrow_mut().close(&tab.path);
         tab
     }

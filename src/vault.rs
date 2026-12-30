@@ -319,6 +319,16 @@ impl Vault {
         Ok((path, bytes))
     }
     pub fn save(&self, doc: &mut Document) -> Result<()> {
+        self.save_checked(doc, |_, _| Ok(()))
+    }
+
+    // A standalone file also has a lifetime-bound identity, independent of
+    // its bytes. Check it after staging, immediately before replacement.
+    pub(crate) fn save_checked(
+        &self,
+        doc: &mut Document,
+        before_replace: impl FnOnce(&Document, &fs::File) -> Result<()>,
+    ) -> Result<()> {
         let path = self.resolve(&doc.path)?;
         self.verify(doc)?;
         if doc.text.as_bytes() == doc.baseline {
@@ -331,6 +341,7 @@ impl Vault {
         if fs::read(&path)? != doc.baseline {
             bail!("External change detected during save");
         }
+        before_replace(doc, temp.as_file())?;
         #[cfg(windows)]
         crate::windows_save::commit(&path, temp, &doc.baseline, doc.text.as_bytes())?;
         #[cfg(not(windows))]
@@ -401,7 +412,7 @@ impl Vault {
     // Hold each directory against replacement during the source read, the
     // kernel rename and the identity check. Never follow a redirected parent.
     #[cfg(windows)]
-    fn pin_move_parents(&self, to: &Path) -> Result<Vec<fs::File>> {
+    pub(crate) fn pin_move_parents(&self, to: &Path) -> Result<Vec<fs::File>> {
         use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
         use windows_sys::Win32::Storage::FileSystem::*;
         validate_relative(to)?;

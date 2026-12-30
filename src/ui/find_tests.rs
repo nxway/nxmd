@@ -757,3 +757,226 @@ fn modified_enter_does_not_cut_a_selection(cx: &mut TestAppContext) {
         Some("é")
     );
 }
+
+#[gpui::test]
+fn replace_selected_result_preserves_source_and_directional_undo(cx: &mut TestAppContext) {
+    let source = "\u{feff}**Straße**\r\n東京 👩🏽‍💻 e\u{301} שלום\r\n";
+    let f = Fixture::new(cx, source);
+    f.keys(cx, "ctrl-end ctrl-shift-home ctrl-h");
+    f.paste(cx, "strasse");
+    assert_eq!(f.settled(cx), JumpStatus::Visible);
+    f.keys(cx, "tab");
+    f.paste(cx, "Δ");
+    f.draw(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            let p = s.find.as_ref().unwrap();
+            let r = p.replacement.as_ref().unwrap();
+            assert!(r.field.read(cx).focus_handle(cx).is_focused(w));
+            assert!(p.preview(cx).is_some() && r.painted.get() == p.preview(cx));
+            assert_eq!(f.doc.read(cx).committed_text(), source);
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-enter");
+    f.keys(cx, "escape");
+    let changed = source.replacen("Straße", "Δ", 1);
+    f.view
+        .update(cx, |s, w, cx| {
+            assert!(s.find.is_none() && f.doc.read(cx).focus_handle(cx).is_focused(w));
+            assert_eq!(f.doc.read(cx).committed_text(), changed);
+            assert_eq!(s.tabs[s.active].generation, 1);
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-z");
+    f.view
+        .update(cx, |_, w, cx| {
+            f.doc.update(cx, |e, cx| {
+                assert_eq!(e.committed_text(), source);
+                let undo = e.selected_text_range(false, w, cx).unwrap();
+                assert_eq!(undo.range, 0..source.encode_utf16().count());
+                assert!(undo.reversed);
+            })
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-y ctrl-s");
+    assert_eq!(
+        std::fs::read(f.root.join("note.md")).unwrap(),
+        changed.as_bytes()
+    );
+}
+
+#[gpui::test]
+fn replace_hidden_hit_requires_whole_source_preview_and_empty_deletes(cx: &mut TestAppContext) {
+    let source = format!("| A | B |\n| --- | --- |\n| x | y |\n{}", "W".repeat(90));
+    let f = Fixture::new(cx, &source);
+    f.keys(cx, "ctrl-h");
+    f.paste(cx, &"W".repeat(90));
+    f.keys(cx, "ctrl-enter");
+    f.view
+        .update(cx, |s, _, cx| {
+            let p = s.find.as_ref().unwrap();
+            assert_eq!(p.active, Some(0));
+            assert!(p.replacement.as_ref().unwrap().painted.get().is_none());
+            assert_eq!(f.doc.read(cx).committed_text(), source);
+        })
+        .unwrap();
+    f.paste(cx, "---");
+    assert_eq!(f.settled(cx), JumpStatus::Unavailable);
+    f.keys(cx, "ctrl-enter");
+    f.view
+        .update(cx, |s, _, cx| {
+            assert_eq!(f.doc.read(cx).committed_text(), source.replacen("---", "", 1));
+            assert_eq!(s.find.as_ref().unwrap().matches.len(), 1);
+        })
+        .unwrap();
+    f.keys(cx, "escape");
+    f.keys(cx, "ctrl-z");
+    f.view
+        .update(cx, |_, _, cx| assert_eq!(f.doc.read(cx).committed_text(), source))
+        .unwrap();
+}
+
+#[gpui::test]
+fn replace_resumes_after_inserted_bytes_in_large_dirty_note(cx: &mut TestAppContext) {
+    let tail = "a 東京 line\n".repeat(6800);
+    let f = Fixture::new(cx, &tail);
+    f.view
+        .update(cx, |_, _, cx| {
+            f.doc
+                .update(cx, |e, cx| e.replace_range(0..0, "ß ss\n", cx))
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-h");
+    f.paste(cx, "ss");
+    cx.run_until_parked();
+    f.keys(cx, "tab");
+    f.paste(cx, "ss!");
+    for (count, prefix, index) in [
+        (1, "ss! ss\n", Some(1)),
+        (2, "ss! ss!\n", None),
+        (2, "ss! ss!\n", None),
+    ] {
+        f.keys(cx, "ctrl-enter");
+        cx.run_until_parked();
+        f.draw(cx);
+        f.view
+            .update(cx, |s, _, cx| {
+                assert_eq!(s.tabs[s.active].generation, 1 + count);
+                assert_eq!(f.doc.read(cx).committed_text(), format!("{prefix}{tail}"));
+                assert_eq!(s.find.as_ref().unwrap().active, index);
+            })
+            .unwrap();
+    }
+    f.keys(cx, "enter");
+    f.view
+        .update(cx, |s, _, _| assert_eq!(s.find.as_ref().unwrap().active, Some(0)))
+        .unwrap();
+}
+
+#[gpui::test]
+fn replace_refuses_ime_stale_document_query_and_owner(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx, "one two");
+    f.keys(cx, "ctrl-h");
+    f.paste(cx, "one");
+    f.keys(cx, "tab");
+    f.draw(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            let panel = s.find.as_ref().unwrap();
+            let replacement = panel.replacement_field().unwrap().clone();
+            let query = panel.field.clone();
+            replacement.update(cx, |e, cx| {
+                e.replace_and_mark_text_in_range(None, "仮", None, w, cx)
+            });
+            s.replace_once(w, cx);
+            assert_eq!(f.doc.read(cx).committed_text(), "one two");
+            replacement.update(cx, |e, cx| e.unmark_text(w, cx));
+            query.update(cx, |e, cx| e.replace_range(0..3, "two", cx));
+            s.replace_once(w, cx);
+            assert_eq!(f.doc.read(cx).committed_text(), "one two");
+        })
+        .unwrap();
+    f.draw(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            f.doc.update(cx, |e, cx| e.replace_range(0..3, "ONE", cx));
+            s.replace_once(w, cx);
+            assert_eq!(f.doc.read(cx).committed_text(), "ONE two");
+        })
+        .unwrap();
+    f.draw(cx);
+    f.view
+        .update(cx, |s, w, cx| {
+            s.navigate(s.document("other.md".into()), w, cx).unwrap();
+            s.replace_once(w, cx);
+            assert_eq!(f.doc.read(cx).committed_text(), "ONE two");
+            assert_eq!(
+                s.tabs[s.active].editor().unwrap().read(cx).committed_text(),
+                "elsewhere"
+            );
+        })
+        .unwrap();
+}
+
+#[gpui::test]
+fn replace_identical_does_not_edit_and_requires_new_paint_to_repeat(cx: &mut TestAppContext) {
+    let f = Fixture::new(cx, "old old OLD");
+    f.view
+        .update(cx, |_, w, cx| {
+            w.resize(size(px(610.), px(420.)));
+            w.bounds_changed(cx);
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-f");
+    f.paste(cx, "old");
+    f.keys(cx, "ctrl-h");
+    f.keys(cx, "shift-tab");
+    f.paste(cx, "old");
+    f.keys(cx, "ctrl-enter");
+    f.view
+        .update(cx, |s, _, cx| {
+            assert_eq!(s.find.as_ref().unwrap().active, Some(1));
+            assert_eq!(s.tabs[s.active].generation, 0);
+            assert_eq!(f.doc.read(cx).committed_text(), "old old OLD");
+        })
+        .unwrap();
+    f.paste(cx, "new");
+    for scale in [1., 1.25, 1.5, 2.] {
+        cx.simulate_window_scale_factor_change(f.view.into(), scale);
+        f.draw(cx);
+        f.view
+            .update(cx, |s, _, _| {
+                let p = s.find.as_ref().unwrap();
+                assert!(p.replacement.as_ref().unwrap().painted.get().is_some());
+            })
+            .unwrap();
+    }
+    f.view
+        .update(cx, |s, w, cx| {
+            s.replace_once(w, cx);
+            s.replace_once(w, cx);
+            assert_eq!(f.doc.read(cx).committed_text(), "old new OLD");
+        })
+        .unwrap();
+    f.keys(cx, "ctrl-enter");
+    f.view
+        .update(cx, |s, _, cx| {
+            assert_eq!(f.doc.read(cx).committed_text(), "old new new");
+            assert_eq!(s.tabs[s.active].generation, 2);
+        })
+        .unwrap();
+}
+
+#[test]
+fn replace_preview_checks_every_text_edge_at_fractional_scale() {
+    let row = Bounds::new(point(px(271.2), px(107.2)), size(px(326.4), px(20.)));
+    let mask = Bounds::new(point(px(267.2), px(107.2)), size(px(334.39996), px(20.)));
+    assert!(preview_fits(row, mask, px(93.59999)));
+    assert!(!preview_fits(row, mask, px(326.401)));
+    let exact = Bounds::new(row.origin, size(px(99.), px(20.)));
+    assert!(preview_fits(row, exact, px(99.)));
+    for (x, y) in [(-0.01, 0.), (0.01, 0.), (0., -0.01), (0., 0.01)] {
+        let shifted = Bounds::new(exact.origin + point(px(x), px(y)), exact.size);
+        assert!(!preview_fits(row, shifted, px(99.)));
+    }
+}

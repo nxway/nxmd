@@ -170,6 +170,7 @@ impl History {
 impl Workspace {
     pub(super) fn history_location(&self, cx: &App) -> Option<Location> {
         let tab = self.tabs.get(self.active)?;
+        if tab.single.is_some() { return None; }
         let anchor = tab.editor().and_then(|e| {
             let state = e.read(cx);
             Some((
@@ -261,7 +262,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         self.interrupt_restoration();
-        if self.dialog_busy || self.quick_open.is_some() {
+        if self.is_single() || self.dialog_busy || self.quick_open.is_some() {
             return;
         }
         if self

@@ -29,6 +29,7 @@ pub struct DocumentRequest {
 #[derive(Clone)]
 enum Intent {
     Open,
+    Selected(String),
     Focus,
     Restore,
     HistoryOpen,
@@ -42,6 +43,10 @@ enum Revision {
     File(String), // fingerprint of exact UTF-8 bytes in the worker's snapshot
 }
 impl DocumentRequest {
+    pub(super) fn selected(mut self, id: &str) -> Self {
+        self.intent = Intent::Selected(id.to_owned());
+        self
+    }
     pub(super) fn focus_existing(mut self) -> Self {
         self.intent = Intent::Focus;
         self
@@ -327,9 +332,10 @@ impl Workspace {
         }
         let previous_tab = self.active;
         let before = self.history_departure(cx);
+        let visiting_file = request.path.is_absolute() || self.is_single();
         let restore = matches!(request.intent, Intent::Restore);
         let opened = self.open_destination(request, prepared, target, w, cx)?;
-        if !restore && (opened.jump.is_some() || !opened.reused || opened.tab != previous_tab) {
+        if !restore && !visiting_file && (opened.jump.is_some() || !opened.reused || opened.tab != previous_tab) {
             self.stage_history(history::Step::Visit, before, cx);
         }
         if !restore && opened.jump.is_none() {
@@ -342,6 +348,7 @@ impl Workspace {
     /// live Stage 3 request validates and places before returning to input.
     /// Only reveal spans frames. Do not visit history or open a second tab.
     pub(super) fn restore_caret(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        if self.is_single() { return; }
         let i = self.active;
         let Some((revision, generation)) =
             self.tabs.get_mut(i).and_then(|t| t.caret.pristine.take())
@@ -414,8 +421,10 @@ impl Workspace {
         {
             return Err(PreviousVault);
         }
-        let vault = self.vault.as_ref().ok_or(Missing)?;
         let mut path = request.path;
+        if path.is_absolute() && !matches!(request.intent, Intent::Focus) {
+            return Err(Unsupported);
+        }
         let file_jump = matches!(
             request.intent,
             Intent::Jump {
@@ -425,6 +434,7 @@ impl Workspace {
         );
         let mut existing = self.tabs.iter().position(|t| t.path == path);
         if existing.is_none() && prepared.is_none() {
+            let vault = self.vault.as_ref().ok_or(Missing)?;
             if matches!(
                 request.intent,
                 Intent::Jump {
@@ -449,7 +459,7 @@ impl Workspace {
                 .strip_prefix(&vault.root)
                 .map_err(|e| InvalidPath(e.into()))?
                 .into();
-            if (file_jump || matches!(request.intent, Intent::HistoryOpen | Intent::Reopen(_)))
+            if (file_jump || matches!(request.intent, Intent::Selected(_) | Intent::HistoryOpen | Intent::Reopen(_)))
                 && path != resolved_path
             {
                 return Err(Stale);
@@ -468,6 +478,7 @@ impl Workspace {
             }
         }
         let new_tab = if existing.is_none() {
+            let vault = self.vault.as_ref().ok_or(Missing)?;
             let doc = if nxmd::images::supported(&path) {
                 if file_jump {
                     return Err(Unsupported);
@@ -482,7 +493,13 @@ impl Workspace {
                 }
                 Some(Document::from_bytes(target, bytes).map_err(Load)?)
             } else {
-                Some(vault.load(&path).map_err(Load)?)
+                let loaded = vault.load(&path).map_err(Load)?;
+                if let Intent::Selected(expected) = &request.intent
+                    && loaded.location() != Some(expected.as_str())
+                {
+                    return Err(Stale);
+                }
+                Some(loaded)
             };
             Some(self.make_tab(path, doc, w, cx))
         } else {

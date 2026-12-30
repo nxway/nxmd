@@ -152,7 +152,7 @@ impl Workspace {
             self.tabs.len() <= 1024,
             "Close some tabs before moving folders"
         );
-        for tab in &self.tabs {
+        for tab in self.tabs.iter().filter(|t| t.single.is_none()) {
             ensure!(
                 !below(&tab.path, old) && !new.is_some_and(|p| below(&tab.path, p)),
                 "Close {} before changing its folder",
@@ -283,7 +283,7 @@ impl Workspace {
             self.verified_explorer(),
             "Reopen the vault before changing folders"
         );
-        for tab in &self.tabs {
+        for tab in self.tabs.iter().filter(|t| t.single.is_none()) {
             let open = match &tab.content {
                 TabContent::Markdown { doc, .. } => Some(doc),
                 TabContent::Image => None,
