@@ -56,7 +56,7 @@ The [candidate dialog receipts](document-caret.md#consolidated-windows-validatio
 
 ## Runtime monitoring
 
-[Sprint 7 observations](s7-validation.md) · Preserve the early lifecycle handle threshold crossings, limited idle periods and unidentified objects. Keep the existing F4 rules. The two pointer focus corrections and the inspection-frame sampling evidence remain with the failed package's record.
+[Sprint 7 observations](s7-validation.md#matched-windows-observations) · The accepted candidate stayed under the investigation thresholds. Preserve the early lifecycle handle threshold crossings, limited idle periods and unidentified objects. Keep the existing F4 rules. The two pointer focus corrections and the inspection-frame sampling evidence remain with the failed package's record.
 
 [0.5 Beta observations](beta/validation.md#resource-controls) · Preserve the original protected New Note refusal, redacted history messages, +11 handle step and [search thread counts](beta/validation.md#search-thread-observations). The focused idle totals fell to or below initial for threads. Specific ownership and long-term bounds remain unverified. Keep the same monitoring triggers.
 

@@ -6,7 +6,7 @@ Use the roadmap for current status. A verdict in a dated report concerns its own
 
 ## Sprint 7 development build
 
-[Open File and Replace](everyday.md) · [Scope](s7-plan.md) · [Windows and storage receipts](s7-validation.md) · [Independent acceptance](s7-independent.md)
+[Open File and Replace](everyday.md) · [Scope](s7-plan.md) · [Windows and storage receipts](s7-validation.md) · [Integrated development ZIP and hashes](s7-validation.md#integrated-build) · [Independent acceptance](s7-independent.md)
 
 ## Windows release
 

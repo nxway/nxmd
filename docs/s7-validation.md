@@ -26,7 +26,7 @@ The new public recipient is pinned through 28 February 2027 at 00:09:20 UTC. Loc
 | [Default](https://github.com/nxway/nxmd/actions/runs/52649301326) | 18198568753 / 18199652509 | 60,464 | 146,846 | 142,330 → 145,831 | 137 | 3 / 3 |
 | [Single file](https://github.com/nxway/nxmd/actions/runs/52651458438) | 18198902667 / 18198992714 | 63,105 | 165,611 | 156,713 → 160,464 | 128 | 3 / 3 |
 
-Both recordings had zero unindexed actor headers or unclassified writes. The [supplemental driver](https://github.com/nxway/nxmd/commit/5b23827cc20db8b898d64febeeb2dc2d5d0c57cf) prepared a published checkpoint and forced exit **before** tracing. The recorded launch read the draft, saved `Controlledx` over `Controlled` through checked staging and exited. It neither indexed the 10,000 sibling files nor accessed unexpected payloads. Scope includes adjacent staging and the portable profile. These observations apply to the measured paths. Neither driver belongs to the product tree.
+Both recordings had zero unindexed actor headers or unclassified writes. The [supplemental driver](https://github.com/nxway/nxmd/commit/5b23827cc20db8b898d64febeeb2dc2d5d0c57cf) prepared a published checkpoint and forced exit **before** tracing. The recorded launch read the draft, saved `controlledx` over `controlled` through checked staging and exited. It neither indexed the 10,000 sibling files nor accessed unexpected payloads. Scope includes adjacent staging and the portable profile. These observations apply to the measured paths. Neither driver belongs to the product tree.
 
 ## Matched Windows observations
 
@@ -45,6 +45,31 @@ The window appeared about 12 ms later on the shared candidate fixture. Verified-
 
 See [independent lifecycle measurements](s7-independent.md#resource-comparison) for the 50 closes, 90-second wait, object census and monitoring limits.
 
+## Integrated build
+
+**Sprint 7 CLOSED.** [Independent post-integration PASS](s7-independent.md#independent-post-integration-confirmation) on 30 December 2026.
+
+The independent reviewer merged [deb03e4](https://github.com/nxway/nxmd/commit/deb03e437908a3c5ab09241a66b2f7a12f790a11) into `487c95790f8ea3c72ed75345b2684c715e2dc2d8`. The [result](https://github.com/nxway/nxmd/commit/93639a2ea93529956c9f9c23b691bc33bef548bf) has the reviewed tree `fe7fa85cff36bad18e07401cb760b47e1bf96aa4`. The seven changes after `7d031b2` were documentation only. Source, dependencies, tests, observer and workflows are identical. The driver branches stayed separate.
+
+- Integrated source `93639a2ea93529956c9f9c23b691bc33bef548bf` · [Windows run 52653458239](https://github.com/nxway/nxmd/actions/runs/52653458239) · [Unsigned x64 development ZIP 18200631896](https://github.com/nxway/nxmd/actions/runs/52653458239/artifacts/18200631896)
+- ZIP, 7,748,603 bytes · SHA-256 `93845e590eb6f23bdb5512cd729837697c5174663449775b18a5eb876f5abe64`
+- `nxmd.exe`, 19,676,672 bytes · SHA-256 `bf8fc5a2619246d232821e3d1a3e5fa8691165e568a3a3b72d26233410a3768a`
+
+The fresh package kept the 18-member inventory and 0.5 Beta label. It has a new source stamp, manifest, executable, PE headers, checksums and commit-specific Markdown. The portable document includes the new guide. Independent binary comparison located all 23 changed EXE bytes in the COFF and debug timestamps and the CodeView identifier. The executable code and resources were byte-identical. Each package passed its own identity checks.
+
+### Fresh checks
+
+| Area | Integrated result |
+|---|---|
+| Locked suites | Linux 537 passed again. [Windows build](https://github.com/nxway/nxmd/actions/runs/52653458239/job/162944091120) and [editor tests](https://github.com/nxway/nxmd/actions/runs/52653458239/job/162944091584) passed the same 546 ordinary tests as the candidate (109 storage and system, 26 binary, 68 projection, 180 editor, 163 navigation). Both Windows builds additionally executed the catalog and Find benchmarks. |
+| [Independent Windows retest](https://github.com/nxway/nxmd/actions/runs/52654838172) | [Editing](https://github.com/nxway/nxmd/actions/runs/52654838172/artifacts/18200178776) and [safety](https://github.com/nxway/nxmd/actions/runs/52654838172/artifacts/18201016481) passed all 15 scenarios including actual Japanese input, focus after refused copies and Inspect disk, handoff and crash recovery. [Driver 37ce209](https://github.com/nxway/nxmd/commit/37ce20955b0b62d8129fdd1f740ae88b9cb30e9e). Paired timings and 50 cycles remain measurements of the accepted candidate. |
+| [Default footprint](https://github.com/nxway/nxmd/actions/runs/52653458239/artifacts/18201745318) | PASS. Encrypted original 18199574371. Qualification and product indexed PML/CSV counts agreed at 63,441 and 190,016. Exit 170,089 preceded terminal 174,961. All 135 scoped rows classified. Two registry sets matched ETW. |
+| [Single-file footprint](https://github.com/nxway/nxmd/actions/runs/52655088608) | PASS. Encrypted original 18201785988, receipt 18201875679. Qualification and product counts agreed at 62,176 and 165,221. Exit 153,655 preceded terminal 157,475. All 130 rows classified. Three registry sets matched ETW. Verified the draft read, checked publication and exact saved bytes without sibling access or enumeration. |
+| [Windows functionality](https://github.com/nxway/nxmd/actions/runs/52653458239/artifacts/18199809573) | PASS. Native launch, permission and recovery controls, responsive tables, Quick Open, links and junctions, window fixtures, selection and clipboard, process comparison and Japanese IME. All four Find sizes and three Vault Search sizes passed. The optional decoration comparison remained outside push applicability. Aggregate passed on the first attempt. |
+| [Standalone dialogs 52656493116](https://github.com/nxway/nxmd/actions/runs/52656493116/artifacts/18202670397) | PASS after the aggregate, under the same build SHA. Eleven matching package pins across the nine release consumers, supplemental trace and dialogs. |
+
+The two integrated recordings have complete process coverage and zero unindexed actor headers. Their `controlled` → `controlledx` result is byte-exact. No previous footprint exception applies. The integrated ZIP is an unsigned development artifact. No tag or public release changed.
+
 ## Earlier attempts and corrections
 
 Work on the [approved scope](s7-plan.md) began on [487c957](https://github.com/nxway/nxmd/commit/487c95790f8ea3c72ed75345b2684c715e2dc2d8). See [certificate custody](repository.md) for the public recipient renewal. Encryption protects diagnostic traces. It does not sign the app.
@@ -54,7 +79,7 @@ Work on the [approved scope](s7-plan.md) began on [487c957](https://github.com/n
 - [Independent controls 52647870469](https://github.com/nxway/nxmd/actions/runs/52647870469) on that build **failed**. In Transfer, the existing destination was preserved, but after Esc the editor did not own Ctrl+A/C. The workspace took focus on mouse-down before the prompt saved the previous focus. A GPUI pointer test reproduced this and exercises refused, cancelled and successful actions. In Choice, sparse screen sampling called a two-line inspection window uniform. Independent full-image inspection of the original 998 × 671 PNG found 48 colors and 2,778 non-background pixels, with both expected lines legible. The aborted steps do not count as successful.
 - [a463cfb](https://github.com/nxway/nxmd/commit/a463cfbf6facf88dd46231e1f40f8dfb304afd2e) passed the pointer test. An additional real GPUI click on Inspect disk at the measured size, followed by closing that window, reproduced the same focus loss. [Run 52648971543](https://github.com/nxway/nxmd/actions/runs/52648971543) was stopped before packaging and the aggregate failed closed. The next revision also suppresses the parent focus transfer on Inspect disk. No change to native dialog policy or save decisions.
 
-The first performance receipt (18197929620) recorded 353 handles before the loop, 361 at cycles 30 and 40, 359 at 50 and 354 after another 90 seconds. This crossed the F4 investigation threshold twice. The type census found no open test-vault paths. The net change included first-use File and Section handles, I/O completion objects and an unidentified class. GDI stayed at 52 and USER went from 19 to 22 then 21. Private commit rose from 35.24 to 41.04 MiB and remained at 40.98 MiB after 90 seconds. This does not establish a leak, full reclamation or day-long stability. Keep the [F4 rules and held investigations](backlog.md).
+The first performance receipt (18197929620) recorded 353 handles before the loop, 361 at cycles 30 and 40, 359 at 50 and 354 after another 90 seconds. This crossed the F4 investigation threshold twice. The type census found no resolved handle under the standalone parent. The net change included first-use File and Section handles, I/O completion objects and an unidentified class. GDI stayed at 52 and USER went from 19 to 22 then 21. Private commit rose from 35.24 to 41.04 MiB and remained at 40.98 MiB after 90 seconds. This does not establish a leak, full reclamation or day-long stability. Keep the [F4 rules and held investigations](backlog.md).
 
 ## Design boundaries
 
