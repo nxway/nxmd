@@ -314,9 +314,50 @@ mod tests {
                 }
             }
             assert_eq!(frame.get_pixel(size / 2, size / 6).0, [25, 26, 28, 255]);
-            assert!(frame.pixels().any(|p| p[0] > 150 && p[1] < 65 && p[3] == 255));
+            assert!(
+                frame
+                    .pixels()
+                    .any(|p| p[0] > 150 && p[1] < 65 && p[3] == 255)
+            );
             for d in [16, 20] {
                 assert_eq!(&png[d..d + 4], &size.to_be_bytes());
+            }
+            if size <= 32 {
+                check_small_mark(&frame);
+            }
+        }
+    }
+
+    fn check_small_mark(frame: &image::RgbaImage) {
+        let size = frame.width();
+        let stem = size / 8;
+        let inset = stem - 1;
+        let top = size * 5 / 16;
+        let cross = size * 5 / 8;
+        let ink = |x, y| frame.get_pixel(x, y)[0] > 150;
+
+        // A crisp stem, an empty channel and four separate arms.
+        for y in top..size - top {
+            for x in inset..inset + stem {
+                assert_eq!(frame.get_pixel(x, y).0, [192, 47, 54, 255]);
+            }
+            for x in [inset + stem, cross] {
+                assert_eq!(frame.get_pixel(x, y).0, [25, 26, 28, 255]);
+            }
+        }
+        assert!(ink(cross + 1, size / 2 - 2));
+        assert!(!ink(cross + 1, size / 2 - 1));
+
+        // Compare solid ink instead of antialias shades. The inner span
+        // ends before the diagonal of the N enters the left half.
+        for y in top..size / 2 {
+            for d in 1..size - cross - inset {
+                let set = ink(cross + d, y);
+                assert_eq!(ink(cross + d, size - 1 - y), set);
+                if d <= stem {
+                    assert_eq!(ink(cross - d, y), set);
+                    assert_eq!(ink(cross - d, size - 1 - y), set);
+                }
             }
         }
     }
