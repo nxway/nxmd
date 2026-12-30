@@ -2040,19 +2040,21 @@ impl Render for Workspace {
                                         .flex()
                                         .gap_2()
                                         .child(
-                                            crate::review::action(colors, "disk", "Inspect disk").on_click(
-                                                cx.listener(|s, _, _, cx| {
-                                                    if !s.is_single() && !s.check_vault(cx) { return; }
-                                                    let r = s.read_disk(s.active)
-                                                        .and_then(|d| {
-                                                            crate::review::inspect(d.text, cx)
-                                                        });
-                                                    if let Err(e) = r {
-                                                        s.status = format!("{e:#}");
-                                                        cx.notify();
-                                                    }
-                                                }),
-                                            ),
+                                            crate::review::action(colors, "disk", "Inspect disk")
+                                                .on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
+                                                .on_click(
+                                                    cx.listener(|s, _, _, cx| {
+                                                        if !s.is_single() && !s.check_vault(cx) { return; }
+                                                        let r = s.read_disk(s.active)
+                                                            .and_then(|d| {
+                                                                crate::review::inspect(d.text, cx)
+                                                            });
+                                                        if let Err(e) = r {
+                                                            s.status = format!("{e:#}");
+                                                            cx.notify();
+                                                        }
+                                                    }),
+                                                ),
                                         )
                                         .child(
                                             crate::review::action(colors, "conf-copy", "Save as copy…")

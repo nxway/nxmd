@@ -241,3 +241,54 @@ fn pointer_file_actions_restore_editor_after_refusal_cancel_and_success(cx: &mut
     }
     assert_eq!(fs::read(copy).unwrap(), fs::read(note).unwrap());
 }
+
+#[gpui::test]
+fn inspecting_changed_disk_leaves_dirty_editor_focused(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        zorite_editor::bind_keys(cx);
+        super::super::bind_workspace_keys(cx);
+    });
+    let (dir, view) = setup(cx, false);
+    let note = dir.path().join("Same.md");
+    let editor = view
+        .update(cx, |s, w, cx| {
+            s.file_launch = true;
+            s.sidebar = false;
+            w.resize(size(px(998.), px(671.)));
+            w.bounds_changed(cx);
+            s.open_file(&note, w, cx).unwrap();
+            let editor = s.tabs[0].editor().unwrap().clone();
+            editor.update(cx, |ed, cx| ed.replace_range(0..0, "mine ", cx));
+            editor
+        })
+        .unwrap();
+    fs::write(&note, b"theirs").unwrap();
+    view.update(cx, |s, w, cx| {
+        assert!(!s.save_tab(0, cx));
+        assert!(editor.read(cx).focus_handle(cx).is_focused(w));
+    })
+    .unwrap();
+    cx.update_window(view.into(), |_, w, cx| {
+        w.refresh();
+        w.draw(cx).clear(cx);
+    })
+    .unwrap();
+    gpui::VisualTestContext::from_window(view.into(), cx)
+        .simulate_click(point(px(45.), px(671. - 49.)), Modifiers::default());
+    let aux = cx
+        .windows()
+        .into_iter()
+        .find(|win| *win != view.into())
+        .expect("inspection must open");
+    cx.update_window(aux, |_, w, _| w.remove_window()).unwrap();
+    view.update(cx, |s, w, cx| {
+        assert!(s.tabs[0].dirty.is_some() && s.tabs[0].slot.is_some());
+        assert_eq!(editor.read(cx).committed_text(), "mine outside\r\n");
+        assert!(
+            editor.read(cx).focus_handle(cx).is_focused(w),
+            "inspection lost editor focus"
+        );
+    })
+    .unwrap();
+    assert_eq!(fs::read(note).unwrap(), b"theirs");
+}
