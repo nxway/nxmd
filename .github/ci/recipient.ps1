@@ -4,7 +4,7 @@ $recipient = 'scripts/footprint/observer.pem'
 $cert = [Security.Cryptography.X509Certificates.X509Certificate2]::new((Resolve-Path $recipient).Path)
 $fingerprint = $cert.GetCertHashString([Security.Cryptography.HashAlgorithmName]::SHA256)
 $now = [DateTime]::UtcNow
-if ($fingerprint -cne '1537635706A880A27400E78504AA887726C8E2D48FAE6801DDD0CEA0E3EAD343' -or
+if ($fingerprint -cne 'DBAB99AAADD6EA0136D092A5024E64FEFD06D609566790538D4A5FF219773E33' -or
     $now -lt $cert.NotBefore.ToUniversalTime() -or $now -ge $cert.NotAfter.ToUniversalTime()) {
     throw 'Footprint recipient changed or outside validity. Verify owner custody before capture.'
 }
