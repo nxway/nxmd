@@ -4,6 +4,10 @@
 
 Use the roadmap for current status. A verdict in a dated report concerns its own subject, executable and workload. Read the later disposition even if an earlier submission says “blocked” or requests acceptance. The [frozen main roadmap](../ROADMAP-152.md) preserves the complete decision trail and original links.
 
+## External drives and Windows icons
+
+[exFAT fix, icon comparison and development package](external-drive.md)
+
 ## Sprint 7 development build
 
 [Open File and Replace](everyday.md) · [Scope](s7-plan.md) · [Windows and storage receipts](s7-validation.md) · [Integrated development ZIP and hashes](s7-validation.md#integrated-build) · [Independent acceptance](s7-independent.md)

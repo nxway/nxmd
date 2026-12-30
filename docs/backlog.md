@@ -2,6 +2,10 @@
 
 [Roadmap](../ROADMAP.md) sets priorities. This ledger carries unresolved conditions forward. Link to it instead of copying the inventory into each work order. Historical findings describe the cited build unless verified more recently.
 
+## External drives and Windows icons
+
+[Candidate evidence](external-drive.md). Sprint 7 can reject New Folder on a connected local exFAT drive when its identity query is unsupported. The correction also follows verified file moves and aligns the small Windows icon frames. Keep the public ZIP and main distinct from the tested branch. Physical shell caching, abrupt drive removal and external writers racing a final OS call remain outside the demonstrated guarantees.
+
 ## Confirmed defects and measured debt
 
 | ID | Classification and evidence | Disposition and check |
