@@ -343,3 +343,40 @@ fn redirected_root_profile_and_stage_are_never_followed_for_cleanup() {
         assert_eq!(fs::read(path).unwrap(), bytes(0));
     }
 }
+
+#[cfg(windows)]
+#[test]
+fn refused_replacement_allows_retry_only_against_the_original_session() {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::{FILE_SHARE_READ, FILE_SHARE_WRITE};
+
+    let (_dir, owner, mut publisher) = baseline();
+    let path = owner.session_path();
+    let hold = || {
+        File::options()
+            .read(true)
+            .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE)
+            .open(&path)
+            .unwrap()
+    };
+    let lock = hold();
+    publisher.change(&owner, &wanted(1));
+    assert!(matches!(publisher.state, State::Waiting(_)));
+    assert_eq!(fs::read(&path).unwrap(), bytes(0));
+    drop(lock);
+    publisher.retry(&owner, &wanted(1));
+    assert!(publisher.saved());
+    assert_eq!(fs::read(&path).unwrap(), bytes(1));
+
+    let lock = hold();
+    publisher.change(&owner, &wanted(2));
+    assert!(matches!(publisher.state, State::Waiting(_)));
+    drop(lock);
+    let displaced = path.with_file_name("original-session.json");
+    fs::rename(&path, &displaced).unwrap();
+    fs::copy(&displaced, &path).unwrap();
+    publisher.retry(&owner, &wanted(2));
+    assert!(!publisher.saved());
+    assert_eq!(fs::read(&path).unwrap(), bytes(1));
+    assert_eq!(fs::read(displaced).unwrap(), bytes(1));
+}

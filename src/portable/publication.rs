@@ -31,7 +31,8 @@ struct Snapshot {
 impl Snapshot {
     fn check_live(&self) -> Result<()> {
         #[cfg(windows)]
-        if let Some(live) = &self.exfat {
+        if self.id.is_exfat() {
+            let live = self.exfat.as_ref().context("Cannot verify the original session")?;
             ensure!(identity(live)? == self.id, "Session file was moved or replaced");
         }
         Ok(())
@@ -618,6 +619,37 @@ impl Publisher {
         )
     }
 
+    fn replace_session(
+        &mut self,
+        _owner: &Portable,
+        path: &Path,
+        tmp: tempfile::NamedTempFile,
+    ) -> Result<File> {
+        // Windows denies replacing an open target even with zero access
+        // and full sharing. Keep the witness until the final checked handoff.
+        #[cfg(windows)]
+        let released = {
+            let old = self.baseline.as_mut().context("Missing session baseline")?;
+            old.check_live()?;
+            old.exfat.take().is_some()
+        };
+        let result = tmp.persist(path);
+        #[cfg(windows)]
+        if released && result.is_err() {
+            // Before scheduling a retry, prove the exact old file is still
+            // there. Never adopt another writer's contents as our baseline.
+            self.check_owner(_owner)?;
+            let current = snapshot(path)?.context("Session missing after refusal")?;
+            let old = self.baseline.as_mut().context("Missing session baseline")?;
+            ensure!(
+                current.id == old.id && current.bytes == old.bytes,
+                "Session changed during replacement"
+            );
+            old.exfat = current.exfat;
+        }
+        Ok(result.map_err(|e| e.error)?)
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn stage(
         &mut self,
@@ -676,11 +708,10 @@ impl Publisher {
             // No dispatch between this guard and replacement. The portable
             // lease cannot exclude a foreign writer racing that last step.
             let file = if backup || self.baseline.is_none() {
-                tmp.persist_noclobber(path)
+                tmp.persist_noclobber(path).map_err(|e| e.error)?
             } else {
-                tmp.persist(path)
-            }
-            .map_err(|e| e.error)?;
+                self.replace_session(owner, path, tmp)?
+            };
             drop(file);
             step(
                 if backup {

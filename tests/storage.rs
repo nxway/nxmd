@@ -295,3 +295,35 @@ fn move_uses_the_file_selected_before_the_dialog() -> anyhow::Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn checked_inline_creation_repeated_move_and_save() -> anyhow::Result<()> {
+    use nxmd::folder;
+    let dir = tempfile::tempdir()?;
+    let vault = Vault::open(dir.path())?;
+    let key = vault.explorer_identity()?;
+    let folder = Path::new("53. Studio Notes");
+    folder::create(&vault, &key, folder, true)?;
+    assert!(folder::create(&vault, &key, folder, true).is_err());
+    let note = folder.join("A.md");
+    folder::create(&vault, &key, &note, false)?;
+    let mut doc = vault.load(&note)?;
+    for dest in [folder.join("A longer note title 東京.md"), "Moved.md".into()] {
+        let handle = vault.checked_move_source(&doc)?;
+        vault.move_document(&doc, &handle, &dest)?;
+        assert!(!dir.path().join(&doc.path).exists());
+        doc.follow_move(&dir.path().join(&dest))?;
+        doc.path = dest;
+        drop(handle);
+        assert_eq!(doc.location(), Some(vault.checked_location(&doc, true)?.as_str()));
+        doc.text.push_str("é 東京\r\n");
+        vault.save(&mut doc)?;
+        if doc.location().is_none() {
+            vault.bind_location(&mut doc);
+        }
+        assert!(folder::create(&vault, &key, &doc.path, false).is_err());
+        assert_eq!(fs::read(dir.path().join(&doc.path))?, doc.text.as_bytes());
+        assert_eq!(vault.explorer_identity()?, key);
+    }
+    Ok(())
+}

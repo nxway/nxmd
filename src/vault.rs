@@ -389,6 +389,13 @@ impl Vault {
         if doc.text.as_bytes() == doc.baseline {
             return Ok(());
         }
+        #[cfg(windows)]
+        if self.root_witness.get().is_some() {
+            anyhow::ensure!(
+                doc.exfat.is_some(),
+                "Cannot verify the original note. Save a copy and reopen the note."
+            );
+        }
         let mut temp = tempfile::NamedTempFile::new_in(path.parent().context("Missing parent")?)?;
         temp.write_all(doc.text.as_bytes())?;
         temp.as_file().sync_all()?;
