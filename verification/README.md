@@ -1,0 +1,31 @@
+# Sprint 7 independent Windows acceptance controls
+
+Validation-only descendant of the exact source in `pin.json`. The production tree remains untouched. During this run the branch's Windows workflow is a consumer, never a build. Every test starts from the original authenticated archive. Check the real release jobs, independent footprint reports and separate dialogs at their respective SHAs before acceptance.
+
+Run once on push to a new dedicated validation branch. No retries built in. Each worker authenticates its required package(s) using the release workflow ID, run, attempt, repository, source, artifact ID, SHA-256, CRCs, manifest, x64 executable and checksum file. Each disposable installation and launch checks the executable again. Historical comparison uses 0.5 Beta's original CI archive. Authentication is intentionally independent of the run conclusion, so a failed sibling job cannot mask product evidence. A failed gate still blocks acceptance.
+
+## Cases and independent oracles
+
+**Editing** covers direct quoted filename startup with a dormant v5 vault, no session publication, save and ordinary restart. It also covers dirty-vault selection, replacement, exact source, Undo/Redo, duplicate opens and consecutive foreground edits. The narrow test uses a 610 × 420 outer window with Explorer, wrapped formatted text, a table, identical replacement, hidden source and deletion. Retention challenges a stale Replace field after handoff and checks the second vault tab remains active at real restart. Prompt covers keyboard cancellation, protected names, a junction, portable data, missing paths, copy collision, new copies and original bindings. Japanese field input runs last on the disposable editing host using the release IME setup and actual key events. A missing profile does not count as exercised.
+
+**Safety** covers denied checkpoint generation, termination before publication, publication under denied saves, dirty close veto, termination after publication, real review and lease retention. A separate interrupted-replacement fixture seeds a pending transaction and checks that every version survives untouched. This is a refusal control, not a timed-kill durability claim. Choice inspects a live in-place edit and reloads disk while retaining the dirty draft. Identity includes a byte-identical physical replacement with both original and replacement retained, a refused secondary launch, subsequent external edits and a protected draft. Parallel clients, independent installations, explicit vault switch veto and successful retry exercise live ownership.
+
+The driver supplies the same executable-plus-path argument as Windows Open With. It leaves shell file associations alone. It uses no app-internal calls. The visible foreground owner is checked before interaction. Waits are finite. All media and paths in these disposable workspaces are synthetic. Each failing case keeps its first error, observations, available screenshots, source hashes and portable profile before the worker reports failure. Subsequent independent cases have separate application and PowerShell lifetimes.
+
+## Paired performance and retirement
+
+One performance worker runs 0.5, current, current, 0.5 on matched v5 one-tab startup, plus direct opens with 10, 10,000, 10,000, 10 siblings. Fresh processes and profiles, identical launch checks, 96 DPI, common logical viewport. No cache eviction. Main HWND latency uses a 70 ms poll. Verified startup includes the same fixed focus, placement and keyboard settling waits on both arms. Never interpret that total as pure rendering time.
+
+Two warmups followed by eight measurements per process for each shared action. Time from typing through exact selected-source clipboard observation, including automation and polling. Log the first clipboard sequence change separately. Find starts at query paste and ends on independently observed current-match desktop ink. Matched idle samples span ten seconds after setup. Per-size startup results are descriptive. A separate trace is required to establish sibling access.
+
+One fresh vault process opens the same standalone note via the path command, checks exact clipboard text, closes it and verifies the vault text 50 times. Log process handles, threads, USER, GDI, private bytes, working set, CPU and class census after equal four-second settling periods. Keep thread observations through 90 further idle seconds. Investigate +8 handles, +2 threads, +4 USER or +4 GDI at equivalent checkpoints; retain all F4 conditions. Check the W2 growth bound at cycle 50 and again after the tail. No claim about endurance or physical mixed DPI follows.
+
+Shared desktop, thread and handle helpers derive from the retained release and efficiency controls. Handle inspection uses a query snapshot and temporary observer-owned duplicates. It records object class counts and the number of resolved disk handles under the standalone parent, not unrelated paths. Each measurement distinguishes observation time, PID and stage.
+
+## Corrected focus candidate
+
+The [first independent run](https://github.com/nxway/nxmd/actions/runs/52647870469) on 3e9ea25 remains failed. The copy collision followed by Escape left the editor without keyboard focus. Transfer and its original assertion remain unchanged. The related Inspect disk path was reproduced separately under GPUI before the second correction.
+
+The first run also stopped Choice when all 1,015 grid sites missed the two lines of inspection text. Its 998 × 671 raster and exception raster have the same digest, 48 colors and 2,778 nongraphite pixels. Keep those original frames. Preserve both lines, add eight lines of external prose and run both the original grid and a whole-raster ink and background check on the first viewer frame. Preserve the complete byte, selection, retained-draft and reload checks. Include pointer cancellation of the conflict copy action and Japanese cancellation after the original commit, save and Undo controls.
+
+Measure the full paired and lifecycle protocol again on this new package because the earlier 50-cycle sequence reached the F4 handle trigger. Include anonymous file classes to help distinguish font initialization from surviving fixture ownership. Do not retain external file names. A failed handle census or a resolved active standalone-parent file after retirement is a failure.
