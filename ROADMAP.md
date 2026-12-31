@@ -1,8 +1,10 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 194 · 30 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 195 · 31 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**External drives and Windows icons · CANDIDATE PASS, awaiting integration authority.** r193 authorized the focused corrections and adjacent tests from `a2bd9d3`. [Independent review](docs/external-drive-independent.md) passed `8ebdf63` on `fix/exfat-vault-and-icons`. [Windows x64 development ZIP](https://github.com/nxway/nxmd/actions/runs/52765037651/artifacts/18246189149) · [Evidence and limitations](docs/external-drive.md). Main and the published beta are unchanged.
+**External drives and Windows icons · scoped review passed, dependency audit failed.** The owner requested [additional resource and security checks](docs/external-drive-checks.md). All ten Windows jobs passed. Keep the candidate in development pending dependency review and retest. No change to main, release status or integration authority.
+
+r193 authorized the focused corrections and adjacent tests from `a2bd9d3`. [Independent review](docs/external-drive-independent.md) passed `8ebdf63` on `fix/exfat-vault-and-icons`. [Windows x64 development ZIP](https://github.com/nxway/nxmd/actions/runs/52765037651/artifacts/18246189149) · [Evidence and limitations](docs/external-drive.md). Main and the published beta are unchanged.
 
 **Sprint 7 · DONE · [Everyday Markdown editing](docs/s7-plan.md).** r190 authorized direct Markdown file opening, single-owner routing, in-note Replace, certificate renewal and gated integration from `487c957`. r191 recorded [independent PASS](docs/s7-independent.md) on `7d031b2`. r192 closes the [integrated build](docs/s7-validation.md#integrated-build) after fresh validation and independent verification. [Guide](docs/everyday.md) · [Windows x64 development ZIP](https://github.com/nxway/nxmd/actions/runs/52653458239/artifacts/18200631896). The public release and all unrelated holds are unchanged.
 
