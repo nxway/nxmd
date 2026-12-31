@@ -1,0 +1,1 @@
+Targeted package verification for 8ebdf636. Keep the failed RustSec result in run 52912083578. Check feature and platform scope, locked Linux storage tests and an offline signature scan of all 18 authenticated package files. No product edits or public release. No file submission. Scan failure or unavailable signatures remain unverified.
