@@ -1,0 +1,5 @@
+# Development archive extended validation
+
+Owner requested resource and security checks for 8ebdf636. Driver branches are separate from accepted main. Compare with Sprint 7 on the same host, then run its retained 50-close protocol. Run editing and safety cases on separate workers. Japanese IME and the two encrypted footprint checks retain their existing candidate receipts. No new protected capture.
+
+Three fresh hosted Windows workers each exercise an authenticated NXMD process against its own exFAT VHD for 120 s warmup and 600 s idle. Three others run 10 warmups then 50 standalone open/modify/save/close cycles on exFAT. One additional NTFS process as a control. Return to the same live vault tab. Sample every 2 s during 120 s idle after warmup and each ten cycles, compare final 60 s medians. Investigate +8 handles, +2 threads, +4 GDI or USER and working set over max(32 MiB,20%). Private limit max(16 MiB,10%), W0 median CPU 1% of one core. This targeted campaign measures selected controls only. It cannot certify full F4, a four-hour slope, GPU activity or physical media. No new approval or integration authority.
