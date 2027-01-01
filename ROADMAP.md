@@ -1,6 +1,8 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 195 · 31 December 2026 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 196 · 1 January 2027 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+
+**SEC-01 · ACTIVE.** Owner authorized a focused dependency correction on the reviewed exFAT and icon build, a fresh Windows x64 package and independent verification. Start from [the failed audit](docs/external-drive-checks.md) at `d683db7`. Keep application behavior, packaging and validation policy intact. Require a clean vulnerability and unsoundness audit, locked tests, authenticated Windows controls including footprint and dialogs, and resource checks. Retain all other holds. No integration or publication authority.
 
 **External drives and Windows icons · scoped review passed, dependency audit failed.** The owner requested [additional resource and security checks](docs/external-drive-checks.md). All ten Windows jobs passed. Keep the candidate in development pending dependency review and retest. No change to main, release status or integration authority.
 
