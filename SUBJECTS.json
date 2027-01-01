@@ -1,0 +1,22 @@
+{
+  "A": {
+    "source": "8ebdf6368c10bfc865d241ad099cdb42b71e9e05",
+    "run": 52765037651,
+    "artifact": 18246189149,
+    "zip": "022be2723a39b6b2e366755169376f33a732e21a6f0f56a0045de71d68820211",
+    "exe": "fea190ca54f56af05c0aae500a5870005f092fc4c88fd298adc5e17d914c1e25",
+    "attempt": 1,
+    "version": "0.5.0-beta"
+  },
+  "B": {
+    "source": "d32a0bcfa421a0929a910f34998791b5a271b8f3",
+    "run": 53155143567,
+    "artifact": 18409225022,
+    "zip": "97e5fd58749237ef59590fcb3c8ddb4b84de3216eaeffc630d075ce163e1a10b",
+    "exe": "5a373408a183991dd6ce426a0113d34479f2e71dee8c000b8d645313cdba34e3",
+    "attempt": 1,
+    "version": "0.5.0-beta"
+  },
+  "on": "AB/BA one pair per job, four original observations per process, no replacement of first samples",
+  "driver": "ecd28dee61f29e34c89199bdb1b9ce2a9538b74f"
+}
