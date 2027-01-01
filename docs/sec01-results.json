@@ -1,0 +1,1840 @@
+{
+  "target": {
+    "source": "d32a0bcfa421a0929a910f34998791b5a271b8f3",
+    "run": 53155143567,
+    "artifact": 18409225022,
+    "zip": "97e5fd58749237ef59590fcb3c8ddb4b84de3216eaeffc630d075ce163e1a10b",
+    "exe": "5a373408a183991dd6ce426a0113d34479f2e71dee8c000b8d645313cdba34e3",
+    "attempt": 1,
+    "version": "0.5.0-beta"
+  },
+  "prior": {
+    "source": "8ebdf6368c10bfc865d241ad099cdb42b71e9e05",
+    "run": 52765037651,
+    "artifact": 18246189149,
+    "zip": "022be2723a39b6b2e366755169376f33a732e21a6f0f56a0045de71d68820211",
+    "exe": "fea190ca54f56af05c0aae500a5870005f092fc4c88fd298adc5e17d914c1e25",
+    "attempt": 1,
+    "version": "0.5.0-beta"
+  },
+  "units": {
+    "receipt": "[artifact id, name, GitHub artifact SHA-256, size bytes]",
+    "samples": "Bytes and CPU percent of one logical core. Count is observations per period.",
+    "deltas": "[warm, final, final minus warm, max increase from warm including zero]. Memory in MiB.",
+    "performance": "Median. Start and ack are main window and verified startup (ms), edit and find (ms), memory in MiB. CPU ms, cores as percent of one core.",
+    "cycles": "[checkpoint, handles, threads, GDI, USER, private MiB, working MiB]",
+    "pair": "A previous exFAT, B SEC-01. first_ms measured from Shift+End dispatch to first capture completion."
+  },
+  "security": {
+    "db": "bd8e9a5389d07533b1467deb732f839417655237",
+    "packages": 718,
+    "windows": 281,
+    "vulns": [],
+    "warnings": {
+      "unmaintained": [
+        [
+          "RUSTSEC-2026-0543",
+          "chrono",
+          "0.4.45",
+          "runtime graph",
+          "chrono is unmaintained"
+        ],
+        [
+          "RUSTSEC-2024-0436",
+          "paste",
+          "1.0.15",
+          "outside Windows default graph",
+          "paste - no longer maintained"
+        ],
+        [
+          "RUSTSEC-2026-0206",
+          "rustybuzz",
+          "0.20.1",
+          "runtime graph",
+          "`rustybuzz` is unmaintained"
+        ],
+        [
+          "RUSTSEC-2026-0192",
+          "ttf-parser",
+          "0.25.1",
+          "runtime graph",
+          "`ttf-parser` is unmaintained"
+        ],
+        [
+          "RUSTSEC-2026-0371",
+          "zbus_names",
+          "4.3.5",
+          "outside Windows default graph",
+          "`zbus_names` is unmaintained"
+        ],
+        [
+          "RUSTSEC-2026-0370",
+          "zvariant",
+          "5.15.2",
+          "outside Windows default graph",
+          "`zvariant` is unmaintained"
+        ],
+        [
+          "RUSTSEC-2026-0372",
+          "zvariant_derive",
+          "5.15.1",
+          "outside Windows default graph",
+          "`zvariant_derive` is unmaintained"
+        ]
+      ]
+    },
+    "status": 0
+  },
+  "runs": {
+    "check": {
+      "source": "40ea426aa7a1c817e769a9ae6ea5f47e0f330133",
+      "run": 53155266820,
+      "receipts": [
+        [
+          18408511277,
+          "linux-locked",
+          "sha256:eee3c50db8f783acd7a0bf3946a365f3e8d180982f8d5fd58bd928e29ee1cad9",
+          24798
+        ],
+        [
+          18407083825,
+          "dependency-audit",
+          "sha256:895295a2d044bbb4e036d960d3e57d3e9c0a4b9a74b5539baf7273e10c2e6cdc",
+          16411
+        ]
+      ]
+    },
+    "cand": {
+      "source": "d32a0bcfa421a0929a910f34998791b5a271b8f3",
+      "run": 53155143567,
+      "receipts": [
+        [
+          18409380046,
+          "nxmd-windows-validation-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:2a0349fb36782097e868e7e072eb09907a51b42dbc571c92391d06b5936100cf",
+          3870740
+        ],
+        [
+          18409330139,
+          "find-native-10-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:65ad642391c38d9ce1302061a6b49742ec156b63b8410fba91aee0b744abb933",
+          1289973
+        ],
+        [
+          18409325226,
+          "find-native-1024-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:be8e7c59910c52a0d0d5824c686fe801f244dafb117aaa789649ec233e177f7f",
+          463491
+        ],
+        [
+          18409300546,
+          "nxmd-windows-footprint-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:cd5db7cf0f794c8b86dbcfe8d835f8f3ff724e3d2bb948d4014a393b252598e2",
+          90891
+        ],
+        [
+          18409225022,
+          "nxmd-windows-x64-v0.5.0-beta-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:97e5fd58749237ef59590fcb3c8ddb4b84de3216eaeffc630d075ce163e1a10b",
+          7760833
+        ],
+        [
+          18409151032,
+          "footprint-originals-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:ceaf87b8951d41df79a18ab6350169a800d54268cbf0b5a4f3584e72a0e54120",
+          17622490
+        ],
+        [
+          18409120973,
+          "vault-search-250-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:fe10fc59359054535a9bdcb6672b8beb4f67447d0d8b1e18d9f0d5bc4485bc7e",
+          871970
+        ],
+        [
+          18408975731,
+          "vault-search-1000-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:023a64cd3c90ac6cb37e9ee51f3c913480e78db53dc017d6ff8d550deb3b6742",
+          556532
+        ],
+        [
+          18408602827,
+          "nxmd-windows-validation-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:6e6ffc5fecc15a5fdf55fd49a3aceac973ef3d351dc72ff280499af33369111c",
+          8512300
+        ],
+        [
+          18408323724,
+          "find-native-100-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:ffc7a4a5ba43fb604700c774c8b08b89ba382773696c0743175a2e8005398da1",
+          464429
+        ],
+        [
+          18408297630,
+          "vault-search-10000-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:46077886fba30fcc55830d1628774b84eb615c39ba537c4199c4311edc0d8c4c",
+          501239
+        ],
+        [
+          18407863359,
+          "find-native-4096-d32a0bcfa421a0929a910f34998791b5a271b8f3",
+          "sha256:5383ffa693af0269490b65239c42e19e08650e11ce492524df41b4cb3b58c73c",
+          462286
+        ]
+      ]
+    },
+    "sup": {
+      "source": "5b23827cc20db8b898d64febeeb2dc2d5d0c57cf",
+      "run": 53156820995,
+      "receipts": [
+        [
+          18409121159,
+          "footprint-originals-5b23827cc20db8b898d64febeeb2dc2d5d0c57cf",
+          "sha256:d6c5cc46b054e1a372894ef38a5182db70651f2dbaa442fd3cdd284e9ce222f8",
+          14456528
+        ],
+        [
+          18409061513,
+          "s7-single-footprint-5b23827cc20db8b898d64febeeb2dc2d5d0c57cf",
+          "sha256:401193187288a5e8c52486fe6b616dfebe4ab1aef046a27ef79bd7c8c9c54c14",
+          117307
+        ]
+      ]
+    },
+    "dlg": {
+      "source": "d32a0bcfa421a0929a910f34998791b5a271b8f3",
+      "run": 53158348297,
+      "receipts": [
+        [
+          18409571053,
+          "windows-dialog-regression-53158348297",
+          "sha256:cc5992b59c637df4fc69e550b3e978169ef3b4ab83cf661e06d130b3d39c149c",
+          1222216
+        ]
+      ]
+    },
+    "health": {
+      "source": "cd59a7c4d07a6c03c41420f4672cb8f589d95091",
+      "run": 53158372622,
+      "receipts": [
+        [
+          18410285749,
+          "drive-local",
+          "sha256:ef81d8c15b9b673961e7aa7b865b5cca0031d06502afd8c1a0858f753403b13b",
+          52549
+        ],
+        [
+          18409732211,
+          "drive-external3",
+          "sha256:0980dbb3a3b017987352cb2872d5cf7ed74889c9064728c2cfad50c72e79335f",
+          53410
+        ],
+        [
+          18409713750,
+          "drive-external1",
+          "sha256:934ff38b58737f5ca9593dd300d965c451f5f02519ce274b5aed68d0c8a7d095",
+          50677
+        ],
+        [
+          18409686263,
+          "drive-safety",
+          "sha256:c908a01de3de02edd76a86a31c6be3b609ca440bf06f002d278aed347b86e378",
+          251136
+        ],
+        [
+          18409482990,
+          "drive-external2",
+          "sha256:4ab70593bd6f6bd961ee087e7b1eabac98ff2f6373581b9a1f4aba22a3e48506",
+          51027
+        ],
+        [
+          18409329979,
+          "drive-quietExternal1",
+          "sha256:70c9d0e0198b185a1bdaf3b09421bf938aef93766013baf5d4df12d5684a45c8",
+          33821
+        ],
+        [
+          18409281947,
+          "drive-editing",
+          "sha256:bf544f843d7a994251c9a2a2e346f0cdd36e21b8aee02167fd24e2504f3289a6",
+          391027
+        ],
+        [
+          18409134674,
+          "drive-performance",
+          "sha256:5d0d903d7304c18b45c38cd38394715842d4b88b99edb55cb8f16141c838e872",
+          59341
+        ],
+        [
+          18408894282,
+          "drive-quietExternal3",
+          "sha256:a6f27c36764c3f622d4fa7dd4e2e98041e881826fb9b3771bdaf0565b96c3b89",
+          32799
+        ],
+        [
+          18408729737,
+          "drive-quietExternal2",
+          "sha256:a74606285f78f84df828c2c28b7cf83e5a144e139f7f03290676676ddb35aab4",
+          32878
+        ],
+        [
+          18408004882,
+          "signature-scan",
+          "sha256:ad954f2a90b5637fa215715cf75e7a5467355c248cc0eaeddfa591a43cc68c47",
+          429
+        ]
+      ]
+    },
+    "malware": {
+      "source": "9f8d3d12cfd2530af833a4a7c4930541d1827015",
+      "run": 53158535107,
+      "receipts": [
+        [
+          18409741133,
+          "signature-scan",
+          "sha256:351227055e307c3bfc6513e0bda8f0794093266f847a28ee697df4547b8c54fb",
+          1803
+        ]
+      ]
+    },
+    "selection": {
+      "source": "a9dfe66e43fb661ce857ff6d4f9bc67744b1c49e",
+      "run": 53158413225,
+      "receipts": [
+        [
+          18409232104,
+          "selection-AB",
+          "sha256:8e7c25b0b28915aa85d61786156938524c1fccd177250ee0cf3813e0c8d82257",
+          4731669
+        ],
+        [
+          18408977762,
+          "selection-BA",
+          "sha256:ad2c32050a6d913b08e0c485f78b1028348948c10ce6af189c67dd0b74501e09",
+          4281632
+        ]
+      ]
+    },
+    "drives": {
+      "source": "3174d0915de5efbdaf6c5f681f1e276b480fdc33",
+      "run": 53158394358,
+      "receipts": [
+        [
+          18408912920,
+          "drive-observations",
+          "sha256:6ba314d1073dbeac80c5651eab6da089818662f72c01c41cb6cb6be9d3437576",
+          1228976
+        ]
+      ]
+    },
+    "startup": {
+      "source": "4ff9dff5a195a88d2bd920319d6f52fa3d7bcac8",
+      "run": 53159683630,
+      "receipts": [
+        [
+          18409907426,
+          "paired-starts",
+          "sha256:1e48523c2a940b8c7f503fbb53c02c21c2767e27b7a9acf281b7deffa51369b5",
+          20425
+        ]
+      ]
+    }
+  },
+  "metrics": {
+    "safety": [
+      [
+        "recovery",
+        "PASS"
+      ],
+      [
+        "interrupted",
+        "PASS"
+      ],
+      [
+        "journal",
+        "PASS"
+      ],
+      [
+        "identity",
+        "PASS"
+      ],
+      [
+        "choice",
+        "PASS"
+      ],
+      [
+        "parallel",
+        "PASS"
+      ],
+      [
+        "switching",
+        "PASS"
+      ]
+    ],
+    "external1": {
+      "id": 164613045161,
+      "host": [
+        "HOST image=20261213.340.1 fs=exFAT role=external1"
+      ],
+      "thresholds": [],
+      "samples": [
+        {
+          "point": "close-0",
+          "pid": 7564,
+          "count": 61,
+          "seconds": 120.0053223,
+          "wallCpuPct": 0.15625192528413936,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 360,
+          "user": 21,
+          "gdi": 52,
+          "threads": 12,
+          "private": 43270144,
+          "working": 54034432
+        },
+        {
+          "point": "close-10",
+          "pid": 7564,
+          "count": 61,
+          "seconds": 120.005377,
+          "wallCpuPct": 0.09114265875857655,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 352,
+          "user": 19,
+          "gdi": 52,
+          "threads": 9,
+          "private": 44052480,
+          "working": 22591488
+        },
+        {
+          "point": "close-20",
+          "pid": 7564,
+          "count": 61,
+          "seconds": 120.015953,
+          "wallCpuPct": 0.16925151708081768,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 352,
+          "user": 18,
+          "gdi": 52,
+          "threads": 8,
+          "private": 44003328,
+          "working": 25124864
+        },
+        {
+          "point": "close-30",
+          "pid": 7564,
+          "count": 61,
+          "seconds": 120.0132199,
+          "wallCpuPct": 0.24737118856638715,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 358,
+          "user": 21,
+          "gdi": 52,
+          "threads": 11,
+          "private": 44130304,
+          "working": 23203840
+        },
+        {
+          "point": "close-40",
+          "pid": 7564,
+          "count": 61,
+          "seconds": 120.0194155,
+          "wallCpuPct": 0.07811300828625044,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 356,
+          "user": 21,
+          "gdi": 52,
+          "threads": 11,
+          "private": 44150784,
+          "working": 23461888
+        },
+        {
+          "point": "close-50",
+          "pid": 7564,
+          "count": 61,
+          "seconds": 120.0139017,
+          "wallCpuPct": 0.24737307459818175,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 354,
+          "user": 20,
+          "gdi": 52,
+          "threads": 10,
+          "private": 44142592,
+          "working": 22220800
+        }
+      ],
+      "deltas": {
+        "private": [
+          41.266,
+          42.098,
+          0.832,
+          0.84
+        ],
+        "working": [
+          51.531,
+          21.191,
+          -30.34,
+          0
+        ],
+        "handles": [
+          360,
+          354,
+          -6,
+          0
+        ],
+        "threads": [
+          12,
+          10,
+          -2,
+          0
+        ],
+        "user": [
+          21,
+          20,
+          -1,
+          0
+        ],
+        "gdi": [
+          52,
+          52,
+          0,
+          0
+        ]
+      },
+      "valid": true
+    },
+    "external3": {
+      "id": 164613045223,
+      "host": [
+        "HOST image=20261213.340.1 fs=exFAT role=external3"
+      ],
+      "thresholds": [],
+      "samples": [
+        {
+          "point": "close-0",
+          "pid": 5832,
+          "count": 61,
+          "seconds": 120.025032,
+          "wallCpuPct": 0.6509550831310594,
+          "medianCpuPct": 0.7773285191400017,
+          "readBytes": 4796,
+          "writeBytes": 697,
+          "handles": 363,
+          "user": 22,
+          "gdi": 52,
+          "threads": 13,
+          "private": 44179456,
+          "working": 53481472
+        },
+        {
+          "point": "close-10",
+          "pid": 5832,
+          "count": 61,
+          "seconds": 120.0122705,
+          "wallCpuPct": 0.7030692899612456,
+          "medianCpuPct": 0.7779641332522316,
+          "readBytes": 4796,
+          "writeBytes": 697,
+          "handles": 356,
+          "user": 20,
+          "gdi": 52,
+          "threads": 10,
+          "private": 43278336,
+          "working": 22765568
+        },
+        {
+          "point": "close-20",
+          "pid": 5832,
+          "count": 61,
+          "seconds": 120.0154862,
+          "wallCpuPct": 1.0415550900776418,
+          "medianCpuPct": 0.7836288040717745,
+          "readBytes": 4796,
+          "writeBytes": 697,
+          "handles": 352,
+          "user": 18,
+          "gdi": 52,
+          "threads": 8,
+          "private": 44179456,
+          "working": 25313280
+        },
+        {
+          "point": "close-30",
+          "pid": 5832,
+          "count": 61,
+          "seconds": 120.0229605,
+          "wallCpuPct": 0.8331914616571995,
+          "medianCpuPct": 0.7775559924814958,
+          "readBytes": 4796,
+          "writeBytes": 697,
+          "handles": 358,
+          "user": 21,
+          "gdi": 52,
+          "threads": 11,
+          "private": 43286528,
+          "working": 22892544
+        },
+        {
+          "point": "close-40",
+          "pid": 5832,
+          "count": 61,
+          "seconds": 120.0047249,
+          "wallCpuPct": 0.651028602150193,
+          "medianCpuPct": 0.7774700406292209,
+          "readBytes": 4796,
+          "writeBytes": 697,
+          "handles": 358,
+          "user": 21,
+          "gdi": 52,
+          "threads": 11,
+          "private": 43286528,
+          "working": 23269376
+        },
+        {
+          "point": "close-50",
+          "pid": 5832,
+          "count": 61,
+          "seconds": 120.0172901,
+          "wallCpuPct": 0.6639842179206672,
+          "medianCpuPct": 0.7773566846400413,
+          "readBytes": 4796,
+          "writeBytes": 697,
+          "handles": 358,
+          "user": 22,
+          "gdi": 52,
+          "threads": 12,
+          "private": 44261376,
+          "working": 22425600
+        }
+      ],
+      "deltas": {
+        "private": [
+          42.133,
+          42.211,
+          0.078,
+          0.078
+        ],
+        "working": [
+          51.004,
+          21.387,
+          -29.617,
+          0
+        ],
+        "handles": [
+          363,
+          358,
+          -5,
+          0
+        ],
+        "threads": [
+          13,
+          12,
+          -1,
+          0
+        ],
+        "user": [
+          22,
+          22,
+          0,
+          0
+        ],
+        "gdi": [
+          52,
+          52,
+          0,
+          0
+        ]
+      },
+      "valid": true
+    },
+    "quietExternal2": {
+      "id": 164613045316,
+      "host": [
+        "HOST image=20261213.340.1 fs=exFAT role=quietExternal2"
+      ],
+      "thresholds": [],
+      "samples": [
+        {
+          "point": "initial",
+          "pid": 6052,
+          "count": 61,
+          "seconds": 120.0088245,
+          "wallCpuPct": 0.5078262989101071,
+          "medianCpuPct": 0.7758400006863351,
+          "readBytes": 1311,
+          "writeBytes": 0,
+          "handles": 354,
+          "user": 20,
+          "gdi": 52,
+          "threads": 11,
+          "private": 37005312,
+          "working": 49713152
+        },
+        {
+          "point": "idle",
+          "pid": 6052,
+          "count": 301,
+          "seconds": 600.0135267,
+          "wallCpuPct": 0.5051994803018405,
+          "medianCpuPct": 0,
+          "readBytes": 6601,
+          "writeBytes": 0,
+          "handles": 345,
+          "user": 18,
+          "gdi": 52,
+          "threads": 8,
+          "private": 36864000,
+          "working": 15171584
+        }
+      ],
+      "deltas": {
+        "private": [
+          35.291,
+          35.156,
+          -0.135,
+          0
+        ],
+        "working": [
+          47.41,
+          14.469,
+          -32.941,
+          0
+        ],
+        "handles": [
+          354,
+          345,
+          -9,
+          0
+        ],
+        "threads": [
+          11,
+          8,
+          -3,
+          0
+        ],
+        "user": [
+          20,
+          18,
+          -2,
+          0
+        ],
+        "gdi": [
+          52,
+          52,
+          0,
+          0
+        ]
+      },
+      "valid": true
+    },
+    "quietExternal3": {
+      "id": 164613045336,
+      "host": [
+        "HOST image=20261213.340.1 fs=exFAT role=quietExternal3"
+      ],
+      "thresholds": [],
+      "samples": [
+        {
+          "point": "initial",
+          "pid": 8072,
+          "count": 61,
+          "seconds": 120.0166165,
+          "wallCpuPct": 0.4296588363848777,
+          "medianCpuPct": 0,
+          "readBytes": 1311,
+          "writeBytes": 0,
+          "handles": 351,
+          "user": 19,
+          "gdi": 52,
+          "threads": 11,
+          "private": 36986880,
+          "working": 49688576
+        },
+        {
+          "point": "idle",
+          "pid": 8072,
+          "count": 301,
+          "seconds": 600.0152253,
+          "wallCpuPct": 0.5208225299983973,
+          "medianCpuPct": 0,
+          "readBytes": 6555,
+          "writeBytes": 0,
+          "handles": 347,
+          "user": 18,
+          "gdi": 52,
+          "threads": 8,
+          "private": 36843520,
+          "working": 15208448
+        }
+      ],
+      "deltas": {
+        "private": [
+          35.273,
+          35.137,
+          -0.137,
+          0
+        ],
+        "working": [
+          47.387,
+          14.504,
+          -32.883,
+          0
+        ],
+        "handles": [
+          351,
+          347,
+          -4,
+          0
+        ],
+        "threads": [
+          11,
+          8,
+          -3,
+          0
+        ],
+        "user": [
+          19,
+          18,
+          -1,
+          0
+        ],
+        "gdi": [
+          52,
+          52,
+          0,
+          0
+        ]
+      },
+      "valid": true
+    },
+    "editing": [
+      [
+        "cold",
+        "PASS"
+      ],
+      [
+        "warm",
+        "PASS"
+      ],
+      [
+        "narrow",
+        "PASS"
+      ],
+      [
+        "retention",
+        "PASS"
+      ],
+      [
+        "prompt",
+        "PASS"
+      ],
+      [
+        "transfer",
+        "PASS"
+      ],
+      [
+        "replace",
+        "PASS"
+      ]
+    ],
+    "local": {
+      "id": 164613045382,
+      "host": [
+        "HOST image=20261213.340.1 fs=NTFS role=local"
+      ],
+      "thresholds": [],
+      "samples": [
+        {
+          "point": "close-0",
+          "pid": 5380,
+          "count": 61,
+          "seconds": 120.0150965,
+          "wallCpuPct": 0.5208092663031297,
+          "medianCpuPct": 0.38842077039114603,
+          "readBytes": 5156,
+          "writeBytes": 769,
+          "handles": 364,
+          "user": 20,
+          "gdi": 52,
+          "threads": 11,
+          "private": 43061248,
+          "working": 56537088
+        },
+        {
+          "point": "close-10",
+          "pid": 5380,
+          "count": 61,
+          "seconds": 120.0186971,
+          "wallCpuPct": 0.5598211336003716,
+          "medianCpuPct": 0.7774619919656752,
+          "readBytes": 5156,
+          "writeBytes": 769,
+          "handles": 360,
+          "user": 19.5,
+          "gdi": 52,
+          "threads": 9.5,
+          "private": 43073536,
+          "working": 23134208
+        },
+        {
+          "point": "close-20",
+          "pid": 5380,
+          "count": 61,
+          "seconds": 120.0138489,
+          "wallCpuPct": 0.41662750715289026,
+          "medianCpuPct": 0,
+          "readBytes": 5156,
+          "writeBytes": 769,
+          "handles": 358,
+          "user": 18,
+          "gdi": 52,
+          "threads": 8,
+          "private": 43974656,
+          "working": 25350144
+        },
+        {
+          "point": "close-30",
+          "pid": 5380,
+          "count": 61,
+          "seconds": 120.003826,
+          "wallCpuPct": 0.546868571104223,
+          "medianCpuPct": 0.3885967774098375,
+          "readBytes": 5156,
+          "writeBytes": 769,
+          "handles": 364,
+          "user": 21,
+          "gdi": 52,
+          "threads": 11,
+          "private": 43139072,
+          "working": 22552576
+        },
+        {
+          "point": "close-40",
+          "pid": 5380,
+          "count": 61,
+          "seconds": 120.0054965,
+          "wallCpuPct": 0.4557177904315581,
+          "medianCpuPct": 0,
+          "readBytes": 5156,
+          "writeBytes": 769,
+          "handles": 364,
+          "user": 21,
+          "gdi": 52,
+          "threads": 11,
+          "private": 44044288,
+          "working": 22818816
+        },
+        {
+          "point": "close-50",
+          "pid": 5380,
+          "count": 61,
+          "seconds": 120.0035578,
+          "wallCpuPct": 0.6249949448325546,
+          "medianCpuPct": 0,
+          "readBytes": 5156,
+          "writeBytes": 769,
+          "handles": 362,
+          "user": 21,
+          "gdi": 52,
+          "threads": 11,
+          "private": 44113920,
+          "working": 22679552
+        }
+      ],
+      "deltas": {
+        "private": [
+          41.066,
+          42.07,
+          1.004,
+          1.004
+        ],
+        "working": [
+          53.918,
+          21.629,
+          -32.289,
+          0
+        ],
+        "handles": [
+          364,
+          362,
+          -2,
+          0
+        ],
+        "threads": [
+          11,
+          11,
+          0,
+          0
+        ],
+        "user": [
+          20,
+          21,
+          1,
+          1
+        ],
+        "gdi": [
+          52,
+          52,
+          0,
+          0
+        ]
+      },
+      "valid": true
+    },
+    "external2": {
+      "id": 164613045427,
+      "host": [
+        "HOST image=20261213.340.1 fs=exFAT role=external2"
+      ],
+      "thresholds": [],
+      "samples": [
+        {
+          "point": "close-0",
+          "pid": 6356,
+          "count": 61,
+          "seconds": 120.0176691,
+          "wallCpuPct": 0.4556918485422167,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 358,
+          "user": 20,
+          "gdi": 52,
+          "threads": 11,
+          "private": 44007424,
+          "working": 54622208
+        },
+        {
+          "point": "close-10",
+          "pid": 6356,
+          "count": 61,
+          "seconds": 120.022511,
+          "wallCpuPct": 0.3515208825639111,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 356,
+          "user": 20,
+          "gdi": 52,
+          "threads": 10,
+          "private": 43085824,
+          "working": 22392832
+        },
+        {
+          "point": "close-20",
+          "pid": 6356,
+          "count": 61,
+          "seconds": 120.024425,
+          "wallCpuPct": 0.2213137599380896,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 356,
+          "user": 19,
+          "gdi": 52,
+          "threads": 9,
+          "private": 43986944,
+          "working": 25020416
+        },
+        {
+          "point": "close-30",
+          "pid": 6356,
+          "count": 61,
+          "seconds": 120.0070883,
+          "wallCpuPct": 0.15624386755840153,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 358,
+          "user": 20,
+          "gdi": 52,
+          "threads": 10,
+          "private": 44036096,
+          "working": 23056384
+        },
+        {
+          "point": "close-40",
+          "pid": 6356,
+          "count": 61,
+          "seconds": 120.0236296,
+          "wallCpuPct": 0.4296105993447083,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 358,
+          "user": 20,
+          "gdi": 52,
+          "threads": 10,
+          "private": 43073536,
+          "working": 22380544
+        },
+        {
+          "point": "close-50",
+          "pid": 6356,
+          "count": 61,
+          "seconds": 120.0062005,
+          "wallCpuPct": 0.23436979699050683,
+          "medianCpuPct": 0,
+          "readBytes": 4819,
+          "writeBytes": 697,
+          "handles": 354,
+          "user": 20,
+          "gdi": 52,
+          "threads": 10,
+          "private": 43986944,
+          "working": 22228992
+        }
+      ],
+      "deltas": {
+        "private": [
+          41.969,
+          41.949,
+          -0.02,
+          0.027
+        ],
+        "working": [
+          52.092,
+          21.199,
+          -30.893,
+          0
+        ],
+        "handles": [
+          358,
+          354,
+          -4,
+          0
+        ],
+        "threads": [
+          11,
+          10,
+          -1,
+          0
+        ],
+        "user": [
+          20,
+          20,
+          0,
+          0
+        ],
+        "gdi": [
+          52,
+          52,
+          0,
+          0
+        ]
+      },
+      "valid": true
+    },
+    "performance": {
+      "summary": {
+        "prior": {
+          "n": 2,
+          "start": 189.24,
+          "ack": 1892.93,
+          "private": 35.45,
+          "working": 47.79,
+          "cpu": 46.88,
+          "cores": 0.47,
+          "edit": 252.38,
+          "editN": 16,
+          "find": 85.63,
+          "findN": 16
+        },
+        "current": {
+          "n": 2,
+          "start": 232.22,
+          "ack": 1671.11,
+          "private": 35.3,
+          "working": 47.2,
+          "cpu": 46.88,
+          "cores": 0.47,
+          "edit": 250.27,
+          "editN": 16,
+          "find": 85.74,
+          "findN": 16
+        },
+        "files-10": {
+          "n": 2,
+          "start": 249.18,
+          "ack": 1708.03,
+          "private": 35.04,
+          "working": 46.63,
+          "cpu": 70.31,
+          "cores": 0.7,
+          "editN": 0,
+          "findN": 0
+        },
+        "files-10000": {
+          "n": 2,
+          "start": 202.86,
+          "ack": 1651.74,
+          "private": 35.47,
+          "working": 46.55,
+          "cpu": 70.31,
+          "cores": 0.7,
+          "editN": 0,
+          "findN": 0
+        }
+      },
+      "cycles": [
+        [
+          "cycle-0",
+          355,
+          14,
+          52,
+          20,
+          35.44,
+          46.79
+        ],
+        [
+          "cycle-1",
+          360,
+          14,
+          52,
+          20,
+          41.09,
+          51.45
+        ],
+        [
+          "cycle-5",
+          362,
+          15,
+          52,
+          21,
+          42.92,
+          51.59
+        ],
+        [
+          "cycle-10",
+          362,
+          13,
+          52,
+          21,
+          42.92,
+          51.6
+        ],
+        [
+          "cycle-20",
+          358,
+          12,
+          52,
+          21,
+          41.05,
+          51.41
+        ],
+        [
+          "cycle-30",
+          360,
+          14,
+          52,
+          22,
+          42.07,
+          51.61
+        ],
+        [
+          "cycle-40",
+          362,
+          14,
+          52,
+          23,
+          42.02,
+          51.35
+        ],
+        [
+          "cycle-50",
+          360,
+          13,
+          52,
+          23,
+          42.02,
+          44.91
+        ],
+        [
+          "cycle-50-plus-90s",
+          356,
+          11,
+          52,
+          21,
+          41.93,
+          26.05
+        ]
+      ],
+      "alerts": [],
+      "census": [
+        [
+          "cycle-0",
+          0
+        ],
+        [
+          "cycle-1",
+          0
+        ],
+        [
+          "cycle-5",
+          0
+        ],
+        [
+          "cycle-10",
+          0
+        ],
+        [
+          "cycle-20",
+          0
+        ],
+        [
+          "cycle-30",
+          0
+        ],
+        [
+          "cycle-40",
+          0
+        ],
+        [
+          "cycle-50",
+          0
+        ],
+        [
+          "cycle-50-plus-90s",
+          0
+        ]
+      ],
+      "ended": [
+        [
+          "paired",
+          "PASS"
+        ],
+        [
+          "cycles",
+          "PASS"
+        ]
+      ]
+    },
+    "quietExternal1": {
+      "id": 164613045560,
+      "host": [
+        "HOST image=20261213.340.1 fs=exFAT role=quietExternal1"
+      ],
+      "thresholds": [],
+      "samples": [
+        {
+          "point": "initial",
+          "pid": 1992,
+          "count": 61,
+          "seconds": 120.0090844,
+          "wallCpuPct": 1.0677489647406049,
+          "medianCpuPct": 0.7843257887301603,
+          "readBytes": 1334,
+          "writeBytes": 0,
+          "handles": 352,
+          "user": 20,
+          "gdi": 52,
+          "threads": 11,
+          "private": 36356096,
+          "working": 49885184
+        },
+        {
+          "point": "idle",
+          "pid": 1992,
+          "count": 301,
+          "seconds": 600.0050512,
+          "wallCpuPct": 1.106768653183548,
+          "medianCpuPct": 0.7817450603511968,
+          "readBytes": 6785,
+          "writeBytes": 0,
+          "handles": 345,
+          "user": 18,
+          "gdi": 52,
+          "threads": 8,
+          "private": 36220928,
+          "working": 17063936
+        }
+      ],
+      "deltas": {
+        "private": [
+          34.672,
+          34.543,
+          -0.129,
+          0
+        ],
+        "working": [
+          47.574,
+          16.273,
+          -31.301,
+          0
+        ],
+        "handles": [
+          352,
+          345,
+          -7,
+          0
+        ],
+        "threads": [
+          11,
+          8,
+          -3,
+          0
+        ],
+        "user": [
+          20,
+          18,
+          -2,
+          0
+        ],
+        "gdi": [
+          52,
+          52,
+          0,
+          0
+        ]
+      },
+      "valid": true
+    }
+  },
+  "latency": [
+    {
+      "id": "prior-1",
+      "start": 211.47140000000007,
+      "ack": 2127.4363,
+      "private": 35.6015625,
+      "working": 48.37890625,
+      "cpu": 62.5,
+      "cores": 0.623898033858717,
+      "edit": [
+        252.5668000000005,
+        249.05209999999988,
+        221.2493999999997,
+        251.76180000000022,
+        265.85310000000027,
+        240.0010999999995,
+        266.90070000000014,
+        256.58539999999994
+      ],
+      "find": [
+        68.0609000000004,
+        67.45829999999842,
+        70.50720000000001,
+        100.4406999999992,
+        85.60529999999926,
+        85.65230000000156,
+        68.33979999999792,
+        70.20720000000074
+      ]
+    },
+    {
+      "id": "current-2",
+      "start": 232.11089999999967,
+      "ack": 1667.9356999999945,
+      "private": 35.2734375,
+      "working": 47.1875,
+      "cpu": 46.875,
+      "cores": 0.4686334977124685,
+      "edit": [
+        269.6421999999948,
+        217.51699999999983,
+        242.78179999999702,
+        257.1667000000016,
+        252.0659999999989,
+        251.43709999999555,
+        255.73219999999856,
+        249.107600000003
+      ],
+      "find": [
+        70.57210000000487,
+        85.60100000000239,
+        71.02870000000257,
+        85.80139999999665,
+        102.13910000000033,
+        85.86899999999878,
+        70.5998999999938,
+        116.41350000000239
+      ]
+    },
+    {
+      "id": "current-3",
+      "start": 232.3353999999963,
+      "ack": 1674.2814999999973,
+      "private": 35.32421875,
+      "working": 47.21484375,
+      "cpu": 46.875,
+      "cores": 0.46863965410704367,
+      "edit": [
+        191.28080000000773,
+        265.9967999999935,
+        210.35310000000754,
+        258.31080000000657,
+        234.66029999998864,
+        252.16700000000128,
+        228.97780000000785,
+        225.88210000000254
+      ],
+      "find": [
+        85.66870000000927,
+        102.12930000000051,
+        70.6820000000007,
+        70.70260000000417,
+        97.87920000001031,
+        89.66720000001078,
+        85.15869999999995,
+        99.78340000000026
+      ]
+    },
+    {
+      "id": "prior-4",
+      "start": 167.00280000000203,
+      "ack": 1658.4137999999948,
+      "private": 35.3046875,
+      "working": 47.2109375,
+      "cpu": 31.25,
+      "cores": 0.31239128470900884,
+      "edit": [
+        258.55100000000675,
+        267.46399999999267,
+        252.19689999999537,
+        259.6640999999945,
+        235.87159999999858,
+        252.5911999999953,
+        227.95269999999437,
+        234.7514999999985
+      ],
+      "find": [
+        86.01029999999446,
+        101.31639999999607,
+        102.62799999999697,
+        85.14509999999427,
+        85.8058999999921,
+        86.36800000001676,
+        84.81109999999171,
+        85.8230999999796
+      ]
+    },
+    {
+      "id": "files-10-5",
+      "start": 241.29860000000917,
+      "ack": 1721.237599999993,
+      "private": 35.58984375,
+      "working": 46.81640625,
+      "cpu": 15.625,
+      "cores": 0.15620618885021306,
+      "edit": [],
+      "find": []
+    },
+    {
+      "id": "files-10000-6",
+      "start": 168.32949999999255,
+      "ack": 1651.097700000013,
+      "private": 35.51953125,
+      "working": 46.55078125,
+      "cpu": 109.375,
+      "cores": 1.093313767806643,
+      "edit": [],
+      "find": []
+    },
+    {
+      "id": "files-10000-7",
+      "start": 237.382099999988,
+      "ack": 1652.3847999999998,
+      "private": 35.42578125,
+      "working": 46.55078125,
+      "cpu": 31.25,
+      "cores": 0.3122170657728266,
+      "edit": [],
+      "find": []
+    },
+    {
+      "id": "files-10-8",
+      "start": 257.0593999999983,
+      "ack": 1694.8142999999982,
+      "private": 34.5,
+      "working": 46.44140625,
+      "cpu": 125,
+      "cores": 1.2497097923920077,
+      "edit": [],
+      "find": []
+    }
+  ],
+  "startup": [
+    {
+      "verifiedMs": 2125.1396999999997,
+      "mainWindowMs": 244.269,
+      "id": "prior-1"
+    },
+    {
+      "verifiedMs": 1630.4755,
+      "mainWindowMs": 179.10999999999967,
+      "id": "current-2"
+    },
+    {
+      "verifiedMs": 1641.8860999999997,
+      "mainWindowMs": 189.5087999999996,
+      "id": "current-3"
+    },
+    {
+      "verifiedMs": 1652.2503000000006,
+      "mainWindowMs": 174.95320000000083,
+      "id": "prior-4"
+    },
+    {
+      "verifiedMs": 1668.8208000000004,
+      "mainWindowMs": 196.60090000000037,
+      "id": "current-5"
+    },
+    {
+      "verifiedMs": 1631.899800000001,
+      "mainWindowMs": 176.28510000000097,
+      "id": "prior-6"
+    },
+    {
+      "verifiedMs": 1621.3716000000004,
+      "mainWindowMs": 186.8091999999997,
+      "id": "prior-7"
+    },
+    {
+      "verifiedMs": 1628.284599999999,
+      "mainWindowMs": 182.90099999999984,
+      "id": "current-8"
+    },
+    {
+      "verifiedMs": 1643.5828999999994,
+      "mainWindowMs": 182.63290000000052,
+      "id": "prior-9"
+    },
+    {
+      "verifiedMs": 1607.1103000000003,
+      "mainWindowMs": 170.9591999999975,
+      "id": "current-10"
+    },
+    {
+      "verifiedMs": 1583.5393999999978,
+      "mainWindowMs": 181.0082999999977,
+      "id": "current-11"
+    },
+    {
+      "verifiedMs": 1662.7756000000008,
+      "mainWindowMs": 184.60410000000047,
+      "id": "prior-12"
+    },
+    {
+      "verifiedMs": 1665.4013000000014,
+      "mainWindowMs": 180.27189999999973,
+      "id": "current-13"
+    },
+    {
+      "verifiedMs": 1612.6231999999982,
+      "mainWindowMs": 176.59699999999793,
+      "id": "prior-14"
+    },
+    {
+      "verifiedMs": 1620.400099999999,
+      "mainWindowMs": 182.73619999999937,
+      "id": "prior-15"
+    },
+    {
+      "verifiedMs": 1639.5982000000004,
+      "mainWindowMs": 178.5661,
+      "id": "current-16"
+    }
+  ],
+  "idle": [
+    {
+      "artifact": 18409329979,
+      "peak_2s": 3.9041,
+      "mean_cpu": 1.1068,
+      "median": 0.7817450603511968,
+      "by_min": [
+        1.2498,
+        1.1978,
+        1.1982,
+        0.9894,
+        1.0157,
+        1.0157,
+        0.9375,
+        1.1459,
+        1.0677,
+        1.25
+      ],
+      "over1": 128,
+      "cpuMs": 6640.625
+    },
+    {
+      "artifact": 18408729737,
+      "peak_2s": 3.1167,
+      "mean_cpu": 0.5052,
+      "median": 0,
+      "by_min": [
+        0.5989,
+        0.4427,
+        0.4948,
+        0.3125,
+        0.4166,
+        0.625,
+        0.5469,
+        0.547,
+        0.5728,
+        0.4948
+      ],
+      "over1": 40,
+      "cpuMs": 3031.25
+    },
+    {
+      "artifact": 18408894282,
+      "peak_2s": 3.1387,
+      "mean_cpu": 0.5208,
+      "median": 0,
+      "by_min": [
+        0.3385,
+        0.3907,
+        0.3385,
+        0.5208,
+        0.4427,
+        0.6251,
+        0.599,
+        0.5729,
+        0.677,
+        0.7031
+      ],
+      "over1": 47,
+      "cpuMs": 3125
+    }
+  ],
+  "selection": [
+    {
+      "build": "A",
+      "lane": "sampled",
+      "first_ms": 122.99,
+      "extra": 41,
+      "first_extra_ms": 70.318,
+      "reversal": false
+    },
+    {
+      "build": "A",
+      "lane": "sampled",
+      "first_ms": 127.698,
+      "extra": 41,
+      "first_extra_ms": 74.742,
+      "reversal": false
+    },
+    {
+      "build": "A",
+      "lane": "sampled",
+      "first_ms": 133.649,
+      "extra": 42,
+      "first_extra_ms": 80.847,
+      "reversal": false
+    },
+    {
+      "build": "A",
+      "lane": "sampled",
+      "first_ms": 165.356,
+      "extra": 43,
+      "first_extra_ms": 81.107,
+      "reversal": false
+    },
+    {
+      "build": "B",
+      "lane": "control",
+      "first_ms": 151.375,
+      "extra": 0,
+      "first_extra_ms": null,
+      "reversal": false
+    },
+    {
+      "build": "B",
+      "lane": "control",
+      "first_ms": 149.485,
+      "extra": 0,
+      "first_extra_ms": null,
+      "reversal": false
+    },
+    {
+      "build": "B",
+      "lane": "control",
+      "first_ms": 147.639,
+      "extra": 0,
+      "first_extra_ms": null,
+      "reversal": false
+    },
+    {
+      "build": "B",
+      "lane": "control",
+      "first_ms": 101.889,
+      "extra": 0,
+      "first_extra_ms": null,
+      "reversal": false
+    },
+    {
+      "build": "B",
+      "lane": "sampled",
+      "first_ms": 148.023,
+      "extra": 37,
+      "first_extra_ms": 95.024,
+      "reversal": false
+    },
+    {
+      "build": "B",
+      "lane": "sampled",
+      "first_ms": 141.267,
+      "extra": 38,
+      "first_extra_ms": 156.106,
+      "reversal": false
+    },
+    {
+      "build": "B",
+      "lane": "sampled",
+      "first_ms": 99.645,
+      "extra": 36,
+      "first_extra_ms": 79.658,
+      "reversal": false
+    },
+    {
+      "build": "B",
+      "lane": "sampled",
+      "first_ms": 149.182,
+      "extra": 41,
+      "first_extra_ms": 81.904,
+      "reversal": false
+    },
+    {
+      "build": "A",
+      "lane": "control",
+      "first_ms": 170.833,
+      "extra": 0,
+      "first_extra_ms": null,
+      "reversal": false
+    },
+    {
+      "build": "A",
+      "lane": "control",
+      "first_ms": 117.73,
+      "extra": 0,
+      "first_extra_ms": null,
+      "reversal": false
+    },
+    {
+      "build": "A",
+      "lane": "control",
+      "first_ms": 133.171,
+      "extra": 0,
+      "first_extra_ms": null,
+      "reversal": false
+    },
+    {
+      "build": "A",
+      "lane": "control",
+      "first_ms": 225.804,
+      "extra": 0,
+      "first_extra_ms": null,
+      "reversal": false
+    }
+  ]
+}

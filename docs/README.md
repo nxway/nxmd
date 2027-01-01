@@ -6,7 +6,7 @@ Use the roadmap for current status. A verdict in a dated report concerns its own
 
 ## External drives and Windows icons
 
-[exFAT fix, icon comparison and development package](external-drive.md)
+[SEC-01 · verified development build and remaining limitations](sec01.md) · [exFAT fix and icon comparison](external-drive.md) · [Prior audit](external-drive-checks.md)
 
 ## Sprint 7 development build
 

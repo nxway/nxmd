@@ -1,10 +1,10 @@
 # NXMD · Product and engineering roadmap
 
-Maintenance revision 196 · 1 January 2027 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
+Maintenance revision 197 · 1 January 2027 · [Engineering index](docs/README.md) · [Backlog and risk ledger](docs/backlog.md)
 
-**SEC-01 · ACTIVE.** Owner authorized a focused dependency correction on the reviewed exFAT and icon build, a fresh Windows x64 package and independent verification. Start from [the failed audit](docs/external-drive-checks.md) at `d683db7`. Keep application behavior, packaging and validation policy intact. Require a clean vulnerability and unsoundness audit, locked tests, authenticated Windows controls including footprint and dialogs, and resource checks. Retain all other holds. No integration or publication authority.
+**SEC-01 · independent development candidate PASS, awaiting integration authority.** r196 authorized focused dependency fixes, rebuild and verification. r197 records [independent acceptance, tests and limitations](docs/sec01.md) for [d32a0bcf](https://github.com/nxway/nxmd/commit/d32a0bcfa421a0929a910f34998791b5a271b8f3) · [Windows x64 ZIP](https://github.com/nxway/nxmd/actions/runs/53155143567/artifacts/18409225022). The locked audit found no remaining vulnerability matches, unsoundness warnings or yanked packages. Seven maintenance notices remain. Main and the published beta are unchanged.
 
-**External drives and Windows icons · scoped review passed, dependency audit failed.** The owner requested [additional resource and security checks](docs/external-drive-checks.md). All ten Windows jobs passed. Keep the candidate in development pending dependency review and retest. No change to main, release status or integration authority.
+**External drives and Windows icons · scoped review passed.** The [31 December follow-up](docs/external-drive-checks.md) on `8ebdf63` failed its dependency audit. SEC-01 above preserves these fixes and addresses the dependency findings on a new build.
 
 r193 authorized the focused corrections and adjacent tests from `a2bd9d3`. [Independent review](docs/external-drive-independent.md) passed `8ebdf63` on `fix/exfat-vault-and-icons`. [Windows x64 development ZIP](https://github.com/nxway/nxmd/actions/runs/52765037651/artifacts/18246189149) · [Evidence and limitations](docs/external-drive.md). Main and the published beta are unchanged.
 

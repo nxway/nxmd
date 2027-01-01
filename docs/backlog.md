@@ -4,7 +4,7 @@
 
 ## External drives and Windows icons
 
-**SEC-01 · Dependency audit failed · hold promotion.** The [31 December results](external-drive-checks.md) on `8ebdf63` identify four RustSec advisories in the Windows graph and five additional package/version matches on other targets. The lockfile is unchanged from Sprint 7. Treat remediation as a release priority. Application reachability and impact remain unverified. Address the affected dependencies, repeat the audit and independently verify the new package. Preserve the earlier scoped approval and all other holds.
+**SEC-01 · corrected on the [independently verified candidate](sec01.md).** Keep the [31 December failure](external-drive-checks.md) on `8ebdf63`. On `d32a0bc` the refreshed advisory check passed. Track the seven remaining maintenance notices separately. The Windows continuation, scan-driver correction and first-frame observation remain distinct. The 1.107% mean idle CPU result on one worker passed the existing median limit. No waiver, integration or change to monitoring thresholds.
 
 [Candidate evidence](external-drive.md). Sprint 7 can reject New Folder on a connected local exFAT drive when its identity query is unsupported. The correction also follows verified file moves and aligns the small Windows icon frames. Keep the public ZIP and main distinct from the tested branch. Physical shell caching, abrupt drive removal and external writers racing a final OS call remain outside the demonstrated guarantees.
 
